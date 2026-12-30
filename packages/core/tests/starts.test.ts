@@ -9,6 +9,7 @@ import type { Thing } from '../src/model';
 import { isWholeScreen, startsOn } from '../src/play/moves';
 import { createPlayer, type Player } from '../src/play/player';
 import { hostOf } from './handSamples';
+import { thingId, thingIds } from './ids';
 import { line, of, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -20,10 +21,10 @@ afterEach(() => {
 
 const START = { starts: true } as const;
 const THINGS: readonly Thing[] = [
-  shape('first', 0),
+  shape(thingId('first'), 0),
   part('button', 20, 300),
-  shape('second', 400, START),
-  shape('third', 800, { ...START, name: 'Sign in' }),
+  shape(thingId('second'), 400, START),
+  shape(thingId('third'), 800, { ...START, name: 'Sign in' }),
   line('button', 'second'),
   line('second', 'third'),
 ];
@@ -32,19 +33,19 @@ const sceneWith = (things: readonly Thing[]) =>
 
 describe('where to begin', () => {
   test('is the first screen that is made for it, though a line leads there', () => {
-    expect(of(...THINGS).start()).toBe('second');
+    expect(of(...THINGS).start()).toBe(thingId('second'));
   });
   test('is the chosen one before that', () => {
-    expect(of(...THINGS).start('button')).toBe('first');
+    expect(of(...THINGS).start(thingId('button'))).toBe(thingId('first'));
   });
   test('is as before where none is made for it', () => {
     const things = [
-      shape('second', 400),
-      shape('first', 0),
+      shape(thingId('second'), 400),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
       line('button', 'second'),
     ];
-    expect(of(...things).start()).toBe('first');
+    expect(of(...things).start()).toBe(thingId('first'));
   });
   test('the list has their names, in the order of the drawing', () => {
     const scene = sceneWith([...THINGS, { ...part('no', 20, 100), ...START }]);
@@ -55,10 +56,10 @@ describe('where to begin', () => {
   });
   test('only a screen can be one', () => {
     const scene = sceneWith([
-      shape('phone', 0, { container: true }),
-      { ...part('on', 20, 300), parent: 'phone' },
+      shape(thingId('phone'), 0, { container: true }),
+      { ...part('on', 20, 300), parent: thingId('phone') },
     ]);
-    expect(['phone', 'on'].map((id) => isWholeScreen(scene, id))).toEqual([true, false]);
+    expect(['phone', 'on'].map((id) => isWholeScreen(scene, thingId(id)))).toEqual([true, false]);
   });
   test.each(['json', 'drawio'] as const)('it is kept in a file (%s)', async (form) => {
     const page = pageOf(...THINGS);
@@ -66,7 +67,7 @@ describe('where to begin', () => {
     const starting = read.pages[0]?.things.filter(
       (thing) => thing.kind === 'shape' && thing.starts === true,
     );
-    expect(starting?.map(({ id }) => id)).toEqual(['second', 'third']);
+    expect(starting?.map(({ id }) => id)).toEqual(thingIds('second', 'third'));
   });
 });
 
@@ -74,7 +75,7 @@ describe('the size of a screen', () => {
   const sizeOn = (width: number, height: number, isFilling?: boolean): string => {
     player = createPlayer(hostOf(width, height), {
       page: pageOf(...THINGS),
-      start: 'first',
+      start: thingId('first'),
       ...(isFilling === undefined ? {} : { fills: () => isFilling }),
     });
     return one('.meguri-play').style.transform;

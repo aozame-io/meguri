@@ -1,4 +1,5 @@
 /** Slides: pages of a fixed size, what they begin with, and their order. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import { newPage, plain, type Diagram, type Page, type Shape, type TextLook } from '../model';
@@ -81,7 +82,7 @@ const lookAt = (slide: Slide, { size, bold, align, valign }: Place): Partial<Tex
   valign,
 });
 
-function placeholder(slide: Slide, layer: string, place: Place): Shape {
+function placeholder(slide: Slide, layer: ThingId, place: Place): Shape {
   const shape = newShape('text', layer, boxOn(slide, place.on));
   return {
     ...shape,
@@ -172,7 +173,7 @@ function resizedSlides(diagram: Diagram, size: Slide): Diagram {
         page.things.filter(({ kind }) => kind === 'layer').map(({ id }) => id),
       );
       const ids = page.things.flatMap(({ id, parent }) =>
-        layers.has(parent ?? '') && !layers.has(id) ? [id] : [],
+        layers.has(parent ?? NO_THING) && !layers.has(id) ? [id] : [],
       );
       return { ...moved(page, ids, by), slide: size };
     }),

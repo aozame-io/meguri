@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
+import { LAYER, thingId, thingIds } from '../../core/tests/ids';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
@@ -13,9 +14,9 @@ afterEach(clear);
 
 const page = () =>
   drawing([
-    made('back', [80, 40], { parent: 'layer', text: richOf('Back') }),
+    made(thingId('back'), [80, 40], { parent: thingId('layer'), text: richOf('Back') }),
     frame({ stack: undefined }),
-    made('in', [80, 40], { text: richOf('Inside\nmore') }),
+    made(thingId('in'), [80, 40], { text: richOf('Inside\nmore') }),
   ]);
 const names = (): string[] =>
   all('[role="treeitem"] [data-entry]').map((line) => line.textContent.trim());
@@ -49,6 +50,17 @@ test('things are chosen in the list, and what is chosen on the drawing is opened
   expect(lineOf('in').getAttribute('aria-selected')).toBe('true');
 });
 
+test('a line has its name also where the id of the thing has a space in it', async () => {
+  const spaced = drawing([
+    made(thingId('at the back'), [80, 40], { parent: LAYER, text: richOf('Back') }),
+  ]);
+  await open({ defaultDiagram: spaced });
+  await contents();
+  const by = lineOf('at the back').getAttribute('aria-labelledby') ?? '';
+  // A space parts the ids there
+  expect(by.split(' ').map((id) => one(`[id="${id}"]`).textContent)).toEqual(['Back']);
+});
+
 test('a line is hidden and locked, and can then not be chosen', async () => {
   const editor = await open({ defaultDiagram: page() });
   await contents();
@@ -74,7 +86,7 @@ test('the keys go through the list, choose, and change the order', async () => {
   await keyOn('in', 'Enter');
   expect(lineOf('in').getAttribute('aria-selected')).toBe('true');
   await keyOn('frame', 'ArrowDown', true);
-  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['frame', 'back', 'in']);
+  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(thingIds('frame', 'back', 'in'));
   await keyOn('frame', 'ArrowDown', true);
   expect(editor.edits()).toBe(1);
 });

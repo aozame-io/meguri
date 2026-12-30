@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage, Thing } from '@meguri-dev/core';
+import { type Stage, type Thing, ThingId, sure } from '@meguri-dev/core';
 import {
   around,
   familyOf,
@@ -34,7 +34,11 @@ import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
 
-type Item = TreeItem & { readonly entry: Entry; readonly children?: readonly Item[] };
+type Item = TreeItem & {
+  readonly id: ThingId;
+  readonly entry: Entry;
+  readonly children?: readonly Item[];
+};
 type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
 type Naming = {
@@ -68,6 +72,9 @@ const ownNameOf = (thing: Thing): string => {
   if (thing.kind === 'layer') return plain(thing.text);
   return (thing.kind === 'shape' ? thing.component?.name : undefined) ?? thing.name ?? '';
 };
+/** An id that other elements can point to: a space would end it, and the ids of things in a file may have one. */
+const nameIdOf = (names: string, id: string): string =>
+  `${names}${id.replaceAll(/[\s~]/gu, (sign) => `~${String(sign.codePointAt(0))}`)}`;
 const lineOf = (list: HTMLElement | null, id: string): HTMLElement | undefined =>
   [...(list?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])].find(
     (line) => line.dataset['item'] === id,
@@ -129,7 +136,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
       if (event.key === 'F2') setNamed(id);
       if (!event.altKey || by === undefined) return;
       event.preventDefault();
-      commands.stepEntry(id, by);
+      commands.stepEntry(sure(ThingId, id), by);
     };
     list?.addEventListener('keydown', onKeyDown);
     return () => list?.removeEventListener('keydown', onKeyDown);
@@ -171,7 +178,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         </span>
         {named === id ? (
           <EntryName
-            id={`${names}${id}`}
+            id={nameIdOf(names, id)}
             label={words.nameEntry(item.title)}
             name={ownNameOf(thing)}
             onDone={(name, byKey) => {
@@ -182,7 +189,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
           />
         ) : (
           <Tool
-            id={`${names}${id}`}
+            id={nameIdOf(names, id)}
             className={s['name']}
             tabIndex={-1}
             title={item.title}
@@ -235,7 +242,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         expanded={open}
         onExpand={setOpen}
         selected={last}
-        nameId={({ id }) => `${names}${id}`}
+        nameId={({ id }) => nameIdOf(names, id)}
         empty={words.noContents}
       >
         {line}

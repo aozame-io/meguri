@@ -1,4 +1,5 @@
 /** What a finger does that stays where it came down: it asks for the menu, moves what it is on, or draws a frame. */
+import type { ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { askedAt, type MenuAsked } from './doubleClick';
@@ -49,7 +50,7 @@ export function longPressed(
 function dragFor(
   tools: DragTools,
   at: Pressed,
-  { found, stays }: { found: string | undefined; stays: boolean },
+  { found, stays }: { found: ThingId | undefined; stays: boolean },
 ): Drag | undefined {
   if (stays) return undefined;
   if (found === undefined) return framing(tools, at);

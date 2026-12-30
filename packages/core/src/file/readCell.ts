@@ -1,4 +1,5 @@
 import { isFilled } from '../body';
+import { NO_THING } from '../brands';
 /** One cell of a `.drawio` file as a thing of a drawing. */
 import type { Box, Point } from '../canvas/geometry';
 import {
@@ -53,6 +54,7 @@ import { spacingOf } from './spacings';
 import { anchorsOf, sizingOf, stackOf } from './stacks';
 import { parseStyle } from './style';
 import { styledOf } from './styles';
+import { idIn } from './values';
 import { wayOf } from './ways';
 import { elementsOf, type XmlElement } from './xml';
 
@@ -155,7 +157,7 @@ function endOf(find: Find, cell: XmlElement, side: 'source' | 'target'): End {
   const name = side === 'source' ? 'exit' : 'entry';
   const [x, y] = [find(`${name}X`), find(`${name}Y`)];
   return {
-    thing: cell.attrs[side],
+    thing: idIn(cell.attrs[side]),
     at:
       x === undefined || y === undefined ? undefined : { x: numberOf(x, 0.5), y: numberOf(y, 0.5) },
     point: pointOf(childAs(geometryOf(cell), `${side}Point`)),
@@ -271,8 +273,8 @@ function thingFrom(kept: Kept): Thing {
   const isLine = cell.attrs['edge'] === '1';
   const value = (around === undefined ? cell.attrs['value'] : around.attrs['label']) ?? '';
   const common: Common = {
-    id: (around ?? cell).attrs['id'] ?? '',
-    parent: cell.attrs['parent'],
+    id: idIn((around ?? cell).attrs['id']) ?? NO_THING,
+    parent: idIn(cell.attrs['parent']),
     text:
       find('html') === '1'
         ? readHtml(value, numberOf(find('fontSize'), TEXT_LOOK.size))

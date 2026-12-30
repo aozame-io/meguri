@@ -1,4 +1,5 @@
 /** What the buttons and keys do in a table. */
+import type { ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Page } from '../model';
 import type { Side } from '../shapes/tableEdges';
@@ -38,7 +39,7 @@ export type TableState = {
 };
 
 /** The next cell that is seen in a direction. */
-function cellBeside(grid: Grid, id: string, { x, y }: Point): string | undefined {
+function cellBeside(grid: Grid, id: string, { x, y }: Point): ThingId | undefined {
   // oxlint-disable-next-line no-restricted-syntax -- stops at the row that holds the cell
   for (const [row, cells] of grid.cells.entries()) {
     const column = cells.findIndex((cell) => cell.id === id);
@@ -58,7 +59,7 @@ function cellBeside(grid: Grid, id: string, { x, y }: Point): string | undefined
 }
 
 /** The same part after an edit, or the table when that was chosen. */
-function chosenAfter(page: Page, { grid, row, column }: Part, whole: boolean): string[] {
+function chosenAfter(page: Page, { grid, row, column }: Part, whole: boolean): ThingId[] {
   if (whole) return [grid.table.id];
   const now = partOf(page, [grid.table.id]);
   return now === undefined ? [] : cellsIn({ grid: now.grid, row, column });
@@ -73,7 +74,7 @@ export function tableCommands(editor: Editor) {
     editor.edit(() => next, { select: chosenAfter(next, after, whole) });
   };
   /** Goes to one cell after another, row by row, over those that are covered. */
-  const following = (id: string, by: 1 | -1): string | undefined => {
+  const following = (id: string, by: 1 | -1): ThingId | undefined => {
     const { family } = editor.scene();
     const grid = spotOf(family, family.byId.get(id))?.grid;
     const cells = grid?.cells.flat().filter((cell) => !cell.hidden) ?? [];

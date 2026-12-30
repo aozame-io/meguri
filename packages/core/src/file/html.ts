@@ -9,11 +9,11 @@ import { TEXT_LOOK, type RichText, type Run } from '../model';
 import { CELL_BREAK, joined, RULE, type Letters } from '../runs';
 import { colorOf } from './color';
 import { ENTITIES } from './entities';
-import { asRows, cellLineOf, CELLS } from './htmlTables';
+import { asRows, cellLineOf, CELLS, spanOf } from './htmlTables';
 import { decoded } from './xml';
 
-/** `count` is how many cells a row has so far. */
-type Open = { tag: string; style: Letters; count: number };
+/** `count` is how many cells a row has so far, and `held` for how many more rows cells reach down into each column. */
+type Open = { tag: string; style: Letters; count: number; span: number; held: Map<number, number> };
 
 const TOKEN =
   /<!--[\s\S]*?-->|<(?<close>\/?)(?<tag>[a-zA-Z][\w:-]*)(?<attrs>(?:"[^"]*"|'[^']*'|[^>"'])*)>|(?<text>[^<]+|<)/gu;
@@ -65,7 +65,12 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
   const isBox = BLOCKS.has(tag) || CELLS.has(tag);
   if (isBox) style.align = tag === 'center' ? tag : sideOf(align);
   const css = attrOf(attrs, 'style') ?? '';
-  if (tag === 'table' || CELLS.has(tag)) style.cell = cellLineOf(attrOf(attrs, 'border'), css);
+  const isInTable = tag === 'table' || tag === 'tr' || CELLS.has(tag);
+  if (tag !== 'tr' && isInTable) {
+    const lines = { border: attrOf(attrs, 'border'), color: attrOf(attrs, 'bordercolor') };
+    style.cell = cellLineOf(lines, css);
+  }
+  if (isInTable) style.cellBack = colorOf(attrOf(attrs, 'bgcolor'));
   if (tag === 'sub' || tag === 'sup') style.level = tag;
   if (tag === 'mark') style.back = '#ffff00';
   if (tag === 'font') {
@@ -80,7 +85,8 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
     if (at === -1 || value === '') return;
     if (name === 'text-align' && isBox) style.align = sideOf(value) ?? style.align;
     if (name === 'color') style.color = colorOf(value) ?? style.color;
-    if (name === 'background' || name === 'background-color') style.back = colorOf(value);
+    if (name === 'background' || name === 'background-color')
+      style[isInTable ? 'cellBack' : 'back'] = colorOf(value);
     if (name === 'font-family') style.family = familyIn(value);
     if (name === 'vertical-align' && (value === 'sub' || value === 'super'))
       style.level = value === 'sub' ? 'sub' : 'sup';
@@ -118,13 +124,15 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     const inner = open.findLast(({ tag }) => tag === 'tr' || CELLS.has(tag));
     return inner === undefined || inner.tag === 'tr' ? '\n' : CELL_BREAK;
   };
-  const write = (text: string): void => {
+  const write = (text: string, more: Letters = {}): void => {
     if (isOwed) {
       runs.push({ text: lineBreak() });
       looks.push(lineLook());
     }
     isOwed = false;
     runs.push(open.reduce<Run>((run, { style }) => Object.assign(run, said(style)), { text }));
+    const last = runs.at(-1);
+    if (last !== undefined) runs[runs.length - 1] = { ...last, ...said(more) };
   };
   const sizeNow = (): number =>
     open.findLast(({ style }) => style.size !== undefined)?.style.size ?? size;
@@ -146,6 +154,29 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     if (!isLineEmpty) isOwed = true;
     isLineEmpty = true;
   };
+  /** Empty cells where one from a row above reaches down, so that the others stay in their columns. */
+  const passHeld = (row: Open): void => {
+    const held = open.findLast(({ tag }) => tag === 'table')?.held;
+    const left = held?.get(row.count) ?? 0;
+    if (held === undefined || left === 0) return;
+    held.set(row.count, left - 1);
+    write(row.count > 0 ? '\t' : '');
+    row.count += 1;
+    passHeld(row);
+  };
+  /** One that is as wide as several takes their tabs, too. */
+  const endCell = ({ style, span }: Open, isEmpty: boolean): void => {
+    const row = open.at(-1);
+    if (row?.tag !== 'tr') return;
+    const cellBack =
+      style.cellBack ?? open.findLast((one) => one.style.cellBack !== undefined)?.style.cellBack;
+    // No tab begins the first one, so its color needs a letter
+    if (isEmpty && row.count === 1 && cellBack !== undefined) write('\u{A0}', { cellBack });
+    Array.from({ length: span - 1 }).forEach(() => {
+      write('\t', { cellBack, merged: true });
+    });
+    row.count += span - 1;
+  };
   html.matchAll(TOKEN).forEach(({ groups = {} }) => {
     const tag = groups['tag']?.toLowerCase();
     if (silent !== undefined) {
@@ -164,11 +195,15 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     } else if (groups['close'] === '/') {
       const at = open.findLastIndex((one) => one.tag === tag);
       if (tag === 'li') endPoint();
-      if (at !== -1) open.splice(at);
+      const ended = open[at];
+      if (tag === 'tr' && ended !== undefined && ended.count > 0) passHeld(ended);
+      const [closed] = at === -1 ? [] : open.splice(at);
       if (BLOCKS.has(tag)) block();
       if (CELLS.has(tag)) {
         // What is a block of its own in a cell ends no line of the text
+        const isEmpty = isLineEmpty && !isOwed;
         isOwed = false;
+        if (closed !== undefined) endCell(closed, isEmpty);
         isLineEmpty = false;
       }
     } else if (tag === 'br') {
@@ -185,14 +220,24 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
         block();
       }
       const row = CELLS.has(tag) ? open.findLast((one) => one.tag === 'tr') : undefined;
+      const attrs = groups['attrs'] ?? '';
+      const style = styleOf(tag, attrs, sizeNow());
       if (row !== undefined) {
+        passHeld(row);
         // The break after the row before is written even when this cell is empty
-        write(row.count > 0 ? '\t' : '');
+        write(row.count > 0 ? '\t' : '', { cellBack: style.cellBack });
         isLineEmpty = true;
         row.count += 1;
       }
-      if (tag === 'hr' || /\/\s*$/u.test(groups['attrs'] ?? '')) return;
-      open.push({ tag, style: styleOf(tag, groups['attrs'] ?? '', sizeNow()), count: 0 });
+      if (tag === 'hr' || /\/\s*$/u.test(attrs)) return;
+      const span = spanOf(attrOf(attrs, 'colspan'));
+      const down = spanOf(attrOf(attrs, 'rowspan')) - 1;
+      const held = open.findLast((one) => one.tag === 'table')?.held;
+      if (row !== undefined && down > 0)
+        Array.from({ length: span }).forEach((_, i) => {
+          held?.set(row.count - 1 + i, down);
+        });
+      open.push({ tag, style, count: 0, span, held: new Map() });
       if (tag === 'li') beginPoint();
     }
   });

@@ -1,4 +1,5 @@
 /** The forms and pictures of an SVG as shapes. */
+import { NO_THING } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { drawnShape } from '../editor/ways';
@@ -60,7 +61,7 @@ export function drawForm(
   const box = boxOf(name, said);
   const at = box === undefined ? undefined : boxed(box, matrix);
   if (box !== undefined && at !== undefined) {
-    const shape = newShape(name === 'rect' ? 'rectangle' : 'ellipse', '', at.box);
+    const shape = newShape(name === 'rect' ? 'rectangle' : 'ellipse', NO_THING, at.box);
     const radius = name === 'rect' ? radiusIn(said, box) * by : 0;
     return {
       ...shape,
@@ -74,7 +75,7 @@ export function drawForm(
     evenOdd: isFilled && said['fill-rule']?.trim() === 'evenodd',
   });
   if (way === undefined) return undefined;
-  const shape = drawnShape(way, '');
+  const shape = drawnShape(way, NO_THING);
   const isBent = way.knots.some(({ before, after }) => before !== undefined || after !== undefined);
   const isLine = name === 'line' || (way.knots.length < 3 && !isBent);
   // A line has no area, whatever its color for that is: without one it is not seen
@@ -101,6 +102,6 @@ export function drawPicture(
   const at = boxed(box, matrix);
   // One from another server is not fetched: whoever made the file would learn who opens it
   if (at === undefined || image === undefined || !PICTURE.test(image)) return undefined;
-  const shape = newShape('image', '', at.box);
+  const shape = newShape('image', NO_THING, at.box);
   return { ...shape, image, rotation: at.rotation, look: { ...shape.look, opacity } };
 }

@@ -1,4 +1,5 @@
 /** A drawing made of the steps and lines that an app has as data. */
+import { NO_THING, ThingId, sure } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { soundSpan } from '../columns';
 import { guessed, type Measure } from '../draw/text';
@@ -48,7 +49,7 @@ export type FromWorkflowOptions = {
 };
 
 /** A new step of that kind, as it comes out of the list of shapes. */
-export function newStep(kind: StepKind, layer: string, box: Box): Shape {
+export function newStep(kind: StepKind, layer: ThingId, box: Box): Shape {
   const shape = freshShape(kind.shape ?? 'rectangle', layer, box);
   const made = { ...shape, text: richOf(kind.title), look: { ...shape.look, ...kind.look } };
   const step = asStep(made, kind.name, kind.data ?? {});
@@ -74,7 +75,7 @@ export function roomFor(
 const NO_BOX: Box = { x: 0, y: 0, width: 0, height: 0 };
 const APART = 60;
 const endOf = (id: string | undefined, at: Point | undefined): End | undefined =>
-  id === undefined ? undefined : endAt(id, at);
+  id === undefined ? undefined : endAt(sure(ThingId, id), at);
 /** Where a line ends that leads to no step: on the right of the one it comes from, or on the left of where it goes. */
 const beside = ({ x, y, width, height }: Box, side: 1 | -1): End =>
   endOn({ x: side === 1 ? x + width + APART : x - APART, y: y + height / 2 });
@@ -105,14 +106,14 @@ export function diagramFromWorkflow(
 ): Diagram {
   checked(workflow);
   const page = newPage(name);
-  const layer = page.things[0]?.id ?? '';
+  const layer = page.things[0]?.id ?? NO_THING;
   const textOf = ({ text, kind }: DraftStep): string =>
     text ?? kinds.find((one) => one.name === kind)?.title ?? kind;
   const kindOf = ({ kind }: DraftStep): StepKind =>
     kinds.find((one) => one.name === kind) ?? { name: kind, title: kind };
 
   const nodes = workflow.steps.map((step): SketchNode => ({
-    id: step.id,
+    id: sure(ThingId, step.id),
     label: textOf(step),
     shape: '',
     size: roomFor(kindOf(step), textOf(step), measure),
@@ -134,7 +135,7 @@ export function diagramFromWorkflow(
 
   const shapes = workflow.steps.map((step): Shape => {
     const made = newStep(kindOf(step), layer, boxOf(step.id));
-    const shape = { ...made, id: step.id, text: richOf(textOf(step)) };
+    const shape = { ...made, id: sure(ThingId, step.id), text: richOf(textOf(step)) };
     return step.data === undefined ? shape : withData(shape, step.data);
   });
   const lines = workflow.lines.map((line, i): Line => {
@@ -142,7 +143,10 @@ export function diagramFromWorkflow(
     const at = edge && ports?.get(edge);
     const from = endOf(line.from, at?.from) ?? beside(boxOf(line.to), -1);
     const to = endOf(line.to, at?.to) ?? beside(boxOf(line.from), 1);
-    const made = { ...newLine(layer, from, to, 'around'), id: line.id ?? newId() };
+    const made = {
+      ...newLine(layer, from, to, 'around'),
+      id: line.id === undefined ? newId() : sure(ThingId, line.id),
+    };
     return withData({ ...made, text: richOf(line.text ?? '') }, line.data ?? {});
   });
   return { pages: [{ ...page, things: [...page.things, ...shapes, ...lines] }], kept: undefined };

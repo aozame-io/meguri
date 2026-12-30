@@ -1,3 +1,4 @@
+import { NO_THING, type ThingId } from './brands';
 import { rowOfColumn, withNote } from './database/row';
 /** What is not the same about the tables of a database in two states of a page: told by columns and references, not by shapes. */
 import {
@@ -11,7 +12,7 @@ import type { Page, Thing } from './model';
 
 /** One line about the name of a table, a column, or what a line refers to. */
 export type RowChange = {
-  readonly id: string;
+  readonly id: ThingId;
   readonly kind: 'new' | 'gone' | 'changed';
   /** As it is written in the table: `FK, NN user_id: int`. Of a line: `orders.user_id → users.id`. */
   readonly was?: string;
@@ -19,28 +20,28 @@ export type RowChange = {
 };
 export type TablesApart = {
   /** The table that a column stands in. The shapes of these are not told of by themselves. */
-  readonly tableOf: ReadonlyMap<string, string>;
+  readonly tableOf: ReadonlyMap<ThingId, ThingId>;
   /** By the id of a table or a line. */
-  readonly rows: ReadonlyMap<string, readonly RowChange[]>;
+  readonly rows: ReadonlyMap<ThingId, readonly RowChange[]>;
   /** Tables with the same columns in another order. */
-  readonly turned: ReadonlySet<string>;
+  readonly turned: ReadonlySet<ThingId>;
 };
 
 const tidy = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim();
 const columnSaid = (column: Column): string => tidy(rowOfColumn(column));
 const titleSaid = ({ name, note }: DataTable): string => tidy(withNote(name, note));
-const idsOf = (all: readonly { readonly id: string }[]): Set<string> =>
+const idsOf = (all: readonly { readonly id: ThingId }[]): Set<ThingId> =>
   new Set(all.map(({ id }) => id));
 
-type Named = { readonly id: string; readonly name: string };
+type Named = { readonly id: ThingId; readonly name: string };
 /** Those that have another id now, as in a file that was written anew, by the name that only one has on each side. */
-function sameByName(was: readonly Named[], now: readonly Named[]): [string, string][] {
+function sameByName(was: readonly Named[], now: readonly Named[]): [ThingId, ThingId][] {
   const [before, after] = [idsOf(was), idsOf(now)];
   const [lost, come] = [
     was.filter(({ id }) => !after.has(id)),
     now.filter(({ id }) => !before.has(id)),
   ];
-  return lost.flatMap((one): [string, string][] => {
+  return lost.flatMap((one): [ThingId, ThingId][] => {
     const [found, second] = come.filter(({ name }) => name === one.name);
     const isOnly = lost.filter(({ name }) => name === one.name).length === 1;
     return found === undefined || second !== undefined || !isOnly || one.name === ''
@@ -48,10 +49,10 @@ function sameByName(was: readonly Named[], now: readonly Named[]): [string, stri
       : [[one.id, found.id]];
   });
 }
-const joins = ({ from, to, columns, targets }: Reference, idOf: (id: string) => string): string =>
-  JSON.stringify([from, to, ...columns, '', ...targets].map(idOf));
+const joins = ({ from, to, columns, targets }: Reference, idOf: (id: ThingId) => string): string =>
+  JSON.stringify([from, to, ...columns, NO_THING, ...targets].map(idOf));
 
-function withId(thing: Thing, idOf: (id: string) => string): Thing {
+function withId(thing: Thing, idOf: (id: ThingId) => ThingId): Thing {
   const own = { ...thing, id: idOf(thing.id) };
   if (own.kind === 'layer') return own;
   const placed = own.parent === undefined ? own : { ...own, parent: idOf(own.parent) };
@@ -63,14 +64,14 @@ function withId(thing: Thing, idOf: (id: string) => string): Thing {
     to: to.thing === undefined ? to : { ...to, thing: idOf(to.thing) },
   };
 }
-const asNamed = (all: readonly Reference[], idOf: (id: string) => string): Named[] =>
+const asNamed = (all: readonly Reference[], idOf: (id: ThingId) => ThingId): Named[] =>
   all.map((one) => ({ id: one.id, name: joins(one, idOf) }));
 /** The earlier page, in which a table, a column or a reference has the id that it has now. */
 export function sameNamed(was: Page, now: Page): Page {
   const [before, after] = [databaseIn(was), databaseIn(now)];
   const known = new Map(sameByName(before.tables, after.tables));
   const taken = idsOf(was.things);
-  const idOf = (id: string): string => known.get(id) ?? id;
+  const idOf = (id: ThingId): ThingId => known.get(id) ?? id;
   before.tables
     .flatMap((table) => {
       const next = after.tables.find(({ id }) => id === idOf(table.id));
@@ -135,12 +136,12 @@ function referenceSaid({ tables }: Database, one: Reference): string {
   ];
   return `${sideOf(one.from, one.columns)} → ${sideOf(one.to, one.targets)}${rules.join('')}`;
 }
-function referencesApart(before: Database, after: Database): [string, RowChange[]][] {
+function referencesApart(before: Database, after: Database): [ThingId, RowChange[]][] {
   const [was, now] = [before, after].map(
     ({ references }) => new Map(references.map((one) => [one.id, one])),
   );
   return [...new Set([...(was?.keys() ?? []), ...(now?.keys() ?? [])])].flatMap(
-    (id): [string, RowChange[]][] => {
+    (id): [ThingId, RowChange[]][] => {
       const [old, own] = [was?.get(id), now?.get(id)];
       // One that only follows the new name of a table is as it was
       if (JSON.stringify(old) === JSON.stringify(own)) return [];
@@ -162,8 +163,8 @@ function referencesApart(before: Database, after: Database): [string, RowChange[
   );
 }
 
-const rowsIn = (all: readonly DataTable[]): [string, string][] =>
-  all.flatMap(({ id, columns }) => columns.map((one): [string, string] => [one.id, id]));
+const rowsIn = (all: readonly DataTable[]): [ThingId, ThingId][] =>
+  all.flatMap(({ id, columns }) => columns.map((one): [ThingId, ThingId] => [one.id, id]));
 const EMPTY = { things: [] };
 export function tablesApart(was: Page | undefined, now: Page | undefined): TablesApart {
   const [before, after] = [databaseIn(was ?? EMPTY), databaseIn(now ?? EMPTY)];
@@ -181,7 +182,7 @@ export function tablesApart(was: Page | undefined, now: Page | undefined): Table
     ]),
     rows: new Map([
       // What is new as a whole is seen on the page
-      ...pairs.flatMap(({ table, old }): [string, RowChange[]][] =>
+      ...pairs.flatMap(({ table, old }): [ThingId, RowChange[]][] =>
         had.has(table.id) ? [[table.id, rowsApart(old, table)]] : [],
       ),
       ...referencesApart(before, after),

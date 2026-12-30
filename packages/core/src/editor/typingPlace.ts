@@ -1,4 +1,5 @@
 /** Where the field for a text stands on the screen, and the buttons beside it. */
+import type { ThingId } from '../brands';
 import { add, type Box, type Point } from '../canvas/geometry';
 import { toScreen } from '../canvas/view';
 import { besideLine } from '../lines/route';
@@ -36,7 +37,7 @@ export function placeOf(editor: Editor, thing: Thing): Place | undefined {
 }
 
 /** Where a shape begins on the screen, from the top of the drawing. */
-export function topOf(editor: Editor, id: string): number | undefined {
+export function topOf(editor: Editor, id: ThingId): number | undefined {
   const box = editor.scene().placed.get(id)?.box;
   return box === undefined ? undefined : toScreen(editor.state().view, box).y;
 }

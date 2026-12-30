@@ -1,15 +1,21 @@
 /** An editor with a few shapes, and what is on the drawing for whoever builds it. */
+import type { ThingId } from '../src/brands';
 import type { Mark } from '../src/canvas/marks';
 import { guessed } from '../src/draw/text';
 import { createEditor } from '../src/editor/editor';
 import { patched } from '../src/editor/edits';
 import { handCommands } from '../src/editor/handing';
 import type { Diagram, Shape, Thing } from '../src/model';
+import { thingId } from './ids';
 import { drawing, made } from './stackSamples';
 
 export const at = (id: string, x: number, y = 0, change: Partial<Shape> = {}): Shape =>
-  made(id, [100, 40], { parent: 'layer', box: { x, y, width: 100, height: 40 }, ...change });
-export function opened(things: readonly Thing[], ...chosen: string[]) {
+  made(thingId(id), [100, 40], {
+    parent: thingId('layer'),
+    box: { x, y, width: 100, height: 40 },
+    ...change,
+  });
+export function opened(things: readonly Thing[], ...chosen: ThingId[]) {
   const editor = createEditor(drawing(things), {
     measure: guessed,
     onChange: () => undefined,

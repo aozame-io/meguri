@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Editor } from '@meguri-dev/core';
+import { type Commands, type Editor, ThingId, sure } from '@meguri-dev/core';
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
 import { Button, Choice, Heading, Tool, ToolButton } from '#najimu-ui';
@@ -102,7 +102,10 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
       <ChooseRow
         label={words.refersTo}
         value={refersTo ?? ''}
-        options={[['', words.noTable], ...tables.map((one) => [one.id, titleOf(one)] as const)]}
+        options={[
+          ['', words.noTable] as const,
+          ...tables.map((one) => [one.id, titleOf(one)] as const),
+        ]}
         onChange={(id) => commands.referTo(id === '' ? undefined : id)}
       />
       {refersTo === undefined ? null : (
@@ -153,8 +156,11 @@ function TableRows({ editor, commands, words, chosen }: DataTableProps & { chose
         <ChooseRow
           label={words.addReference}
           value=""
-          options={[['', words.noTable], ...parents.map((one) => [one.id, titleOf(one)] as const)]}
-          onChange={(id) => commands.addReference(id)}
+          options={[
+            ['', words.noTable] as const,
+            ...parents.map((one): [string, string] => [one.id, titleOf(one)]),
+          ]}
+          onChange={(id) => commands.addReference(sure(ThingId, id))}
         />
       )}
     </section>

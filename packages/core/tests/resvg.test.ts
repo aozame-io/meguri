@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 
 import { archiveOf, drawExports, drawPng, readDiagram } from '../src/index';
 import { resvg } from '../src/server/resvg';
+import { thingId } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const inside = [
@@ -29,7 +30,7 @@ test('a picture has two pixels for each one of the drawing, or as many as asked'
 test('it can carry the drawing', async () => {
   const picture = await drawPng(drawing, { embed: true, painter: await resvg() });
   const { pages } = await readDiagram(picture);
-  expect(pages[0]?.things.map(({ id }) => id)).toContain('b');
+  expect(pages[0]?.things.map(({ id }) => id)).toContain(thingId('b'));
 });
 test('without the fonts of the computer there are no letters, but the shapes', async () => {
   const plain = await drawPng(drawing, { painter: await resvg({ systemFonts: false }) });

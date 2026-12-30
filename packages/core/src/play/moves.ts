@@ -2,6 +2,7 @@
  * A drawing as a prototype: which screens it has and which leads to which. A line between two of them is a move. One
  * that begins at a shape on a screen begins at that place of it: a press there goes on.
  */
+import { NO_THING, type ThingId } from '../brands';
 import { holdsBox, minus, type Box } from '../canvas/geometry';
 import { framesOf } from '../draw/cutting';
 import { boundsOf, seenBounds, type Scene } from '../draw/scene';
@@ -20,9 +21,9 @@ export type Move = {
   /** What the line says, or else the shape that is pressed, or else the name of where it leads. */
   readonly label: string;
   /** The id of the shape that it leads to: another screen, or a place on the same one that comes into sight. */
-  readonly to: string;
+  readonly to: ThingId;
   /** The id of the shape that it begins at: the screen itself, or one that stands on it. */
-  readonly at: string;
+  readonly at: ThingId;
   /**
    * Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole, and for what no hand
    * begins at a place: a key, a video, and waiting.
@@ -31,7 +32,7 @@ export type Move = {
   /** How that screen comes. `undefined` for at once. */
   readonly passage?: Passage | undefined;
   /** The screens of the section that it leads to: the one that was seen last there comes, or else `to`. */
-  readonly among?: readonly string[] | undefined;
+  readonly among?: readonly ThingId[] | undefined;
   /** What begins it. `undefined` for a press. */
   readonly trigger?: Trigger | undefined;
   /** What a style has to be for it. */
@@ -41,13 +42,13 @@ export type Move = {
 const area = ({ width, height }: Box): number => width * height;
 
 /** The shape that is the whole screen for this one: what it stands on, or itself. */
-function wholeOf(scene: Scene, id: string): string | undefined {
+function wholeOf(scene: Scene, id: ThingId): ThingId | undefined {
   const own = scene.placed.get(id);
   if (own === undefined) return undefined;
   if (screenOf(own.shape) !== undefined) return id;
   // A picture that is larger than its screen, and cut off by that, is on it all the same
   const box = seenBounds(scene, id);
-  if (box === undefined) return wholeOf(scene, framesOf(scene, id)[0]?.shape.id ?? '');
+  if (box === undefined) return wholeOf(scene, framesOf(scene, id)[0]?.shape.id ?? NO_THING);
   const under = scene.order.flatMap((thing): { shape: Shape; bounds: Box }[] => {
     const bounds = thing.kind === 'shape' ? seenBounds(scene, thing.id) : undefined;
     return thing.kind === 'shape' &&
@@ -81,13 +82,13 @@ function wholeOf(scene: Scene, id: string): string | undefined {
 }
 
 /** Whether both are on the same screen. */
-export const isOneScreen = (scene: Scene, a: string, b: string): boolean =>
+export const isOneScreen = (scene: Scene, a: ThingId, b: ThingId): boolean =>
   wholeOf(scene, a) === wholeOf(scene, b);
 /** Whether a shape is a screen itself, and not something on one. */
-export const isWholeScreen = (scene: Scene, id: string): boolean =>
+export const isWholeScreen = (scene: Scene, id: ThingId): boolean =>
   wholeOf(scene, id) === id && isOnScreen(scene, id);
 /** Whether a shape is a screen that is only drawn, or stands on some screen. */
-export function isOnScreen(scene: Scene, id: string): boolean {
+export function isOnScreen(scene: Scene, id: ThingId): boolean {
   const shape = scene.placed.get(id)?.shape;
   return (
     wholeOf(scene, id) !== id ||
@@ -103,7 +104,7 @@ export const startsOn = (scene: Scene): { readonly id: string; readonly name: st
       ? [{ id: thing.id, name: nameOf(scene, thing.id) }]
       : [],
   );
-export const nameOf = (scene: Scene, id: string): string => {
+export const nameOf = (scene: Scene, id: ThingId): string => {
   const shape = scene.placed.get(id)?.shape;
   if (shape === undefined) return '';
   return shape.name ?? (plain(shape.text).trim() || (screenOf(shape) ?? ''));
@@ -113,11 +114,11 @@ const hasHead = ({ head }: Arrow): boolean => head !== 'none' && head !== '';
 
 export type Prototype = {
   /** The moves that begin at the screen, in the order of the drawing. */
-  readonly from: (id: string) => readonly Move[];
+  readonly from: (id: ThingId) => readonly Move[];
   /** Where to begin: at the screen of that shape, or else at the first one that no move leads to. */
-  readonly start: (id?: string) => string | undefined;
+  readonly start: (id?: ThingId) => ThingId | undefined;
   /** The ids of the shapes and lines that are seen with the screen, without itself. */
-  readonly inside: (id: string) => readonly string[];
+  readonly inside: (id: ThingId) => readonly ThingId[];
 };
 
 /**
@@ -127,24 +128,24 @@ export type Prototype = {
 export function prototypeOf(
   scene: Scene,
   scenario?: string,
-  living: readonly string[] = [],
+  living: readonly ThingId[] = [],
 ): Prototype {
-  const passes = (id: string | undefined): boolean => {
-    const shape = scene.placed.get(id ?? '')?.shape;
+  const passes = (id: ThingId | undefined): boolean => {
+    const shape = scene.placed.get(id ?? NO_THING)?.shape;
     return (
       scenario === undefined ||
       (shape !== undefined && scenariosAt(shape)?.includes(scenario) === true)
     );
   };
-  const wholes = new Map<string, string | undefined>();
-  const whole = (id: string | undefined): string | undefined => {
+  const wholes = new Map<ThingId, ThingId | undefined>();
+  const whole = (id: ThingId | undefined): ThingId | undefined => {
     if (id === undefined) return undefined;
     if (!wholes.has(id)) wholes.set(id, wholeOf(scene, id));
     return wholes.get(id);
   };
   /** The screens in a section, those first that a reader can begin with. `undefined` for anything else. */
-  const screensIn = (id: string | undefined): string[] | undefined =>
-    scene.placed.get(id ?? '')?.shape.section === true
+  const screensIn = (id: ThingId | undefined): ThingId[] | undefined =>
+    scene.placed.get(id ?? NO_THING)?.shape.section === true
       ? scene.order
           .flatMap((thing) =>
             isFrame(scene.family, thing) &&
@@ -156,13 +157,13 @@ export function prototypeOf(
           .map((frame) => frame.id)
       : undefined;
   /** The screen that is meant with a shape. */
-  const entryOf = (id: string | undefined): string | undefined => screensIn(id)?.[0] ?? whole(id);
+  const entryOf = (id: ThingId | undefined): ThingId | undefined => screensIn(id)?.[0] ?? whole(id);
   const moves = new Map<string, Move[]>();
   const reached = new Set<string>();
   const add = (
     { id: line, passage: wanted, trigger, when }: Pick<Line, 'id' | 'passage' | 'trigger' | 'when'>,
     label: string,
-    [begin, end]: readonly [string, string],
+    [begin, end]: readonly [ThingId, ThingId],
   ): void => {
     const among = screensIn(end);
     const [from, to] = [whole(begin), among === undefined ? whole(end) : among[0]];
@@ -210,7 +211,7 @@ export function prototypeOf(
     if (isOn || !isBack) add(line, label, [from, to]);
     if (isBack) add({ ...line, passage: turnedAround(line.passage) }, label, [to, from]);
   });
-  const isOn = (id: string): boolean => passes(id) || moves.has(id) || reached.has(id);
+  const isOn = (id: ThingId): boolean => passes(id) || moves.has(id) || reached.has(id);
   // One that stands alone is a component beside the screens
   const lively = living
     .map((id) => ({ id: whole(id) ?? id, isAlone: whole(id) === id }))

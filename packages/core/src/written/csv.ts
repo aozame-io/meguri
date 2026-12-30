@@ -1,4 +1,5 @@
 /** The shapes and lines that a table with commas stands for, each in its place. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import { guessed } from '../draw/text';
 import { readCell } from '../file/readCell';
@@ -55,7 +56,7 @@ function joinsOf(csv: Csv): Joined[] {
   });
 }
 
-type Way = { readonly layer: string; readonly route: Line['route'] | undefined };
+type Way = { readonly layer: ThingId; readonly route: Line['route'] | undefined };
 function lineOf({ label, by }: Joined, { from, to }: { from: End; to: End }, way: Way): Line {
   const cell = el('mxCell', { style: withHtml(by.style), edge: '1', value: label }, [
     el('mxGeometry', { relative: '1', as: 'geometry' }),
@@ -81,7 +82,7 @@ export function csvThings(csv: Csv, home: Home): Thing[] {
   const joins = joinsOf(csv);
   const layout = holders.size > 0 && layoutOf(csv) !== 'right' ? 'down' : layoutOf(csv);
   const sizes = shapes.map((shape, i) => sizesOf(shape, csv.rows[i] ?? new Map(), csv, measure));
-  const idIn = (row: number): string => shapes[row]?.id ?? '';
+  const idIn = (row: number): ThingId => shapes[row]?.id ?? NO_THING;
 
   const nodes: SketchNode[] = [];
   const groups: SketchGroup[] = [];

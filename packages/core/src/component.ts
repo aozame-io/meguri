@@ -1,4 +1,5 @@
 /** Components: a shape that others are copies of. What is changed in it is changed in them, where they are still alike. */
+import type { ThingId } from './brands';
 
 /** One more way in which variants differ, such as the size beside the state. */
 export type Trait = { readonly name: string; readonly value: string };
@@ -12,7 +13,7 @@ export type Component = {
   /** The address of a page with more on it. */
   readonly site?: string | undefined;
   /** The same for all variants of one component. */
-  readonly set?: string | undefined;
+  readonly set?: ThingId | undefined;
   /** What this one is called beside the other variants. */
   readonly kind?: string | undefined;
   /** In what `kind` tells the variants apart, such as “State”. */
@@ -20,7 +21,7 @@ export type Component = {
   /** In what else they differ, in the same order for all variants of one component. */
   readonly also?: readonly Trait[] | undefined;
   /** The id of the variant that a copy becomes when it is pressed while the screens are tried. */
-  readonly press?: string | undefined;
+  readonly press?: ThingId | undefined;
   /** The id of the one that it is while the pointer is over it. */
-  readonly hover?: string | undefined;
+  readonly hover?: ThingId | undefined;
 };

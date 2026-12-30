@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { readDrawio } from '../src/file/read';
 import type { Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, vertex } from './samples';
 import { open } from './toldEditor';
 
@@ -45,7 +46,7 @@ const DOWN = [
 describe('one more under a shape', () => {
   test('comes after the last one there, and looks like it, with a line like its own', async () => {
     const { editor, commands, chosen, lines } = await drawn(...DOWN);
-    editor.select(['top']);
+    editor.select(thingIds('top'));
     commands.addChild();
     expect(chosen()).toMatchObject({ box: { x: 320, y: 100, width: 100, height: 40 }, text: [] });
     expect(chosen().look.fill).toBe('#00ff00');
@@ -58,7 +59,7 @@ describe('one more under a shape', () => {
   test('is one step to take back, also with its line', async () => {
     const { editor, commands } = await drawn(...DOWN);
     const before = editor.page();
-    editor.select(['top']);
+    editor.select(thingIds('top'));
     commands.addChild();
     editor.undo();
     expect(editor.page()).toEqual(before);
@@ -70,7 +71,7 @@ describe('one more under a shape', () => {
       vertex('b', 'B', 'ellipse;', at(200, 20)),
       edge('l', 'a', 'b', 'strokeColor=#0000ff;exitX=1;exitY=0.5;'),
     );
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.addChild();
     expect(chosen()).toMatchObject({ shape: 'ellipse', box: { x: 440, y: 20, width: 100 } });
     expect(lines().at(-1)).toMatchObject({
@@ -85,7 +86,7 @@ describe('one more under a shape', () => {
       vertex('b', 'B', '', at(50, 260)),
       edge('l', 'a', 'b'),
     );
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.addChild();
     expect(chosen().box).toMatchObject({ x: 50, y: 360 });
   });
@@ -95,13 +96,13 @@ describe('one more under a shape', () => {
       vertex('b', 'B', 'rhombus;', at(0, 100)),
       edge('l', 'a', 'b'),
     );
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.addChild();
     expect(chosen().shape).toBe('rectangle');
   });
   test('of a shape alone it goes below', async () => {
     const { editor, commands, chosen } = await drawn(vertex('a', 'A', '', at(0, 0)));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.addChild();
     expect(chosen().box).toMatchObject({ x: 0, y: 120 });
   });
@@ -117,7 +118,7 @@ describe('one more under a shape', () => {
       edge('l', 'a', 'b'),
       edge('m', 'a', 'c'),
     );
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.addChild();
     expect(chosen().box).toMatchObject(box);
   });
@@ -128,14 +129,14 @@ describe('one more under a shape', () => {
       vertex('cousin', '', '', at(340, 110)),
       vertex('other', '', '', at(470, 90)),
     );
-    editor.select(['top']);
+    editor.select(thingIds('top'));
     commands.addChild();
     expect(chosen().box).toMatchObject({ x: 590, y: 100 });
   });
   test('nothing comes of a line, of several, or of nothing', async () => {
     const { editor, commands } = await drawn(...DOWN);
     const before = editor.page();
-    [[], ['l1'], ['one', 'two']].forEach((ids) => {
+    [[], thingIds('l1'), [thingId('one'), thingId('two')]].forEach((ids) => {
       editor.select(ids);
       commands.addChild();
       commands.addSibling();
@@ -148,19 +149,19 @@ describe('one more under a shape', () => {
 describe('one more beside a shape', () => {
   test('hangs on the same one, and stands at the next free place', async () => {
     const { editor, commands, chosen, lines } = await drawn(...DOWN);
-    editor.select(['one']);
+    editor.select(thingIds('one'));
     expect(commands.hasTrunk()).toBe(true);
     commands.addSibling();
     // Between the two there is room for no more than 100, less than two gaps and a shape need
     expect(chosen().shape).toBe('ellipse');
     expect(chosen().box.y).toBe(100);
     expect(chosen().box.x).toBe(320);
-    expect(lines().at(-1)?.from.thing).toBe('top');
+    expect(lines().at(-1)?.from.thing).toBe(thingId('top'));
     expect(lines().at(-1)?.look.stroke).toBe('#0000ff');
   });
   test('several one after another stand apart', async () => {
     const { editor, commands, chosen } = await drawn(...DOWN);
-    editor.select(['two']);
+    editor.select(thingIds('two'));
     const places = [1, 2, 3].map(() => {
       commands.addSibling();
       return chosen().box.x;
@@ -170,13 +171,13 @@ describe('one more beside a shape', () => {
   test('the first of a tree has none', async () => {
     const { editor, commands } = await drawn(...DOWN);
     const before = editor.page();
-    editor.select(['top']);
+    editor.select(thingIds('top'));
     commands.addSibling();
     expect(editor.page()).toBe(before);
   });
   test('a line back to itself is no tree', async () => {
     const { editor, commands } = await drawn(vertex('a', 'A', '', at(0, 0)), edge('l', 'a', 'a'));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.hasTrunk()).toBe(false);
   });
   test('a circle of two goes on without an end', async () => {
@@ -186,7 +187,7 @@ describe('one more beside a shape', () => {
       edge('l', 'a', 'b'),
       edge('m', 'b', 'a'),
     );
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.addChild();
     expect(chosen().box).toMatchObject({ x: 120, y: 100 });
   });

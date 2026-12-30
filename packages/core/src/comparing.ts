@@ -1,4 +1,5 @@
 /** What is not the same in two states of a drawing. */
+import type { ThingId } from './brands';
 import { sameNamed, tablesApart, type RowChange } from './comparingTables';
 import { plain, type Diagram, type Page, type Thing } from './model';
 
@@ -7,7 +8,7 @@ const DIFFERENCES = ['place', 'size', 'look', 'text', 'ends', 'more'] as const;
 export type Difference = (typeof DIFFERENCES)[number];
 export type Change = {
   readonly page: string;
-  readonly id: string;
+  readonly id: ThingId;
   readonly kind: 'new' | 'gone' | 'changed';
   /** As it is now, and of one that is gone, as it was. */
   readonly thing: Thing;

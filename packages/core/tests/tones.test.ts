@@ -13,6 +13,7 @@ import type { Diagram, Shape } from '../src/model';
 import { writeThing } from '../src/painter/flat';
 import type { Stamped } from '../src/painter/stamped';
 import { matrixFor, soundTone, toned, toneRule, type Tone } from '../src/tone';
+import { thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 /** What a dot of that color becomes. */
@@ -50,7 +51,7 @@ const open = async (style = '') => {
     newText: () => 'Text',
     visit: () => undefined,
   });
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   return { editor, commands, shape: (id?: string) => shapeOf(editor.diagram(), id) };
 };
 
@@ -154,7 +155,7 @@ describe('edits', () => {
   });
   test('one field is one step to undo, and another shape has no tone', async () => {
     const { commands, editor, shape } = await open();
-    editor.select(['a', 'box']);
+    editor.select(thingIds('a', 'box'));
     [0.1, 0.2, 0.3].forEach((light) => {
       commands.tonePicture({ light });
     });

@@ -22,12 +22,16 @@ import {
   type Shape,
 } from '../src/model';
 import { FORMS } from '../src/shapes/forms';
+import { thingId, thingIds } from './ids';
 import { cells, PAIR, vertex } from './samples';
 
 const box = (x: number, y: number, shape = 'rectangle'): Shape =>
-  newShape(shape, '1', { x, y, width: 100, height: 60 });
+  newShape(shape, thingId('1'), { x, y, width: 100, height: 60 });
 function wayOf(a: Shape, b: Shape, change: Partial<Line> = {}): Point[] {
-  const line = { ...newLine('1', endAt(a.id), endAt(b.id), 'orthogonal'), ...change };
+  const line = {
+    ...newLine(thingId('1'), endAt(a.id), endAt(b.id), 'orthogonal'),
+    ...change,
+  };
   const placed = new Map(
     [a, b].map((shape) => [shape.id, { shape, box: shape.box, rotation: shape.rotation }]),
   );
@@ -174,19 +178,23 @@ describe('the scene', () => {
       PAIR + vertex('c', 'Far', '', 'x="0" y="400" width="80" height="40"'),
     );
     const first = sceneOf(before, options);
-    const after = sceneOf(moved(before, ['b'], { x: 0, y: 100 }), options, first);
+    const after = sceneOf(moved(before, thingIds('b'), { x: 0, y: 100 }), options, first);
     expect(after.marks[1]).not.toBe(first.marks[1] ?? mark('g', {}));
     [0, 3].forEach((at) => {
       expect(after.marks[at]).toBe(first.marks[at] ?? mark('g', {}));
     });
-    expect(after.lines.get('l')?.points.at(-1)).not.toEqual(first.lines.get('l')?.points.at(-1));
+    expect(after.lines.get(thingId('l'))?.points.at(-1)).not.toEqual(
+      first.lines.get(thingId('l'))?.points.at(-1),
+    );
   });
   test('moved together, a line has the way it would have if it were looked for again', async () => {
     const before = await page(PAIR);
-    const both = moved(before, ['a', 'b'], { x: 30, y: 70 });
+    const both = moved(before, thingIds('a', 'b'), { x: 30, y: 70 });
     const reused = sceneOf(both, options, sceneOf(before, options));
     const anew = sceneOf(both, options);
-    expect(reused.lines.get('l')?.points).toEqual(anew.lines.get('l')?.points ?? []);
+    expect(reused.lines.get(thingId('l'))?.points).toEqual(
+      anew.lines.get(thingId('l'))?.points ?? [],
+    );
     expect(reused.marks).toEqual(anew.marks);
   });
   test('a long drag keeps none of the scenes it went through', async () => {
@@ -196,7 +204,7 @@ describe('the scene', () => {
       let last = sceneOf(before, options);
       // oxlint-disable-next-line no-restricted-syntax -- each step begins with the scene of the one before, as in a drag
       for (let i = 1; i <= 100; i += 1) {
-        last = sceneOf(moved(before, ['b'], { x: i, y: 0 }), options, last);
+        last = sceneOf(moved(before, thingIds('b'), { x: i, y: 0 }), options, last);
         expect(last.marks).toHaveLength(3);
         passed.push(new WeakRef(last));
       }
@@ -225,9 +233,9 @@ describe('the scene', () => {
       'parent="g"',
     );
     const { placed } = sceneOf(await page(PAIR + label + group + inner), options);
-    expect(placed.get('t')?.box).toMatchObject({ x: 160, y: 70 });
+    expect(placed.get(thingId('t'))?.box).toMatchObject({ x: 160, y: 70 });
     // From the top left corner of the group to its top right one
-    expect(placed.get('i')).toMatchObject({ rotation: 90, box: { x: 80, y: 200 } });
+    expect(placed.get(thingId('i'))).toMatchObject({ rotation: 90, box: { x: 80, y: 200 } });
   });
 });
 

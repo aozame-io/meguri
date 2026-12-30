@@ -1,4 +1,5 @@
 /** Shapes of the list that are made of several things. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import { richOf, type Shape, type Thing } from '../model';
@@ -19,7 +20,7 @@ const [WIDE, HIGH, GAP] = [160, 26, 8];
 
 const box = (y: number, height: number): Box => ({ x: 0, y, width: WIDE, height });
 function umlClass(title: string): Thing[] {
-  const lane = newShape('swimlane', '', box(0, 3 * HIGH + GAP));
+  const lane = newShape('swimlane', NO_THING, box(0, 3 * HIGH + GAP));
   const row = (y: number, text: string): Shape => {
     const shape = newShape('text', lane.id, box(y, HIGH));
     return {
@@ -44,7 +45,7 @@ function umlClass(title: string): Thing[] {
 
 /** A title over lines of text, one below the other. It gets longer with each that is put into it. */
 function itemList(title: string): Thing[] {
-  const list = newShape('swimlane', '', box(0, 4 * HIGH));
+  const list = newShape('swimlane', NO_THING, box(0, 4 * HIGH));
   const row = (i: number): Shape => {
     const shape = newShape('text', list.id, box(i * HIGH, HIGH));
     const inset = { ...shape.textLook.inset, left: 6 };
@@ -71,7 +72,7 @@ function itemList(title: string): Thing[] {
 
 export function dataTable(): Thing[] {
   const texts = ['PK  id: bigint = AUTO_INCREMENT', 'NN  name: varchar(255)'];
-  const table = newShape('swimlane', '', {
+  const table = newShape('swimlane', NO_THING, {
     x: 0,
     y: 0,
     width: 240,
@@ -117,7 +118,7 @@ const titled = (shape: Shape, startSize: number): Shape => ({
   ...shape,
   params: { ...shape.params, startSize },
 });
-function laneCell(row: string, at: Box, title: number): Shape {
+function laneCell(row: ThingId, at: Box, title: number): Shape {
   const lane = titled(newShape('swimlane', row, at), title);
   return {
     ...lane,
@@ -133,7 +134,7 @@ export function tableOf(
 ): Thing[] {
   const left = lanes ? head : 0;
   const width = left + columns * cell.width;
-  const table = newShape(TABLE, '', { x: 0, y: 0, width, height: head + rows * cell.height });
+  const table = newShape(TABLE, NO_THING, { x: 0, y: 0, width, height: head + rows * cell.height });
   const parts = Array.from({ length: rows }, (_, i): Shape[] => {
     const at = { x: 0, y: head + i * cell.height, width, height: cell.height };
     const row = titled(newShape(ROW, table.id, at), left);
@@ -153,7 +154,7 @@ export function stampOf(shape: string, name: string): Stamp {
   const table = TABLES[shape];
   if (table !== undefined) return tableOf(name, table);
   if (isScreen(shape)) {
-    const fresh = freshShape(shape, '', { x: 0, y: 0, ...sizeOf(shape) });
+    const fresh = freshShape(shape, NO_THING, { x: 0, y: 0, ...sizeOf(shape) });
     return [shape === SECTION ? { ...fresh, text: richOf(name) } : { ...fresh, name }];
   }
   if (shape === DATA_TABLE) return dataTable();

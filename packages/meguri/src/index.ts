@@ -11,6 +11,9 @@ export { useCanvas, type Canvas } from './useCanvas';
 export { DiagramView, type DiagramViewProps } from './diagramView';
 export {
   type About,
+  NO_THING,
+  sure,
+  ThingId,
   archiveOf,
   type Arrow,
   type Catalog,

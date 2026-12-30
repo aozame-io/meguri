@@ -1,4 +1,5 @@
 /** Small prototypes for the tests of the pages that are built from them. */
+import type { ThingId } from '../src/brands';
 import type { Component } from '../src/component';
 import { newLine, newShape } from '../src/file/fresh';
 import {
@@ -11,10 +12,11 @@ import {
   type Shape,
   type Thing,
 } from '../src/model';
+import { thingId } from './ids';
 
-const layer = newLayer('layer');
+const layer = newLayer(thingId('layer'));
 export const shape = (
-  id: string,
+  id: ThingId,
   [x, y, width, height]: readonly [number, number, number, number],
   more: Partial<Shape> = {},
 ): Shape => ({
@@ -23,12 +25,12 @@ export const shape = (
   ...more,
 });
 export const screen = (id: string, x: number, more: Partial<Shape> = {}): Shape =>
-  shape(id, [x, 0, 200, 300], { container: true, name: id, ...more });
-export const button = (id: string, parent: string, y: number, more: Partial<Shape> = {}): Shape =>
-  shape(id, [20, y, 160, 40], { parent, text: richOf(id), ...more });
+  shape(thingId(id), [x, 0, 200, 300], { container: true, name: id, ...more });
+export const button = (id: string, parent: ThingId, y: number, more: Partial<Shape> = {}): Shape =>
+  shape(thingId(id), [20, y, 160, 40], { parent, text: richOf(id), ...more });
 export const leads = (from: string, to: string, more: Partial<Line> = {}): Line => ({
-  ...newLine(layer.id, endAt(from), endAt(to), 'straight'),
-  id: `${from}-${to}`,
+  ...newLine(layer.id, endAt(thingId(from)), endAt(thingId(to)), 'straight'),
+  id: thingId(`${from}-${to}`),
   ...more,
 });
 export const drawn = (...things: Thing[]): Diagram => {
@@ -41,12 +43,15 @@ export const drawn = (...things: Thing[]): Diagram => {
 /** A list, one tea of it, and a question that lies on that. */
 export const shop: Diagram = drawn(
   screen('Teas', 0),
-  button('Green tea', 'Teas', 40),
+  button('Green tea', thingId('Teas'), 40),
   screen('Tea', 300),
-  button('Order it', 'Tea', 40),
-  button('Teas again', 'Tea', 100),
-  shape('Sure?', [600, 0, 160, 120], { container: true, name: 'Sure?' }),
-  shape('Yes', [20, 20, 120, 30], { parent: 'Sure?', text: richOf('Yes') }),
+  button('Order it', thingId('Tea'), 40),
+  button('Teas again', thingId('Tea'), 100),
+  shape(thingId('Sure?'), [600, 0, 160, 120], { container: true, name: 'Sure?' }),
+  shape(thingId('Yes'), [20, 20, 120, 30], {
+    parent: thingId('Sure?'),
+    text: richOf('Yes'),
+  }),
   leads('Green tea', 'Tea', { passage: { as: 'push', time: 60 } }),
   leads('Order it', 'Sure?', { passage: { as: 'over', time: 60, side: 'bottom' } }),
   leads('Teas again', 'Teas'),
@@ -56,17 +61,26 @@ export const shop: Diagram = drawn(
 /** A cart: a count, a ribbon that may be seen, a greeting that changes at night, and an order that needs something in it. */
 const counted = drawn(
   screen('Cart', 0, { box: { x: 0, y: 0, width: 200, height: 420 } }),
-  button('More', 'Cart', 10, { deeds: [{ does: 'add', style: 'packs', by: 1 }] }),
-  button('Less', 'Cart', 60, { deeds: [{ does: 'add', style: 'packs', by: -1 }] }),
-  button('Wrap', 'Cart', 110, { deeds: [{ does: 'turn', style: 'wrapped' }] }),
-  button('Night', 'Cart', 160, { deeds: [{ does: 'mode', mode: 'night' }] }),
-  button('Order', 'Cart', 210),
-  button('Count', 'Cart', 260, { text: richOf('0'), styled: { words: 'packs', fill: 'paper' } }),
-  button('Ribbon', 'Cart', 310, { hidden: true, styled: { shown: 'wrapped' } }),
-  button('Greeting', 'Cart', 360, { text: richOf('Hello'), styled: { words: 'hello' } }),
+  button('More', thingId('Cart'), 10, { deeds: [{ does: 'add', style: 'packs', by: 1 }] }),
+  button('Less', thingId('Cart'), 60, { deeds: [{ does: 'add', style: 'packs', by: -1 }] }),
+  button('Wrap', thingId('Cart'), 110, { deeds: [{ does: 'turn', style: 'wrapped' }] }),
+  button('Night', thingId('Cart'), 160, { deeds: [{ does: 'mode', mode: 'night' }] }),
+  button('Order', thingId('Cart'), 210),
+  button('Count', thingId('Cart'), 260, {
+    text: richOf('0'),
+    styled: { words: 'packs', fill: 'paper' },
+  }),
+  button('Ribbon', thingId('Cart'), 310, { hidden: true, styled: { shown: 'wrapped' } }),
+  button('Greeting', thingId('Cart'), 360, {
+    text: richOf('Hello'),
+    styled: { words: 'hello' },
+  }),
   screen('Empty', 300),
   screen('Thanks', 600),
-  leads('Order', 'Empty', { id: 'none', when: { style: 'packs', how: 'is', than: 0 } }),
+  leads('Order', 'Empty', {
+    id: thingId('none'),
+    when: { style: 'packs', how: 'is', than: 0 },
+  }),
   leads('Order', 'Thanks'),
 );
 export const cart: Diagram = {
@@ -86,32 +100,42 @@ export const cart: Diagram = {
 };
 
 const variant = (id: string, y: number, fill: string, more: Partial<Shape>): Shape =>
-  shape(id, [-300, y, 60, 30], {
+  shape(thingId(id), [-300, y, 60, 30], {
     look: { ...newShape('rectangle', layer.id, { x: 0, y: 0, width: 1, height: 1 }).look, fill },
     ...more,
   });
 const named = (name: string, kind: string, more: Partial<Component> = {}): Partial<Shape> => ({
-  component: { name, set: name, kind, ...more },
+  component: { name, set: thingId(name), kind, ...more },
 });
-const copy = (id: string, of: Shape, more: Partial<Shape>): Shape => ({
+const copy = (id: ThingId, of: Shape, more: Partial<Shape>): Shape => ({
   ...of,
   component: undefined,
   id,
   copyOf: of.id,
   ...more,
 });
-const off = variant('off', 0, '#aaaaaa', named('Switch', 'Off', { press: 'on', hover: 'near' }));
-const on = variant('on', 40, '#00ff00', named('Switch', 'On', { press: 'off' }));
+const off = variant(
+  'off',
+  0,
+  '#aaaaaa',
+  named('Switch', 'Off', { press: thingId('on'), hover: thingId('near') }),
+);
+const on = variant('on', 40, '#00ff00', named('Switch', 'On', { press: thingId('off') }));
 const near = variant('near', 80, '#bbbbbb', named('Switch', 'Near'));
 const calm = variant('calm', 200, '#ffffff', {
-  ...named('Card', 'Calm', { hover: 'lit' }),
+  ...named('Card', 'Calm', { hover: thingId('lit') }),
   container: true,
   box: { x: -300, y: 200, width: 160, height: 80 },
 });
-const lit = { ...calm, ...named('Card', 'Lit'), id: 'lit', box: { ...calm.box, y: 300 } };
-const inCalm = copy('in calm', off, {
-  parent: 'calm',
-  role: 'switch',
+const lit = {
+  ...calm,
+  ...named('Card', 'Lit'),
+  id: thingId('lit'),
+  box: { ...calm.box, y: 300 },
+};
+const inCalm = copy(thingId('in calm'), off, {
+  parent: thingId('calm'),
+  role: thingId('switch'),
   box: { x: 10, y: 10, width: 60, height: 30 },
 });
 /** A switch by itself, one in a card that the pointer lights, and one that also leads on. */
@@ -122,12 +146,21 @@ export const switches: Diagram = drawn(
   calm,
   inCalm,
   { ...lit, look: { ...calm.look, fill: '#ffee88' } },
-  { ...inCalm, id: 'in lit', parent: 'lit' },
+  { ...inCalm, id: thingId('in lit'), parent: thingId('lit') },
   screen('Home', 0),
-  copy('alone', off, { parent: 'Home', box: { x: 20, y: 20, width: 60, height: 30 } }),
-  copy('card', calm, { parent: 'Home', box: { x: 20, y: 80, width: 160, height: 80 } }),
-  copy('in card', inCalm, { parent: 'card' }),
-  copy('way', on, { parent: 'Home', box: { x: 20, y: 200, width: 60, height: 30 } }),
+  copy(thingId('alone'), off, {
+    parent: thingId('Home'),
+    box: { x: 20, y: 20, width: 60, height: 30 },
+  }),
+  copy(thingId('card'), calm, {
+    parent: thingId('Home'),
+    box: { x: 20, y: 80, width: 160, height: 80 },
+  }),
+  copy(thingId('in card'), inCalm, { parent: thingId('card') }),
+  copy(thingId('way'), on, {
+    parent: thingId('Home'),
+    box: { x: 20, y: 200, width: 60, height: 30 },
+  }),
   screen('Next', 300),
   leads('way', 'Next'),
 );

@@ -1,4 +1,5 @@
 /** How a line and columns say that one table of a database refers to another. */
+import type { ThingId } from '../brands';
 import { rowOfColumn } from '../database/row';
 import {
   has,
@@ -31,7 +32,7 @@ type JoiningOptions = {
   readonly database: (page: Page) => Database;
   readonly measure: Measure;
   /** Where a line goes when its table lies in nothing. */
-  readonly layer: () => string;
+  readonly layer: () => ThingId;
   readonly route: () => Line['route'];
 };
 export type Joining = ReturnType<typeof joiningOf>;
@@ -76,7 +77,7 @@ export function joiningOf({ database, measure, layer, route }: JoiningOptions) {
     child: DataTable,
     parent: DataTable,
     by?: Column,
-  ): { page: Page; column: string } | undefined => {
+  ): { page: Page; column: ThingId } | undefined => {
     const waits = by ?? waiting(page, child, parent);
     const [key] = mainKeyOf(parent);
     if (waits !== undefined && key !== undefined) {

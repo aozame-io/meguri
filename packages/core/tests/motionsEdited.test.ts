@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Line, Shape, Thing } from '../src/model';
 import type { Motion } from '../src/motion';
 import { drawnFrom, movingOn, pageAt, pageBy } from '../src/shapes/motions';
+import { thingId, thingIds } from './ids';
 import { line, pageOf, part, shape } from './playSamples';
 
 const slide: Motion = {
@@ -46,16 +47,16 @@ describe('the page in the middle of it', () => {
   test('what lies in it goes along, with a motion of its own', () => {
     const inner = {
       ...part('in', 10, 10),
-      parent: 'box',
+      parent: thingId('box'),
       motion: still({ x: only(5), scale: only(3), opacity: only(0.5) }),
     };
     const tied: Line = {
-      ...line('in', 'in', { id: 'way' }),
-      parent: 'box',
+      ...line('in', 'in', { id: thingId('way') }),
+      parent: thingId('box'),
       from: { thing: undefined, at: undefined, point: { x: 1, y: 2 } },
       via: [{ x: 3, y: 4 }],
     };
-    const box = shape('box', 0, {
+    const box = shape(thingId('box'), 0, {
       container: true,
       motion: still({ scale: only(2), opacity: only(0.5) }),
     });
@@ -142,7 +143,7 @@ describe('the page in the middle of it', () => {
     test('takes in what is new, and forgets what is gone', () => {
       const things = [...at.things.filter(({ id }) => id !== 'b'), part('c', 5, 5)];
       const next = drawnFrom({ drawn, seen: at, time: 0, next: { ...at, things }, records: false });
-      expect(next.things.map(({ id }) => id)).toEqual(['layer', 'a', 'c']);
+      expect(next.things.map(({ id }) => id)).toEqual(thingIds('layer', 'a', 'c'));
       expect(shapeIn(next, 'a')).toBe(shapeIn(drawn, 'a'));
     });
     test('one that cannot be seen keeps its own opacity', () => {

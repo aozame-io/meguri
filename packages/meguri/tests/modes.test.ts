@@ -4,17 +4,18 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { plain, type Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
 
 setupDom();
 afterEach(clear);
 
-const HOME = { parent: 'layer' };
+const HOME = { parent: thingId('layer') };
 const PAIR = drawing([
-  made('frame', [200, 100], { ...HOME, container: true }),
-  made('a', [80, 40], { parent: 'frame', text: [{ text: 'Buy' }] }),
-  made('b', [80, 40], {
+  made(thingId('frame'), [200, 100], { ...HOME, container: true }),
+  made(thingId('a'), [80, 40], { parent: thingId('frame'), text: [{ text: 'Buy' }] }),
+  made(thingId('b'), [80, 40], {
     ...HOME,
     box: { x: 300, y: 0, width: 80, height: 40 },
     text: [{ text: 'Buy' }],

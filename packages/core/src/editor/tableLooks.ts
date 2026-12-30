@@ -1,4 +1,5 @@
 /** How a chosen table looks and is changed: most of what is said of it is meant for its cells. */
+import type { ThingId } from '../brands';
 import { kindOf, lineLooks, withList, type ListKind } from '../lists';
 import type { Look, Page, Shape, TextLook, Thing } from '../model';
 import { withoutLetters } from '../runs';
@@ -12,7 +13,7 @@ const hasTitle = (table: Shape): boolean =>
   titleOf(table.box.width, table.box.height, paramsOf(table)) > 0;
 
 /** The rows and cells of the tables among the things, and not what was put into the cells. */
-export function partsOf(page: Page, ids: readonly string[]): string[] {
+export function partsOf(page: Page, ids: readonly ThingId[]): string[] {
   const family = familyOf(page.things);
   const tables = ids.filter((id) => isTable(family.byId.get(id)));
   return [...withInner(family, tables)].filter(
@@ -29,7 +30,7 @@ export function lookSeen(page: Page, shape: Shape): Look {
   return { ...look, stroke: table?.look.stroke };
 }
 
-export function withTableLook(page: Page, ids: readonly string[], change: Partial<Look>): Page {
+export function withTableLook(page: Page, ids: readonly ThingId[], change: Partial<Look>): Page {
   const { strokeWidth, dash } = change;
   const lines = {
     ...(strokeWidth === undefined ? {} : { strokeWidth }),
@@ -47,7 +48,11 @@ export function withTableLook(page: Page, ids: readonly string[], change: Partia
 }
 
 /** All of the text gets that look, also the letters that had another one of their own. */
-export function withTableText(page: Page, ids: readonly string[], change: Partial<TextLook>): Page {
+export function withTableText(
+  page: Page,
+  ids: readonly ThingId[],
+  change: Partial<TextLook>,
+): Page {
   const all = [...ids, ...partsOf(page, ids)];
   return patched(withTextLook(page, all, change), all, (thing: Thing) =>
     thing.text.length === 0 ? thing : { ...thing, text: withoutLetters(thing.text, change) },
@@ -57,7 +62,7 @@ export function withTableText(page: Page, ids: readonly string[], change: Partia
 /** The lines of the whole text as points of a list, or as none. */
 export const withTableList = (
   page: Page,
-  ids: readonly string[],
+  ids: readonly ThingId[],
   list: ListKind | undefined,
 ): Page =>
   patched(page, [...ids, ...partsOf(page, ids)], (thing: Thing) =>
@@ -66,7 +71,7 @@ export const withTableList = (
 /** The kind of list that all of their texts are, and whether there is a text at all. */
 export function listsSeen(
   page: Page,
-  ids: readonly string[],
+  ids: readonly ThingId[],
 ): { readonly isWritten: boolean; readonly list: ListKind | undefined } {
   const all = new Set([...ids, ...partsOf(page, ids)]);
   const texts = page.things.filter(({ id, text }) => all.has(id) && text.length > 0);

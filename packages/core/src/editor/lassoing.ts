@@ -1,4 +1,5 @@
 /** A loop drawn by hand around things, or around points of a form, which chooses them. */
+import type { ThingId } from '../brands';
 import { middle, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { framed, without } from '../canvas/selection';
@@ -29,7 +30,7 @@ export function lassoAt(
   const [before, knots] = [editor.selection(), shaped?.chosen ?? []];
   const loop: Point[] = [sheetAt(editor, from)];
   /** Those whose middle lies in it. */
-  const inside = (): string[] => {
+  const inside = (): ThingId[] => {
     const found = scene.order.flatMap((thing) => {
       if (thing.kind === 'layer' || spotOf(scene.family, thing) !== undefined) return [];
       const box = boundsOf(scene, thing.id);

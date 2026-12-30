@@ -1,5 +1,5 @@
 /** @jsxImportSource #jsx */
-import { DiagramCanvas, useCanvas, type Diagram, type Stage } from 'meguri/preact';
+import { DiagramCanvas, sure, ThingId, useCanvas, type Diagram, type Stage } from 'meguri/preact';
 import type { ComponentChildren } from 'preact';
 
 import { useEffect } from '#hooks';
@@ -37,7 +37,7 @@ export function BesideDrawing({ label, diagram, chosen, children }: BesideProps)
   const words = useWords();
   const { stage } = canvas;
   useEffect(() => {
-    if (chosen !== undefined) stage?.editor.select([...chosen]);
+    if (chosen !== undefined) stage?.editor.select(chosen.map((id) => sure(ThingId, id)));
   }, [stage, chosen]);
   return (
     <div className={s['beside']}>

@@ -9,6 +9,7 @@ import { stampOf } from '../src/editor/templates';
 import { newDiagram, plain } from '../src/model';
 import { familyOf } from '../src/shapes/place';
 import { gridOf, isTable } from '../src/shapes/tables';
+import { thingId } from './ids';
 
 const nothing = (): void => undefined;
 function start() {
@@ -28,7 +29,7 @@ function start() {
     return table && gridOf(familyOf(things), table);
   };
   const choose = (...at: [number, number][]): void => {
-    editor.select(at.map(([row, column]) => grid()?.cells[row]?.[column]?.id ?? ''));
+    editor.select(at.map(([row, column]) => thingId(grid()?.cells[row]?.[column]?.id ?? '')));
   };
   const texts = () => grid()?.cells.map((row) => row.map(({ text }) => plain(text)));
   return { editor, commands, grid, choose, texts };
@@ -85,7 +86,7 @@ test('without a table they become one; a text with a tab in it does not', async 
     ['Name', 'Age'],
     ['Ken', '30'],
   ]);
-  expect(editor.selection()).toEqual([grid()?.table.id ?? '']);
+  expect(editor.selection()).toEqual([thingId(grid()?.table.id ?? '')]);
   const other = start();
   await other.commands.paste('if (a)\n\tgo();');
   expect(other.grid()).toBeUndefined();

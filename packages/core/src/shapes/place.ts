@@ -1,4 +1,5 @@
 /** Where everything of a page really is: each box in the thing it lies in, added up to a place on the sheet. */
+import type { ThingId } from '../brands';
 import {
   add,
   boxAround,
@@ -113,8 +114,8 @@ export function around(family: Family, thing: Thing): Thing[] {
 }
 
 /** The thing and all that lies in it, however deep. */
-export function withInner(family: Family, ids: Iterable<string>): Set<string> {
-  const found = new Set<string>();
+export function withInner(family: Family, ids: Iterable<ThingId>): Set<ThingId> {
+  const found = new Set<ThingId>();
   const left = [...ids];
   // oxlint-disable-next-line no-restricted-syntax -- a stack that grows while it is worked off
   for (let id = left.pop(); id !== undefined; id = left.pop()) {
@@ -126,7 +127,7 @@ export function withInner(family: Family, ids: Iterable<string>): Set<string> {
 }
 
 /** What is seen in the place of a thing: the folded container that it lies in, or itself. */
-export function seenAs(family: Family, id: string): string {
+export function seenAs(family: Family, id: ThingId): ThingId {
   const thing = family.byId.get(id);
   if (thing === undefined) return id;
   return around(family, thing).findLast((one) => one.kind === 'shape' && one.collapsed)?.id ?? id;
@@ -141,7 +142,7 @@ export const isLocked = (family: Family, thing: Thing): boolean =>
   thing.locked || around(family, thing).some((one) => one.locked);
 
 /** Asks where along a line a text of it stands. Lines are laid after the boxes, so this comes from outside. */
-export type OnLine = (id: string, placed: Point) => Point;
+export type OnLine = (id: ThingId, placed: Point) => Point;
 
 /** The place of a shape on the sheet. */
 export function placeOf(family: Family, shape: Shape, onLine?: OnLine): Placed {

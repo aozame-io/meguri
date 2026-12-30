@@ -1,4 +1,5 @@
 /** The elements that the shapes of a drawing become, each with what lies in it. */
+import type { ThingId } from '../brands';
 import { tidy } from '../canvas/marks';
 import type { Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
@@ -50,7 +51,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
   const { screens, family } = found;
   const { names, doingsAt, linesIn } = wiring;
   const rank = new Map(scene.order.map(({ id }, i) => [id, i]));
-  const rankOf = (id: string): number => rank.get(id) ?? 0;
+  const rankOf = (id: ThingId): number => rank.get(id) ?? 0;
 
   const cornerOf = (shape: Shape): { x: number; y: number } => {
     const { x = 0, y = 0 } = scene.placed.get(shape.id)?.box ?? {};
@@ -65,14 +66,14 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
       alt: '',
     },
   });
-  const lineOf = (id: string, home: Shape): Element[] => {
+  const lineOf = (id: ThingId, home: Shape): Element[] => {
     const drawn = files.whole(scene, id, 'line');
     return drawn === undefined
       ? []
       : [image({ ...drawn, box: boxIn(drawn.box, cornerOf(home)) }, 'line')];
   };
 
-  type Inner = { readonly id: string; readonly shape: Shape | undefined };
+  type Inner = { readonly id: ThingId; readonly shape: Shape | undefined };
   const innerOf = (shape: Shape): Inner[] =>
     [
       ...(family.within.get(shape.id) ?? []).flatMap((one): Inner[] =>
@@ -248,7 +249,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
       ? { ...shape, look: { ...shape.look, ...NOTHING } }
       : shape;
   /** What may be shown and hidden says by what, and a variant which one it is. */
-  const turned = (id: string, built: readonly Element[]): readonly Element[] => {
+  const turned = (id: ThingId, built: readonly Element[]): readonly Element[] => {
     const variant = variants.get(id);
     const by = memory.shownBy(id);
     const made =

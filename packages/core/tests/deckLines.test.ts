@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { routeOf } from '../src/lines/route';
 import { group, lineAt, connector, preset, slideWith, solid, sp } from './deckSamples';
+import { thingId } from './ids';
 
 /** Two boxes with 100 between them, the second one lower by 60. */
 const BOXES = [
@@ -46,7 +47,7 @@ test('a line that does not reach the shape stays where the file shows it', async
   const page = await slideWith(BOXES + connector(4, [130, 20, 70, 60], { ties: TIES }));
   const { from, to } = lineAt(page, 's4');
   expect(from).toMatchObject({ thing: undefined, point: { x: 130, y: 20 } });
-  expect(to.thing).toBe('s3');
+  expect(to.thing).toBe(thingId('s3'));
 });
 test('one that is tied to nothing on the slide is loose', async () => {
   const page = await slideWith(
@@ -58,7 +59,7 @@ test('a line in a group is tied to a shape outside of it', async () => {
   const inner = connector(5, [50, 10, 50, 30], { ties: '<a:endCxn id="3" idx="1"/>' });
   const page = await slideWith(BOXES + group(4, [100, 20, 100, 60], [0, 0, 100, 40], inner));
   const { parent, to } = lineAt(page, 's5');
-  expect(parent).toBe('s4');
+  expect(parent).toBe(thingId('s4'));
   expect(to).toMatchObject({ thing: 's3', at: { x: 0, y: 0.5 } });
 });
 

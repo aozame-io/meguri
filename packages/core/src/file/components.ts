@@ -1,10 +1,11 @@
 /** Components and their copies in a file. In a style they are words of our own, which diagrams.net keeps. */
 import { MEANINGS, type Means, type Told } from '../about';
 import { ASKS, asksNothing, type Asks } from '../asks';
+import type { ThingId } from '../brands';
 import type { Component, Trait } from '../component';
 import type { Thing } from '../model';
 import type { Find } from './find';
-import { flag, list, oneOf, partsOf, string, type Read } from './values';
+import { flag, list, oneOf, partsOf, string, thingId, type Read } from './values';
 
 const readTrait: Read<Trait> = (value, at) => {
   const { need } = partsOf(value, at);
@@ -16,12 +17,12 @@ export const readComponent: Read<Component> = (value, at) => {
     name: get('name', string, ''),
     note: get<string | undefined>('note', string, undefined),
     site: get<string | undefined>('site', string, undefined),
-    set: get<string | undefined>('set', string, undefined),
+    set: get<ThingId | undefined>('set', thingId, undefined),
     kind: get<string | undefined>('kind', string, undefined),
     kindName: get<string | undefined>('kindName', string, undefined),
     also: get<Trait[] | undefined>('also', list(readTrait), undefined),
-    press: get<string | undefined>('press', string, undefined),
-    hover: get<string | undefined>('hover', string, undefined),
+    press: get<ThingId | undefined>('press', thingId, undefined),
+    hover: get<ThingId | undefined>('hover', thingId, undefined),
   };
 };
 
@@ -35,6 +36,8 @@ function heard(text: string): string {
     return text;
   }
 }
+
+const idIn = (text: string): ThingId => thingId(heard(text), 'a style');
 
 /** Names and values as in the address of a web page: either may hold any sign. */
 const traitsOf = (text: string): Trait[] =>
@@ -54,12 +57,12 @@ export function componentOf(find: Find): Component | undefined {
     name: heard(find('meguriName') ?? ''),
     ...(note === undefined ? {} : { note: heard(note) }),
     ...(site === undefined ? {} : { site: heard(site) }),
-    ...(set === undefined ? {} : { set: heard(set) }),
+    ...(set === undefined ? {} : { set: idIn(set) }),
     ...(kind === undefined ? {} : { kind: heard(kind) }),
     ...(kindName === undefined ? {} : { kindName: heard(kindName) }),
     ...(also === undefined ? {} : { also: traitsOf(heard(also)) }),
-    ...(press === undefined ? {} : { press: heard(press) }),
-    ...(hover === undefined ? {} : { hover: heard(hover) }),
+    ...(press === undefined ? {} : { press: idIn(press) }),
+    ...(hover === undefined ? {} : { hover: idIn(hover) }),
   };
 }
 export const componentIn = (
@@ -131,8 +134,8 @@ export function linksOf(find: Find): Pick<Thing, Links> {
   const as = MEANINGS.find((one) => one === find('meguriMeans'));
   const was = find('meguriWas');
   return {
-    ...(id === '' ? {} : { copyOf: heard(id) }),
-    ...(role === '' ? {} : { role: heard(role) }),
+    ...(id === '' ? {} : { copyOf: idIn(id) }),
+    ...(role === '' ? {} : { role: idIn(role) }),
     ...(name === '' ? {} : { name: heard(name) }),
     ...(text === undefined && key === undefined
       ? {}

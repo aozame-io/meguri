@@ -1,5 +1,5 @@
 /** A form that is ready, with a note and a distance for whoever builds it. */
-import { readDrawio, type Diagram } from 'meguri/preact';
+import { readDrawio, type Diagram, ThingId, sure } from 'meguri/preact';
 
 type Part = readonly [id: string, text: string, y: number, height: number, style: string];
 const PARTS: readonly Part[] = [
@@ -29,5 +29,5 @@ const [page] = drawn.pages;
 if (page === undefined) throw new Error('no page');
 export const handed: Diagram = {
   ...drawn,
-  pages: [{ ...page, measures: [{ from: 'mail', to: 'go' }] }],
+  pages: [{ ...page, measures: [{ from: sure(ThingId, 'mail'), to: sure(ThingId, 'go') }] }],
 };

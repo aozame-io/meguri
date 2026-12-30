@@ -5,6 +5,7 @@ import { PageId, sure } from '../src/brands';
 import { glowMarks } from '../src/editor/glowMarks';
 import { actionsOf } from '../src/file/actions';
 import { endAll, follow, linkOf, open, until } from './actingLink';
+import { thingIds } from './ids';
 
 afterEach(endAll);
 
@@ -16,17 +17,17 @@ describe('what stands out', () => {
     );
     const { glows, view } = editor.state();
     expect(glows).toEqual([
-      { ids: ['a'], color: '#f00', opacity: 0.6 },
-      { ids: ['l'], color: '#00ff00', opacity: 1 },
+      { ids: thingIds('a'), color: '#f00', opacity: 0.6 },
+      { ids: thingIds('l'), color: '#00ff00', opacity: 1 },
     ]);
     const marks = glowMarks(editor.scene(), view, glows);
     expect(marks.map(({ tag }) => tag)).toEqual(['polygon', 'polyline']);
     expect(marks[0]?.attrs['stroke']).toBe('#f00');
-    expect(glowMarks(editor.scene(), view, [{ ids: ['gone'], color: 'red', opacity: 1 }])).toEqual(
-      [],
-    );
+    expect(
+      glowMarks(editor.scene(), view, [{ ids: thingIds('gone'), color: 'red', opacity: 1 }]),
+    ).toEqual([]);
     await until(() => editor.state().glows.length === 1);
-    expect(editor.state().glows[0]?.ids).toEqual(['l']);
+    expect(editor.state().glows[0]?.ids).toEqual(thingIds('l'));
   });
   test('a color that is none cannot bring anything else in', () => {
     const [action] = actionsOf(linkOf({ highlight: { cells: ['a'], color: 'url(//x)' } })) ?? [];

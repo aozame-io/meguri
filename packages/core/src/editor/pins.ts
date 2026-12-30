@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 import { add, middle, minus, turned, type Point } from '../canvas/geometry';
 /** The signs of comments on the drawing: buttons over it, in the same size at every zoom, and the press that puts a new one. */
 import type { Drag, Pressed } from '../canvas/gestures';
@@ -33,7 +34,7 @@ export function spotOfComment(scene: Scene, { on, place }: CommentPlace): Point 
 
 const short = (value: number): number => Math.round(value * 1000) / 1000;
 /** Where a comment at that point of the sheet belongs: to the shape there, or to the page. */
-export function placeAt(scene: Scene, id: string | undefined, { x, y }: Point): CommentPlace {
+export function placeAt(scene: Scene, id: ThingId | undefined, { x, y }: Point): CommentPlace {
   const placed = id === undefined ? undefined : scene.placed.get(id);
   if (placed === undefined || placed.box.width === 0 || placed.box.height === 0)
     return { place: { x: Math.round(x), y: Math.round(y) } };
@@ -96,7 +97,7 @@ export function createPins(
     editor.set({});
   };
   /** The thing below a place of the window, as if no sign were there. */
-  const below = (x: number, y: number): string | undefined => {
+  const below = (x: number, y: number): ThingId | undefined => {
     const all = host.ownerDocument.elementsFromPoint(x, y);
     return all.flatMap((one) => (host.contains(one) ? (thingAt(one) ?? []) : []))[0];
   };

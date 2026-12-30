@@ -1,3 +1,4 @@
+import { NO_THING } from '../brands';
 import { newShape } from '../file/fresh';
 /** What else is made of a form: its line as a form, a larger or smaller one, one with fewer points, or parts of it. */
 import { plain, type Page, type Shape } from '../model';
@@ -37,7 +38,7 @@ export function withTwin(
   { way, look, isBehind = false }: Pick<Shape, 'look'> & { way: Way; isBehind?: boolean },
 ) {
   const { shape } = placed;
-  const fresh = newShape('rectangle', shape.parent ?? '', shape.box);
+  const fresh = newShape('rectangle', shape.parent ?? NO_THING, shape.box);
   const twin: Shape = { ...fresh, rotation: shape.rotation, look };
   const things = page.things.flatMap((thing) => {
     if (thing.id !== shape.id) return [thing];

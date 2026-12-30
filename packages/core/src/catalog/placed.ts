@@ -1,5 +1,6 @@
 /** Parts of catalogs in a drawing: a shape keeps where its part comes from, which story it is, and what was set there. */
 import { datumOf, withDatum } from '../about';
+import { NO_THING } from '../brands';
 import type { Size } from '../canvas/view';
 import { newShape } from '../file/fresh';
 import { richOf, type Diagram, type Shape } from '../model';
@@ -54,7 +55,7 @@ export type NewPart = {
 /** What a part of a catalog puts on the page. Its name stands there while the part itself is not shown, as in a picture. */
 export function partShape({ catalog, name, group, story }: NewPart): Shape {
   const size = PAGES.test(group) ? PAGE : PART;
-  const shape = newShape('rectangle', '', { x: 0, y: 0, ...size });
+  const shape = newShape('rectangle', NO_THING, { x: 0, y: 0, ...size });
   return withDatum(
     withStory({ ...shape, text: richOf(name), look: { ...shape.look, dash: [4, 4] } }, story.id),
     CATALOG,

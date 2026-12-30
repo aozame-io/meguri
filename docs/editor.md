@@ -94,8 +94,8 @@ Looks of a `.drawio` file that the panel has no field for are drawn all the same
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
 
-Some things look different here: a cell of a table in a text has one line, and its borders are not drawn. Pictures from other
-servers are not loaded. All of it stays in the file, until you write the text anew: then those borders are gone from it.
+A cell of a table in a text can have a color behind it and be as wide as several (`colspan`). One that is as high as several
+(`rowspan`) has empty cells below it here, which it gets in the file when you write the text anew. Pictures from other servers are not loaded.
 
 ## Files of Visio
 
@@ -2307,7 +2307,8 @@ in `drawSvg`, so a line can break at another word than in the editor.
 ## Size, words and theme
 
 The editor is 640 pixels high unless `className` gives it another height. Below a width of 720 pixels the list of
-shapes and the format panel lie over the drawing, and are closed at first.
+shapes and the format panel lie over the drawing, and are closed at first. Below 1040 pixels the zoom, “Overview”, the search and
+“Measures and CSS” are under “More tools”, so that the bar keeps to one line.
 
 The colors follow `UiProvider` too, such as its `tokens={{ accent: '#5b5bd6' }}`. Text and buttons in the editor are smaller than
 those of Najimu around it, so that the drawing keeps the room, and `fontSize` and `controlHeight` do not change them.

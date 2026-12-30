@@ -22,13 +22,14 @@ import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { LOOK, newDiagram, newPage, type Diagram, type Look, type Shape } from '../src/model';
 import { NO_STYLES } from '../src/style';
+import { thingId } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const BOX = { x: 0, y: 0, width: 200, height: 100 };
 const page = newPage('One');
 const shaped = (look: Partial<Look>, kind = 'rectangle', more: Partial<Shape> = {}): Shape => {
-  const made = newShape(kind, page.things[0]?.id ?? '', BOX);
-  return { ...made, id: 'a', ...more, look: { ...made.look, ...look } };
+  const made = newShape(kind, thingId(page.things[0]?.id ?? ''), BOX);
+  return { ...made, id: thingId('a'), ...more, look: { ...made.look, ...look } };
 };
 const holding = (...shapes: Shape[]): Diagram => ({
   ...newDiagram(),
@@ -38,7 +39,7 @@ const drawn = (look: Partial<Look>, kind?: string): string => drawSvg(holding(sh
 const cssOf = (look: Partial<Look>): string => {
   const [first = page] = holding(shaped(look)).pages;
   const scene = sceneOf(first, { measure: guessed, live: false });
-  const placed = scene.placed.get('a');
+  const placed = scene.placed.get(thingId('a'));
   if (placed === undefined) throw new Error('not placed');
   return cssOfShape(placed, { family: scene.family, styles: NO_STYLES });
 };
@@ -120,8 +121,8 @@ describe('mixing', () => {
     expect(drawn({})).not.toContain('mix-blend-mode');
   });
   test('goes past the frame that the shape is cut to, and not as far as the paper', () => {
-    const frame = shaped({}, 'rectangle', { id: 'f', clips: true });
-    const inside = shaped({ mix: 'screen' }, 'rectangle', { parent: 'f' });
+    const frame = shaped({}, 'rectangle', { id: thingId('f'), clips: true });
+    const inside = shaped({ mix: 'screen' }, 'rectangle', { parent: thingId('f') });
     const diagram = holding(frame, inside);
     expect(drawSvg(diagram)).toMatch(/<g style="mix-blend-mode:screen"><g clip-path=/u);
     expect(drawSvg(diagram)).not.toContain('isolation');
@@ -215,7 +216,7 @@ test('one that is hidden is kept in both kinds of files, and shows nowhere', asy
 });
 
 describe('what is seen through a shape', () => {
-  const below = { ...shaped({ fill: '#123456' }), id: 'below' };
+  const below = { ...shaped({ fill: '#123456' }), id: thingId('below') };
   const over = shaped({ fill: undefined, effects: [{ ...EFFECTS.backdrop, blur: 10 }] });
   const count = (text: string, part: string): number => text.split(part).length - 1;
   test('is what lies below it, once more and blurred, over the paper', () => {
@@ -232,10 +233,12 @@ describe('what is seen through a shape', () => {
     });
     const first = sceneOf(pageWith(0), options);
     const next = sceneOf(pageWith(7), options, first);
-    expect(next.markOf('a')).not.toBe(first.markOf('a'));
+    expect(next.markOf(thingId('a'))).not.toBe(first.markOf(thingId('a')));
     expect(changedSince(first, next)).toBeUndefined();
     const same = sceneOf(pageWith(7), options);
-    expect(JSON.stringify(next.markOf('a'))).toBe(JSON.stringify(same.markOf('a')));
+    expect(JSON.stringify(next.markOf(thingId('a')))).toBe(
+      JSON.stringify(same.markOf(thingId('a'))),
+    );
   });
   test('grows softer along the way, and is bent by glass', () => {
     const growing = { ...EFFECTS.backdrop, blur: 0, until: 12, angle: 90 };

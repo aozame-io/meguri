@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { overlaps } from '../src/canvas/geometry';
 import { DATA_TABLE, stampOf } from '../src/editor/templates';
 import { changeTables, databaseOf, diagramFromText } from '../src/index';
+import { thingId } from './ids';
 import { open } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (id bigserial PRIMARY KEY, name text);
@@ -79,7 +80,7 @@ describe('what may come to the page', () => {
   test('is no other form for what is there, and no page with anything else', () => {
     const { editor, commands, id } = shop();
     const before = editor.diagram();
-    editor.select([id('name: text')]);
+    editor.select([thingId(id('name: text'))]);
     commands.reform('ellipse');
     commands.addSlide('Slide', 'cover');
     expect(editor.diagram()).toBe(before);
@@ -88,7 +89,7 @@ describe('what may come to the page', () => {
   });
   test('leaves what was there before, and copies of tables', () => {
     const { editor, commands, seen, id } = shop();
-    editor.select([id('users')]);
+    editor.select([thingId(id('users'))]);
     commands.duplicate();
     commands.addColumn();
     expect(seen().tables.at(-1)).toEqual(['users', 'id', 'name', 'column']);
@@ -111,7 +112,7 @@ describe('a new table', () => {
   });
   test('stands clear of the others, also with one of them chosen', () => {
     const { editor, commands, things, id } = shop();
-    editor.select([id('users')]);
+    editor.select([thingId(id('users'))]);
     Array.from({ length: 4 }).forEach(() => commands.addTable());
     const boxes = things().flatMap((one) =>
       one.kind === 'shape' && one.container ? [one.box] : [],
@@ -124,10 +125,13 @@ describe('a new table', () => {
   });
   test('beside another one refers to it, in one step', () => {
     const { editor, commands, seen, id } = shop();
-    commands.continue('e', id('users'));
+    commands.continue('e', thingId(id('users')));
     expect(seen().tables.at(-1)).toEqual(['table_name', 'id', 'name', 'user_id']);
     expect(seen().refers).toEqual(['table_name.user_id > users']);
-    const [first, last] = [editor.bounds([id('users')]), editor.bounds([id('table_name')])];
+    const [first, last] = [
+      editor.bounds([thingId(id('users'))]),
+      editor.bounds([thingId(id('table_name'))]),
+    ];
     expect(last?.x).toBeGreaterThan((first?.x ?? 0) + (first?.width ?? 0));
     editor.undo();
     expect(seen().tables).toHaveLength(2);
@@ -176,9 +180,9 @@ describe('a line between two tables', () => {
 
 test('a table is as wide as its texts', () => {
   const { editor, commands, things, id } = shop();
-  const width = (): number => editor.bounds([id('users')])?.width ?? 0;
+  const width = (): number => editor.bounds([thingId(id('users'))])?.width ?? 0;
   const before = width();
-  editor.select([id('name: text')]);
+  editor.select([thingId(id('name: text'))]);
   commands.changeColumn({ name: 'a_name_that_is_a_good_deal_longer', note: 'With words about it' });
   expect(width()).toBeGreaterThan(before);
   const rows = things().filter(({ parent }) => parent === id('users'));
@@ -195,15 +199,15 @@ describe('without an editor', () => {
     let tags = '';
     const after = changeTables(before, (tables) => {
       tags = tables.addTable();
-      tables.changeTable(tags, { name: 'tags', note: 'Tags' });
-      const word = tables.addColumn(tags);
+      tables.changeTable(thingId(tags), { name: 'tags', note: 'Tags' });
+      const word = tables.addColumn(thingId(tags));
       tables.changeColumn(word, { name: 'word', type: 'text' });
       tables.setKey(word, 'NN', true);
       tables.moveColumn(word, -1);
-      const user = tables.addColumn(tags);
+      const user = tables.addColumn(thingId(tags));
       tables.setReference(user, users?.id);
       const columns = tables.now().tables.find(({ id }) => id === tags)?.columns;
-      tables.removeColumn(columns?.[2]?.id ?? '');
+      tables.removeColumn(thingId(columns?.[2]?.id ?? ''));
     });
     expect(databaseOf(before).tables).toHaveLength(2);
     const { tables, references } = databaseOf(after);
@@ -213,12 +217,12 @@ describe('without an editor', () => {
       columns: [{ name: 'id' }, { name: 'word', type: 'text', keys: ['NN'] }, { keys: ['FK'] }],
     });
     expect(references).toMatchObject([{ from: tags, to: users?.id }]);
-    const without = changeTables(after, (all) => all.removeTable(tags));
+    const without = changeTables(after, (all) => all.removeTable(thingId(tags)));
     expect(databaseOf(without)).toMatchObject({ tables: [{}, {}], references: [] });
   });
   test('says when there is no such table', () => {
-    expect(() => changeTables(diagramFromText(SHOP), (all) => all.removeTable('none'))).toThrow(
-      RangeError,
-    );
+    expect(() =>
+      changeTables(diagramFromText(SHOP), (all) => all.removeTable(thingId('none'))),
+    ).toThrow(RangeError);
   });
 });

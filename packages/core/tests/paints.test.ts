@@ -11,6 +11,7 @@ import { swapped, turnedOff } from '../src/layered';
 import { newDiagram, newPage, type Diagram, type Look } from '../src/model';
 import { canPaint, MOST_PAINTS, soundPaints, type Paint } from '../src/paint';
 import { NO_STYLES } from '../src/style';
+import { thingId } from './ids';
 
 const RED = { at: 0, color: '#ff0000' };
 const BLUE = { at: 1, color: '#0000ff', opacity: 0.5 };
@@ -19,8 +20,8 @@ const BLUE = { at: 1, color: '#0000ff', opacity: 0.5 };
 function holding(look: Partial<Look>, form = 'rectangle'): Diagram {
   const page = newPage('One');
   const box = { x: 0, y: 0, width: 200, height: 100 };
-  const made = newShape(form, page.things[0]?.id ?? '', box);
-  const shape = { ...made, id: 'a', look: { ...made.look, ...look } };
+  const made = newShape(form, thingId(page.things[0]?.id ?? ''), box);
+  const shape = { ...made, id: thingId('a'), look: { ...made.look, ...look } };
   return { ...newDiagram(), pages: [{ ...page, things: [...page.things, shape] }] };
 }
 const drawn = (...paints: Paint[]): string => drawSvg(holding({ paints }));
@@ -91,7 +92,7 @@ test('the CSS has the last paint first, and the fill at the end', () => {
     ],
   }).pages;
   const scene = page && sceneOf(page, { measure: guessed, live: false });
-  const placed = scene?.placed.get('a');
+  const placed = scene?.placed.get(thingId('a'));
   if (scene === undefined || placed === undefined) throw new Error('not drawn');
   expect(cssOfShape(placed, { family: scene.family, styles: NO_STYLES })).toContain(
     'background: repeating-linear-gradient(180deg, #ff0000 0 2px, transparent 0 8px), linear-gradient(45deg, #ff0000 0%, color-mix(in srgb, #0000ff 50%, transparent) 100%), #ffffff;',

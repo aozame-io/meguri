@@ -1,5 +1,5 @@
 /** The pages as a whole: a second one of a page, and where they stand. */
-import { PageId, sure } from '../brands';
+import { NO_THING, PageId, ThingId, sure } from '../brands';
 import { forCopies } from '../file/actions';
 import { newId } from '../id';
 import type { Page, Thing } from '../model';
@@ -9,9 +9,10 @@ import { pageFolderCommands } from './pageFolders';
 
 /** A page with the same things under ids of their own. What people said stays with the first one. */
 function secondOf(page: Page, name: string): Page {
-  const fresh = renamed(page.things, '', () => true);
+  const fresh = renamed(page.things, NO_THING, () => true);
   const ids = new Map(page.things.map(({ id }, i) => [id, fresh[i]?.id ?? id]));
-  const linkOf = (link: string): string => forCopies(link, (id) => ids.get(id) ?? id);
+  const linkOf = (link: string): string =>
+    forCopies(link, (id) => ids.get(sure(ThingId, id)) ?? id);
   const things = page.things.map((thing, i): Thing => {
     const one = fresh[i] ?? thing;
     const made = one.link === undefined ? one : { ...one, link: linkOf(one.link) };

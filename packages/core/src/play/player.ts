@@ -1,4 +1,5 @@
 /** Goes through the screens of a drawing one by one, as a reader of the finished app would. */
+import { NO_THING, type ThingId } from '../brands';
 import { measureOn, measuring } from '../draw/text';
 import { visitFrom } from '../editor/links';
 import type { Passage } from '../passage';
@@ -45,7 +46,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
   let way: readonly Step[] =
     first === undefined ? [] : [{ id: first, by: undefined, at: undefined }];
   /** All the screens that were seen, the last one at the end. */
-  let visited: readonly string[] = first === undefined ? [] : [first];
+  let visited: readonly ThingId[] = first === undefined ? [] : [first];
   /** From the back to the front. */
   let layers: readonly Shown[] = [];
   let endPassing: (() => void) | undefined;
@@ -124,7 +125,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     };
     return { end, element: layers.at(-1)?.frame };
   };
-  const press = (id: string): void => {
+  const press = (id: ThingId): void => {
     if (!turning.press(id)) return;
     redraw();
     options.onChange?.();
@@ -240,7 +241,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     run: act,
     isMoving: () => isPassing,
   });
-  const doingsNow = (): readonly Doing[] => view.doings(way.at(-1)?.id ?? '');
+  const doingsNow = (): readonly Doing[] => view.doings(way.at(-1)?.id ?? NO_THING);
   const resize = new ResizeObserver(fit);
   resize.observe(host);
   show();

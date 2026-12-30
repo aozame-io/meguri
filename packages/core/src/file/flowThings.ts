@@ -3,7 +3,7 @@
  * for them. The form is that of @zigbang/storybook-addon-story-flow and of the flow pages of Soroe. What such a file has
  * no place for is kept beside, under `x-meguri` (`flowRead.ts` and `flowWrite.ts`).
  */
-import { PageId, sure } from '../brands';
+import { NO_THING, PageId, ThingId, sure } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { flowRight } from '../layout/layered';
 import {
@@ -17,7 +17,17 @@ import {
   type Shape,
 } from '../model';
 import { newLine, newShape } from './fresh';
-import { entry, list, number, partsOf, string, wrong, type Entry, type Read } from './values';
+import {
+  entry,
+  list,
+  number,
+  partsOf,
+  string,
+  thingId,
+  wrong,
+  type Entry,
+  type Read,
+} from './values';
 
 type Size = Pick<Box, 'width' | 'height'>;
 /** The window of a screen, unless the file says another: a phone. */
@@ -57,7 +67,11 @@ const dataOf = (data: Entry, at: string, line = false): Datum[] => {
 const withData = <T extends Shape | Line>(thing: T, data: Datum[]): T =>
   data.length === 0 ? thing : { ...thing, data };
 
-function shapeOf(node: Entry, at: string, { layer, usual }: { layer: string; usual: Size }): Shape {
+function shapeOf(
+  node: Entry,
+  at: string,
+  { layer, usual }: { layer: ThingId; usual: Size },
+): Shape {
   const { need } = partsOf(node, at);
   const data = need('data', entry);
   const place = `${at}.data`;
@@ -74,7 +88,7 @@ function shapeOf(node: Entry, at: string, { layer, usual }: { layer: string; usu
         valign: 'bottom' as const,
         beside: { x: 0, y: -1 },
       };
-  return withData({ ...shape, id: need('id', string), text, textLook }, dataOf(data, place));
+  return withData({ ...shape, id: need('id', thingId), text, textLook }, dataOf(data, place));
 }
 
 /** Room for the longest text beside a line. */
@@ -85,7 +99,7 @@ const between = (lines: readonly Line[]): number =>
 function laid(shapes: readonly Shape[], lines: readonly Line[]): Shape[] {
   const numbers = new Map(shapes.map(({ id }, i) => [id, i]));
   const edges = lines.flatMap(({ from, to }): [number, number][] => {
-    const [a, b] = [numbers.get(from.thing ?? ''), numbers.get(to.thing ?? '')];
+    const [a, b] = [numbers.get(from.thing ?? NO_THING), numbers.get(to.thing ?? NO_THING)];
     return a === undefined || b === undefined ? [] : [[a, b]];
   });
   const nodes = shapes.map(({ box }) => ({ width: box.width, height: box.height + 2 * HEAD }));
@@ -113,23 +127,23 @@ export function flowThings(file: Entry): FlowThings {
   const { need, get } = partsOf(file, '');
   const nodes = need('nodes', list(entry));
   const edges = get('edges', list(entry), []);
-  const taken = new Set<string>();
+  const taken = new Set<ThingId>();
   /** A node and an edge may have the same id, and two things of a drawing may not. */
-  const free = (id: string): string => {
+  const free = (id: ThingId): ThingId => {
     let name = id;
     // oxlint-disable-next-line no-restricted-syntax -- goes on until a name is free
-    while (taken.has(name)) name += '~';
+    while (taken.has(name)) name = sure(ThingId, `${name}~`);
     taken.add(name);
     return name;
   };
   const usual = usualSize(file);
   nodes.forEach((node, i) => {
-    const id = partsOf(node, `nodes[${String(i)}]`).need('id', string);
+    const id = partsOf(node, `nodes[${String(i)}]`).need('id', thingId);
     if (id === '' || taken.has(id)) throw wrong(`nodes[${String(i)}].id`, 'an id of its own');
     taken.add(id);
   });
   const known = new Set(taken);
-  const layer = newLayer(free('layer'));
+  const layer = newLayer(free(sure(ThingId, 'layer')));
   const shapes = nodes.map((node, i) =>
     shapeOf(node, `nodes[${String(i)}]`, { layer: layer.id, usual }),
   );
@@ -137,18 +151,18 @@ export function flowThings(file: Entry): FlowThings {
     const at = `edges[${String(i)}]`;
     const parts = partsOf(edge, at);
     const [from, to] = (['source', 'target'] as const).map((end) => {
-      const id = parts.need(end, string);
+      const id = parts.need(end, thingId);
       if (!known.has(id)) throw wrong(`${at}.${end}`, 'the id of a node');
       return id;
     });
-    const line = newLine(layer.id, endAt(from ?? ''), endAt(to ?? ''), 'around');
+    const line = newLine(layer.id, endAt(from ?? NO_THING), endAt(to ?? NO_THING), 'around');
     const text = richOf(parts.get('label', string, ''));
     const data = dataOf(parts.get('data', entry, {}), `${at}.data`, true);
     // There and back run on each other, so each says its text on its own side, nearer to where it begins
     const isBack = edges.some(({ source, target }) => source === to && target === from);
     const textAt = isBack ? { x: -0.3, y: 14 } : { x: 0, y: 0 };
     const textLook = { ...line.textLook, size: 16 };
-    return withData({ ...line, id: free(parts.need('id', string)), text, textAt, textLook }, data);
+    return withData({ ...line, id: free(parts.need('id', thingId)), text, textAt, textLook }, data);
   });
   return {
     layer,

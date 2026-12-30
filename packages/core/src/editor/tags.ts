@@ -1,4 +1,5 @@
 /** Tags: names that things of a page share, to choose, hide and show them together. */
+import type { ThingId } from '../brands';
 import type { Page } from '../model';
 import { familyOf, isLocked, isShown } from '../shapes/place';
 import type { Editor } from './editor';
@@ -23,10 +24,10 @@ function tagsOf(page: Page): readonly Tag[] {
   return [...found.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
-const having = (page: Page, tag: string): string[] =>
+const having = (page: Page, tag: string): ThingId[] =>
   page.things.flatMap(({ id, tags = [] }) => (tags.includes(tag) ? [id] : []));
 /** Those that can be chosen: they are seen, and not locked. */
-export function openOf(page: Page, ids: readonly string[]): string[] {
+export function openOf(page: Page, ids: readonly ThingId[]): ThingId[] {
   const family = familyOf(page.things);
   return ids.filter((id) => {
     const thing = family.byId.get(id);

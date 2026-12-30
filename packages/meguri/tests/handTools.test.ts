@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
 import type { Shape } from '../../core/src/model';
+import { LAYER, thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import {
   canvas,
@@ -23,7 +24,10 @@ setupDom();
 afterEach(clear);
 
 const line = (id: string, y: number, more: Partial<Shape> = {}): Shape => {
-  const shape = made(id, [200, 1], { parent: 'layer', box: { x: 100, y, width: 200, height: 0 } });
+  const shape = made(thingId(id), [200, 1], {
+    parent: LAYER,
+    box: { x: 100, y, width: 200, height: 0 },
+  });
   return {
     ...shape,
     shape: 'way',
@@ -33,7 +37,7 @@ const line = (id: string, y: number, more: Partial<Shape> = {}): Shape => {
   };
 };
 const box = (id: string, x: number): Shape =>
-  made(id, [60, 60], { parent: 'layer', box: { x, y: 300, width: 60, height: 60 } });
+  made(thingId(id), [60, 60], { parent: LAYER, box: { x, y: 300, width: 60, height: 60 } });
 const ringsOf = ({ now }: Opened, id: string): number | undefined => {
   const found = thingsOf(now()).find((one) => one.id === id);
   return found?.kind === 'shape' && found.way !== undefined

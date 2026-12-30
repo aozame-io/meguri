@@ -3,8 +3,9 @@ import { expect, test } from 'bun:test';
 
 import { partThings, type SetFrame, type SetIcon, type SetPlan } from '../src/iconSet';
 import { plain, type Line, type Shape, type Thing } from '../src/model';
+import { thingId } from './ids';
 
-const PLACE = { layer: 'layer', route: 'around' } as const;
+const PLACE = { layer: thingId('layer'), route: 'around' } as const;
 const icon: SetIcon = {
   kind: 'icon',
   id: 'pay',

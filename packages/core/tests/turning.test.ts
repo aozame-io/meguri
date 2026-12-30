@@ -2,10 +2,12 @@
 import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
+import type { Component } from '../src/component';
 import { newLine } from '../src/file/fresh';
 import { endAt, richOf, type Diagram, type Shape } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
 import { hasTurns } from '../src/play/turning';
+import { thingId } from './ids';
 import { drawing, made } from './stackSamples';
 
 setupDom();
@@ -17,21 +19,28 @@ afterEach(() => {
 });
 
 const at = (id: string, [x, y]: readonly [number, number], more: Partial<Shape>): Shape =>
-  made(id, [40, 20], { parent: 'layer', box: { x, y, width: 40, height: 20 }, ...more });
-const variant = (kind: string, more: object) => ({
-  component: { name: 'Switch', set: 's', kind, ...more },
+  made(thingId(id), [40, 20], {
+    parent: thingId('layer'),
+    box: { x, y, width: 40, height: 20 },
+    ...more,
+  });
+const variant = (kind: string, more: Partial<Component>) => ({
+  component: { name: 'Switch', set: thingId('s'), kind, ...more },
 });
-const { look } = made('look', [1, 1], { parent: 'layer' });
+const { look } = made(thingId('look'), [1, 1], { parent: thingId('layer') });
 const filled = (fill: string): Partial<Shape> => ({ look: { ...look, fill } });
 const OFF = at('off', [0, 0], {
-  ...variant('Off', { press: 'on', hover: 'near' }),
+  ...variant('Off', { press: thingId('on'), hover: thingId('near') }),
   ...filled('#aaaaaa'),
 });
-const ON = at('on', [0, 40], { ...variant('On', { press: 'off' }), ...filled('#00ff00') });
+const ON = at('on', [0, 40], {
+  ...variant('On', { press: thingId('off') }),
+  ...filled('#00ff00'),
+});
 const NEAR = at('near', [0, 80], { ...variant('Near', {}), ...filled('#bbbbbb') });
 const screen = (id: string, x: number): Shape =>
-  made(id, [200, 300], {
-    parent: 'layer',
+  made(thingId(id), [200, 300], {
+    parent: thingId('layer'),
     box: { x, y: 0, width: 200, height: 300 },
     text: richOf(id),
   });
@@ -41,10 +50,13 @@ const flow = (): Diagram =>
     ON,
     NEAR,
     screen('first', 100),
-    at('one', [120, 20], { copyOf: 'off', ...filled('#aaaaaa') }),
-    at('two', [120, 60], { copyOf: 'off', ...filled('#aaaaaa') }),
+    at('one', [120, 20], { copyOf: thingId('off'), ...filled('#aaaaaa') }),
+    at('two', [120, 60], { copyOf: thingId('off'), ...filled('#aaaaaa') }),
     screen('last', 400),
-    { ...newLine('layer', endAt('first'), endAt('last'), 'straight'), id: 'go' },
+    {
+      ...newLine(thingId('layer'), endAt(thingId('first')), endAt(thingId('last')), 'straight'),
+      id: thingId('go'),
+    },
   ]);
 
 let changes = 0;
@@ -119,21 +131,30 @@ test('the pointer makes one another variant while it is there, and a press goes 
   expect(colorOf('two')).toBe('#aaaaaa');
 });
 test('a component on a screen does the same as its copies, and one in a copy has its own state', () => {
-  const card = made('card', [100, 100], {
-    parent: 'layer',
+  const card = made(thingId('card'), [100, 100], {
+    parent: thingId('layer'),
     container: true,
     box: { x: 120, y: 100, width: 100, height: 100 },
     component: { name: 'Card' },
   });
-  const inCard = at('own', [10, 10], { parent: 'card', copyOf: 'off', ...filled('#aaaaaa') });
+  const inCard = at('own', [10, 10], {
+    parent: thingId('card'),
+    copyOf: thingId('off'),
+    ...filled('#aaaaaa'),
+  });
   const copy = {
     ...card,
-    id: 'copy',
+    id: thingId('copy'),
     component: undefined,
-    copyOf: 'card',
+    copyOf: thingId('card'),
     box: { ...card.box, y: 20 },
   };
-  const part = { ...inCard, id: 'part', parent: 'copy', copyOf: 'own' };
+  const part = {
+    ...inCard,
+    id: thingId('part'),
+    parent: thingId('copy'),
+    copyOf: thingId('own'),
+  };
   const main = { ...OFF, box: { ...OFF.box, x: 120, y: 260 } };
   const diagram = drawing([ON, NEAR, screen('first', 100), main, card, inCard, copy, part]);
   // Nothing leads anywhere: it begins where something can be pressed

@@ -19,6 +19,7 @@ import {
   type Shape,
 } from '../src/model';
 import { FORMS } from '../src/shapes/forms';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf, PAIR, vertex } from './samples';
 
 function editing(diagram: Diagram) {
@@ -49,8 +50,16 @@ const read = async (inside: string) => editing(await readDrawio(fileOf(cells(ins
 /** One shape on a page, with an own look. */
 function pageWith(form: string, change: (shape: Shape) => Shape = (shape) => shape): Diagram {
   const page = newPage('Page');
-  const shape = newShape(form, page.things[0]?.id ?? '', { x: 0, y: 0, width: 160, height: 120 });
-  const things = [...page.things, change({ ...shape, id: 's', text: richOf('Hello you there') })];
+  const shape = newShape(form, thingId(page.things[0]?.id ?? ''), {
+    x: 0,
+    y: 0,
+    width: 160,
+    height: 120,
+  });
+  const things = [
+    ...page.things,
+    change({ ...shape, id: thingId('s'), text: richOf('Hello you there') }),
+  ];
   return { ...newDiagram(), pages: [{ ...page, things }] };
 }
 /** All lengths in the picture, but for the paper. */
@@ -69,7 +78,7 @@ const lengths = (page: Page): number[] => {
 function wrong(diagram: Diagram, by: number): number[] {
   const { editor, commands } = editing(diagram);
   const before = lengths(editor.page());
-  editor.select(['s']);
+  editor.select(thingIds('s'));
   commands.scaleBy(by);
   const after = lengths(editor.page());
   expect(after).toHaveLength(before.length);
@@ -134,7 +143,7 @@ describe('all that a shape has', () => {
         },
       })),
     );
-    editor.select(['s']);
+    editor.select(thingIds('s'));
     commands.scaleBy(3);
     const { look, params } = shape('s');
     expect(params).toMatchObject({
@@ -172,7 +181,7 @@ describe('all that a shape has', () => {
         squares: 8,
       })),
     );
-    editor.select(['s']);
+    editor.select(thingIds('s'));
     commands.scaleBy(0.5);
     expect(shape('s')).toMatchObject({
       stack: { gap: 4, lineGap: 2, padding: { top: 0.5, right: 1, bottom: 1.5, left: 2 } },
@@ -186,7 +195,7 @@ describe('all that a shape has', () => {
     const { editor, commands, shape } = await read(
       vertex('lane', 'Title', 'swimlane;', 'x="0" y="0" width="200" height="100"'),
     );
-    editor.select(['lane']);
+    editor.select(thingIds('lane'));
     commands.scaleBy(2);
     expect(shape('lane').params['startSize']).toBe(46);
   });
@@ -206,7 +215,7 @@ describe('what lies in it, and beside it', () => {
 
   test('all in a container, also in a group in it', async () => {
     const { editor, commands, shape, line } = await read(inside);
-    editor.select(['frame']);
+    editor.select(thingIds('frame'));
     commands.scaleBy(2);
     expect(shape('frame').box).toEqual({ x: 100, y: 50, width: 400, height: 200 });
     expect(shape('group').box).toEqual({ x: 40, y: 60, width: 200, height: 100 });
@@ -228,7 +237,7 @@ describe('what lies in it, and beside it', () => {
   });
   test('several stay as far apart as they are larger, and the upper left corner stays', async () => {
     const { editor, commands, shape } = await read(inside);
-    editor.select(['frame', 'deep', 'apart']);
+    editor.select(thingIds('frame', 'deep', 'apart'));
     commands.scaleBy(2);
     expect(shape('frame').box).toEqual({ x: 100, y: 50, width: 400, height: 200 });
     // It was chosen beside what it lies in, and grows only once
@@ -237,18 +246,18 @@ describe('what lies in it, and beside it', () => {
   });
   test('a line on its own grows from where it is', async () => {
     const { editor, commands, line } = await read(inside);
-    editor.select(['l']);
-    const before = editor.bounds(['l']);
+    editor.select(thingIds('l'));
+    const before = editor.bounds(thingIds('l'));
     commands.scaleBy(2);
     const { from, to, via } = line('l');
     expect([to.point?.x, from.point?.x].map(Number).reduce((a, b) => a - b)).toBe(360);
     expect(Number(from.point?.y) - Number(via[0]?.y)).toBe(40);
-    expect(editor.bounds(['l'])?.x).toBeCloseTo(before?.x ?? 0, 0);
+    expect(editor.bounds(thingIds('l'))?.x).toBeCloseTo(before?.x ?? 0, 0);
   });
   test('back again it is as it was, and each is one step to go back', async () => {
     const { editor, commands } = await read(inside);
     const before = editor.page();
-    editor.select(['frame']);
+    editor.select(thingIds('frame'));
     commands.scaleBy(4);
     editor.undo();
     expect(editor.page()).toBe(before);
@@ -261,7 +270,7 @@ describe('what lies in it, and beside it', () => {
     const { editor, commands } = await read(PAIR);
     const before = editor.page();
     commands.scaleBy(2);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     [1, 0, -2, Number.NaN, Infinity, 1e6].forEach((by) => {
       commands.scaleBy(by);
     });

@@ -22,6 +22,10 @@ export type Run = {
   readonly depth?: number | undefined;
   /** The color of the lines around the cells of its line. */
   readonly cell?: string | undefined;
+  /** A color behind the whole cell that these letters are in, or that begins with this tab. */
+  readonly cellBack?: string | undefined;
+  /** The cell that begins with this tab is one with that before it. */
+  readonly merged?: boolean | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];

@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { diagramFromWorkflow, workflowOf, type StepKind } from '../../core/src/index';
+import { thingId } from '../../core/tests/ids';
 import type { WorkflowOptions } from '../src/workflow';
 import {
   canvas,
@@ -31,7 +32,7 @@ const defaultDiagram = diagramFromWorkflow(
       { id: 'a', kind: 'request' },
       { id: 'b', kind: 'approval' },
     ],
-    lines: [{ id: 'ab', from: 'a', to: 'b' }],
+    lines: [{ id: 'ab', from: thingId('a'), to: thingId('b') }],
   },
   { steps },
 );

@@ -1,4 +1,5 @@
 /** What PostgreSQL calls the keys that nobody gave a name: a statement that takes one away has to know. */
+import type { ThingId } from '../brands';
 import { has, type DataTable, type Reference } from './tables';
 import { groupsIn, type wordsFor } from './writeSql';
 
@@ -33,7 +34,7 @@ export type Key = {
 };
 export function keysOf(words: ReturnType<typeof wordsFor>): Key[] {
   const { made, known, byId, columns, listed, foreign } = words;
-  const called = (ids: readonly string[]): string =>
+  const called = (ids: readonly ThingId[]): string =>
     ids.map((id) => columns.get(id)?.name ?? '').join('_');
   const inTables = made.flatMap((table): (Omit<Key, 'name'> & { parts: [string, string] })[] => {
     const own = table.columns.filter(({ name }) => name !== '');

@@ -1,4 +1,5 @@
 /** Which steps a line may join, as the app says. */
+import { NO_THING } from '../brands';
 import type { Measure } from '../draw/text';
 import type { Page } from '../model';
 import { familyOf } from '../shapes/place';
@@ -34,7 +35,7 @@ export function kindsAfter(rules: WorkflowRules, from: WorkflowStep, measure: Me
     kind: kind.name,
     text: kind.title,
     data: kind.data ?? {},
-    box: newStep(kind, '', roomFor(kind, kind.title, measure)).box,
+    box: newStep(kind, NO_THING, roomFor(kind, kind.title, measure)).box,
   });
   return joins === undefined ? steps : steps.filter((kind) => joins(from, asNew(kind)));
 }

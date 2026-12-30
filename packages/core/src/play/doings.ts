@@ -1,4 +1,5 @@
 /** All that can be done on a screen: the moves that begin there, what its shapes do by themselves, and their links. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { addressOf } from '../file/address';
 import { plain } from '../model';
@@ -17,7 +18,7 @@ export type Doing = {
   readonly key: string;
   readonly label: string;
   /** The id of the shape that it begins at: the screen itself, or one that stands on it. */
-  readonly at: string;
+  readonly at: ThingId;
   /** What begins it. `undefined` for a press. */
   readonly trigger: Trigger | undefined;
   readonly does: readonly Act[];
@@ -39,14 +40,14 @@ const actOf = (deed: Deed): Act => {
   return deed.does === 'film' ? { film: deed } : { set: deed };
 };
 /** All that may happen on a screen, whether or not the checks hold. */
-export function groupsOn(scene: Scene, prototype: Prototype, screen: string): readonly Group[] {
+export function groupsOn(scene: Scene, prototype: Prototype, screen: ThingId): readonly Group[] {
   type Open = Pick<Group, 'at' | 'trigger'> & {
     acts: Deeds[];
     moves: Move[];
     visit: string | undefined;
   };
   const groups = new Map<string, Open>();
-  const groupOf = (at: string, trigger: Trigger | undefined): Open => {
+  const groupOf = (at: ThingId, trigger: Trigger | undefined): Open => {
     const key = `${at} ${JSON.stringify(trigger ?? null)}`;
     const found = groups.get(key) ?? { at, trigger, acts: [], moves: [], visit: undefined };
     groups.set(key, found);
@@ -70,7 +71,7 @@ export function groupsOn(scene: Scene, prototype: Prototype, screen: string): re
 }
 
 /** What a place is called at which something happens that leads nowhere. */
-export function labelAt(scene: Scene, at: string, acts: readonly Act[]): string {
+export function labelAt(scene: Scene, at: ThingId, acts: readonly Act[]): string {
   const shape = scene.placed.get(at)?.shape;
   const said = plain(shape?.text ?? []).trim() || shape?.name;
   return said ?? (acts.some((act) => 'back' in act) ? BACK : OTHER);
@@ -79,7 +80,7 @@ export function labelAt(scene: Scene, at: string, acts: readonly Act[]): string 
 export function doingsOf(
   scene: Scene,
   prototype: Prototype,
-  screen: string,
+  screen: ThingId,
   isMet: (check: Check | undefined) => boolean,
 ): readonly Doing[] {
   return groupsOn(scene, prototype, screen).flatMap((group): Doing[] => {

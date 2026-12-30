@@ -3,6 +3,7 @@
  * looks for them. What there is no place for goes under `x-meguri`, and only where it differs from how the file is shown
  * without it. So a file that was only read stays as it was, and nothing that was drawn is lost.
  */
+import { NO_THING } from '../brands';
 import { sameBox } from '../canvas/geometry';
 import { plain, type Diagram, type Line, type Page, type Shape, type Thing } from '../model';
 import { nodesAmong, nodeUnder } from './flowNodes';
@@ -116,7 +117,7 @@ function beside(thing: Shape | Line, usual: Shape | Line | undefined, hasPlace: 
 function sorted(page: Page, before: FlowThings | undefined) {
   const layers = new Set(page.things.flatMap(({ kind, id }) => (kind === 'layer' ? [id] : [])));
   const was = new Set([...(before?.shapes ?? []), ...(before?.lines ?? [])].map(({ id }) => id));
-  const isFree = ({ id, parent }: Thing): boolean => was.has(id) || layers.has(parent ?? '');
+  const isFree = ({ id, parent }: Thing): boolean => was.has(id) || layers.has(parent ?? NO_THING);
   const free = page.things.filter(
     (thing): thing is Shape => thing.kind === 'shape' && isFree(thing),
   );

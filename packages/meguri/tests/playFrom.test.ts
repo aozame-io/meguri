@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, open, press, thing, thingsOf } from './editorStage';
 
@@ -13,8 +14,8 @@ afterEach(clear);
 const page = (...starts: readonly string[]): Diagram =>
   drawing(
     ['one', 'two', 'three'].map((id, i) =>
-      made(id, [100, 100], {
-        parent: 'layer',
+      made(thingId(id), [100, 100], {
+        parent: thingId('layer'),
         name: id,
         container: true,
         clips: true,

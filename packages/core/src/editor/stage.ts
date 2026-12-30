@@ -2,6 +2,7 @@
  * The drawing on the screen, with everything that a pointer or a key does to it. It keeps its elements inside the one it is given,
  * and knows no framework; the panels talk to `editor` and `commands`. How they lie on each other is in `stage.css`, which the page needs too.
  */
+import type { ThingId } from '../brands';
 import { holdGestures, watched } from '../canvas/gestures';
 import { mark, paint } from '../canvas/marks';
 import { pointOn, type Size } from '../canvas/view';
@@ -27,6 +28,7 @@ import { thingNear } from './picking';
 import { commenting, createPins, type PinLayer } from './pins';
 import { placing } from './placing';
 import { beginPress, hovered } from './pressing';
+import { placesOf } from './problemMarks';
 import { rulingAt } from './ruling';
 import { createScreens } from './screens';
 import { holdKeys } from './stageKeys';
@@ -50,7 +52,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
   let [touch, isDragging, hasAppeared] = [false, false, false];
   let frame = 0;
   let isDrawing = false; // with the pen, by the last press
-  let pressed: { on: string | undefined; isHeld: boolean } = { on: undefined, isHeld: false };
+  let pressed: { on: ThingId | undefined; isHeld: boolean } = { on: undefined, isHeld: false };
   let map: Minimap | undefined;
   let pins: PinLayer | undefined;
 
@@ -65,6 +67,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     const { view, typing, fixed, tool, glows } = editor.state();
     const scene = editor.scene();
     const seen = drawn.draw();
+    const isFree = !fixed && !isDragging && typing === undefined && tool !== 'hand';
     paint(
       over,
       mark('svg', {}, [
@@ -82,14 +85,9 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           cropped: croppedIn(editor),
           names: !fixed,
           prompts: words().prompts,
-          problems: fixed ? [] : commands.problems().flatMap(({ on }) => on ?? []),
+          problems: fixed ? [] : placesOf(commands.problems()),
           goesOn: commands.goesOn(editor.selection()[0] ?? ''),
-          handles:
-            !fixed &&
-            !isDragging &&
-            typing === undefined &&
-            tool !== 'hand' &&
-            screens?.used() === undefined,
+          handles: isFree && screens?.used() === undefined,
           ruled: commands.hasRulers() ? screen() : undefined,
           touch,
           only: options.only?.(),

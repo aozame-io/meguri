@@ -1,4 +1,5 @@
 /** A page as a slide of a PowerPoint file. */
+import type { ThingId } from '../brands';
 import { holdsBox, grow, type Box } from '../canvas/geometry';
 import { cuts } from '../draw/cutting';
 import type { Formulas } from '../draw/formulas';
@@ -41,7 +42,7 @@ export type SlideWork = {
 /** A picture of some things of a page, with all that lies in them. */
 async function shotOf(
   page: Page,
-  id: string,
+  id: ThingId,
   work: SlideWork,
   measure: Measure,
 ): Promise<Shot | undefined> {
@@ -59,9 +60,9 @@ async function shotOf(
 /** The frames that cut something off, and the groups in which a shape does. The format has no word for that, so each is one picture with all that is in it. */
 function cutFrames(scene: Scene): Set<string> {
   const { family, placed, order } = scene;
-  const inside = (frame: Shape): string[] =>
+  const inside = (frame: Shape): ThingId[] =>
     [...withInner(family, [frame.id])].filter((id) => id !== frame.id);
-  const isCut = (box: Box, id: string): boolean => {
+  const isCut = (box: Box, id: ThingId): boolean => {
     const bounds = boundsOf(scene, id);
     return bounds !== undefined && !holdsBox(grow(box, 1), bounds);
   };
@@ -92,14 +93,14 @@ function heldIn(sheet: Sheet, frames: ReadonlySet<string>): (thing: Thing) => bo
 
 type Made = { readonly thing: Thing; readonly parts: readonly XmlElement[] };
 /** Which thing each number on the slide belongs to. */
-const thingsBy = (made: readonly Made[]): Map<string, string> =>
+const thingsBy = (made: readonly Made[]): Map<string, ThingId> =>
   new Map(
     made.flatMap(({ thing, parts }) => parts.flatMap(idsIn).map((id) => [id, thing.id] as const)),
   );
 /** What lies in a group is in one there too, however deep. */
 function inGroups(sheet: Sheet, made: readonly Made[]): XmlElement[] {
   const { family, placed } = sheet.scene;
-  const groupsOf = (thing: Thing): string[] =>
+  const groupsOf = (thing: Thing): ThingId[] =>
     [thing, ...around(family, thing)]
       .filter((one) => {
         const at = placed.get(one.id);
@@ -109,7 +110,7 @@ function inGroups(sheet: Sheet, made: readonly Made[]): XmlElement[] {
       .toReversed();
   const withGroups = made.map((one) => ({ ...one, groups: groupsOf(one.thing) }));
   const gathered = (all: typeof withGroups, depth: number): XmlElement[] => {
-    const runs: { group: string | undefined; members: typeof withGroups }[] = [];
+    const runs: { group: ThingId | undefined; members: typeof withGroups }[] = [];
     all.forEach((one) => {
       const group = one.groups[depth];
       const last = runs.at(-1);

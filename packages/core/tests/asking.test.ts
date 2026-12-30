@@ -1,6 +1,7 @@
 /** What a component asks its copies for: words, what is shown, other components in it, and places to fill. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import type { Question } from '../src/editor/asking';
 import { createCommands } from '../src/editor/commands';
@@ -9,22 +10,34 @@ import { inserted, patched, removed } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { plain, richOf, type Diagram, type Shape } from '../src/model';
 import { familyOf, withInner } from '../src/shapes/place';
+import { thingId, thingIds } from './ids';
 import { drawing, get, made } from './stackSamples';
 
-const says = (id: string, parent: string, text: string, change: Partial<Shape> = {}): Shape =>
-  made(id, [60, 20], { parent, text: richOf(text), ...change });
+const says = (id: string, parent: ThingId, text: string, change: Partial<Shape> = {}): Shape =>
+  made(thingId(id), [60, 20], { parent, text: richOf(text), ...change });
 /** Two icons, and a card that has one of them, words, a badge and a place to fill in it. */
 const THINGS: readonly Shape[] = [
-  says('star', 'layer', '★', { component: { name: 'Star' } }),
-  says('heart', 'layer', '♥', { component: { name: 'Heart' } }),
-  made('card', [300, 300], { parent: 'layer', container: true, component: { name: 'Card' } }),
-  says('title', 'card', 'Title', { asks: { words: 'Heading' } }),
-  says('one', 'card', 'Go', { asks: { words: 'Label' } }),
-  says('two', 'card', 'Go', { asks: { words: 'Label' } }),
-  says('badge', 'card', 'New', { asks: { shown: 'Badge' } }),
-  says('icon', 'card', '★', { copyOf: 'star', asks: { swap: 'Icon' } }),
-  made('body', [200, 100], { parent: 'card', container: true, asks: { slot: true } }),
-  says('filler', 'body', 'Put something here'),
+  says('star', thingId('layer'), '★', { component: { name: 'Star' } }),
+  says('heart', thingId('layer'), '♥', { component: { name: 'Heart' } }),
+  made(thingId('card'), [300, 300], {
+    parent: thingId('layer'),
+    container: true,
+    component: { name: 'Card' },
+  }),
+  says('title', thingId('card'), 'Title', { asks: { words: 'Heading' } }),
+  says('one', thingId('card'), 'Go', { asks: { words: 'Label' } }),
+  says('two', thingId('card'), 'Go', { asks: { words: 'Label' } }),
+  says('badge', thingId('card'), 'New', { asks: { shown: 'Badge' } }),
+  says('icon', thingId('card'), '★', {
+    copyOf: thingId('star'),
+    asks: { swap: 'Icon' },
+  }),
+  made(thingId('body'), [200, 100], {
+    parent: thingId('card'),
+    container: true,
+    asks: { slot: true },
+  }),
+  says('filler', thingId('body'), 'Put something here'),
 ];
 const open = (diagram: Diagram) => {
   const editor = createEditor(diagram, {
@@ -39,7 +52,7 @@ const open = (diagram: Diagram) => {
   });
   const inside = (id: string): Shape[] => {
     const { things } = editor.page();
-    const ids = withInner(familyOf(things), [id]);
+    const ids = withInner(familyOf(things), thingIds(id));
     return things.flatMap((one) =>
       one.kind === 'shape' && ids.has(one.id) && one.id !== id ? [one] : [],
     );
@@ -64,7 +77,7 @@ const open = (diagram: Diagram) => {
 /** With a copy of the card, that is chosen. */
 const begin = () => {
   const all = open(drawing(THINGS));
-  all.editor.select(['card']);
+  all.editor.select(thingIds('card'));
   all.commands.duplicate();
   const [copy = ''] = all.editor.selection();
   return { ...all, copy };
@@ -75,38 +88,38 @@ describe('a component', () => {
   test('says what its parts can ask for', () => {
     const { editor, commands } = begin();
     const asked = (id: string) => {
-      editor.select([id]);
+      editor.select(thingIds(id));
       return commands.asks();
     };
     expect(asked('title')).toMatchObject({ asks: { words: 'Heading' }, kinds: ['words', 'shown'] });
     expect(asked('icon')?.kinds).toEqual(['words', 'shown', 'swap']);
     expect(asked('card')).toMatchObject({ kinds: ['words'], canBeSlot: false });
     expect(asked('body')).toMatchObject({ asks: { slot: true }, canBeSlot: true });
-    editor.edit((page) => inserted(page, [says('alone', 'layer', 'Alone')]));
+    editor.edit((page) => inserted(page, [says('alone', thingId('layer'), 'Alone')]));
     expect(asked('alone')).toBeUndefined();
-    editor.select(['title', 'one']);
+    editor.select(thingIds('title', 'one'));
     expect(commands.asks()).toBeUndefined();
   });
   test('asks for something new, and no longer for something else', () => {
     const { editor, commands, copy } = begin();
-    editor.select(['badge']);
+    editor.select(thingIds('badge'));
     commands.askFor({ words: 'What it says' });
     commands.askFor({ shown: undefined });
     expect(get(editor.page(), 'badge').asks).toEqual({ words: 'What it says', shown: undefined });
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     expect(commands.questions().map(({ kind, name }) => `${kind} ${name}`)).toEqual([
       'words Heading',
       'words Label',
       'words What it says',
       'swap Icon',
     ]);
-    editor.select(['badge']);
+    editor.select(thingIds('badge'));
     commands.askFor({ words: undefined });
     expect(get(editor.page(), 'badge').asks).toBeUndefined();
   });
   test('explains itself, and its variants with it', () => {
     const { editor, commands, copy } = begin();
-    editor.select(['card']);
+    editor.select(thingIds('card'));
     commands.addVariant('Wide', 'Default');
     const [wide = ''] = editor.selection();
     commands.describeComponent({ note: 'For the shop', site: 'https://example.com/card' });
@@ -115,7 +128,7 @@ describe('a component', () => {
       note: 'For the shop',
     });
     expect(get(editor.page(), wide).component?.site).toBe('https://example.com/card');
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     expect(commands.component()).toMatchObject({
       kind: 'copy',
       note: 'For the shop',
@@ -136,7 +149,7 @@ describe('a copy', () => {
     editor.edit((page) => patched(page, ['badge'], (thing) => ({ ...thing, text: richOf('Hot') })));
     editor.edit((page) => patched(page, ['title'], (thing) => ({ ...thing, text: richOf('T') })));
     expect(texts(copy).slice(0, 4)).toEqual(['Tea', 'Buy', 'Buy', 'Hot']);
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     commands.resetCopy();
     expect(texts(copy)).toEqual(texts('card'));
   });
@@ -149,9 +162,9 @@ describe('a copy', () => {
   });
   test('is asked from whatever is chosen in it', () => {
     const { editor, commands, inside, copy } = begin();
-    editor.select([inside(copy)[0]?.id ?? '']);
+    editor.select([thingId(inside(copy)[0]?.id ?? '')]);
     expect(commands.questions()).toHaveLength(4);
-    editor.select(['title']);
+    editor.select(thingIds('title'));
     expect(commands.questions()).toEqual([]);
   });
   test('has another component where one can be exchanged, back and forth', () => {
@@ -169,11 +182,11 @@ describe('a copy', () => {
     expect(texts(copy)).toContain('♡');
     expect(texts('card')).toContain('☆');
     // A copy of the copy can still be asked
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     commands.duplicate();
     commands.swapInCopy(ask('swap', 'Icon').ids, 'star');
     expect(texts(editor.selection()[0] ?? '')).toContain('☆');
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     commands.resetCopy();
     expect(ask('swap', 'Icon').now).toBe('star');
     expect(texts(copy)).toEqual(texts('card'));
@@ -182,7 +195,7 @@ describe('a copy', () => {
     const { editor, commands, inside, ask, copy } = begin();
     const badge = ask('shown', 'Badge').ids;
     editor.edit((page) => removed(page, badge));
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     expect(commands.questions().map(({ name }) => name)).toEqual(['Heading', 'Label', 'Icon']);
     expect(inside(copy)).toHaveLength(6);
   });
@@ -195,16 +208,18 @@ describe('a place that copies fill', () => {
     editor.edit((page) =>
       patched(page, ['filler'], (thing) => ({ ...thing, text: richOf('Something else') })),
     );
-    editor.edit((page) => inserted(page, [says('more', 'body', 'More')]));
+    editor.edit((page) => inserted(page, [says('more', thingId('body'), 'More')]));
     expect(texts(copy)).toEqual(FIRST);
-    editor.edit((page) => removed(page, ['filler', 'more']));
+    editor.edit((page) => removed(page, thingIds('filler', 'more')));
     expect(texts(copy)).toEqual(FIRST);
   });
   test('keeps what was put into it, and the frame itself still follows', () => {
     const { editor, commands, inside, texts, copy } = begin();
     const place = inside(copy).find(({ copyOf }) => copyOf === 'body')?.id ?? '';
     const filler = inside(place)[0]?.id ?? '';
-    editor.edit((page) => removed(inserted(page, [says('mine', place, 'Mine')]), [filler]));
+    editor.edit((page) =>
+      removed(inserted(page, [says('mine', thingId(place), 'Mine')]), thingIds(filler)),
+    );
     editor.edit((page) =>
       patched(page, ['body'], (thing) =>
         thing.kind === 'shape' ? { ...thing, look: { ...thing.look, fill: '#ff0000' } } : thing,
@@ -212,7 +227,7 @@ describe('a place that copies fill', () => {
     );
     expect(texts(place)).toEqual(['Mine']);
     expect(get(editor.page(), place).look.fill).toBe('#ff0000');
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     commands.resetCopy();
     expect(texts(copy)).toEqual(FIRST);
   });
@@ -222,19 +237,19 @@ test.each(['json', 'drawio'] as const)(
   'a file (%s) keeps the questions and the answers',
   async (format) => {
     const { editor, commands, ask, texts, copy } = begin();
-    editor.select(['title']);
+    editor.select(thingIds('title'));
     commands.askFor({ words: 'Über; "alles" = 見出し' });
-    editor.select(['card']);
+    editor.select(thingIds('card'));
     commands.describeComponent({ note: 'Two\nlines; and = signs' });
-    editor.select([copy]);
+    editor.select(thingIds(copy));
     commands.swapInCopy(ask('swap', 'Icon').ids, 'heart');
     commands.showInCopy(ask('shown', 'Badge').ids, false);
     const again = open(await readDiagram(writeDiagram(editor.diagram(), format)));
     expect(again.texts(copy)).toEqual(texts(copy));
-    again.editor.select([copy]);
+    again.editor.select(thingIds(copy));
     expect(again.commands.questions()).toEqual(commands.questions());
     expect(again.commands.component()).toMatchObject({ note: 'Two\nlines; and = signs' });
-    again.editor.select(['body']);
+    again.editor.select(thingIds('body'));
     expect(again.commands.asks()?.asks.slot).toBe(true);
   },
 );

@@ -1,4 +1,5 @@
 /** Texts for the cells of a table, as a spreadsheet gives them: a tab between two columns, a line for each row. */
+import type { ThingId } from '../brands';
 import { richOf, type Page, type Thing } from '../model';
 import { cellAt, columnsOf } from '../shapes/tables';
 import { patched } from './edits';
@@ -44,7 +45,7 @@ export function withCellTexts(
   page: Page,
   part: Part,
   rows: CellTexts,
-): { page: Page; ids: readonly string[] } {
+): { page: Page; ids: readonly ThingId[] } {
   const [only] = rows.flat();
   // One text for several cells goes into each
   if (rows.flat().length === 1 && only !== undefined) {
@@ -70,7 +71,7 @@ export function withCellTexts(
   grown('column', columnsOf(grid));
   const texts = new Map(
     rows.flatMap((cells, i) =>
-      cells.flatMap((text, j): [string, string][] => {
+      cells.flatMap((text, j): [ThingId, string][] => {
         const cell = cellAt(grid, row + i, column + j);
         return cell === undefined || cell.hidden ? [] : [[cell.id, text]];
       }),

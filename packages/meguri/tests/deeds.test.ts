@@ -7,6 +7,7 @@ import { newLine } from '../../core/src/file/fresh';
 import { endAt, type Diagram } from '../../core/src/model';
 import type { Styles } from '../../core/src/style';
 import type { Deed } from '../../core/src/trigger';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, open, press, thing, thingsOf, type Opened } from './editorStage';
 
@@ -24,13 +25,16 @@ const STYLES: Styles = {
 };
 const page = (container = true): Diagram =>
   drawing([
-    made('first', [100, 100], { parent: 'layer', container }),
-    made('last', [100, 100], {
-      parent: 'layer',
+    made(thingId('first'), [100, 100], { parent: thingId('layer'), container }),
+    made(thingId('last'), [100, 100], {
+      parent: thingId('layer'),
       container,
       box: { x: 300, y: 0, width: 100, height: 100 },
     }),
-    { ...newLine('layer', endAt('first'), endAt('last'), 'straight'), id: 'way' },
+    {
+      ...newLine(thingId('layer'), endAt(thingId('first')), endAt(thingId('last')), 'straight'),
+      id: thingId('way'),
+    },
   ]);
 const opened = async (styles?: Styles): Promise<Opened> => {
   const editor = await open({ defaultDiagram: { ...page(), styles } });
@@ -183,8 +187,8 @@ test('a style that is gone is shown as none, and another one can be chosen', asy
   const editor = await open({
     defaultDiagram: {
       ...drawing([
-        made('first', [100, 100], {
-          parent: 'layer',
+        made(thingId('first'), [100, 100], {
+          parent: thingId('layer'),
           container: true,
           deeds: [{ does: 'turn', style: 'gone', when: { style: 'gone', how: 'is', than: 1 } }],
         }),

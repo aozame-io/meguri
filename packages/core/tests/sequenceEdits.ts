@@ -5,6 +5,7 @@ import { inserted, patched, removed, withLine, withLook, withText } from '../src
 import { newLine, newShape } from '../src/file/fresh';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, richOf, type Line, type Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { told, type Told } from './toldEditor';
 
 export const SEQUENCES = [
@@ -48,7 +49,7 @@ function edited({ editor, things }: Told, kind: number, pick: Pick): void {
   const text = (id: string | undefined): void =>
     editor.edit((page) => withText(page, id ?? '', label));
   const remove = (id: string | undefined): void =>
-    editor.edit((page) => removed(page, id === undefined ? [] : [id]));
+    editor.edit((page) => removed(page, id === undefined ? [] : thingIds(id)));
   const move = (id: string | undefined, by: { x: number; y: number }): void =>
     editor.edit((page) =>
       patched(page, id === undefined ? [] : [id], (thing) =>
@@ -96,10 +97,12 @@ function edited({ editor, things }: Told, kind: number, pick: Pick): void {
       if (life === undefined) return;
       const right = Math.max(...lives.map(({ box }) => box.x + box.width)) + 40;
       const next = {
-        ...newShape('umlLifeline', life.parent ?? '', { ...life.box, x: right }),
+        ...newShape('umlLifeline', thingId(life.parent ?? ''), { ...life.box, x: right }),
         text: label,
       };
-      editor.edit((page) => inserted(page, [{ ...next, id: `new${String((made += 1))}` }]));
+      editor.edit((page) =>
+        inserted(page, [{ ...next, id: thingId(`new${String((made += 1))}`) }]),
+      );
     },
     () => move(life?.id, { x: pick([-300, 300]) ?? 0, y: 0 }),
     () => move(note?.id, { x: 0, y: pick([-60, 60]) ?? 0 }),

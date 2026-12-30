@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 /** Colors that go by no style, though a style has nearly the same one. */
 import { labOf, linear, partsIn } from '../draw/dark';
 import { allStyles } from '../kit';
@@ -17,7 +18,7 @@ const MOST = 2000;
 export type Stray = {
   readonly color: string;
   readonly style: ColorStyle;
-  readonly at: readonly { readonly id: string; readonly part: ColorPart }[];
+  readonly at: readonly { readonly id: ThingId; readonly part: ColorPart }[];
 };
 type Lab = readonly number[];
 const labs = new Map<string, Lab | undefined>();

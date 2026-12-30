@@ -2,6 +2,7 @@
  * What an edit can have changed of how a page is laid out. Most edits, and every step of a drag, change a few things
  * among many: then the others are taken over as they were, without being looked at one by one.
  */
+import type { ThingId } from '../brands';
 import type { Line, Page, Shape, Thing } from '../model';
 import { withInner, type Family } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
@@ -14,26 +15,26 @@ export type Step = {
   /** What is painted, in the order it was in before. */
   readonly order: readonly Thing[];
   /** What changed, with all that lies in it. Everything else has its place, unless a line it is on has another way. */
-  readonly near: ReadonlySet<string>;
+  readonly near: ReadonlySet<ThingId>;
   /** The shapes that stand on lines, in their order: they are placed after those. */
-  readonly onLines: readonly string[];
+  readonly onLines: readonly ThingId[];
   /** The lines that may have another way now. The others have the one from before, but for these: */
-  readonly lines: ReadonlySet<string>;
+  readonly lines: ReadonlySet<ThingId>;
   /** the lines that asked what is in their way. They have another one only where the answer is another. */
-  readonly asking: ReadonlySet<string>;
+  readonly asking: ReadonlySet<ThingId>;
   /** The lines that end at a line. They are laid after all others, in this order. */
-  readonly atLines: ReadonlySet<string>;
+  readonly atLines: ReadonlySet<ThingId>;
 };
 
 /** What a step has to know of all lines and shapes. It stays true from step to step, or says a little more than there is. */
 type Ties = {
   /** The lines at each shape. */
-  readonly at: ReadonlyMap<string, readonly string[]>;
+  readonly at: ReadonlyMap<ThingId, readonly ThingId[]>;
   /** Those that end at a line. They are laid last, in this order. */
-  readonly atLines: ReadonlySet<string>;
+  readonly atLines: ReadonlySet<ThingId>;
   /** Those that asked what is in their way. */
-  readonly asking: ReadonlySet<string>;
-  readonly onLines: readonly string[];
+  readonly asking: ReadonlySet<ThingId>;
+  readonly onLines: readonly ThingId[];
   /** Whether a line hops over others, and whether a frame cuts something off. */
   readonly hops: boolean;
   readonly cuts: boolean;
@@ -42,7 +43,7 @@ type Ties = {
   /** Stands for the scene, without holding it: each one would hold the one before, and so all of a drag. */
   readonly token: object;
   /** What is another than in the scene before this one. */
-  readonly since?: { readonly token: object; readonly ids: readonly string[] };
+  readonly since?: { readonly token: object; readonly ids: readonly ThingId[] };
 };
 const known = new WeakMap<Scene['lines'], Ties>();
 
@@ -72,8 +73,8 @@ type Laying = Pick<Scene, 'family' | 'placed' | 'lines'>;
 function tiesOf({ family, placed, lines }: Laying): Ties {
   const before = known.get(lines);
   if (before !== undefined) return before;
-  const at = new Map<string, string[]>();
-  const [atLines, asking] = [new Set<string>(), new Set<string>()];
+  const at = new Map<ThingId, ThingId[]>();
+  const [atLines, asking] = [new Set<ThingId>(), new Set<ThingId>()];
   // oxlint-disable-next-line no-restricted-syntax -- goes through all lines of the page during a drag
   for (const [id, laid] of lines) {
     if (endsOnLine(family, laid.line)) atLines.add(id);
@@ -109,7 +110,7 @@ function tiesOf({ family, placed, lines }: Laying): Ties {
 export const signsOf = (laying: Laying): Pick<Ties, 'hops' | 'cuts' | 'frosts'> => tiesOf(laying);
 
 /** The same set while no other line asks: there may be as many as there are lines. */
-function askingWith(before: ReadonlySet<string>, laid: readonly Laid[]): ReadonlySet<string> {
+function askingWith(before: ReadonlySet<ThingId>, laid: readonly Laid[]): ReadonlySet<ThingId> {
   const more = laid.flatMap(({ line, asked }) => (asked === undefined ? [] : [line.id]));
   return more.every((id) => before.has(id)) ? before : new Set([...before, ...more]);
 }
@@ -146,7 +147,7 @@ export function keepTies(
   });
 }
 /** What is another in the scene that was laid out right after that one; nothing when it was not, or as a whole. */
-export function changedSince(before: Scene, now: Scene): readonly string[] | undefined {
+export function changedSince(before: Scene, now: Scene): readonly ThingId[] | undefined {
   const { token, since, hops, frosts: isFrosted } = tiesOf(now);
   // Where a line hops goes by all the others, and so does what is seen through a shape
   if (hops || isFrosted || since === undefined)

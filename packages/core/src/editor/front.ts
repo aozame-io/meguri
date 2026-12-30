@@ -2,6 +2,7 @@
  * What lies over real screens. They are elements of the page and the drawing is one picture below them, so what stands
  * before a screen in the order of the drawing is drawn once more over it, and only there.
  */
+import type { ThingId } from '../brands';
 import { grow, overlaps, type Box } from '../canvas/geometry';
 import { mark, paint, type Mark } from '../canvas/marks';
 import type { View } from '../canvas/view';
@@ -13,7 +14,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 /** For the shadow and the width of a line. */
 const EDGE = 16;
 
-const shadeIn = (scene: Scene, id: string): number => {
+const shadeIn = (scene: Scene, id: ThingId): number => {
   const placed = scene.placed.get(id);
   return placed === undefined ? 0 : castReach(asRuled(placed).shape.look);
 };
@@ -35,7 +36,7 @@ function marksOver(scene: Scene, screens: ReadonlySet<string>): Mark[] {
   return found;
 }
 /** Where there are screens. */
-const windows = (scene: Scene, screens: ReadonlySet<string>): Mark[] =>
+const windows = (scene: Scene, screens: ReadonlySet<ThingId>): Mark[] =>
   [...screens].flatMap((id) => {
     const placed = scene.placed.get(id);
     if (placed === undefined) return [];
@@ -53,7 +54,7 @@ export function createFront(layer: HTMLElement) {
   const id = `meguri-front-${String(count)}`;
   let last: { scene: Scene; names: string; marks: Mark[] } | undefined;
 
-  return (scene: Scene, { x, y, scale }: View, screens: ReadonlySet<string>): void => {
+  return (scene: Scene, { x, y, scale }: View, screens: ReadonlySet<ThingId>): void => {
     const names = JSON.stringify([...screens]);
     if (last?.scene !== scene || last.names !== names) {
       const over = marksOver(scene, screens);

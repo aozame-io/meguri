@@ -25,7 +25,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { PageId, sure } from '../../packages/core/src/brands';
+import { NO_THING, PageId, sure } from '../../packages/core/src/brands';
 import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import {
   SKETCH_FILLS,
@@ -44,9 +44,13 @@ import {
   type Thing,
 } from '../../packages/core/src/model';
 import { RULE_SIGNS, type Rule } from '../../packages/core/src/rule';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
-const withId = (thing: Thing, i: number): Thing => ({ ...thing, id: `t${String(i)}` });
+const withId = (thing: Thing, i: number): Thing => ({
+  ...thing,
+  id: thingId(`t${String(i)}`),
+});
 
 const maybe = <T>(of: Arbitrary<T>): Arbitrary<T | undefined> => option(of, { nil: undefined });
 /** No `-0`: JSON has only one zero. */
@@ -138,14 +142,14 @@ const picture = constantFrom('data:image/png;base64,AAAA', 'data:image/svg+xml,%
 const layer: Arbitrary<Layer> = record({
   ...common,
   kind: constant('layer'),
-  id: constant(''),
+  id: constant(NO_THING),
   parent: constant(undefined),
 });
 const shape: Arbitrary<Shape> = record({
   ...common,
   kind: constant('shape'),
-  id: constant(''),
-  parent: maybe(constantFrom('t0', 't1')),
+  id: constant(NO_THING),
+  parent: maybe(constantFrom(thingId('t0'), thingId('t1'))),
   shape: constantFrom('rectangle', 'image', 'odd "form"'),
   box: record({ x: num, y: num, width: positive, height: positive }),
   rotation: num,
@@ -162,7 +166,7 @@ const shape: Arbitrary<Shape> = record({
   textLook,
 });
 const end: Arbitrary<End> = record({
-  thing: maybe(constantFrom('t0', 't1')),
+  thing: maybe(constantFrom(thingId('t0'), thingId('t1'))),
   at: maybe(point),
   point: maybe(point),
 });
@@ -181,8 +185,8 @@ const flow: Arbitrary<Flow> = record({
 const line: Arbitrary<Line> = record({
   ...common,
   kind: constant('line'),
-  id: constant(''),
-  parent: maybe(constantFrom('t0', 't1')),
+  id: constant(NO_THING),
+  parent: maybe(constantFrom(thingId('t0'), thingId('t1'))),
   from: end,
   to: end,
   via: array(point, { maxLength: 3 }),

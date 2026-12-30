@@ -23,6 +23,7 @@ import {
   withKey,
   type Motion,
 } from '../src/motion';
+import { thingIds } from './ids';
 import { pageOf, part } from './playSamples';
 
 const slide: Motion = {
@@ -221,8 +222,8 @@ describe('as a picture', () => {
     ).toBe(200);
   });
   test('only what is drawn counts', () => {
-    expect(reelOf(moving, { only: ['b'] }).count).toBe(1);
-    expect(reelOf(moving, { only: ['a'] }).count).toBe(40);
+    expect(reelOf(moving, { only: thingIds('b') }).count).toBe(1);
+    expect(reelOf(moving, { only: thingIds('a') }).count).toBe(40);
     expect(reelOf(diagramOf(part('a', 0, 0))).count).toBe(1);
   });
 });

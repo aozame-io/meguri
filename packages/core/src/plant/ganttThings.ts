@@ -1,3 +1,4 @@
+import { NO_THING, type ThingId } from '../brands';
 /** A plan as shapes: a row for each task under a scale of days, and lines from what has to be done before. */
 import type { Box } from '../canvas/geometry';
 import { endAt, type Shape, type Thing } from '../model';
@@ -70,7 +71,7 @@ export function ganttThings({ bars, joins, start }: Plan, home: Home): Thing[] {
     const width = xOf(Math.min(day + step, first + days)) - x;
     draw(said, 'rectangle', LOOKS.scale, { x, y: 0, width, height: SCALE });
   });
-  const ids = new Map<string, string>();
+  const ids = new Map<string, ThingId>();
   rowsOf(bars).forEach((row, i) => {
     const y = SCALE + 8 + i * ROW;
     if ('section' in row) {
@@ -91,7 +92,7 @@ export function ganttThings({ bars, joins, start }: Plan, home: Home): Thing[] {
     const box = isMilestone
       ? { x: x - HIGH / 2, y, width: HIGH, height: HIGH }
       : { x, y, width, height: HIGH };
-    const id = draw('', isMilestone ? 'rhombus' : 'roundedRectangle', look, box)[0]?.id ?? '';
+    const id = draw('', isMilestone ? 'rhombus' : 'roundedRectangle', look, box)[0]?.id ?? NO_THING;
     ids.set(name, id);
     home.name?.(id, name);
     if (done !== undefined && done > 0 && !isMilestone)
@@ -110,7 +111,7 @@ export function ganttThings({ bars, joins, start }: Plan, home: Home): Thing[] {
     };
     const ends = [endAt(a, { x: 1, y: 0.5 }), endAt(b, { x: 0, y: 0.5 })] as const;
     const lines = linesOf(edge, { ...home, route: 'orthogonal' }, ends);
-    home.nameLine?.(lines[0]?.id ?? '', i);
+    home.nameLine?.(lines[0]?.id ?? NO_THING, i);
     things.push(...lines);
   });
   return things;

@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Comment, Diagram } from '../../core/src';
 import { readDrawio } from '../../core/src/file/read';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { canvas, clear, click, key, open, press, thing, type Opened } from './editorStage';
 
@@ -22,7 +23,7 @@ const BY_KEN: Comment = {
   by: 'Ken',
   at: '2026-12-24T09:30:00.000Z',
   text: 'Is this right?',
-  on: 'a',
+  on: thingId('a'),
   place: { x: 1, y: 0 },
   replies: [],
 };
@@ -74,7 +75,7 @@ describe('writing', () => {
     await click('Comments');
     await click('Add a comment');
     await write('Comment', 'Here', 'Add');
-    expect(commentsOf(opened)[0]?.on).toBe('a');
+    expect(commentsOf(opened)[0]?.on).toBe(thingId('a'));
   });
   test('Ctrl+Enter sends it, and Enter alone begins a line', async () => {
     const opened = await open({ diagram: await pair(), author: 'Mika' });

@@ -1,4 +1,5 @@
 /** A page with one shape of another page and what is joined with it, laid out anew. */
+import { NO_THING, ThingId, sure } from '../brands';
 import { boxAround, turnedCorners, type Box } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import { newLine, newShape } from '../file/fresh';
@@ -24,7 +25,7 @@ import type { Join, Joins, Way } from './joins';
 const MOST = 12;
 
 export type Nearby = {
-  readonly start: string;
+  readonly start: ThingId;
   /** How many lines away from it a shape may be. */
   readonly levels: number;
   readonly way: Way;
@@ -32,9 +33,9 @@ export type Nearby = {
   readonly opened: ReadonlySet<string>;
 };
 export type Reached = {
-  readonly ids: ReadonlySet<string>;
+  readonly ids: ReadonlySet<ThingId>;
   /** How many shapes beside this one were left out. */
-  readonly left: ReadonlyMap<string, number>;
+  readonly left: ReadonlyMap<ThingId, number>;
   /** Whether another level would bring more. */
   readonly goesOn: boolean;
 };
@@ -42,11 +43,11 @@ export type Reached = {
 /** The shapes that are so many lines away, the nearest first. */
 export function reachedFrom(joins: Joins, { start, levels, way, opened }: Nearby): Reached {
   const ids = new Set([start]);
-  const cut: [string, readonly string[]][] = [];
+  const cut: [ThingId, readonly ThingId[]][] = [];
   let last = [start];
   // oxlint-disable-next-line no-restricted-syntax -- each level begins at what the one before found
   for (let level = 0; level < levels; level += 1) {
-    const next: string[] = [];
+    const next: ThingId[] = [];
     last.forEach((id) => {
       const fresh = joins.beside(id, way).filter((other) => !ids.has(other));
       // One alone is shown itself: the sign for it would take as much room
@@ -60,7 +61,7 @@ export function reachedFrom(joins: Joins, { start, levels, way, opened }: Nearby
     });
     last = next;
   }
-  const left = cut.flatMap(([id, others]): [string, number][] => {
+  const left = cut.flatMap(([id, others]): [ThingId, number][] => {
     const count = others.filter((other) => !ids.has(other)).length;
     return count === 0 ? [] : [[id, count]];
   });
@@ -68,7 +69,7 @@ export function reachedFrom(joins: Joins, { start, levels, way, opened }: Nearby
   return { ids, left: new Map(left), goesOn };
 }
 
-const LAYER = 'layer';
+const LAYER = sure(ThingId, 'layer');
 const MORE = 'more ';
 /** The shape whose others the sign asks for. */
 export const askedBy = (id: string): string | undefined =>
@@ -147,7 +148,7 @@ export function nearbyPage(
     return [top];
   });
   const known = new Set(inner.map(({ id }) => id));
-  const endOf = ({ thing }: End, node: string): End =>
+  const endOf = ({ thing }: End, node: ThingId): End =>
     endAt(thing !== undefined && known.has(thing) ? thing : node);
   const joining = joins.all.filter(({ from, to }) => ids.has(from) && ids.has(to));
   const lines = joining.map(({ line, from, to }): Line => ({
@@ -168,17 +169,17 @@ export function nearbyPage(
     const box = { x: 0, y: 0, width: 80, height: 32 };
     const sign: Shape = {
       ...newShape('rectangle', LAYER, box),
-      id: `${MORE}${id}`,
+      id: sure(ThingId, `${MORE}${id}`),
       text: richOf(more(count)),
       unruled: true,
     };
     const way = newLine(LAYER, endAt(id), endAt(sign.id), 'around');
-    const line: Line = { ...way, id: `to ${sign.id}`, unruled: true, end: NO_ARROW };
+    const line: Line = { ...way, id: sure(ThingId, `to ${sign.id}`), unruled: true, end: NO_ARROW };
     return { sign, line: { ...line, look: { ...line.look, dash: [3, 3] } } };
   });
   const edges = [
     ...joining,
-    ...signs.map(({ sign, line }) => ({ line, from: line.from.thing ?? '', to: sign.id })),
+    ...signs.map(({ sign, line }) => ({ line, from: line.from.thing ?? NO_THING, to: sign.id })),
   ];
   return {
     ...page,

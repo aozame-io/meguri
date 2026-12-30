@@ -1,4 +1,5 @@
 /** What the buttons and the keys do. */
+import type { ThingId } from '../brands';
 import { holdsBox, middle, type Point } from '../canvas/geometry';
 import { neighbor } from '../canvas/selection';
 import { reveal, toSheet, type Size, type View } from '../canvas/view';
@@ -77,14 +78,14 @@ export type CommandOptions = Pick<HtmlOptions, 'only' | 'onHtml'> & {
 };
 /** What can be put on the page: a new shape by its name, or copies of things. */
 export type Stamp = string | readonly Thing[];
-type Copies = { readonly page: Page; readonly ids: readonly string[] };
+type Copies = { readonly page: Page; readonly ids: readonly ThingId[] };
 export type Commands = ReturnType<typeof createCommands>;
 
 export function createCommands(editor: Editor, options: CommandOptions) {
   const { screen, newText } = options;
   const kits = kitCommands(editor);
   const tables = tableCommands(editor);
-  const isMain = (id: string): boolean =>
+  const isMain = (id: ThingId): boolean =>
     mainsOf(editor.diagram()).some(({ shape }) => shape.id === id) || kits.isOffered(id);
   /** The page with something new on it, and the kits that this comes from. */
   const put = ({ page, ids }: Copies): void => {
@@ -106,12 +107,12 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const { view } = editor.state();
     setView(reveal(view, { ...spot, width: 0, height: 0 }, screen(), 40));
   };
-  const isInSight = (...ids: readonly string[]): boolean => {
+  const isInSight = (...ids: readonly ThingId[]): boolean => {
     const box = editor.bounds(ids);
     return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
   };
   /** Shows the whole page when some of these are out of sight. */
-  const bring = (ids: readonly string[]): void => {
+  const bring = (ids: readonly ThingId[]): void => {
     if (editor.bounds(ids) !== undefined && screen().width > 0 && !isInSight(...ids)) fit();
   };
   const whole = wholeView(editor, screen);
@@ -119,7 +120,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   const center = (): Point =>
     toSheet(editor.state().view, { x: screen().width / 2, y: screen().height / 2 });
   /** The things that can be chosen, from the back to the front, as the Tab key goes through them. */
-  const order = (): string[] => {
+  const order = (): ThingId[] => {
     const scene = editor.scene();
     const ids = scene.order.flatMap(({ id, kind }) =>
       kind === 'layer' ? [] : (meant(scene, id, []) ?? []),
@@ -239,7 +240,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     add,
     withNew,
     stampBelow,
-    type(id: string): void {
+    type(id: ThingId): void {
       const thing = editor.page().things.find((one) => one.id === id);
       if (editor.state().fixed || thing === undefined || thing.kind === 'layer') return;
       if (thing.kind === 'shape' && thing.shape === 'group') return;

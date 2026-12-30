@@ -5,6 +5,7 @@ import { moved, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { writeMermaid } from '../src/file/mermaid';
 import { richOf } from '../src/model';
+import { thingId } from './ids';
 import { open, told, type Told } from './toldEditor';
 
 const FLOW = 'flowchart LR\n  door --> hall';
@@ -19,14 +20,14 @@ test('all that is typed at a time is one step, and what is half typed loses noth
   const box = editor.bounds([door]);
   const group = groupOf(all);
 
-  commands.write(group, 'flowchart LR\n  doo --> hall');
+  commands.write(thingId(group), 'flowchart LR\n  doo --> hall');
   expect(texts()).toEqual(['doo', 'hall']);
-  expect(() => commands.write(group, 'flowchart LR\n  doo -')).toThrow(DiagramError);
-  commands.write(group, 'flowchart LR\n  door --> hall --> room');
+  expect(() => commands.write(thingId(group), 'flowchart LR\n  doo -')).toThrow(DiagramError);
+  commands.write(thingId(group), 'flowchart LR\n  door --> hall --> room');
   expect(texts()).toEqual(['door', 'hall', 'room']);
   expect([shape('door').id, editor.bounds([door])]).toEqual([door, box]);
   commands.endWriting();
-  commands.write(group, 'flowchart LR\n  door --> hall --> attic');
+  commands.write(thingId(group), 'flowchart LR\n  door --> hall --> attic');
 
   editor.undo();
   expect(texts()).toEqual(['door', 'hall', 'room']);
@@ -37,11 +38,11 @@ test('all that is typed at a time is one step, and what is half typed loses noth
 test('what is changed on the page in between stays', () => {
   const all = told(FLOW);
   const { editor, commands, shape } = all;
-  commands.write(groupOf(all), `${FLOW} --> room`);
+  commands.write(thingId(groupOf(all)), `${FLOW} --> room`);
   editor.edit((page) => withText(page, shape('hall').id, richOf('Hall')));
   const now = commands.toldHere()?.told?.text ?? '';
   expect(now).toContain('hall[Hall]');
-  commands.write(groupOf(all), `${now} --> attic`);
+  commands.write(thingId(groupOf(all)), `${now} --> attic`);
   expect(all.texts()).toEqual(['door', 'Hall', 'room', 'attic']);
 });
 test('what grows out of sight is brought back, unless only a part of it was in sight', () => {
@@ -50,11 +51,11 @@ test('what grows out of sight is brought back, unless only a part of it was in s
   commands.fit();
   const { view } = editor.state();
   const long = `${FLOW} --> ${'a b c d e f g h'.replaceAll(' ', ' --> ')}`;
-  commands.write(groupOf(all), long);
+  commands.write(thingId(groupOf(all)), long);
   expect(editor.state().view.scale).toBeLessThan(view.scale);
   commands.zoomTo(4);
   const near = editor.state().view;
-  commands.write(groupOf(all), `${long} --> i`);
+  commands.write(thingId(groupOf(all)), `${long} --> i`);
   expect(editor.state().view).toEqual(near);
 });
 test('the only one on the page needs not be chosen', () => {
@@ -79,7 +80,7 @@ test('a page that was drawn by hand gets a text, and stays as it looks', () => {
   commands.makeTold();
   expect(places()).toEqual(before);
   expect(all.text()).toBe('flowchart TD\n  One --> Two');
-  commands.write(groupOf(all), 'flowchart TD\n  One --> Two --> Three');
+  commands.write(thingId(groupOf(all)), 'flowchart TD\n  One --> Two --> Three');
   expect(all.texts()).toEqual(['One', 'Two', 'Three']);
   expect(places()).toEqual(before);
   expect(writeMermaid(editor.diagram())).toBe('flowchart TD\n  One --> Two --> Three\n');

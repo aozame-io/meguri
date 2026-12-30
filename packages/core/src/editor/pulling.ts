@@ -1,4 +1,5 @@
 /** The signs on the chosen shape that change its form: how long the head of an arrow is, how high a title. */
+import { NO_THING } from '../brands';
 import { add, distance, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { handleAt, HANDLES, isHandle } from '../canvas/handles';
@@ -65,7 +66,7 @@ export function pullingAt({ editor }: DragTools, from: Pressed): Drag | undefine
       ? from.target.closest<SVGElement>('[data-lever]')?.dataset['lever']
       : undefined;
   const [id] = editor.selection();
-  const placed = editor.scene().placed.get(id ?? '');
+  const placed = editor.scene().placed.get(id ?? NO_THING);
   const lever = placed && leversOf(placed.shape, placed.box).find((one) => one.name === name);
   if (placed === undefined || lever === undefined) return undefined;
   const page = editor.page();

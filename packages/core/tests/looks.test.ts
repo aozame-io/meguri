@@ -11,6 +11,7 @@ import { writeDrawio } from '../src/file/write';
 import type { Diagram, Thing } from '../src/model';
 import { withRadius } from '../src/shapes/corners';
 import { diagramFromText } from '../src/written/written';
+import { thingId, thingIds } from './ids';
 
 function open(diagram: Diagram) {
   const editor = createEditor(diagram, {
@@ -48,10 +49,10 @@ test('a shape gives its look to shapes, and of that its line and letters to line
   const [a = '', b = '', , line = ''] = ids;
   editor.edit((page) => withLook(page, [a], { fill: '#ff0000', stroke: '#00ff00', dash: [3] }));
   editor.edit((page) => withTextLook(page, [a], { bold: true, align: 'left' }));
-  editor.select([a]);
+  editor.select(thingIds(a));
   commands.copyLook();
   const { align } = get(line).textLook;
-  editor.select([b, line]);
+  editor.select(thingIds(b, line));
   commands.pasteLook();
   expect(get(b)).toMatchObject({
     look: { fill: '#ff0000', stroke: '#00ff00', dash: [3] },
@@ -72,14 +73,14 @@ test('the corners and the shadow go along, and the usual ones take the place of 
   const shade = { color: '#ff0000', opacity: 0.5, x: 0, y: 8, blur: 12 };
   editor.edit((page) => withLook(page, [a, b, c], { rounded: true, shadow: true }));
   editor.edit((page) => withRadius(withLook(page, [a], { shade }), [a], 7));
-  editor.select([a]);
+  editor.select(thingIds(a));
   commands.copyLook();
-  editor.select([b]);
+  editor.select(thingIds(b));
   commands.pasteLook();
   expect(get(b)).toMatchObject({ look: { shade }, params: { absoluteArcSize: 1, arcSize: 14 } });
-  editor.select([c]);
+  editor.select(thingIds(c));
   commands.copyLook();
-  editor.select([b]);
+  editor.select(thingIds(b));
   commands.pasteLook();
   expect(get(b).look.shade).toBeUndefined();
   expect(get(b)).not.toHaveProperty('params.absoluteArcSize');
@@ -94,9 +95,9 @@ test('a line gives its ends and its way to lines only', () => {
   const [first = '', second = ''] = ids.slice(3);
   const end = { head: 'diamond', size: 9, filled: false };
   editor.edit((page) => withLine(page, [first], { end, curved: true, route: 'straight' }));
-  editor.select([first]);
+  editor.select(thingIds(first));
   commands.copyLook();
-  editor.select([second, a]);
+  editor.select(thingIds(second, a));
   commands.pasteLook();
   expect(get(second)).toMatchObject({ end, curved: true, route: 'straight' });
   expect(get(a)).not.toHaveProperty('end');
@@ -115,7 +116,7 @@ test('all shapes or all lines are chosen, without those that are locked', () => 
 test('a shape is flipped in its place, and back', () => {
   const { editor, commands, get, ids } = flow();
   const [a = ''] = ids;
-  editor.select([a]);
+  editor.select(thingIds(a));
   commands.flip('x');
   expect(get(a)).toMatchObject({ flipX: true, flipY: false });
   commands.flip('x');
@@ -146,7 +147,7 @@ test.each([
   expect(second.things.filter(({ id }) => known.has(id))).toEqual([]);
   const own = new Set(second.things.map(({ id }) => id));
   second.things.forEach((thing) => {
-    if (thing.kind === 'line') expect(own.has(thing.from.thing ?? '')).toBe(true);
+    if (thing.kind === 'line') expect(own.has(thingId(thing.from.thing ?? ''))).toBe(true);
   });
 });
 
@@ -154,7 +155,7 @@ test('the text of a look: others get what was changed in it, in one step', () =>
   const { editor, commands, get, ids } = flow();
   const [a = '', b = ''] = ids;
   editor.edit((page) => withLook(page, [b], { stroke: '#00ff00' }));
-  editor.select([a, b]);
+  editor.select(thingIds(a, b));
   commands.setStyleText(`${commands.styleText() ?? ''}\nfillColor=#ff0000;`);
   expect(get(a).look.fill).toBe('#ff0000');
   expect(get(b).look).toMatchObject({ fill: '#ff0000', stroke: '#00ff00' });
