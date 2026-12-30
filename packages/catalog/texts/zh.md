@@ -542,7 +542,7 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-files--components-of-soroe
 
-通过网址打开一个用 Soroe 生成并已发布的目录（Najimu 的目录）。它的组件列在“资源”中：点按即可把真实组件放到页面上，并在面板中设置 props。它需要网络，因此测试会跳过它。
+通过网址打开 Soroe 已发布的示例目录。它的组件列在“资源”中：点按即可把真实组件放到页面上，并在面板中设置 props。它需要网络，因此测试会跳过它。
 
 ## diagrams-files--from-drawio
 
