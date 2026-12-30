@@ -783,3 +783,7 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-reading--document-of-a-drawing
 
 可以用图的内容生成 Markdown 格式的设计文档、决定记录或界面一览。修改图后再次生成时，人写的文字会保留。
+
+## diagrams-reading--document-in-a-folder
+
+传入 `documentFolder` 后，文档会保存到应用的文件夹中。下次打开窗口时会自动找到该文档，更新时保留人写的文字。

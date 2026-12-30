@@ -94,16 +94,42 @@ export type Head = {
   readonly kind: string;
   readonly language: string;
   readonly known: readonly string[];
+  /** The way from the document to the file of the drawing, as `wayBetween` gives it. */
+  readonly from?: string | undefined;
 };
+const FROM = 'from:';
+/** On one line without a space, and with nothing that ends a comment of HTML or MDX. */
+const signed = (way: string): string =>
+  encodeURI(way).replaceAll(/\*|-(?=-)/gu, (sign) => (sign === '*' ? '%2A' : '%2D'));
+function unsigned(way: string): string | undefined {
+  try {
+    return decodeURIComponent(way);
+  } catch {
+    // Somebody wrote it by hand
+    return undefined;
+  }
+}
 export function headIn(text: string): Head | undefined {
   const said = HEAD.exec(withoutCode(text))?.groups?.['said']?.trim().split(/\s+/u);
   if (said === undefined) return undefined;
-  const [kind = '', language = '', ...known] = said;
-  return { kind, language, known: known.map((one) => one.replace(':', ' ')) };
+  const [kind = '', language = '', ...rest] = said;
+  const from = rest.find((one) => one.startsWith(FROM));
+  const known = rest.filter((one) => !one.startsWith(FROM)).map((one) => one.replace(':', ' '));
+  return {
+    kind,
+    language,
+    known,
+    from: from === undefined ? undefined : unsigned(from.slice(FROM.length)),
+  };
 }
-export const headOf = ({ kind, language, known }: Head, isMdx: boolean): string =>
+export const headOf = ({ kind, language, known, from }: Head, isMdx: boolean): string =>
   commentOf(
-    `meguri:document ${[kind, language, ...known.map((one) => one.replace(' ', ':'))].join(' ')}`,
+    `meguri:document ${[
+      kind,
+      language,
+      ...(from === undefined ? [] : [FROM + signed(from)]),
+      ...known.map((one) => one.replace(' ', ':')),
+    ].join(' ')}`,
     isMdx,
   );
 export const hasMarks = (text: string): boolean => foundIn(text).length > 0;
@@ -118,11 +144,16 @@ type Wanted = {
   readonly goneNote: string;
   /** What may stand below a part that nobody has written about. */
   readonly asks: ReadonlySet<string>;
+  /** The way to the drawing. Left out, the one that is there stays. */
+  readonly from?: string | undefined;
   readonly isMdx: boolean;
 };
 
 /** The text with all that was made of the drawing as it is now. */
-export function renewed(before: string, { all, parts, goneNote, asks, isMdx }: Wanted): Renewed {
+export function renewed(
+  before: string,
+  { all, parts, goneNote, asks, from: source, isMdx }: Wanted,
+): Renewed {
   const found = foundIn(before);
   const head = headIn(before);
   const [kept, gone]: [string[], string[]] = [[], []];
@@ -188,7 +219,8 @@ export function renewed(before: string, { all, parts, goneNote, asks, isMdx }: W
       edits.push({ from: at, to: at, text: `${lead}${text}${next === undefined ? '\n' : '\n\n'}` });
     });
     const own = parts.map(({ id }) => id);
-    const line = headOf({ ...head, known: [...own, ...gone.filter((id) => known.has(id))] }, isMdx);
+    const now = [...own, ...gone.filter((id) => known.has(id))];
+    const line = headOf({ ...head, known: now, from: source ?? head.from }, isMdx);
     const place = HEAD.exec(withoutCode(before));
     if (place !== null && place[0].trim() !== line)
       edits.push({ from: place.index, to: place.index + place[0].length, text: line });
