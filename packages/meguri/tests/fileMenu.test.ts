@@ -201,8 +201,8 @@ test('screens are downloaded as a page of the web, which can be tried before', a
   catchFiles();
   await open({ diagram: shop, name: 'shop' });
   await exportAs('HTML/CSS/JS', async () => {
-    await waitFor(() => all('dialog iframe').length === 1);
-    expect(one('dialog iframe').getAttribute('srcdoc')).toContain("onPress('green-tea'");
+    const page = `dialog iframe[srcdoc*="onPress('green-tea'"]`;
+    await waitFor(() => all(page).length === 1);
   });
   await waitFor(() => saved.has('shop.zip'));
   expect(saved.get('shop.zip')).toMatch(/index\.html.*style\.css.*script\.js/su);

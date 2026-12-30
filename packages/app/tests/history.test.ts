@@ -69,6 +69,14 @@ describe('while a drawing is open', () => {
     history = keptHistory(fakeStore(new Map()));
   });
 
+  test('two of the same moment have an order', async () => {
+    const seen = createRecorder(history, 'a');
+    await seen.note(told('1'), 1, true);
+    await seen.note(told('2'), 1, true);
+    await seen.note(told('3'), 1, true);
+    expect(await kept()).toEqual(['3', '2', '1']);
+  });
+
   test('its state is kept now and then, and when it is left', async () => {
     const seen = createRecorder(history, 'a');
     await seen.note(told('1'), 1, false);

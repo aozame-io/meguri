@@ -38,6 +38,7 @@ test('what few need is closed for a usual shape, and what most need is no part t
   expect(unfolded()).toEqual([]);
   expect(titles('details')).toEqual([
     'Auto layout',
+    'Repeat',
     MORE,
     'Forms of the letters',
     'Line and corners',
