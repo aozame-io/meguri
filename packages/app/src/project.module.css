@@ -82,8 +82,13 @@
   border: 1px solid var(--najimu-border);
 }
 
-.chart img {
+.chart svg {
   display: block;
+}
+
+/* The letters of the screen around it, over the family that is written on each text of the drawing. */
+.chart :is(text, tspan) {
+  font-family: var(--najimu-font);
 }
 
 .hint {
