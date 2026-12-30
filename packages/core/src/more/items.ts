@@ -123,6 +123,13 @@ export function itemsOn(
       taken.add(name);
     });
 
+  /** One that the text does not tell is no home there: what lies in it belongs to the next one. */
+  const homeIn = (id: string): string | undefined => {
+    const parent = parents.get(id);
+    return parent === undefined || isNode(parent) || raws.has(parent.id)
+      ? parent?.id
+      : homeIn(parent.id);
+  };
   const own = things.flatMap((thing): Item[] => {
     const like = placeOf(thing);
     const old = known.get(thing.id);
@@ -136,7 +143,7 @@ export function itemsOn(
         values: valuesIn(kind, now, names, thing),
         raw,
         isNode: raw !== undefined || isNode(thing),
-        parent: parents.get(thing.id)?.id,
+        parent: homeIn(thing.id),
         order: thing.kind === 'shape' ? kind.order?.(thing, now, text) : undefined,
       },
     ];

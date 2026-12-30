@@ -125,6 +125,21 @@ export function fakeFolder(name: string, inside: FakeFolder['inside']): FakeFold
       );
       return ways.find((way) => way !== null) ?? null;
     },
+    async getDirectoryHandle(wanted) {
+      const there = folder.inside.find((one) => 'inside' in one && one.name === wanted);
+      if (there !== undefined && 'inside' in there) return there;
+      const made = fakeFolder(wanted, []);
+      folder.inside.push(made);
+      return made;
+    },
+    async getFileHandle(wanted, options) {
+      const there = folder.inside.find((one) => !('inside' in one) && one.name === wanted);
+      if (there !== undefined && !('inside' in there)) return there;
+      if (options?.create !== true) throw new DOMException('not there', 'NotFoundError');
+      const made = fakeFile(wanted, '');
+      folder.inside.push(made);
+      return made;
+    },
     queryPermission: async () => folder.allowed,
     requestPermission: async () => folder.allowed,
   };

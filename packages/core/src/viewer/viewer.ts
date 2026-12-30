@@ -18,7 +18,7 @@ import {
 } from '../canvas/view';
 
 /** A frame around a thing. `kind` is for the style sheet to color it by. */
-type Framed = { readonly id: string; readonly kind: string };
+type Framed = Place & { readonly kind: string };
 export type ViewerOptions = {
   /** Another page, another part of it, or another thing is seen. */
   readonly onChange?: () => void;
@@ -39,7 +39,7 @@ export type Viewer = {
   /** Brings a thing into sight, and frames it. */
   readonly goTo: (place: Place | undefined) => void;
   readonly chosen: () => Place | undefined;
-  /** Frames that stay, on every page. */
+  /** Frames that stay. */
   readonly frame: (frames: readonly Framed[]) => void;
 };
 type Place = { readonly page: number; readonly id: string };
@@ -120,9 +120,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     sheet.svg.querySelector(':scope > .frames')?.remove();
     const all = [
       ...frames,
-      ...(chosen === undefined ? [] : [{ id: chosen.id, kind: 'chosen' }]),
-    ].flatMap(({ id, kind }) => {
-      const thing = thingOn(sheet, id);
+      ...(chosen === undefined ? [] : [{ ...chosen, kind: 'chosen' }]),
+    ].flatMap(({ page, id, kind }) => {
+      const thing = sheets[page] === sheet ? thingOn(sheet, id) : null;
       if (thing === null) return [];
       const { x, y, width, height } = grow(placed(thing), ROOM / viewNow().scale);
       const frame = document.createElementNS(SVG, 'rect');

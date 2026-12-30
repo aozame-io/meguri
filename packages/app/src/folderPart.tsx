@@ -48,6 +48,7 @@ export function FolderPart({ of, files, words, session }: FolderPartProps) {
         ) : (
           <Button onClick={() => session.lay('files')}>{words.allFiles}</Button>
         )}
+        {isLocked ? null : <Button onClick={() => session.lay('project')}>{words.project}</Button>}
         <Button emphasis="quiet" onClick={() => void trying(of.open)}>
           {words.otherFolder}
         </Button>

@@ -101,7 +101,7 @@ export const QUADRANT_CHART: Kind = {
             },
           ];
         });
-        if (own.length === 0) throw wrong(line);
+        if (own.length === 0 && axis.words['start'] === undefined) throw wrong(line);
         says.push(...own);
         return;
       }

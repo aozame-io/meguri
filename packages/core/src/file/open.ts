@@ -1,12 +1,13 @@
-import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
-import type { Diagram, DiagramFormat } from '../model';
+import { loadDrizzle } from '../drizzle/later';
+import { isGliffy, isLucid } from '../foreign/known';
+import type { Diagram, DiagramFormat, Thing } from '../model';
 import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid, tellsTables } from '../written/written';
+import { isMermaid, tellsDrizzle, tellsTables } from '../written/written';
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
@@ -56,6 +57,7 @@ export const OPENED_FILES = {
   'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
+  'text/typescript': ['.ts'],
 } as const;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
@@ -85,7 +87,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), a schema of Drizzle (`.ts`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown or MDX is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -97,13 +99,18 @@ export async function readDiagram(
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there
-  const told = diagram.pages.flatMap(({ things }) =>
-    things.flatMap((thing) => (thing.kind === 'shape' ? (thing.told?.text ?? []) : [])),
-  );
-  if (told.some(isPlant)) await loadPlant();
-  if (told.some(mayHaveLate)) await loadLate();
+  if (hasText(diagram, isPlant)) await loadPlant();
+  if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
+  if (hasText(diagram, mayHaveLate)) await loadLate();
   return diagram;
 }
+const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
+  pages.some(({ things }) =>
+    things.some(
+      (thing: Thing) =>
+        thing.kind === 'shape' && thing.told?.text !== undefined && isIt(thing.told.text),
+    ),
+  );
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
   let text = source;
@@ -136,10 +143,13 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
     if (isMarkdown(text)) return readMarkdown(text);
-    // A shape of a `.drawio` file can have SQL as its text
-    return !text.trimStart().startsWith('<') && tellsTables(text)
-      ? readMermaid(text)
-      : withMeanings(await readDrawio(text));
+    // A shape of a `.drawio` file can have such a text
+    const isText = !text.trimStart().startsWith('<');
+    if (isText && tellsDrizzle(text)) {
+      await loadDrizzle();
+      return readMermaid(text);
+    }
+    return isText && tellsTables(text) ? readMermaid(text) : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
   if (isGliffy(file)) {

@@ -23,7 +23,10 @@ export type FolderHandle = {
   /** The names on the way to the file, or `null` for one that is somewhere else. */
   resolve: (handle: FileHandle) => Promise<readonly string[] | null>;
   queryPermission?: (options: { mode: 'read' }) => Promise<PermissionState>;
-  requestPermission?: (options: { mode: 'read' }) => Promise<PermissionState>;
+  requestPermission?: (options: { mode: 'read' | 'readwrite' }) => Promise<PermissionState>;
+  /** With `create`, one that is not there is made. Missing for a copy, into which nothing can be written. */
+  getDirectoryHandle?: (name: string, options: { create: true }) => Promise<FolderHandle>;
+  getFileHandle?: (name: string, options?: { create: true }) => Promise<FileHandle>;
 };
 
 type FileTypes = { types: { description: string; accept: Record<string, readonly string[]> }[] };

@@ -6,7 +6,7 @@ import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../
 import { familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
 import { isInOrder, isScribed, placesAll, tellsEntities, waysIn } from '../written/scribe';
-import { tellsTables } from '../written/written';
+import { tellsDrizzle, tellsTables } from '../written/written';
 import { removed } from './edits';
 import { refitted } from './refitting';
 import { rekeyed, renamedKeys } from './tellingNames';
@@ -133,7 +133,9 @@ export function retold(
   const onPage = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));
   const old = group.told?.text ?? '';
   const areTables =
-    (tellsTables(old) && tellsTables(text)) || (tellsEntities(old) && tellsEntities(text));
+    (tellsTables(old) && tellsTables(text)) ||
+    (tellsDrizzle(old) && tellsDrizzle(text)) ||
+    (tellsEntities(old) && tellsEntities(text));
   const [toldThen, toldNow] = [
     toldBefore(group, way),
     keyedThings(text, { ...way, layer: group.id }),
@@ -145,7 +147,7 @@ export function retold(
   const before = rekeyed(then, names);
   // What somebody put in its place stays there, as long as the text does not turn everything around
   const isHeld =
-    isScribed(text) &&
+    (isScribed(text) || tellsDrizzle(text)) &&
     !isInOrder(text) &&
     !placesAll(text) &&
     waysIn(text) === waysIn(old) &&

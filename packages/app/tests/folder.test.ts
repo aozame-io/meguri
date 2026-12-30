@@ -66,13 +66,18 @@ describe('looking for drawings', () => {
     const files = await filesIn(
       fakeFolder('Work', [
         fakeFile('schema.sql', 'CREATE TABLE users (id bigint);'),
+        fakeFile(
+          'schema.ts',
+          "import { pgTable } from 'drizzle-orm/pg-core';\nexport const teams = pgTable('teams', { id: integer() });",
+        ),
+        fakeFile('other.schema.ts', 'export const schema = 1;'),
         fakeFile('fill.sql', 'INSERT INTO users VALUES (1);'),
         fakeFile('flow.mmd', 'graph TD\n  a --> b'),
       ]),
     );
     const seen = await Promise.all(files.map(lookAt));
     const names = seen.filter(({ isDrawing }) => isDrawing).map(({ path }) => path);
-    expect(names).toEqual(['flow.mmd', 'schema.sql']);
+    expect(names).toEqual(['flow.mmd', 'schema.sql', 'schema.ts']);
     expect(seen.find(({ path }) => path === 'schema.sql')?.picture).toContain('users');
   });
 
