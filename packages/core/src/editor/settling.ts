@@ -21,7 +21,7 @@ export function settled(before: Page, edited: Page, measure: Measure, base = bef
     before,
     stacked(
       before,
-      filled(tidied(before, tiesSized(before, plansKept(before, answered(after), measure)))),
+      filled(tidied(before, tiesSized(before, plansKept(before, after, measure)))),
       measure,
     ),
   );
@@ -32,5 +32,6 @@ export function settled(before: Page, edited: Page, measure: Measure, base = bef
     last = now;
     now = ordered(last, stacked(last, tidied(last, next), measure));
   }
-  return now;
+  // Its lines go to where the rows are in the end
+  return answered(now);
 }
