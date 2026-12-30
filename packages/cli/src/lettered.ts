@@ -1,0 +1,109 @@
+/**
+ * Says for each letter of an SVG file which font draws it. Resvg alone looks only at the first
+ * font for bold and italic letters, and takes any font for a letter that this one does not have.
+ */
+import { fontNamed, fontsWith, japaneseFont, plainFont, type Font } from './fonts';
+
+type Part = { readonly text: string; readonly families: string | undefined };
+/** The tags and the texts of the file as they follow each other, and what each text asks for. */
+function partsOf(svg: string): Part[] {
+  const open: { readonly name: string; readonly families: string | undefined }[] = [];
+  return (svg.match(/<[^>]*>|[^<]+/gu) ?? []).map((text) => {
+    const last = open.at(-1);
+    if (!text.startsWith('<'))
+      return {
+        text,
+        families: open.some(({ name }) => name === 'text') ? last?.families : undefined,
+      };
+    if (text.startsWith('</')) open.pop();
+    else if (!text.endsWith('/>'))
+      open.push({
+        name: /^<(?<name>[\w:-]+)/u.exec(text)?.groups?.['name'] ?? '',
+        families: / font-family="(?<of>[^"]*)"/u.exec(text)?.groups?.['of'] ?? last?.families,
+      });
+    return { text, families: undefined };
+  });
+}
+const namesIn = (families: string): string[] =>
+  families
+    .replaceAll(/&(?:quot|apos|#39);|["']/gu, '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
+
+/** A letter as it is written in the file, with the signs that change it. */
+const LETTERS = /(?:&[^;]+;|[^&])(?:\p{M}|\u200D|(?<=\u200D).)*/gsu;
+const NAMED: Readonly<Record<string, string>> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+};
+const letterOf = (written: string): string => {
+  const code = /^&#(?<code>\d+);/u.exec(written)?.groups?.['code'];
+  return code === undefined ? (NAMED[written] ?? written) : String.fromCodePoint(Number(code));
+};
+const isSeen = (letter: string): boolean => !/^[\s\p{C}\p{M}]/u.test(letter);
+
+export type Lettered = {
+  readonly drawn: string;
+  readonly files: readonly Uint8Array[];
+  /** Letters that no font here has. The picture shows empty boxes for them. */
+  readonly missing: readonly string[];
+};
+export async function lettered(svg: string): Promise<Lettered> {
+  const parts = partsOf(svg);
+  const texts = parts.flatMap(({ text, families }) =>
+    families === undefined ? [] : [{ text, families }],
+  );
+  const plain = await plainFont();
+  const asked = new Map(
+    await Promise.all(
+      [...new Set(texts.map(({ families }) => families))].map(
+        async (families) => [families, (await fontNamed(namesIn(families))) ?? plain] as const,
+      ),
+    ),
+  );
+  const fontIn = (families: string): Font => asked.get(families) ?? plain;
+  const others: Font[] = [plain];
+  const lacking = (): string[] => {
+    const all = texts.flatMap(({ text, families }) =>
+      (text.match(LETTERS) ?? [])
+        .map(letterOf)
+        .filter(
+          (letter) =>
+            isSeen(letter) && ![fontIn(families), ...others].some(({ has }) => has(letter)),
+        ),
+    );
+    return [...new Set(all)];
+  };
+  if (lacking().length > 0) others.push(await japaneseFont());
+  others.push(...(await fontsWith(lacking())));
+
+  const spelled = ({ text, families }: Part): string => {
+    if (families === undefined) return text;
+    const fonts = [fontIn(families), ...others];
+    const runs: { font: Font | undefined; text: string }[] = [];
+    (text.match(LETTERS) ?? []).forEach((written) => {
+      const letter = letterOf(written);
+      const last = runs.at(-1);
+      // A space goes with what is before it
+      const font = isSeen(letter) ? fonts.find(({ has }) => has(letter)) : (last?.font ?? fonts[0]);
+      if (last !== undefined && last.font === font) last.text += written;
+      else runs.push({ font, text: written });
+    });
+    return runs
+      .map((run) =>
+        run.font === undefined
+          ? run.text
+          : `<tspan font-family="${run.font.family}">${run.text}</tspan>`,
+      )
+      .join('');
+  };
+  const used = new Set([...asked.values(), ...others]);
+  return {
+    drawn: parts.map(spelled).join(''),
+    files: [...used].flatMap(({ files }) => files),
+    missing: lacking(),
+  };
+}

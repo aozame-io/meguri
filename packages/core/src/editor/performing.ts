@@ -2,7 +2,7 @@
 import { middle } from '../canvas/geometry';
 import { fitted, type Size, type View } from '../canvas/view';
 import type { Action } from '../file/actions';
-import { meant, veil, veilsOf, type Veil } from './acting';
+import { meant, NO_VEILS, veil, veilsOf, type Veil } from './acting';
 import type { Editor } from './editor';
 import { openOf } from './tags';
 
@@ -17,6 +17,8 @@ type Performing = {
   isCalm: () => boolean;
 };
 const TICK = 16;
+/** So long all stands still before it begins again. */
+const PAUSE = 1000;
 
 const between = (from: number, to: number, share: number): number => from + (to - from) * share;
 
@@ -153,7 +155,8 @@ export function createPerforming(
   return {
     /** Ends what still goes on, as it would have ended. What was still to come does not come. */
     stop,
-    start(actions: readonly Action[]): void {
+    /** `again`: from the beginning when it is over, with all as it was. */
+    start(actions: readonly Action[], again = false): void {
       stop();
       count += 1;
       const group = `actions ${String(count)}`;
@@ -175,14 +178,13 @@ export function createPerforming(
         });
         rest();
         const { id } = editor.page();
-        if (wait !== -1)
-          later(
-            ready - now,
-            () => {
-              if (editor.page().id === id) from(wait);
-            },
-            () => undefined,
-          );
+        if (wait === -1 && !again) return;
+        const goOn = (): void => {
+          if (editor.page().id !== id) return;
+          if (wait === -1) editor.set({ veils: NO_VEILS, glows: [] });
+          from(Math.max(wait, 0));
+        };
+        later(wait === -1 ? Math.max(ready - now, 0) + PAUSE : ready - now, goOn, () => undefined);
       };
       from(0);
     },

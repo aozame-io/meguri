@@ -2030,6 +2030,11 @@ as there is room. With slides, the button “Present” in the bar does the same
   shape and Tab the next, and Enter on the one with the link goes there.
 - The wheel and two fingers still zoom, and a drag moves the drawing. The next page is shown whole again.
 
+A page can also move by itself when it comes. With nothing chosen, add steps under “When the page opens” in the format panel:
+hide everything, show one shape after the other, make one stand out or go to it, with the same steps as those of
+a link. They begin again at the end unless you take that away. Who asked the system for less motion sees them once, without the
+fading. In a `.drawio` file they are the animation of the page, as diagrams.net has it, and so they are read from there.
+
 A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does
 Enter on a slide without links. A slide cannot be moved, and the buttons go when the pointer rests.
 
