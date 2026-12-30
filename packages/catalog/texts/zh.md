@@ -432,6 +432,10 @@ Markdown 文件以阅读的形式显示。按一下段落，就可以在原处�
 
 Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
+## diagrams-files--from-mdx
+
+MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
+
 ## diagrams-files--whole-document
 
 “文件”菜单中的“编辑整个文档”并排显示 Markdown 文件的编写视图和阅读视图。新写入的 `mermaid` 代码块会成为新的页面。

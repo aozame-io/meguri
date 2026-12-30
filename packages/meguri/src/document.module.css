@@ -18,6 +18,12 @@
   overflow: auto;
 }
 
+.component {
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+  white-space: pre-wrap;
+}
+
 .picture {
   display: block;
   max-width: 100%;

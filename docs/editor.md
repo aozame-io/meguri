@@ -198,6 +198,10 @@ The file is shown as it is read, diagrams included. “Text” and “Diagram”
 - “Edit the diagram” below a diagram opens its page.
 - Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
 
+A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
+are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component
+draws is not shown.
+
 “Edit the whole document” in the File menu opens the whole text of the file with the text as it is read beside it.
 
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in

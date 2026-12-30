@@ -64,6 +64,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From Plant Uml': 'PlantUML から開いた図',
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
+    'From Mdx': 'MDX の文章',
     'Whole Document': '文章全体を直す',
     'Picture With Settings': '画像や HTML に書き出す',
     'Screens As Code': '動く画面を HTML・CSS・JS に書き出す',
