@@ -22,16 +22,28 @@ import { anyOf } from '../shapes/things';
 const LEAST = 10;
 const sum = (sizes: readonly number[]): number => sizes.reduce((all, size) => all + size, 0);
 
+/**
+ * Whether two are of the same size in the same table. What they say and their colors take no part in it: the sizes in a
+ * file do not always add up to the last pixel, and then a new text in one cell would move all others.
+ */
+const isAlike = (a: Shape, b: Shape | undefined): boolean =>
+  a === b ||
+  (a.id === b?.id &&
+    sameBox(a.box, b.box) &&
+    a.params === b.params &&
+    a.hidden === b.hidden &&
+    a.otherSize === b.otherSize);
 const isSame = (a: Grid, b: Grid): boolean =>
   a.table.box.width === b.table.box.width &&
   a.table.box.height === b.table.box.height &&
   a.table.params === b.table.params &&
   a.table.textLook === b.table.textLook &&
   a.rows.length === b.rows.length &&
-  a.rows.every((row, i) => row === b.rows[i]) &&
+  a.rows.every((row, i) => isAlike(row, b.rows[i])) &&
   a.cells.every(
     (cells, i) =>
-      cells.length === b.cells[i]?.length && cells.every((cell, j) => cell === b.cells[i]?.[j]),
+      cells.length === b.cells[i]?.length &&
+      cells.every((cell, j) => isAlike(cell, b.cells[i]?.[j])),
   );
 
 /** The new sizes along one axis: what was pulled at one cell is for all, and what at the table is shared out. */
