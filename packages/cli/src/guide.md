@@ -64,13 +64,29 @@ A line: `from` and `to` are ids, or `{ "point": [x, y] }`. It has an arrow at it
 
 After `tidy` the lines are longer, since all of it is written out. Lines that you add may be short again.
 
+## The screens of an app
+
+```json
+{ "id": "login", "shape": "screen", "text": "Sign in" },
+{ "id": "go", "parent": "login", "text": "Sign in" },
+{ "id": "home", "shape": "screen", "text": "Home" },
+{ "id": "failed", "shape": "screen", "text": "Not signed in" },
+{ "from": "go", "to": "home", "text": "Press Sign in [it worked]" },
+{ "from": "go", "to": "failed", "text": "Press Sign in [wrong password]" }
+```
+
+- `screen` is a small box with a name. `phoneScreen`, `tabletScreen`, `desktopScreen` and `dialogScreen` are as large as the real ones. A name alone is enough; what is on a screen has it as its `parent`.
+- The text of a line is what is done, and in brackets when it leads this way. The line is also the way in “Try the screens” of the app: nothing else has to be written. Begin it at the button, or at the screen itself.
+- Take `"arrange": "right"`. Lines that lead back go below the row by themselves.
+- `look` tells a screen that no line leads to. Where that is meant so, as for a second place to begin, give both that one and the first one `"starts": true`.
+
 ## So that it can be read
 
 - At most about 15 shapes on a page. More go on another page, or into another file.
 - Short names in shapes, and what happens on the lines.
 - One color for one meaning, two or three in all, and light fills with dark text.
 
-When `look` says that lines or texts lie on each other: give the line `leans` or take it out, move one shape by its `box`, or shorten the text. A line that leads back, as from the last step to the first, mostly needs this: put the steps of the way back into a row of their own. New shapes never move those that are there, so where it is narrow they may land further away.
+When `look` says that lines or texts lie on each other: give the line `leans` or take it out, move one shape by its `box`, or shorten the text. Where many lines lead back, put the steps of the way back into a row of their own. New shapes never move those that are there, so where it is narrow they may land further away.
 
 ## With people
 

@@ -30,6 +30,8 @@ export const partsOf = (some: readonly Shown[]): HTMLElement[] =>
   some.flatMap(({ frame, shade }) => (shade === undefined ? [frame] : [shade, frame]));
 
 type Placed = Box & { readonly scale: number };
+/** A drawn screen that is less high than this is seen larger, up to so much. */
+const [SMALL, LARGER] = [560, 3];
 
 /** `end` is 0 at the start of the room, and 1 at the end. */
 const along = (from: number, room: number, end: number): number => Math.max(0, from + room * end);
@@ -80,8 +82,11 @@ export function placeAll(
       y: along(around.y, around.height - size.height, DOWN[side] ?? 0.5),
     };
   };
-  // Else never larger than it is: a real screen would look like another one
-  const base = placeOf(back.id, fills ? { ...all, scale: Infinity } : all);
+  // Else never larger than it is: a real screen would look like another one. A small one is a sketch, and too small to press
+  const { height } = boundsOf(scene, back.id) ?? { height: SMALL };
+  const isSketch = !back.isReal && height < SMALL;
+  const scale = fills ? Infinity : isSketch ? Math.min(LARGER, SMALL / height) : 1;
+  const base = placeOf(back.id, { ...all, scale });
   /** Below what was pressed on the screen behind it, or above that where there is no room. */
   const under = (id: ThingId, at: ThingId, behind: Shown, place: Placed): Placed | undefined => {
     const [corner, box] = [boundsOf(scene, behind.id), behind.boxIn(scene, at)];

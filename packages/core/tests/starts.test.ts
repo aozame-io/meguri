@@ -50,8 +50,8 @@ describe('where to begin', () => {
   test('the list has their names, in the order of the drawing', () => {
     const scene = sceneWith([...THINGS, { ...part('no', 20, 100), ...START }]);
     expect(startsOn(scene)).toEqual([
-      { id: 'second', name: 'second' },
-      { id: 'third', name: 'Sign in' },
+      { id: thingId('second'), name: 'second' },
+      { id: thingId('third'), name: 'Sign in' },
     ]);
   });
   test('only a screen can be one', () => {
@@ -80,8 +80,15 @@ describe('the size of a screen', () => {
     });
     return one('.meguri-play').style.transform;
   };
-  test('is no larger than it is drawn', () => {
-    expect(sizeOn(800, 800)).toBe('translate(300px, 200px) scale(1)');
+  test('one that is drawn small is seen larger, to be read and pressed', () => {
+    expect(sizeOn(800, 800)).toBe('translate(260px, 120px) scale(1.4)');
+  });
+  test('is no larger than it is drawn, where it is as high as a phone', () => {
+    const page = pageOf(
+      shape(thingId('phone'), 0, { box: { x: 0, y: 0, width: 300, height: 600 } }),
+    );
+    player = createPlayer(hostOf(800, 800), { page, start: thingId('phone') });
+    expect(one('.meguri-play').style.transform).toBe('translate(250px, 100px) scale(1)');
   });
   test('unless it is to fill the host, as far as all of it is seen', () => {
     expect(sizeOn(800, 800, true)).toBe('translate(200px, 0px) scale(2)');

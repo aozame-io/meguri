@@ -123,6 +123,7 @@ export {
   iconParams,
   isRounded,
   isScreen,
+  NAMED_SCREEN,
   LANE_ON_SIDE,
   PLAIN_FRAME,
   SECTION,
