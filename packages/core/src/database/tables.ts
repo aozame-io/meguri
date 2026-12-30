@@ -166,6 +166,8 @@ export function databaseIn(
   const tables = seen.flatMap((thing) =>
     thing.kind === 'shape' ? tableOf(family, thing, known.has(thing.id) || undefined) : [],
   );
+  // On most pages there is none, and then no line refers to anything
+  if (tables.length === 0) return { tables, references: [], crowds: [] };
   const byId = new Map(tables.map((table) => [table.id, table]));
   const sideOf = (id: string | undefined): Side | undefined => {
     const thing = family.byId.get(id ?? '');
