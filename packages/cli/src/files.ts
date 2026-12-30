@@ -1,7 +1,7 @@
 /** Reads and writes the files that the tool is given. */
 import { execFile } from 'node:child_process';
-import { readFile, stat, writeFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
 import { promisify } from 'node:util';
 
 import { hasDrawing, readLink } from '@meguri-dev/app/link';
@@ -12,6 +12,7 @@ import {
   jsonIn,
   MOST,
   readDiagram,
+  withTold,
   writeDiagram,
   writeTold,
   type Checked,
@@ -24,6 +25,16 @@ import { withIcons } from './icons';
 /** Something that whoever calls the tool can put right. It is told without the place in our code. */
 export class ToldError extends Error {
   override name = 'ToldError';
+}
+
+/** Writes a file, and the folder for it. */
+export async function put(name: string, what: string | Uint8Array): Promise<void> {
+  try {
+    await mkdir(dirname(name), { recursive: true });
+    await writeFile(name, what);
+  } catch (error) {
+    throw new ToldError(`${name} cannot be written`, { cause: error });
+  }
 }
 
 const formOf = (name: string): DiagramFormat | undefined => {
@@ -92,15 +103,31 @@ export async function opened(name: string): Promise<Diagram> {
   return diagram;
 }
 
+const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql)$/iu.test(name);
+/**
+ * The drawing in `out` that was made from the text in `name` before, with what the text says now: places, looks and comments stay.
+ * Nothing when there is no such drawing yet.
+ */
+export async function followed(name: string, out: string): Promise<Diagram | undefined> {
+  if (name === out || !isText(name) || isText(out)) return undefined;
+  try {
+    await stat(out);
+  } catch {
+    return undefined;
+  }
+  const before = await opened(out);
+  return isTold(before) ? withTold(before, await textOf(name)) : undefined;
+}
+
 export async function save(name: string, diagram: Diagram): Promise<void> {
-  if (/\.(?:mmd|mermaid|sql)$/iu.test(name) && isTold(diagram)) {
-    await writeFile(name, writeTold(diagram));
+  if (isText(name) && isTold(diagram)) {
+    await put(name, writeTold(diagram));
     return;
   }
   const form = formOf(name);
   if (form === undefined)
     throw new ToldError(`${name}: a drawing is saved as .megu, .drawio or .md. Name one with -o`);
-  await writeFile(name, writeDiagram(diagram, form));
+  await put(name, writeDiagram(diagram, form));
 }
 
 /** How the file was at a commit, or another file. */
