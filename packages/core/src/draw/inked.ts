@@ -19,7 +19,7 @@ const MOST_SIDE = 8000;
 
 /** What the browser draws of an SVG file, with so many dots for one of the sheet. */
 export type Inking = (svg: string, scale: number) => Promise<Cover>;
-export const inkedHere: Inking = async (svg, scale) => {
+const inkedHere: Inking = async (svg, scale) => {
   const context = await drawnOn(svg, scale);
   const { width, height } = context.canvas;
   const { data } = context.getImageData(0, 0, width, height);
