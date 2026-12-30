@@ -166,6 +166,7 @@ Both throw a `DiagramError` when the drawing has not one text of a kind that can
 
 - A page that was made of a text of Mermaid gives
   that text again, with all that was changed on the page. Comments and the order stay as they were written.
+- A page with nothing but tables of a database becomes an ER diagram (`erDiagram`).
 - Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
@@ -448,7 +449,7 @@ drawing stays as it was.
 A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
 All on the page goes into one group, as a flowchart of Mermaid. An empty page has a button to begin with a text instead. A page with tables of a database also has “Make SQL of the
 tables”: the tables go into one group, with SQL as PostgreSQL has it. A table that you add later comes into that SQL,
-wherever it stands on the page.
+wherever it stands on the page. “Make a Mermaid ER diagram of the tables” does the same with an ER diagram, and leaves all that is no table outside.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
@@ -1566,7 +1567,8 @@ for a unique one, and `IX` for an index. Columns that are only unique together, 
 number is their place when it is not that of the rows: `IX1.2`. The name of the table can have a description
 in brackets as well.
 
-With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
+With nothing chosen, “Tables of this page” in the format panel lists all tables, so that you can go to one and change it without looking for it in the drawing.
+“Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
 “Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a

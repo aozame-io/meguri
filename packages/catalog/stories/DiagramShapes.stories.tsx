@@ -6,6 +6,7 @@ import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 
 import { inEnglish } from '../texts/language';
 import {
   beginWithSql,
+  giveEntities,
   giveMeaning,
   giveSql,
   readInSql,
@@ -75,6 +76,12 @@ export const SqlOfDrawnTables: Story = {
 export const MeaningOfADrawing: Story = {
   args: { label: 'Notes about a shop', defaultDiagram: sketch },
   play: inEnglish(giveMeaning),
+};
+
+/** The tables that came of a sketch, with their ER diagram as Mermaid beside them. “Edit as text” in the File menu has a button for it. The note stays outside. Both ways: what is typed comes into the drawing, and what is drawn into the text. */
+export const ERDiagramOfASketch: Story = {
+  args: { label: 'Notes about a shop', defaultDiagram: sketch },
+  play: inEnglish(giveEntities),
 };
 
 /** “Edit as text” in the File menu on a page with nothing on it: the button there takes a text to begin with, and the drawing has it beside it from then on. SQL that is only half typed is no mistake. The panel says at which line it breaks off, and the drawing waits. */

@@ -9,7 +9,7 @@ import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../
 import { isPlant } from '../plant/text';
 import { around, familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
-import { isInOrder, isScribed, scribed, waysIn } from '../written/scribe';
+import { isInOrder, isScribed, scribed, tellsEntities, waysIn } from '../written/scribe';
 import { halfTypedLine, isMermaid, tellsTables, writtenThings } from '../written/written';
 import type { Editor } from './editor';
 import { removed } from './edits';
@@ -126,7 +126,8 @@ export function retold(page: Page, group: Shape, text: string, way: Way): Page {
   const inside = withInner(family, [group.id]);
   const onPage = byKey(page.things.filter(({ id }) => id !== group.id && inside.has(id)));
   const old = group.told?.text ?? '';
-  const areTables = tellsTables(old) && tellsTables(text);
+  const areTables =
+    (tellsTables(old) && tellsTables(text)) || (tellsEntities(old) && tellsEntities(text));
   const [toldThen, toldNow] = [
     toldBefore(group, way),
     keyedThings(text, { ...way, layer: group.id }),
@@ -273,7 +274,7 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
     },
     /**
      * Puts what is seen on the page into a group with a text, so that both can be changed: all of it with Mermaid, and
-     * the tables of a database with SQL. Throws a `DiagramError`.
+     * the tables of a database with SQL, or as an ER diagram of Mermaid (`er`). Throws a `DiagramError`.
      */
     makeTold(telling: Telling = 'mermaid'): void {
       const { page, group } = toldPage(editor.page(), editor.layer(), way(), telling);

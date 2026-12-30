@@ -17,7 +17,7 @@ import { ColumnsPart } from './columnsPart';
 import { CombinePart } from './combinePart';
 import { ComponentPart } from './componentPart';
 import { ContainerPart } from './containerPart';
-import { DataProblems } from './dataTablePart';
+import { DataProblems, DataTableList } from './dataTablePart';
 import { DeedPart } from './deedPart';
 import type { Wanted } from './downloads';
 import { EffectsPart } from './effectsPart';
@@ -86,6 +86,7 @@ export function FormatPanel({
     return (
       <>
         <SlidePart editor={editor} commands={commands} words={words} />
+        <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <SheetPart editor={editor} words={words} />

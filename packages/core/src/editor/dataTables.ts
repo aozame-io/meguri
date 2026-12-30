@@ -89,6 +89,9 @@ export function dataTableCommands(
     dataTable: chosen,
     /** Whether there are tables of a database on the page. */
     hasDataTables: (): boolean => database().tables.length > 0,
+    /** All tables on the page, by their names. */
+    dataTables: (): readonly DataTable[] =>
+      database().tables.toSorted((a, b) => a.name.localeCompare(b.name)),
     /** What is not yet right in the tables of the page. */
     databaseProblems: (): readonly DatabaseProblem[] => problemsIn(database()),
     nameTable(change: { readonly name?: string; readonly note?: string }): void {
