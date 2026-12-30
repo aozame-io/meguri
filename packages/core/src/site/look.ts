@@ -2,8 +2,8 @@
 import type { Wide } from '../border';
 import type { StyleId } from '../brands';
 import { tidy } from '../canvas/marks';
+import { motionRules } from '../draw/motionRules';
 import { isBox, rulesOfShape, written } from '../editor/css';
-import { motionRules } from '../editor/motionRules';
 import type { Rule } from '../editor/placeRules';
 import type { Shape } from '../model';
 import { CORNER_SMOOTH } from '../shapes/form';

@@ -75,7 +75,10 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
 export type PictureLook = Pick<
   PictureOptions,
   'margin' | 'scale' | 'background' | 'theme' | 'grid' | 'quality'
->;
+> & {
+  /** Whether an SVG moves by itself. Left out, it does. */
+  readonly moves?: boolean | undefined;
+};
 /** What is asked for: `chosen` for a picture of what is chosen only. */
 export type Wanted = [kind: DownloadKind, chosen?: boolean, look?: PictureLook];
 /** Safari only takes a picture right after the press, so it gets the promise of one. */
@@ -192,7 +195,11 @@ export async function download(
       return 'notMade';
     }
   } else if (kind.endsWith('svg'))
-    await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
+    await saveText(
+      drawSvg(diagram, { moves: true, ...shown, embed }),
+      `${name}.${kind}`,
+      'image/svg+xml',
+    );
   else {
     try {
       await saveFile(
