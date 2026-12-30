@@ -127,6 +127,12 @@ export const Remembering: Story = {
   play: inEnglish(plays.orderTwo),
 };
 
+/** What a press gives a value can be a sum, and what has to be so for it a whole condition. */
+export const WorkedOut: Story = {
+  args: { label: 'A cart', defaultDiagram: samples.cart },
+  play: inEnglish(plays.writeSum),
+};
+
 /** A frame that is a screen shows nothing beyond its edge: a row of cards that goes on, or a round form that is only half on it. */
 export const CutOff: Story = {
   args: { label: 'A tea shop', defaultDiagram: samples.shelf },

@@ -62,6 +62,7 @@ import { shop, strays } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 import { filmed } from './sampleVideo';
+import { webFont } from './sampleWebFont';
 
 export const samples = {
   catalog,
@@ -81,6 +82,7 @@ export const samples = {
   picturePaints,
   badges,
   strays,
+  webFont,
   faint,
   borders,
   effects,

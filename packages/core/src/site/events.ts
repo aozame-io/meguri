@@ -4,6 +4,7 @@ import { groupsOn, labelAt, type Act } from '../play/doings';
 import { nameOf, type Move, type Prototype } from '../play/moves';
 import { isMet } from '../play/values';
 import type { Styles } from '../style';
+import { stylesInTerm } from '../term';
 import type { Check, Trigger } from '../trigger';
 import type { Memory } from './memory';
 import { MOUSE, type Become, type Variants } from './variants';
@@ -38,7 +39,8 @@ type Known = {
 export function happeningsOf({ scene, prototype, styles, memory, variants }: Known): Happenings {
   /** A check of what never changes is answered already. */
   const step = <T>(does: T, when: Check | undefined): Step<T>[] => {
-    if (when !== undefined && memory.isLive(when.style)) return [{ does, when }];
+    const asked = when === undefined ? [] : 'term' in when ? stylesInTerm(when.term) : [when.style];
+    if (asked.some(memory.isLive)) return [{ does, when }];
     return isMet(styles, when) ? [{ does, when: undefined }] : [];
   };
   const isUseful = (act: Act): boolean =>

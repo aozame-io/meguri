@@ -2,7 +2,7 @@ import { answerCard } from './diagramAsks';
 import { growBadge } from './diagramBadges';
 import { changeBorder } from './diagramBorders';
 import { changeCards } from './diagramCards';
-import { orderTwo } from './diagramCart';
+import { orderTwo, writeSum } from './diagramCart';
 import { changePart } from './diagramCatalog';
 import { swapColor } from './diagramColors';
 import { changeColumns } from './diagramColumns';
@@ -11,7 +11,7 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addEffect, makeGlass } from './diagramEffects';
 import { addPicture } from './diagramExports';
-import { fixFaint, hidePanels, seeDots, seeOutlines, useStyles } from './diagramFaint';
+import { askForFont, fixFaint, hidePanels, seeDots, seeOutlines, useStyles } from './diagramFaint';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import {
   buildScreens,
@@ -100,6 +100,7 @@ export const plays = {
   fixFaint,
   hidePanels,
   seeDots,
+  askForFont,
   seeOutlines,
   useStyles,
   makeGlass,
@@ -125,6 +126,7 @@ export const plays = {
   chooseSpring,
   pullToOrder,
   orderTwo,
+  writeSum,
   openRedTea,
   addPicture,
   addPort,

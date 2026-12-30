@@ -95,7 +95,7 @@ test('without styles, it can do nothing else, and nothing has to be so', async (
 test('a style gets another value, in the field that suits it', async () => {
   const editor = await opened(STYLES);
   await push('Add something that it does');
-  expect(optionsOf('Does')).toEqual(['back', 'set', 'add', 'turn', 'mode']);
+  expect(optionsOf('Does')).toEqual(['back', 'set', 'work', 'add', 'turn', 'mode']);
   await choose('Does', 'set');
   expect(deedsIn(editor)).toMatchObject([{ does: 'set', style: 'hello', to: 'Hi' }]);
   await type('Value', 'Welcome');
@@ -131,6 +131,33 @@ test('a length gets more, a switch turns, and the mode changes', async () => {
   await choose('Mode', '', last);
   expect(deedsIn(editor)?.[0]).toMatchObject({ does: 'mode', mode: undefined });
 });
+test('a value is worked out, and a condition is written, with the names of the styles', async () => {
+  const editor = await opened(STYLES);
+  await push('Add something that it does');
+  await choose('Does', 'work');
+  await choose('Style', 'count');
+  const told = (): string => one(`${section} [aria-label="Does 1"]`).textContent;
+  expect(deedsIn(editor)).toMatchObject([{ does: 'work', style: 'count', term: '{count} + 1' }]);
+  expect(told()).toContain('Now: 3');
+  await type('Expression', '(Count + 5) * 2');
+  expect(deedsIn(editor)).toMatchObject([{ term: '({count} + 5) * 2' }]);
+  expect(told()).toContain('Now: 14');
+  // Half a sum, and one of another kind, say what can be typed, and the last good one stays
+  await type('Expression', '(Count + 5) *');
+  expect(told()).toContain('Use + - * / ( )');
+  await type('Expression', 'Hello + "!"');
+  expect(told()).toContain('Use + - * / ( )');
+  expect(deedsIn(editor)).toMatchObject([{ term: '({count} + 5) * 2' }]);
+  await choose('Does', 'back');
+  await choose('Only if', 'count');
+  await choose('Only if', '= ');
+  expect(deedsIn(editor)).toMatchObject([{ when: { term: '{count} == 2' } }]);
+  await type('Expression', 'Count > 3 and not Agreed');
+  expect(deedsIn(editor)).toMatchObject([{ when: { term: '{count} > 3 and not {agreed}' } }]);
+  expect(told()).toContain('Now: no');
+  await choose('Only if', '');
+  expect(deedsIn(editor)?.[0]?.when).toBeUndefined();
+});
 test('it does several things, each under its own condition', async () => {
   const editor = await opened(STYLES);
   await push('Add something that it does');
@@ -143,7 +170,7 @@ test('it does several things, each under its own condition', async () => {
     { does: 'back', when: { style: 'count', how: 'more', than: 2 } },
   ]);
   await type('This value', '5');
-  expect(deedsIn(editor)?.[1]?.when?.than).toBe(5);
+  expect(deedsIn(editor)?.[1]?.when).toMatchObject({ than: 5 });
   // Words have no more and less
   await choose('Only if', 'hello', second);
   expect(optionsOf('How')).toEqual(['is', 'isNot']);

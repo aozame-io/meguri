@@ -92,10 +92,19 @@ export type TextRowProps = {
   mayBeEmpty?: boolean;
   /** The id of a `datalist` with what is offered. */
   list?: string;
+  /** Whether what it is called takes no more room than it needs. */
+  isLong?: boolean;
 };
 
 /** A name with what it is called before it. An empty field changes nothing, unless it `mayBeEmpty`. */
-export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: TextRowProps) {
+export function TextRow({
+  label,
+  value,
+  onChange,
+  mayBeEmpty = false,
+  list,
+  isLong = false,
+}: TextRowProps) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const field = ref.current;
@@ -103,10 +112,10 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   }, [value]);
   return (
     <label className={s['row']}>
-      <span className={s['name']}>{label}</span>
+      <span className={isLong ? undefined : s['name']}>{label}</span>
       <TextField
         ref={ref}
-        className={s['words']}
+        className={s[isLong ? 'long' : 'words']}
         list={list}
         defaultValue={value}
         onInput={(event: FieldEvent) => {

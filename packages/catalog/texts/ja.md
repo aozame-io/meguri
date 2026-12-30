@@ -308,6 +308,14 @@ AI が Markdown のファイルで変えた所が、文章の中のその場所�
 
 スタイルとほとんど同じ色が一覧に出ます。押すと、そのスタイルを使うようになります。
 
+## diagrams-seeing--fonts-from-the-web
+
+ほかのサイトのフォントを使った図です。読み込むとそのサイトに接続するので、エディターはサイトの名前を見せて、先に聞きます。
+
+## diagrams-seeing--another-font
+
+一覧に無いフォントを名前で選びます。この端末のもの、Google Fonts、Web のアドレスにあるものを使えます。
+
 ## diagrams-seeing--hard-to-read
 
 読みにくい文字が一覧に出ます。そのうち 1 つの色を、読めるところまで濃くします。
@@ -375,6 +383,10 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 ## diagrams-design--speed-of-motion
 
 動きの速さの変わり方です。用意されたものから選ぶか、曲線やばねを自分で決めます。
+
+## diagrams-design--worked-out
+
+押したときに変わる値を式で決めます。そのための条件も、式でまとめて書けます。
 
 ## diagrams-design--screen-motion
 

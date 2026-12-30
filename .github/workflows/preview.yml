@@ -1,0 +1,78 @@
+# PR のカタログを、マージの前に見られるようにする。https://aozame-io.github.io/meguri/preview/<PR の番号>/
+#
+# ここでは作って置くだけで、公開する権限は持たない。載せるのは、main のコードで動く site.yml（scripts/previews.ts）。
+# 公開できると、PR のコミットに「カタログのプレビュー」が付き、そこから開ける。PR を閉じると、次の公開で消える。
+# よそのリポジトリ（fork）と Dependabot の PR は載せない。アプリと同じ場所（ブラウザーの保存も同じ）で動くため。
+name: カタログのプレビュー
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - 'packages/**'
+      - 'bun.lock'
+      - '.github/workflows/preview.yml'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: カタログを作る
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # 取り出すのは PR を main に取り込んだコミット。1 つ前の main と比べるので 2 つ取る
+          fetch-depth: 2
+      - name: mise（bun だけ）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          install_args: bun
+          cache: false
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # 公開中のカタログと、見た目を並べて比べられる。変わったストーリーには印が付く
+      - name: カタログを作る
+        run: >-
+          bunx --bun soroe build --cwd packages/catalog --out "$RUNNER_TEMP/catalog"
+          --compare https://aozame-io.github.io/meguri/demo/catalog/ --review 'HEAD^1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-preview-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/catalog
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: サイトに載せてもらう
+    needs: build
+    # マージした PR の分は、main の公開で消える
+    if: >-
+      !cancelled() &&
+      (needs.build.result == 'success' ||
+      (github.event.action == 'closed' && !github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # site.yml を動かすだけ。PR のコードは取り出さない
+      actions: write
+    steps:
+      - run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
