@@ -1,13 +1,17 @@
 /** The script of a page: first what happens on its screens, one line for each, and below how that is done. */
 import type { Passage } from '../passage';
-import type { Doing } from '../play/doings';
+import type { Act } from '../play/doings';
+import type { Move } from '../play/moves';
+import type { Check, Setting } from '../trigger';
+import type { Happening } from './events';
+import type { Memory } from './memory';
 import { PARTS, type PartName } from './scriptParts';
 
 /** Something that happens on a screen, by the ids that the elements have in the page. */
 export type Wired = {
   readonly screen: string;
   readonly at: string;
-  readonly doing: Doing;
+  readonly doing: Happening;
 };
 /** A value in the script. It may stand in a page too, where nothing in it can end that. */
 const said = (value: unknown): string => {
@@ -19,10 +23,12 @@ const said = (value: unknown): string => {
         .replaceAll("'", String.raw`\'`)}'`
     : text;
 };
+const keyOf = (name: string): string =>
+  /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(name) ? name : said(name);
 /** As somebody would write it: names without quotes, and what is short on one line. */
 const objectOf = (values: Readonly<Record<string, unknown>>): string => {
   const parts = Object.entries(values).flatMap(([name, value]) =>
-    value === undefined ? [] : [`${name}: ${said(value)}`],
+    value === undefined ? [] : [`${keyOf(name)}: ${said(value)}`],
   );
   return parts.length === 0 ? '' : `{ ${parts.join(', ')} }`;
 };
@@ -52,60 +58,137 @@ const passageOf = (passage: Passage | undefined, at: string): string =>
 /** The names of the elements, by the ids of their shapes. */
 type Names = (id: string) => string | undefined;
 
-function actsOf({ at, doing }: Wired, nameOf: Names): string[] {
-  return doing.does.flatMap((act): string[] => {
-    if ('back' in act) return ['back()'];
-    if ('visit' in act) return [`window.open(${said(act.visit)}, '_blank', 'noopener')`];
-    if ('set' in act) return [];
-    const { to, passage } = act.go;
-    const name = nameOf(to);
-    if (name === undefined) return [];
-    if (passage?.as === 'scroll') return [`bringIntoSight(${said(name)})`];
-    const how = passageOf(passage, at);
-    return [`go(${said(name)}${how === '' ? '' : `, ${how}`})`];
+/** A property of an object, by any name. */
+const at = (object: string, name: string): string =>
+  /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(name) ? `${object}.${name}` : `${object}[${said(name)}]`;
+const WAYS = { is: '===', isNot: '!==', more: '>', less: '<' } as const;
+/** A check as it is asked in the script, of `state` or of what that was before something changed it. */
+function askedOf({ style, how, than }: Check, memory: Memory, object: string): string {
+  const now = at(object, memory.nameOf(style));
+  if (typeof than !== 'boolean') return `${now} ${WAYS[how]} ${said(than)}`;
+  return (how === 'is') === than ? now : `!${now}`;
+}
+function setOf(setting: Setting, memory: Memory): string | undefined {
+  if (setting.does === 'mode') {
+    const mode = memory.modeName(setting.mode);
+    return mode === undefined ? undefined : `changeMode(${said(mode)})`;
+  }
+  const name = memory.nameOf(setting.style);
+  const now = at('state', name);
+  const worth = memory.state[name];
+  const put = (value: string): string => `set({ ${keyOf(name)}: ${value} })`;
+  if (setting.does === 'turn') return typeof worth === 'boolean' ? put(`!${now}`) : undefined;
+  if (setting.does === 'set')
+    return typeof setting.to === typeof worth ? put(said(setting.to)) : undefined;
+  if (typeof worth !== 'number') return undefined;
+  const { by } = setting;
+  const sum = `${now} ${by < 0 ? '-' : '+'} ${String(Math.abs(by))}`;
+  // 0.1 and 0.2 are 0.3
+  const exact =
+    Number.isInteger(by) && Number.isInteger(worth) ? sum : `Number((${sum}).toFixed(6))`;
+  return put(by < 0 ? `Math.max(0, ${exact})` : exact);
+}
+
+type Told = {
+  readonly nameOf: Names;
+  readonly memory: Memory;
+};
+function actOf(act: Act, { memory }: Told): string | undefined {
+  if ('back' in act) return 'back()';
+  if ('visit' in act) return `window.open(${said(act.visit)}, '_blank', 'noopener')`;
+  return 'set' in act ? setOf(act.set, memory) : undefined;
+}
+function goOf({ to, passage }: Move, from: string, { nameOf }: Told): string | undefined {
+  const name = nameOf(to);
+  if (name === undefined) return undefined;
+  if (passage?.as === 'scroll') return `bringIntoSight(${said(name)})`;
+  const how = passageOf(passage, from);
+  return `go(${said(name)}${how === '' ? '' : `, ${how}`})`;
+}
+/** What happens, as a function without arguments. */
+function functionOf({ at: from, doing }: Wired, told: Told): string | undefined {
+  const { memory } = told;
+  const steps = doing.steps.flatMap(({ does, when }) => {
+    const act = actOf(does, told);
+    return act === undefined ? [] : [{ act, when, isSet: 'set' in does }];
   });
+  const ways = doing.ways.flatMap(({ does, when }) => {
+    const act = goOf(does, from, told);
+    return act === undefined ? [] : [{ act, when }];
+  });
+  // All checks are asked of what there was before the press
+  const set = steps.findIndex(({ isSet }) => isSet);
+  const isLate = set !== -1 && [...steps.slice(set + 1), ...ways].some(({ when }) => when);
+  const asked = (check: Check): string => askedOf(check, memory, isLate ? 'was' : 'state');
+  const [first, second, ...others] = ways;
+  const [only] = steps;
+  const isEither = second !== undefined && second.when === undefined && others.length === 0;
+  if (steps.length === 0 && first?.when !== undefined && isEither)
+    return `() => (${asked(first.when)} ? ${first.act} : ${second.act})`;
+  const lines = [
+    ...(isLate ? ['const was = { ...state };'] : []),
+    ...steps.map(({ act, when }) => `${when === undefined ? '' : `if (${asked(when)}) `}${act};`),
+    ...ways.map(({ act, when }, i) =>
+      [i === 0 ? '' : 'else ', when === undefined ? '' : `if (${asked(when)}) `, act, ';'].join(''),
+    ),
+  ];
+  if (lines.length === 0) return undefined;
+  const alone = lines.length === 1 ? (first ?? only) : undefined;
+  if (alone === undefined || alone.when !== undefined) return `() => { ${lines.join(' ')} }`;
+  return alone.act === 'back()' ? 'back' : `() => ${alone.act}`;
 }
 /** The line that says it, and what of the parts below it needs. */
-function lineOf(wired: Wired, nameOf: Names): { line: string; parts: PartName[] } | undefined {
-  const { screen, at, doing } = wired;
-  const acts = actsOf(wired, nameOf);
-  if (acts.length === 0) return undefined;
-  const act =
-    acts.length === 1
-      ? acts[0] === 'back()'
-        ? 'back'
-        : `() => ${acts[0] ?? ''}`
-      : `() => { ${acts.join('; ')}; }`;
-  const uses: PartName[] = acts.some((one) => one.startsWith('bringIntoSight('))
-    ? ['bringIntoSight']
-    : [];
+function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } | undefined {
+  const { screen, at: from, doing } = wired;
+  const act = functionOf(wired, told);
+  if (act === undefined) return undefined;
+  const uses = (['bringIntoSight', 'set', 'changeMode'] as const).filter((name) =>
+    act.includes(`${name}(`),
+  );
   const { trigger } = doing;
   const call = (name: PartName, first: string, ...more: unknown[]) => ({
     line: `${name}(${[first, ...more].map(said).join(', ')}, ${act});`,
     parts: [...uses, name],
   });
-  if (trigger === undefined) return call('onPress', at);
+  if (trigger === undefined) return call('onPress', from);
   if (trigger.on === 'key') return call('onKey', screen, trigger.key);
   if (trigger.on === 'wait') return call('onWait', screen, trigger.time);
-  if (trigger.on === 'drag') return call('onDrag', at);
-  if (trigger.on === 'hover') return call('whileOver', at);
-  if (trigger.on === 'hold') return call('whilePressed', at);
+  if (trigger.on === 'drag') return call('onDrag', from);
+  if (trigger.on === 'hover') return call('whileOver', from);
+  if (trigger.on === 'hold') return call('whilePressed', from);
   const events = { enter: 'pointerenter', leave: 'pointerleave', down: 'pointerdown' } as const;
-  return call('onPointer', at, trigger.on === 'up' ? 'pointerup' : events[trigger.on]);
+  return call('onPointer', from, trigger.on === 'up' ? 'pointerup' : events[trigger.on]);
 }
 
-type Told = {
+type Script = Told & {
   readonly first: string;
   /** Each screen as its element is called, and as people call it. */
   readonly screens: readonly { readonly name: string; readonly title: string }[];
   readonly wired: readonly Wired[];
-  readonly nameOf: Names;
 };
-export function scriptOf({ first, screens, wired, nameOf }: Told): string {
+/** What is remembered, as it is at first. */
+function memoryLines({ state, modes, mode }: Memory, used: ReadonlySet<PartName>): string[] {
+  const known = Object.keys(state).length > 0 || mode !== undefined;
+  if (!known || !used.has('set')) return [];
+  return [
+    '// What the screens remember. Elements with `data-words` say it, and those with `data-shown` are seen by it',
+    `const state = ${objectOf(state) || '{}'};`,
+    ...(mode === undefined || !used.has('changeMode')
+      ? []
+      : [
+          `let mode = ${said(mode)};`,
+          'const modes = {',
+          ...modes.map(([name, values]) => `  ${keyOf(name)}: ${objectOf(values) || '{}'},`),
+          '};',
+        ]),
+    '',
+  ];
+}
+export function scriptOf({ first, screens, wired, nameOf, memory }: Script): string {
   const used = new Set<PartName>(['base']);
   const blocks = screens.flatMap(({ name, title }) => {
     const lines = wired.flatMap((one) => {
-      const made = one.screen === name ? lineOf(one, nameOf) : undefined;
+      const made = one.screen === name ? lineOf(one, { nameOf, memory }) : undefined;
       made?.parts.forEach((part) => {
         used.add(part);
       });
@@ -115,10 +198,12 @@ export function scriptOf({ first, screens, wired, nameOf }: Told): string {
     const heading = title.replaceAll(/\s+/gu, ' ').replaceAll(/<(?=\S)/gu, '< ');
     return lines.length === 0 ? [] : [`// ${heading}`, ...lines, ''];
   });
+  if (used.has('changeMode')) used.add('set');
   const parts = Object.entries(PARTS).flatMap(([name, text]) =>
     [...used].some((one) => one === name) ? [text.trim(), ''] : [],
   );
   return [
+    ...memoryLines(memory, used),
     ...(blocks.length === 0
       ? []
       : ['// What happens on the screens', '', ...blocks, '// How it is done', '']),

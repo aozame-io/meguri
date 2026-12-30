@@ -12,6 +12,7 @@ import { ROW } from '../shapes/tables';
 import type { Element } from './elements';
 import type { Gathered } from './gathering';
 import { isBoxy, linesOf, type Looks } from './look';
+import type { Memory } from './memory';
 import { nameOfShape } from './names';
 import { boxIn, type Drawn, type Pictures } from './pictures';
 import { isForPointer, linkOf, type Wiring } from './wiring';
@@ -20,6 +21,10 @@ import { apart, hasWords, NOTHING, isWritten, worded } from './words';
 const px = (value: number): string => `${String(tidy(value))}px`;
 const isAbsolute = (rules: readonly Rule[]): boolean =>
   rules.some(([name, value]) => name === 'position' && value === 'absolute');
+const withAttrs = (one: Element, attrs: Element['attrs']): Element => ({
+  ...one,
+  attrs: { ...one.attrs, ...attrs },
+});
 const HTML_BLOCK = /<(?:div|ul|ol|table|hr)\b/u;
 
 const drawnRules = ({ box }: Drawn): Rule[] => [
@@ -37,8 +42,9 @@ type Known = {
   readonly look: Looks;
   readonly files: Pictures;
   readonly wiring: Wiring;
+  readonly memory: Memory;
 };
-export function builder({ scene, measure, found, look, files, wiring }: Known) {
+export function builder({ scene, measure, found, look, files, wiring, memory }: Known) {
   const { screens, family } = found;
   const { names, doingsAt, linesIn } = wiring;
   const rank = new Map(scene.order.map(({ id }, i) => [id, i]));
@@ -201,6 +207,9 @@ export function builder({ scene, measure, found, look, files, wiring }: Known) {
     const lines = direct?.lines;
     if (lines !== undefined) look.use('cut');
     const html = direct?.html;
+    // The text by itself changes with what it was taken from
+    const said = memory.wordsOf(shape.id) ?? memory.wordsOf(shape.id.replace(/ text$/u, ''));
+    const changing = direct === undefined ? undefined : said;
     return [
       {
         tag,
@@ -216,11 +225,12 @@ export function builder({ scene, measure, found, look, files, wiring }: Known) {
           'aria-label':
             isPressed && !hasWords(shape) && inner.length === 0 ? doings[0]?.label : undefined,
           title: shape.tooltip,
+          'data-words': lines === undefined ? changing : undefined,
         },
         words:
           lines === undefined
             ? html
-            : `<span class="cut" style="-webkit-line-clamp: ${String(lines)}">${html ?? ''}</span>`,
+            : `<span class="cut" style="-webkit-line-clamp: ${String(lines)}"${changing === undefined ? '' : ` data-words="${changing}"`}>${html ?? ''}</span>`,
         children,
       },
     ];
@@ -230,10 +240,20 @@ export function builder({ scene, measure, found, look, files, wiring }: Known) {
     screenOf(home) !== undefined && doingsAt.has(shape.id) && nameOf(scene, shape.id) === ''
       ? { ...shape, look: { ...shape.look, ...NOTHING } }
       : shape;
+  /** What may be shown and hidden says by what. */
+  const turned = (id: string, made: readonly Element[]): readonly Element[] => {
+    const by = memory.shownBy(id);
+    if (by === undefined) return made;
+    const attrs = { 'data-shown': by.name, hidden: by.isSeen ? undefined : (true as const) };
+    return made.map((one) => withAttrs(one, attrs));
+  };
   const insideOf = (shape: Shape, isInButton: boolean): Element[] => {
     const parts = innerOf(shape).map(({ id, shape: inner }) => ({
       stays: inner?.stays === true,
-      made: inner === undefined ? lineOf(id, shape) : build(seenOn(shape, inner), isInButton),
+      made: turned(
+        id,
+        inner === undefined ? lineOf(id, shape) : build(seenOn(shape, inner), isInButton),
+      ),
     }));
     const isScrolled = shape.clips === true && shape.scrolls !== undefined;
     if (!isScrolled || shape.stack !== undefined || !parts.some(({ stays }) => stays))

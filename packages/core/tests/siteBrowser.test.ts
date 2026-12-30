@@ -6,7 +6,7 @@ import { handsOn } from '../../../tests/handsOn';
 import { guessed } from '../src/draw/text';
 import { siteFiles } from '../src/site/files';
 import { buildSite } from '../src/site/site';
-import { shop } from './siteSamples';
+import { cart, shop } from './siteSamples';
 
 warmChrome();
 
@@ -14,9 +14,13 @@ let server: ReturnType<typeof Bun.serve>;
 let view: Bun.WebView;
 
 beforeAll(async () => {
-  const site = buildSite(shop, { measure: guessed });
-  const files = new Map(
-    (site === undefined ? [] : siteFiles(site)).map(({ name, file }) => [`/${name}`, file]),
+  const files = new Map<string, Blob>(
+    Object.entries({ shop, cart }).flatMap(([folder, diagram]) => {
+      const site = buildSite(diagram, { measure: guessed });
+      return (site === undefined ? [] : siteFiles(site)).map(
+        ({ name, file }) => [`/${folder}/${name}`, file] as const,
+      );
+    }),
   );
   server = Bun.serve({
     port: 0,
@@ -34,7 +38,7 @@ beforeAll(async () => {
       ...(path === undefined || path === '' ? {} : { path }),
     },
   });
-  await view.navigate(`${server.url.href}index.html`);
+  await view.navigate(`${server.url.href}shop/index.html`);
 }, 60_000);
 afterAll(async () => {
   view.close();
@@ -65,11 +69,39 @@ test('screens go on, lie on each other and go back', async () => {
 });
 
 test('a shape stands where it was drawn, and the address can name a screen', async () => {
-  await view.navigate(`${server.url.href}index.html?again#tea`);
+  await view.navigate(`${server.url.href}shop/index.html?again#tea`);
   await until('tea');
   const place = await view.evaluate<number[]>(`(() => {
     const [home, button] = ['#tea', '#order-it'].map((one) => document.querySelector(one).getBoundingClientRect());
     return [button.x - home.x, button.y - home.y, button.width, button.height];
   })()`);
   expect(place).toEqual([20, 40, 160, 40]);
+});
+
+test('the screens remember what was done on them', async () => {
+  await view.navigate(`${server.url.href}cart/index.html`);
+  await until('cart');
+  const text = (name: string): Promise<string> =>
+    view.evaluate<string>(`document.querySelector('[data-words="${name}"]').textContent`);
+  const press = (id: string): Promise<unknown> =>
+    view.evaluate(`document.querySelector('#${id}').click()`);
+  await press('order');
+  await until('empty');
+  await view.evaluate('back()');
+  await until('cart');
+  await press('more');
+  await press('more');
+  await press('less');
+  expect(await text('packs')).toBe('1');
+  await press('wrap');
+  expect(await view.evaluate<boolean>(`document.querySelector('[data-shown]').hidden`)).toBeFalse();
+  await press('night');
+  expect(await text('hello')).toBe('Good night');
+  expect(
+    await view.evaluate<string>(
+      `getComputedStyle(document.querySelector('[data-words="packs"]')).backgroundColor`,
+    ),
+  ).toBe('rgb(17, 34, 51)');
+  await press('order');
+  await until('thanks');
 });
