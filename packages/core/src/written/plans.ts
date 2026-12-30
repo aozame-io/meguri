@@ -64,7 +64,7 @@ const WORDS =
 const ASIDE =
   /^(?:(?:click|call|href)\s.*|accTitle\s*:.*|accDescr\s*:.*|accDescription\s.*|topAxis|%.*)$/iu;
 const TASK = /^(?<name>[^:]+):(?<data>.*)$/u;
-export const HEADER = /^\s*gantt\b/iu;
+const HEADER = /^\s*gantt\b/iu;
 const NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 /** No chart has so many days without work one after the other. */
 const MOST_CLOSED = 10_000;
