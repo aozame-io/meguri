@@ -33,13 +33,14 @@ function fencedIn(text: string): Fenced[] {
   linesIn(text).forEach((line) => {
     if (open === undefined) {
       heading =
-        /^ {0,3}#{1,6}[ \t]+(?<said>.*?)[ \t#]*\r?\n?$/u.exec(line.text)?.groups?.['said'] ??
+        /^\uFEFF? {0,3}#{1,6}[ \t]+(?<said>.*?)[ \t#]*\r?\n?$/u.exec(line.text)?.groups?.['said'] ??
         heading;
       const {
         indent = '',
         fence,
         info = '',
-      } = /^(?<indent>[ \t]*)(?<fence>`{3,}|~{3,})(?<info>[^\n]*)/u.exec(line.text)?.groups ?? {};
+      } = /^\uFEFF?(?<indent>[ \t]*)(?<fence>`{3,}|~{3,})(?<info>[^\n]*)/u.exec(line.text)
+        ?.groups ?? {};
       if (fence === undefined || (fence.startsWith('`') && info.includes('`'))) return;
       open = { line, indent, fence, isOurs: /^\s*mermaid(?:\s|$)/iu.test(info) };
       return;

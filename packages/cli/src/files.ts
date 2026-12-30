@@ -14,7 +14,9 @@ import {
   jsonIn,
   MOST,
   readDiagram,
+  withoutMark,
   withTold,
+  wordsIn,
   writeDiagram,
   writeTold,
   type Change,
@@ -71,21 +73,22 @@ async function handed(): Promise<string> {
     if (size > MOST.file) throw tooLarge('what is handed over');
     parts.push(piece);
   }
-  return Buffer.concat(parts).toString();
+  return wordsIn(Buffer.concat(parts));
 }
 export async function textOf(name: string): Promise<string> {
   try {
     if (name === '-') return await handed();
     const { size } = await stat(name);
     if (size > MOST.file) throw tooLarge(name);
-    return await readFile(name, 'utf8');
+    return wordsIn(await readFile(name));
   } catch (error) {
     if (error instanceof ToldError) throw error;
     throw new ToldError(`${name} cannot be read`, { cause: error });
   }
 }
 /** The text with the logos in it that it names. */
-async function whole(text: string): Promise<{ text: string; unknown: readonly string[] }> {
+async function whole(source: string): Promise<{ text: string; unknown: readonly string[] }> {
+  const text = withoutMark(source).startsWith('{') ? withoutMark(source) : source;
   if (!text.trimStart().startsWith('{') || !text.includes('"icon"')) return { text, unknown: [] };
   const file = jsonIn(text);
   // Reading it says where it is wrong
@@ -134,7 +137,7 @@ export async function followed(name: string, out: string): Promise<Diagram | und
   if (name === out || !isText(name) || isText(out)) return undefined;
   if (!(await isThere(out))) return undefined;
   const before = await opened(out);
-  return followsText(before) ? withTold(before, await textOf(name)) : undefined;
+  return followsText(before) ? withTold(before, withoutMark(await textOf(name))) : undefined;
 }
 
 export async function save(name: string, diagram: Diagram): Promise<void> {
@@ -161,7 +164,7 @@ export async function changesSince(
     const now = await opened(name);
     return { now, changes: changesFrom(before, now) };
   }
-  const now = withTold(before, await textOf(name));
+  const now = withTold(before, withoutMark(await textOf(name)));
   const texts = new Set(
     now.pages.flatMap(({ things }) =>
       things.flatMap(({ id, told }) => (told?.text === undefined ? [] : [id])),

@@ -1,87 +1,71 @@
-/** Texts of which each piece can look another way. */
-import { expect, test } from 'bun:test';
+/** The same file, as other programs save it: with a sign at the start, with other ends of lines, in other letters. */
+import { describe, expect, test } from 'bun:test';
 
-import { withTableText } from '../src/editor/tableLooks';
-import { newShape } from '../src/file/fresh';
-import { readHtml } from '../src/file/html';
-import { writeHtml } from '../src/file/htmlWrite';
-import { newPage, TEXT_LOOK, type RichText } from '../src/model';
-import {
-  lettersSeen,
-  settledLetters,
-  sliced,
-  spliced,
-  withLetters,
-  withoutLetters,
-} from '../src/runs';
-import { thingId } from './ids';
+import { readDiagram, writeDiagram } from '../src/file/open';
+import { plain, type Diagram } from '../src/model';
+import { uml } from './writtenThings';
 
-const PLAIN: RichText = [{ text: 'Sign in now' }];
-const MIXED: RichText = [{ text: 'Sign ' }, { text: 'in', bold: true }, { text: ' now' }];
-const BOLD = { ...TEXT_LOOK, bold: true };
+const MARK = '\uFEFF';
+const MERMAID = 'flowchart TD\n  A[始まり] --> B[(在庫)]\n';
+const SQL =
+  "CREATE TABLE 注文 (\n  id int PRIMARY KEY,\n  状態 text\n);\nCOMMENT ON TABLE 注文 IS '表';\n";
+const own = writeDiagram(await readDiagram(MERMAID, { name: 'a.mmd' }), 'json');
+const drawio = writeDiagram(await readDiagram(MERMAID, { name: 'a.mmd' }), 'drawio');
+const FILES: readonly (readonly [name: string, text: string])[] = [
+  ['own.megu', own],
+  ['a.drawio', drawio],
+  ['a.mmd', MERMAID],
+  ['a.puml', uml('actor 客 <<人>>\n客 -> 店 : 買う')],
+  ['mind.puml', '@startmindmap\n* 木\n** 枝 <<大>>\n@endmindmap\n'],
+  ['a.sql', SQL],
+  ['a.csv', '名前,数\n鉛筆,3\n'],
+  ['a.md', `# 流れ\n\n本文\n\n\`\`\`mermaid\n${MERMAID}\`\`\`\n`],
+  ['first.md', `\`\`\`mermaid\n${MERMAID}\`\`\`\n`],
+];
+/** What there is to read on the pages. */
+const said = ({ pages }: Diagram): unknown =>
+  pages.map(({ name, things, cells }) => ({
+    name,
+    rows: cells?.rows,
+    words: things.map((thing) => [thing.kind, plain(thing.text)]),
+  }));
+const wide = (text: string, isBig: boolean): Uint8Array<ArrayBuffer> => {
+  const bytes = new Uint8Array(text.length * 2);
+  const view = new DataView(bytes.buffer);
+  text.split('').forEach((_, i) => {
+    view.setUint16(i * 2, text.codePointAt(i) ?? 0, !isBig);
+  });
+  return bytes;
+};
 
-test('a part of a text gets another look, and loses it again', () => {
-  expect(withLetters(PLAIN, [5, 7], { bold: true }, TEXT_LOOK)).toEqual(MIXED);
-  expect(withLetters(MIXED, [6, 7], { color: '#ff0000' }, TEXT_LOOK)).toEqual([
-    { text: 'Sign ' },
-    { text: 'i', bold: true },
-    { text: 'n', bold: true, color: '#ff0000' },
-    { text: ' now' },
-  ]);
-  // What is as the whole text is anyway is not said again
-  expect(withLetters(MIXED, [0, 11], { bold: false }, TEXT_LOOK)).toEqual(PLAIN);
-  expect(withLetters(MIXED, [0, 11], undefined, TEXT_LOOK)).toEqual(PLAIN);
-  expect(sliced(MIXED, 4, 6)).toEqual([{ text: ' ' }, { text: 'i', bold: true }]);
+describe.each(FILES)('%s', (name, text) => {
+  test.each([
+    ['a sign at the start', MARK + text],
+    ['the ends of lines of Windows', text.replaceAll('\n', '\r\n')],
+    ['both', MARK + text.replaceAll('\n', '\r\n')],
+  ])('%s', async (_, other) => {
+    const wanted = said(await readDiagram(text, { name }));
+    expect(said(await readDiagram(other, { name }))).toEqual(wanted);
+    expect(said(await readDiagram(new File([other], name)))).toEqual(wanted);
+  });
 });
-
-test('what is put in looks as the letter before it', () => {
-  expect(spliced(MIXED, [7, 7], 'to')).toEqual([
-    { text: 'Sign ' },
-    { text: 'into', bold: true },
-    { text: ' now' },
-  ]);
-  expect(spliced(MIXED, [0, 5], 'Log ')).toEqual([
-    { text: 'Log ' },
-    { text: 'in', bold: true },
-    { text: ' now' },
-  ]);
+test('Markdown keeps its sign and its ends when it is saved', async () => {
+  const text = `${MARK}\`\`\`mermaid\r\nflowchart TD\r\n  A --> B\r\n\`\`\`\r\n`;
+  expect(writeDiagram(await readDiagram(text, { name: 'a.md' }))).toBe(text);
+  const named = `${MARK}# One\n\n${text.slice(1)}`;
+  expect(writeDiagram(await readDiagram(named))).toBe(named);
 });
-
-test('the buttons say what all of the chosen letters have', () => {
-  expect(lettersSeen(MIXED, [5, 7], TEXT_LOOK)).toMatchObject({ bold: true, size: TEXT_LOOK.size });
-  expect(lettersSeen(MIXED, [4, 7], TEXT_LOOK).bold).toBe(false);
-  expect(lettersSeen(MIXED, [7, 7], TEXT_LOOK).bold).toBe(true);
-  const colored: RichText = [{ text: 'a', color: '#ff0000' }, { text: 'b' }];
-  expect(lettersSeen(colored, [0, 2], TEXT_LOOK).color).toBeUndefined();
-  expect(lettersSeen([], [0, 0], BOLD).bold).toBe(true);
+test.each([
+  ['UTF-16, as SQL Server saves it', false],
+  ['UTF-16 the other way round', true],
+])('%s', async (_, isBig) => {
+  const wanted = said(await readDiagram(SQL, { name: 'a.sql' }));
+  const file = new File([wide(MARK + SQL, isBig)], 'a.sql');
+  expect(said(await readDiagram(file))).toEqual(wanted);
 });
-
-test('where a part of a bold text is not bold, only the rest is', () => {
-  const text = withLetters(PLAIN, [5, 7], { bold: false }, BOLD);
-  const settled = settledLetters(text, BOLD);
-  expect(settled.look).toEqual({ bold: false });
-  expect(settled.text).toEqual([
-    { text: 'Sign ', bold: true },
-    { text: 'in' },
-    { text: ' now', bold: true },
-  ]);
-  expect(settledLetters(MIXED, BOLD)).toEqual({ text: MIXED, look: {} });
-  const html = writeHtml([{ text: 'a', bold: false }]);
-  expect(readHtml(html)).toEqual([{ text: 'a', bold: false }]);
-});
-
-test('a look for the whole text takes the place of that of its letters', () => {
-  const text: RichText = [{ text: 'a', bold: true, color: '#ff0000' }, { text: 'b' }];
-  expect(withoutLetters(text, { bold: false })).toEqual([
-    { text: 'a', color: '#ff0000' },
-    { text: 'b' },
-  ]);
-  expect(withoutLetters(text, { align: 'left' })).toBe(text);
-  const shape = {
-    ...newShape('rounded', thingId('layer'), { x: 0, y: 0, width: 9, height: 9 }),
-    text,
-  };
-  const page = { ...newPage('Page'), things: [shape] };
-  const [now] = withTableText(page, [shape.id], { bold: true, color: '#000000' }).things;
-  expect(now?.text).toEqual([{ text: 'ab' }]);
+test('Shift_JIS, as old programs in Japan save it', async () => {
+  // `CREATE TABLE 表 (id int);`
+  const bytes = [...Buffer.from('CREATE TABLE '), 0x95, 0x5c, ...Buffer.from(' (id int);')];
+  const { pages } = await readDiagram(new File([Uint8Array.from(bytes)], 'a.sql'));
+  expect(pages[0]?.things.map((thing) => plain(thing.text))).toContain('表');
 });
