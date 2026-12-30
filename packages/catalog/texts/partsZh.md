@@ -142,6 +142,10 @@
 
 未选择任何内容时，显示页面设置。
 
+## parts-panels-formatpanel--all-settings
+
+全部可以设置的内容，包括图形尚未用到的。
+
 ## parts-panels-formatpanel--of-several
 
 选择两个以上时出现对齐按钮，更改会应用于全部。

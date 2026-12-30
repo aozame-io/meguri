@@ -30,7 +30,7 @@ export function CombinePart({ editor, commands, words }: PanelProps & { commands
   const isShown = commands.pieced() !== undefined;
   return (
     <section className={s['part']} aria-label={title}>
-      <Fold editor={editor} title={title} isSet={made !== undefined}>
+      <Fold isNear editor={editor} title={title} isSet={made !== undefined}>
         <div className={s['tools']}>
           {COMBINES.map((how) => (
             <ToolButton

@@ -1,7 +1,7 @@
 /** What the story of lines and corners does. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { openFormat, type Steps } from './diagramPanels';
+import { showAll, type Steps } from './diagramPanels';
 
 /** Gives the last card a line inside, and one corner of its own. */
 export async function changeBorder({ canvas, userEvent }: Steps): Promise<void> {
@@ -9,7 +9,7 @@ export async function changeBorder({ canvas, userEvent }: Steps): Promise<void> 
   await waitFor(() => expect(within(drawing).getByText('Last')).toBeVisible());
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   // The panel follows the selection a moment later
   await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(445));
   const part = within(canvas.getByRole('region', { name: 'Line and corners' }));

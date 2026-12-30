@@ -38,6 +38,7 @@ import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
+import { Parts } from './parts';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
 import type { Presented } from './presented';
@@ -96,7 +97,7 @@ export function FormatPanel({
   const first = shape ?? line;
   if (first === undefined)
     return (
-      <>
+      <Parts words={words} isPage>
         <SketchPart editor={editor} words={words} />
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
@@ -112,7 +113,7 @@ export function FormatPanel({
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />
         <TagsPart commands={commands} words={words} />
-      </>
+      </Parts>
     );
   const ids = editor.selection();
   const some = { editor, words, ids };
@@ -127,7 +128,7 @@ export function FormatPanel({
   const hasPart = !isScreen || catalogs.some(({ address }) => address === '');
   const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? NO_THING);
   return (
-    <>
+    <Parts words={words} isPage={false}>
       {/* These work on what is chosen too, or beside it */}
       {editor.state().tool === 'eraser' || editor.state().tool === 'bucket' ? (
         <SketchPart editor={editor} words={words} />
@@ -175,7 +176,7 @@ export function FormatPanel({
           line={line}
         />
       )}
-      <MeaningPart commands={commands} words={words} />
+      <MeaningPart commands={commands} words={words} isRest={chosen.length === 1} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart
@@ -228,6 +229,6 @@ export function FormatPanel({
       )}
       <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
-    </>
+    </Parts>
   );
 }

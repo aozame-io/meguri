@@ -149,7 +149,7 @@ export function LayoutPart({ editor, commands, words }: PanelProps & { commands:
   if (commands.inLayout() < 2) return null;
   return (
     <section className={s['part']} aria-label={words.layout}>
-      <Fold editor={editor} title={words.layout} isSet={editor.selection().length === 0}>
+      <Fold isNear editor={editor} title={words.layout} isSet={editor.selection().length === 0}>
         <div className={s['tools']}>
           {layoutsHere().map((name) => (
             <span
