@@ -113,6 +113,20 @@ test('what draws formulas is in a file of its own, and its license is there', as
   expect(licenses).toContain('Jason Miller');
 });
 
+test('what shows a PDF is not loaded at the start, and nothing that runs its scripts is there', async () => {
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const needed = [...(await neededBy(out, main))];
+  const codes = await Promise.all(needed.map((file) => Bun.file(join(out, file)).text()));
+  expect(codes.some((code) => code.includes('pdf.worker'))).toBe(false);
+  expect(files.some((file) => file.startsWith('pdf.worker'))).toBe(true);
+  const beside = await Array.fromAsync(new Bun.Glob('**/*').scan({ cwd: join(out, 'pdf') }));
+  expect(beside).toContain('cmaps/UniJIS-UTF16-H.bcmap');
+  expect(beside.filter((name) => name.includes('quickjs'))).toEqual([]);
+  // Not everybody opens one that needs them: they are fetched when it does
+  expect(await Bun.file(join(out, 'sw.js')).text()).not.toContain('bcmap');
+  expect(await Bun.file(join(out, 'licenses.txt')).text()).toContain('PDF.js');
+});
+
 test('the logos of AWS are not loaded at the start, and their license is there', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
   const needed = await neededBy(out, main);

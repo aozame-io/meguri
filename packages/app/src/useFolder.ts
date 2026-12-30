@@ -6,6 +6,7 @@ import type { FolderHandle } from './platform';
 import type { Entry } from './shelf';
 
 type OpenFolder = {
+  readonly handle: FolderHandle;
   readonly name: string;
   /** After a new start the browser wants a yes again before the app may look into it. */
   readonly isLocked: boolean;
@@ -87,7 +88,7 @@ export function useFolder(entries: readonly Entry[], isShown: boolean): Folders 
   }, [handle, isLocked, entries]);
 
   return {
-    folder: handle && { name: handle.name, isLocked, files, known },
+    folder: handle && { handle, name: handle.name, isLocked, files, known },
     async open() {
       const next = await pickFolder();
       if (next === undefined) return;

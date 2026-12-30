@@ -1,10 +1,12 @@
 /** The drawing as an HTML file, back from one, and the grid of a picture. */
 import { describe, expect, test } from 'bun:test';
 
+import { viewerCode } from '../../../scripts/viewerCode';
 import { drawHtml } from '../src/draw/html';
 import { drawSvg } from '../src/draw/svg';
 import { readDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
+import { VIEWER, VIEWER_HASH } from '../src/viewer/code';
 import { BOX, cells, fileOf, vertex } from './samples';
 
 const two = await readDrawio(
@@ -15,12 +17,13 @@ const two = await readDrawio(
 );
 
 describe('an HTML file', () => {
-  test('has all pages with links to them, and nothing that runs', () => {
+  test('has all pages with links to them, and only our script runs', () => {
     const html = drawHtml(two, { title: 'Plan </title><script>', lang: 'ja"><script>' });
     expect(html.match(/<section /gu)).toHaveLength(2);
     expect(html).toContain('href="#page-2">&lt;script&gt; &amp; more</a>');
     expect(html).toContain('Two');
-    expect(html).not.toMatch(/<script/iu);
+    expect(html.match(/<script/giu)).toHaveLength(1);
+    expect(html).toContain(`script-src '${VIEWER_HASH}'`);
     expect(html).toStartWith('<!doctype html>\n<html lang="jascript">');
   });
   test('one page needs no links', async () => {
@@ -36,8 +39,10 @@ describe('an HTML file', () => {
     await expect(readDiagram(drawHtml(two, { embed: false }))).rejects.toThrow('without a drawing');
   });
   test('goes by the theme of the reader, or by the one that is asked for', () => {
-    expect(drawHtml(two)).toContain('light-dark(');
-    expect(drawHtml(two, { theme: 'light' })).not.toContain('light-dark(');
+    // The page around the drawings goes by `color-scheme`, so only the drawings are looked at
+    const drawn = (html: string): string => /<main>.*<\/main>/su.exec(html)?.[0] ?? '';
+    expect(drawn(drawHtml(two))).toContain('light-dark(');
+    expect(drawn(drawHtml(two, { theme: 'light' }))).not.toContain('light-dark(');
     expect(drawHtml(two, { theme: 'dark' })).toContain('content="dark"');
   });
   test('of diagrams.net are read too', async () => {
@@ -56,6 +61,13 @@ describe('an HTML file', () => {
       others.map((other) => expect(readDiagram(other)).rejects.toThrow('without a drawing')),
     );
   });
+});
+
+test('the script is the one that main.ts makes: `mise run build:viewer`', async () => {
+  expect(await viewerCode()).toContain(VIEWER_HASH);
+  expect(VIEWER_HASH).toBe(
+    `sha256-${new Bun.CryptoHasher('sha256').update(VIEWER).digest('base64')}`,
+  );
 });
 
 test('a picture with the grid has its lines behind the shapes, as far apart as on the page', () => {

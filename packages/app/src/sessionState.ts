@@ -16,8 +16,8 @@ type Question = {
   instead?: () => void;
 };
 
-/** The earlier states, or the link with the drawing in it. */
-export type Over = 'history' | 'link';
+/** The earlier states, the link with the drawing in it, or files that are only looked at. */
+export type Over = 'history' | 'link' | 'files';
 
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
@@ -44,6 +44,8 @@ export type State = {
   readonly atList: boolean;
   /** What is shown over the drawing. */
   readonly over: Over | undefined;
+  /** A file that is looked at by itself, such as a PDF. Else it is the open folder. */
+  readonly alone: File | undefined;
   /** What is in the list, the last one first. */
   readonly entries: readonly Entry[];
   readonly question: Question | undefined;
@@ -64,6 +66,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   current: undefined,
   atList: false,
   over: undefined,
+  alone: undefined,
   entries: [],
   question: undefined,
   failed: undefined,
@@ -118,8 +121,14 @@ export type Session = {
   dismiss: () => void;
 };
 
-/** What a session does with the answer to a question, and when the reader looks at what came from outside. */
+/** Only the drawing is shown. */
+export const UNCOVERED = { over: undefined, alone: undefined } as const;
+
+/** What a session shows, what it does with the answer to a question, and when the reader looks at what came from outside. */
 export const answersOf = (state: () => State, set: (next: Partial<State>) => void) => ({
+  lay: (over: Over | undefined): void => set({ over, alone: undefined }),
+  say: (failed: Failure): void => set({ failed }),
+  dismiss: (): void => set({ failed: undefined }),
   review(shown: boolean): void {
     set(shown ? { reviews: true } : { reviews: false, before: undefined });
   },
