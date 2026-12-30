@@ -1,0 +1,17 @@
+{
+  "name": "@meguri-dev/page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One HTML file that shows a drawing, for the apps of Claude and Codex",
+  "//": "npm には出さない。build.ts が、図を見るための 1 つの HTML を作る（mise run page <図> <書き出す先>）。CLI は buildPage の結果を中に持ち、fill.ts の pageWith で図を入れる",
+  "type": "module",
+  "imports": {
+    "#jsx": "./src/runtime.ts",
+    "#jsx/*": "./src/runtime.ts"
+  },
+  "devDependencies": {
+    "@meguri-dev/core": "workspace:*",
+    "@najimu/ui": "0.2.0-alpha.9",
+    "preact": "11.3.0"
+  }
+}
