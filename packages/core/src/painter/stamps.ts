@@ -5,6 +5,7 @@
  */
 import { toned } from '../tone';
 import { placed, realOf } from './forms';
+import { letteredPicture } from './lettered';
 import type { Letters, Stamped } from './stamped';
 
 /** The sides of a sheet, in dots. */
@@ -210,7 +211,9 @@ export class Stamps {
     return [this.#sheets.indexOf(sheet), toX, toY, toX + wide, toY + high, x, y, dots];
   }
 
-  #text({ x, y, anchor, pieces }: Extract<Stamped, { kind: 'text' }>): Drawn {
+  #text(stamped: Extract<Stamped, { kind: 'text' }>): Drawn | undefined {
+    if (stamped.style !== undefined) return this.#styled(stamped);
+    const { x, y, anchor, pieces } = stamped;
     const pen = this.#ruler;
     let [width, base, above, below] = [0, 0, 0, 0];
     const laid = pieces.map((piece) => {
@@ -227,7 +230,7 @@ export class Stamps {
       width += measured.width;
       above = Math.max(above, measured.actualBoundingBoxAscent - base, size - base);
       below = Math.max(below, measured.actualBoundingBoxDescent + base, size * 0.3 + base);
-      return { ...at, set, text, size, piece };
+      return Object.assign(at, { set, text, size, piece });
     });
     const start =
       x -
@@ -257,6 +260,11 @@ export class Stamps {
         });
       },
     };
+  }
+  /** A canvas knows nothing of the forms of a font, but a picture with a text in it does. */
+  #styled(stamped: Extract<Stamped, { kind: 'text' }>): Drawn | undefined {
+    const { href, box } = letteredPicture(stamped, this.shade);
+    return this.#image({ kind: 'image', href, fit: 'none', box, tone: undefined });
   }
   #image({ href, fit, box, tone }: Extract<Stamped, { kind: 'image' }>): Drawn | undefined {
     const picture = this.#pictures.get(href) ?? this.#asked(href);
