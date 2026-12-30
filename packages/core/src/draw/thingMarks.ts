@@ -1,6 +1,7 @@
 /** What a shape looks like, as marks. */
 import type { Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import { shownOf } from '../layered';
 import type { Look, Shape } from '../model';
 import { canPaint } from '../paint';
 import { isRectangle, radiiOf, roundingOf } from '../shapes/corners';
@@ -87,7 +88,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const isLine = shape.shape === 'line';
   const isInTable = shape.shape === TABLE || placed.edges !== undefined;
   // What lies over the fill also lies over the inner half of the edge, so that is drawn after it
-  const paints = look.sketch === undefined && canPaint(shape) ? look.paints : undefined;
+  const paints = look.sketch === undefined && canPaint(shape) ? shownOf(look.paints) : undefined;
   const isFilled = look.fill !== undefined || paints !== undefined;
   const form = edge === undefined ? d : pathText(edge);
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);

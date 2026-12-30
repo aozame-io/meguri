@@ -57,6 +57,14 @@ test('a blur has only its blur, and a shadow that comes from it the usual look',
   await give('Kind', 'shadow');
   expect(shape(now(), 'a').look.effects).toEqual([EFFECTS.shadow]);
 });
+test('hides one, which stays hidden as another kind, and moves one up', async () => {
+  const { now } = await opened('meguriEffects=shadow #ff0000 1 0 0 0 0|blur 4;');
+  await click('Hide effect 1');
+  await give('Kind', 'blur');
+  expect(shape(now(), 'a').look.effects).toMatchObject([{ as: 'blur', off: true }, { blur: 4 }]);
+  await click('Move effect 2 up');
+  expect(shape(now(), 'a').look.effects).toMatchObject([{ blur: 4 }, { as: 'blur', off: true }]);
+});
 test('mixes the colors of all that is chosen, and goes back to the usual way', async () => {
   const { now } = await opened('meguriEffects=blur 3;');
   canvas().focus();

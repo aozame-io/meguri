@@ -7,6 +7,10 @@ export type PaintWords = {
   /** One of them, counted from 1 at the bottom. */
   paint: (number: number) => string;
   removePaint: (number: number) => string;
+  /** It stays, but is not drawn. */
+  hidePaint: (number: number) => string;
+  /** Over the next one. */
+  raisePaint: (number: number) => string;
   paintKind: string;
   paintKinds: Readonly<Record<PaintKind, string>>;
   paintOpacity: string;
@@ -33,6 +37,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: 'Add a paint',
     paint: (number) => `Paint ${String(number)}`,
     removePaint: (number) => `Remove paint ${String(number)}`,
+    hidePaint: (number) => `Hide paint ${String(number)}`,
+    raisePaint: (number) => `Move paint ${String(number)} up`,
     paintKind: 'Kind',
     paintKinds: {
       linear: 'Gradient',
@@ -65,6 +71,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: '塗りを重ねる',
     paint: (number) => `塗り ${String(number)}`,
     removePaint: (number) => `塗り ${String(number)} を外す`,
+    hidePaint: (number) => `塗り ${String(number)} を隠す`,
+    raisePaint: (number) => `塗り ${String(number)} を上へ`,
     paintKind: '種類',
     paintKinds: {
       linear: 'グラデーション',
@@ -97,6 +105,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: '叠加填充',
     paint: (number) => `填充 ${String(number)}`,
     removePaint: (number) => `移除填充 ${String(number)}`,
+    hidePaint: (number) => `隐藏填充 ${String(number)}`,
+    raisePaint: (number) => `将填充 ${String(number)} 上移`,
     paintKind: '种类',
     paintKinds: {
       linear: '渐变',
