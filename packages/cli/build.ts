@@ -78,9 +78,10 @@ async function licenses(): Promise<string> {
 export async function buildCli(outdir: string): Promise<string> {
   await rm(outdir, { recursive: true, force: true });
   const program = await Bun.resolve('@resvg/resvg-wasm/index_bg.wasm', HERE);
-  const [resvg, page, letters] = await Promise.all([
+  const [resvg, page, icon, letters] = await Promise.all([
     Bun.file(program).bytes().then(packed),
     buildPage().then(packed),
+    Bun.file(join(HERE, '../app/src/icons/icon.png')).bytes().then(packed),
     fonts(),
   ]);
   const built = await Bun.build({
@@ -90,6 +91,7 @@ export async function buildCli(outdir: string): Promise<string> {
     minify: { syntax: true, whitespace: true },
     define: {
       RESVG: JSON.stringify(resvg),
+      ICON: JSON.stringify(icon),
       PAGE: JSON.stringify(page),
       FONTS: JSON.stringify(letters),
     },

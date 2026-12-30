@@ -9,6 +9,7 @@ import { Button, ToolButton } from '#najimu-ui';
 
 import { pictured, picturesOf } from './documentPictures';
 import { DocumentTools } from './documentTools';
+import { askIn, isMark } from './drawnMarks';
 import { onFieldKey } from './fieldKeys';
 import { keyed } from './keyed';
 import { MarkdownView } from './markdownView';
@@ -54,6 +55,12 @@ const placeOf = (target: EventTarget | null): number | undefined => {
   return block === null ? undefined : Number(block.dataset['block']);
 };
 
+/** Writes in a block. What only asks for words stays as it is, and they come below it. */
+function beginAt({ all, begin, add }: Writing, at: number, start?: number): void {
+  if (askIn(all?.[at]?.text ?? '') === undefined) begin(at, start);
+  else add(at);
+}
+
 /** Listens for what is done on the page. The frameworks type and time these events each in its own way. */
 function useHands(props: DocumentPageProps, writing: Writing) {
   const ref = useRef<HTMLDivElement>(null);
@@ -86,7 +93,7 @@ function useHands(props: DocumentPageProps, writing: Writing) {
           return;
         }
         const read = block === null ? undefined : readBefore(block, event);
-        now().writing.begin(at, read === undefined ? undefined : placeIn(text, read));
+        beginAt(now().writing, at, read === undefined ? undefined : placeIn(text, read));
       },
       { signal },
     );
@@ -191,6 +198,11 @@ export function DocumentPage(props: DocumentPageProps) {
       <div className={s['paper']}>
         <article className={s['page']} aria-label={words.documentRead}>
           {keyed(all ?? [], ({ text }) => text).map(([key, block], i) => {
+            const next = all?.[i + 1];
+            const isAnswered =
+              next !== undefined && !isMark(next.text) && next.token?.type !== 'heading';
+            if (i !== at && (isMark(block.text) || (isAnswered && askIn(block.text) !== undefined)))
+              return null;
             const tokens = tokensOf(block);
             const picture = pictures.get(pictured(tokens));
             return i === at ? (
@@ -211,7 +223,7 @@ export function DocumentPage(props: DocumentPageProps) {
                     <ToolButton
                       icon={<PencilIcon />}
                       label={words.documentEdit(shortened(block.text))}
-                      onClick={() => writing.begin(i)}
+                      onClick={() => beginAt(writing, i)}
                     />
                   </span>
                 )}

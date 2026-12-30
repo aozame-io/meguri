@@ -2,7 +2,13 @@
 import { isTold, readDiagram, withTold, type Diagram } from 'meguri/preact';
 
 import type { OpenedFile, Place } from './disk';
-import { formOf, isToldFile } from './format';
+import { isPdf } from './fileKind';
+import { formOf, isMoreThanTable, isToldFile } from './format';
+import type { State } from './sessionState';
+
+/** A PDF is only looked at: what is open stays as it is below. */
+export const lookedAt = ({ name, file }: OpenedFile) =>
+  isPdf(name) ? ({ over: 'files', alone: file, failed: undefined } as const) : undefined;
 
 /** `kept` reads the drawing as the app had it last. */
 export async function openedIn(
@@ -23,3 +29,13 @@ export async function openedIn(
   }
   return { diagram, at: place };
 }
+
+type Facts = Pick<State, 'edited' | 'isMore' | 'inFile'>;
+/** What the drawing itself says of the state. */
+export const factsOf = (now: Diagram, saved: Diagram | undefined, place: unknown): Facts => ({
+  edited: now !== saved,
+  isMore: isMoreThanTable(now),
+  inFile: place !== undefined,
+});
+export const isFact = (state: State, { edited, isMore }: Facts): boolean =>
+  state.edited === edited && state.isMore === isMore;

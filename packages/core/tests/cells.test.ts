@@ -5,7 +5,8 @@ import { amountIn, amountText } from '../src/cells/amount';
 import { bodyOf, leftBy, sorted, summed, totalsFor } from '../src/cells/arranging';
 import { carriedIn } from '../src/cells/carried';
 import { changesOf, columnAt, columnName, withTexts, type Cells } from '../src/cells/cells';
-import { csvTextIn, harmless, readCells, writeCells } from '../src/cells/csv';
+import { csvTextIn, harmless, readCells, writeCells } from '../src/cells/csvFile';
+import { withCellsDrawn } from '../src/cells/drawing';
 import {
   copiedTo,
   placeAfterAdding,
@@ -17,8 +18,9 @@ import { withChart, withTable } from '../src/cells/linking';
 import { isWrong } from '../src/cells/values';
 import { worthsOf } from '../src/cells/worth';
 import { CHART } from '../src/chart';
+import { drawHtml } from '../src/draw/html';
 import { readDiagram, writeDiagram } from '../src/file/open';
-import { newPage, type Diagram } from '../src/model';
+import { newPage, plain as saidIn, type Diagram } from '../src/model';
 
 const table = (text: string): Cells => ({
   rows: text.split('\n').map((line) => line.split('|')),
@@ -212,4 +214,17 @@ test('what the clipboard says is not believed', () => {
   expect(carriedIn('{"row":-1,"column":0,"texts":[]}')).toBeUndefined();
   expect(carriedIn('{"row":0,"column":0,"texts":[[1]]}')).toBeUndefined();
   expect(carriedIn('no')).toBeUndefined();
+});
+test('for those who only look, a table is drawn, with its sums worked out', async () => {
+  const plan = await readDiagram('name,cost\ntea,2\nmilk,3\nall,=SUM(B2:B3)\n', {
+    name: 'plan.csv',
+  });
+  const things = withCellsDrawn(plan).pages[0]?.things ?? [];
+  const texts = new Map(things.map(({ id, text }) => [String(id), saidIn(text)]));
+  expect(texts.get('row-4-2')).toBe('5');
+  expect(withCellsDrawn(plan)).toEqual(withCellsDrawn(plan));
+  expect(drawHtml(plan)).toContain('milk');
+  const long = await readDiagram('a,b\n'.repeat(1200), { name: 'long.csv' });
+  const drawn = withCellsDrawn(long).pages[0]?.things ?? [];
+  expect(drawn.map(({ text }) => saidIn(text))).toContain('+ 1,000');
 });

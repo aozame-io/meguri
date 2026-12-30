@@ -18,7 +18,7 @@ const compare = () => import('./documentCompare');
 
 export type DocumentScreenProps = Pick<
   FileMenuProps,
-  'readOnly' | 'screens' | 'fileItems' | 'onOpen' | 'onSave' | 'onDownload' | 'onPrint'
+  'name' | 'readOnly' | 'screens' | 'fileItems' | 'onOpen' | 'onSave' | 'onDownload' | 'onPrint'
 > & {
   stage: Stage;
   words: DiagramWords;

@@ -26,11 +26,16 @@ import {
 } from './sqlTokens';
 
 /** What ends the type of a column. */
-export const AFTER_TYPE = new Set(
+const AFTER_TYPE = new Set(
   'NOT NULL DEFAULT PRIMARY UNIQUE REFERENCES CHECK CONSTRAINT COLLATE GENERATED AS AUTO_INCREMENT AUTOINCREMENT IDENTITY ON COMMENT CHARACTER CHARSET ENCODE KEY'.split(
     ' ',
   ),
 );
+/** Whether a word ends what is said of the type. `character varying` is one, and `CHARACTER SET` is none. */
+export const endsType = (tokens: readonly string[], at: number): boolean => {
+  const word = upper(tokens[at]);
+  return AFTER_TYPE.has(word) && (word !== 'CHARACTER' || upper(tokens[at + 1]) === 'SET');
+};
 /** What begins an entry of a table that is no column. */
 const NO_COLUMN = new Set('KEY INDEX CHECK EXCLUDE LIKE FULLTEXT SPATIAL PERIOD'.split(' '));
 
@@ -43,14 +48,14 @@ function valueAt(tokens: readonly string[], from: number): string {
     if (i < from) return false;
     if (token === '(') depth += 1;
     if (token === ')') depth -= 1;
-    return i > from && depth === 0 && AFTER_TYPE.has(upper(token));
+    return i > from && depth === 0 && endsType(tokens, i);
   });
   return joined(tokens.slice(from, end === -1 ? undefined : end));
 }
 
 function readColumn(tokens: readonly string[], table: Table, { references, left }: Reading): void {
   const name = bareName(tokens[0] ?? '');
-  const last = tokens.findIndex((token, i) => i > 0 && AFTER_TYPE.has(upper(token)));
+  const last = tokens.findIndex((_, i) => i > 0 && endsType(tokens, i));
   const said = last === -1 ? [] : tokens.slice(last);
   const keys = new Set<ColumnKey>();
   // What a check or a value has in its brackets says nothing of the column itself

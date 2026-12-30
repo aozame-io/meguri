@@ -1,13 +1,17 @@
 /** Opens and saves a drawing in any of the forms. */
-import { sure, PageId } from '../brands';
-import { csvTextIn, isCsvName, readCells, writeCells } from '../cells/csv';
+import { isCsvName } from '../cells/csv';
+import { loadCsv, writeCsv } from '../cells/later';
+import { loadDrizzle } from '../drizzle/later';
+import { hasDynamo, isDynamoFile } from '../dynamo/known';
+import { answered, asDesign, loadDynamo } from '../dynamo/later';
 import { isGliffy, isLucid } from '../foreign/known';
-import { newPage, type Diagram, type DiagramFormat, type Thing } from '../model';
+import type { Diagram, DiagramFormat, Thing } from '../model';
+import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid, tellsTables } from '../written/written';
+import { isMermaid, tellsDesign, tellsDrizzle, tellsTables } from '../written/written';
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
@@ -60,6 +64,8 @@ export const OPENED_FILES = {
   'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
+  'text/x-dynamodb-design': ['.dynamo'],
+  'text/typescript': ['.ts'],
 } as const;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
@@ -89,7 +95,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), a schema of Drizzle (`.ts`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown or MDX is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -101,14 +107,24 @@ export async function readDiagram(
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there
-  if (diagram.pages.some(({ things }) => things.some(hasPlant))) await loadPlant();
-  return diagram;
+  if (hasText(diagram, isPlant)) await loadPlant();
+  if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
+  if (hasText(diagram, mayHaveLate)) await loadLate();
+  if (diagram.pages.some(({ cells }) => cells !== undefined)) await loadCsv();
+  if (!diagram.pages.some(hasDynamo)) return diagram;
+  await loadDynamo();
+  return { ...diagram, pages: diagram.pages.map(answered) };
 }
-const hasPlant = (thing: Thing): boolean =>
-  thing.kind === 'shape' && thing.told?.text !== undefined && isPlant(thing.told.text);
+const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
+  pages.some(({ things }) =>
+    things.some(
+      (thing: Thing) =>
+        thing.kind === 'shape' && thing.told?.text !== undefined && isIt(thing.told.text),
+    ),
+  );
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
-  const isCsv = isCsvName(name);
+  const csv = isCsvName(name) ? await loadCsv() : undefined;
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
@@ -124,28 +140,40 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
           isTooOld: true,
         },
       );
-    text = isNamed ? markdownOf(bytes) : isCsv ? csvTextIn(bytes) : await textOf(bytes);
+    text = isNamed ? markdownOf(bytes) : (csv?.textIn(bytes) ?? (await textOf(bytes)));
   }
+  if (mayHaveLate(text)) await loadLate();
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');
     return readLucid(text);
   }
   // The app keeps more of it than a table when there is more: then it is a drawing of our own
-  if (isCsv && !(isOwn(text) && text.includes(OWN_SIGN))) return readCsvFile(text, name);
+  if (csv !== undefined && !(isOwn(text) && text.includes(OWN_SIGN))) return csv.read(text, name);
   if (isPlant(text)) {
     await loadPlant();
     return readPlant(text);
   }
+  if (tellsDesign(text)) {
+    await loadDynamo();
+    return readMermaid(text);
+  }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
     if (isMarkdown(text)) return readMarkdown(text);
-    // A shape of a `.drawio` file can have SQL as its text
-    return !text.trimStart().startsWith('<') && tellsTables(text)
-      ? readMermaid(text)
-      : withMeanings(await readDrawio(text));
+    // A shape of a `.drawio` file can have such a text
+    const isText = !text.trimStart().startsWith('<');
+    if (isText && tellsDrizzle(text)) {
+      await loadDrizzle();
+      return readMermaid(text);
+    }
+    return isText && tellsTables(text) ? readMermaid(text) : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
+  if (isDynamoFile(file)) {
+    await loadDynamo();
+    return readMermaid(asDesign(text));
+  }
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);
@@ -154,19 +182,6 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
 }
 
 const OWN_SIGN = `"type": "${TYPE}"`;
-/** Its one page has the same id each time, so that it stays in sight when the file changes. */
-function readCsvFile(text: string, name: string): Diagram {
-  const { cells, form } = readCells(text, name);
-  const title = name.replace(/\.[a-z]+$/iu, '');
-  const page = { ...newPage(title), id: sure(PageId, 'cells'), cells };
-  return { pages: [page], kept: undefined, format: 'csv', csv: form };
-}
-/** The table that is written: that of the page, or the first one that there is. */
-function writeCsvFile({ pages, csv }: Diagram): string {
-  const cells = pages.find((page) => page.cells !== undefined)?.cells;
-  return cells === undefined ? '' : writeCells(cells, csv);
-}
-
 const nameOf = (source: string | Blob): string =>
   typeof source === 'object' && 'name' in source && typeof source.name === 'string'
     ? source.name
@@ -176,7 +191,7 @@ const WRITERS: Readonly<Record<DiagramFormat, (diagram: Diagram) => string>> = {
   drawio: writeDrawio,
   flow: writeFlow,
   md: writeMarkdown,
-  csv: writeCsvFile,
+  csv: writeCsv,
 };
 /** The drawing as the text of a file: in the form it was opened from, and one that began here in our own. */
 export const writeDiagram = (diagram: Diagram, format: DiagramFormat = formatOf(diagram)): string =>

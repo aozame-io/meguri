@@ -29,8 +29,8 @@ flowchart LR
 | 1 | 2 |
 
 \`\`\`mermaid
-pie
-  "a" : 1
+sankey-beta
+a,b,1
 \`\`\`
 `;
 const ITEM = 'Edit the whole document';
@@ -67,7 +67,7 @@ test('shows the text as it is written and as it is read', async () => {
   expect(picture?.getAttribute('alt')).toBe('A plan');
   expect(decodeURIComponent(picture?.getAttribute('src') ?? '')).toContain('Door');
   // A diagram that cannot be drawn is still there to be read
-  expect(seen().textContent).toContain('"a" : 1');
+  expect(seen().textContent).toContain('a,b,1');
 });
 test('nothing of a file runs or is fetched', async () => {
   await begin();

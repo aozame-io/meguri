@@ -3,11 +3,13 @@ import type { CueName, PassagePlace } from '@meguri-dev/core/internal';
 
 import { DEED_WORDS, type DeedWords } from './deedWords';
 import { EASE_WORDS, type EaseWords } from './easeWords';
+import { FLOW_WORDS, type FlowWords } from './flowWords';
 import { MOTION_WORDS, type MotionWords } from './motionWords';
 
 /** The words of the window that plays the drawing, in each language. */
 export type PlayWords = DeedWords &
   EaseWords &
+  FlowWords &
   MotionWords & {
     /** The button in the bar, and the title of the window. */
     play: string;
@@ -62,6 +64,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   en: {
     ...DEED_WORDS.en,
     ...EASE_WORDS.en,
+    ...FLOW_WORDS.en,
     ...MOTION_WORDS.en,
     play: 'Try the screens',
     playBack: 'Back',
@@ -133,6 +136,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   ja: {
     ...DEED_WORDS.ja,
     ...EASE_WORDS.ja,
+    ...FLOW_WORDS.ja,
     ...MOTION_WORDS.ja,
     play: '画面を試す',
     playBack: '戻る',
@@ -209,6 +213,7 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
   zh: {
     ...DEED_WORDS.zh,
     ...EASE_WORDS.zh,
+    ...FLOW_WORDS.zh,
     ...MOTION_WORDS.zh,
     play: '试用页面',
     playBack: '返回',

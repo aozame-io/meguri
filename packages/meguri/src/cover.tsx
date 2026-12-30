@@ -1,11 +1,17 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { loadCsv } from '@meguri-dev/core/internal';
+
 import type { CellsScreenProps } from './cellsScreen';
 import { DocumentScreen, type DocumentScreenProps } from './documentScreen';
 import { useLater } from './useLater';
 
 /** Most drawings have no table for a page. */
-const screen = () => import('./cellsScreen');
+const screen = async () => {
+  // Whoever writes into a table can save it
+  const [parts] = await Promise.all([import('./cellsScreen'), loadCsv()]);
+  return parts;
+};
 function Cells(props: CellsScreenProps) {
   const parts = useLater(screen);
   // Another one for each page: what is chosen and filtered belongs to it

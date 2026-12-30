@@ -31,6 +31,8 @@ export const readChart: Read<Chart> = (value, at) => {
   const [stacked, numbers] = [get('stacked', flag, false), get('numbers', flag, false)];
   const colors = get<Color[] | undefined>('colors', list(color), undefined);
   const from = get<ChartSource | undefined>('from', readSource, undefined);
+  const lines = get<number[] | undefined>('lines', list(number), undefined);
+  const [least, most] = get<number[]>('range', list(number), []);
   return soundChart({
     as: need('as', oneOf(...CHART_KINDS)),
     series: need('series', list(string)),
@@ -39,6 +41,8 @@ export const readChart: Read<Chart> = (value, at) => {
     ...(numbers ? { numbers } : {}),
     ...(colors === undefined ? {} : { colors }),
     ...(from === undefined ? {} : { from }),
+    ...(lines === undefined ? {} : { lines }),
+    ...(least === undefined || most === undefined ? {} : { range: [least, most] }),
   });
 };
 /** Only what is not as usual, and `null` for a number that is missing. */

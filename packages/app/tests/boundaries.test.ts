@@ -4,7 +4,12 @@ import { join } from 'node:path';
 
 const APP = join(import.meta.dir, '..');
 const IMPORTED = /\b(?:from|import)\s*\(?\s*'(?<path>[^'\n]+)'/gu;
-const PUBLIC = new Set(['meguri/preact', 'meguri/math', '@meguri-dev/aws-icons']);
+const PUBLIC = new Set([
+  'meguri/preact',
+  'meguri/math',
+  '@meguri-dev/aws-icons',
+  '@meguri-dev/project',
+]);
 /** What the package has done already. It goes when the app takes the editor from npm. */
 const HERE_ONLY = ['build.ts: ../meguri/src/languages', 'build.ts: ../meguri/wordFiles'];
 

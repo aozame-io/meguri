@@ -16,6 +16,7 @@ const tsv = { extension: '.tsv', type: 'text/tab-separated-values' };
 const TOLD = {
   mmd: { extension: '.mmd', type: 'text/vnd.mermaid' },
   sql: { extension: '.sql', type: 'application/sql' },
+  dynamo: { extension: '.dynamo', type: 'text/x-dynamodb-design' },
 } as const;
 type Form = DiagramFormat | keyof typeof TOLD;
 
@@ -34,14 +35,14 @@ export function formOf(name: string): Form | undefined {
   if (/\.(?:csv|tsv)$/u.test(lower)) return 'csv';
   if (/\.(?:mmd|mermaid)$/u.test(lower)) return 'mmd';
   if (lower.endsWith('.sql')) return 'sql';
+  if (lower.endsWith('.dynamo')) return 'dynamo';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
+const isToldForm = (form: Form | undefined): form is keyof typeof TOLD =>
+  form !== undefined && form in TOLD;
 /** Whether a file of this name has only what its text tells of a drawing. */
-export function isToldFile(name: string | undefined): boolean {
-  const form = formOf(name ?? '');
-  return form === 'mmd' || form === 'sql';
-}
+export const isToldFile = (name: string | undefined): boolean => isToldForm(formOf(name ?? ''));
 
 /** The name as the reader needs it to know the form: other names say nothing of it. */
 export const readAs = (name: string | undefined): { name: string | undefined } => ({
@@ -78,7 +79,7 @@ export const isMoreThanTable = ({ pages }: Diagram): boolean =>
 export function textFor(name: string, diagram: Diagram): string {
   const form = formOf(name);
   if (form === 'csv') return writeDiagram(diagram, isMoreThanTable(diagram) ? 'json' : 'csv');
-  return form === undefined || form === 'mmd' || form === 'sql'
+  return form === undefined || isToldForm(form)
     ? writeDiagram(diagram)
     : writeDiagram(diagram, form);
 }
@@ -102,6 +103,7 @@ export function kindsFor(
     csv: [/\.tsv$/iu.test(name) ? tsv : csv, json, drawio],
     mmd: [TOLD.mmd, json, drawio],
     sql: [TOLD.sql, json, drawio],
+    dynamo: [TOLD.dynamo, json, drawio],
   } as const;
   return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,

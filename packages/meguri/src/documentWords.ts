@@ -1,4 +1,6 @@
 /** The words of the page and the window with the whole text of a file of Markdown, in each language. */
+import type { Language } from '@meguri-dev/core/internal';
+
 import type { BlockKind } from './writing';
 
 export type DocumentWords = {
@@ -34,6 +36,20 @@ export type DocumentWords = {
   documentLink: string;
   documentAdd: string;
   documentAdded: Readonly<Record<'code' | 'table' | 'rule' | 'diagram', string>>;
+  /** The item of the File menu, and the window, that make a document of the drawing. */
+  toDocument: string;
+  toDocumentLanguage: Language;
+  toDocumentKind: string;
+  toDocumentKinds: Readonly<Record<'design' | 'decisions' | 'screens', string>>;
+  toDocumentForm: string;
+  toDocumentHint: string;
+  toDocumentNothing: string;
+  /** The button that takes a document that was made before. */
+  toDocumentAgain: string;
+  toDocumentRenewed: (file: string) => string;
+  toDocumentKept: (titles: string) => string;
+  toDocumentGone: (titles: string) => string;
+  toDocumentOther: (file: string) => string;
 };
 
 export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>> = {
@@ -71,6 +87,26 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentLink: 'Link',
     documentAdd: 'Add',
     documentAdded: { code: 'Code block', table: 'Table', rule: 'Line', diagram: 'Diagram' },
+    toDocument: 'Make a document of the drawing…',
+    toDocumentLanguage: 'en',
+    toDocumentKind: 'Document',
+    toDocumentKinds: {
+      design: 'Design (diagrams, tables, decisions)',
+      decisions: 'Decisions and their reasons (ADR)',
+      screens: 'Screens and where they lead',
+    },
+    toDocumentForm: 'Form',
+    toDocumentHint:
+      'Write between the parts as you like. When the drawing has changed, choose the file here again: only what was made of the drawing is made anew.',
+    toDocumentNothing: 'There is nothing in the drawing yet.',
+    toDocumentAgain: 'Renew one made before…',
+    toDocumentRenewed: (file) =>
+      `“${file}” is as the drawing is now. What you wrote in it is still there. Download it, and put it in the place of the old one.`,
+    toDocumentKept: (titles) =>
+      `Not renewed, since somebody changed what was made of the drawing: ${titles}. Compare these with the drawing yourself.`,
+    toDocumentGone: (titles) =>
+      `Not in the drawing any more, but somebody wrote about it: ${titles}. Delete it if nobody needs it.`,
+    toDocumentOther: (file) => `“${file}” was not made of a drawing here, so it cannot be renewed.`,
   },
   ja: {
     asDocument: '文章全体を直す',
@@ -106,6 +142,27 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentLink: 'リンク',
     documentAdd: '追加',
     documentAdded: { code: 'コードブロック', table: '表', rule: '区切り線', diagram: '図' },
+    toDocument: '図から文書を作る…',
+    toDocumentLanguage: 'ja',
+    toDocumentKind: '文書の種類',
+    toDocumentKinds: {
+      design: '設計書（図、テーブル、決めたこと）',
+      decisions: '決めたことの記録（理由、反対意見）',
+      screens: '画面の一覧と遷移',
+    },
+    toDocumentForm: '形式',
+    toDocumentHint:
+      '間に文章を自由に書き足せます。図を直したら、ここでそのファイルを選び直すと、図から作った所だけが新しくなります。',
+    toDocumentNothing: '図にまだ何もありません。',
+    toDocumentAgain: '前に作った文書を新しくする…',
+    toDocumentRenewed: (file) =>
+      `「${file}」を今の図に合わせました。書き足した文章はそのままです。ダウンロードして、前のファイルと置き換えてください。`,
+    toDocumentKept: (titles) =>
+      `図から作った所に手で直した跡があるため、新しくしていません: ${titles}。図と見比べてください。`,
+    toDocumentGone: (titles) =>
+      `いまの図にはありませんが、文章が書かれているので残しました: ${titles}。要らなければ消してください。`,
+    toDocumentOther: (file) =>
+      `「${file}」はここで図から作った文書ではないので、新しくできません。`,
   },
   zh: {
     asDocument: '编辑整个文档',
@@ -141,5 +198,24 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentLink: '链接',
     documentAdd: '添加',
     documentAdded: { code: '代码块', table: '表格', rule: '分隔线', diagram: '图' },
+    toDocument: '用图生成文档…',
+    toDocumentLanguage: 'zh',
+    toDocumentKind: '文档类型',
+    toDocumentKinds: {
+      design: '设计文档（图、表、决定）',
+      decisions: '决定记录（理由、反对意见）',
+      screens: '界面一览与跳转',
+    },
+    toDocumentForm: '格式',
+    toDocumentHint:
+      '可以在各部分之间自由书写。修改图之后，在这里重新选择该文件，只有由图生成的部分会更新。',
+    toDocumentNothing: '图中还没有内容。',
+    toDocumentAgain: '更新以前生成的文档…',
+    toDocumentRenewed: (file) =>
+      `“${file}”已按当前的图更新，您写的文字保持不变。请下载并替换旧文件。`,
+    toDocumentKept: (titles) => `由图生成的部分被手动修改过，因此没有更新：${titles}。请与图对照。`,
+    toDocumentGone: (titles) =>
+      `当前的图中已没有，但因为有人写过文字而保留：${titles}。不需要时请删除。`,
+    toDocumentOther: (file) => `“${file}”不是在这里用图生成的文档，无法更新。`,
   },
 };

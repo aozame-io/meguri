@@ -1,9 +1,7 @@
-/* The drawing fills the window, below one line about it */
+/* One line about the drawing, which fills the rest of the window */
 .view {
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
+  flex: none;
   font-family: var(--najimu-font);
   color: var(--najimu-text);
   background: var(--najimu-surface);
@@ -71,41 +69,9 @@
   color: var(--najimu-text-muted);
 }
 
-.room {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  border-block-start: 1px solid var(--najimu-border);
-}
-
-/* A page that is a table lies over the drawing, which has nothing on that page */
-.cells {
-  position: absolute;
-  inset: 0;
-  padding: var(--najimu-space-m);
-  overflow: auto;
-  font-size: var(--najimu-text-s);
-  background: var(--najimu-surface);
-}
-
-.cells [data-head="true"] td {
-  font-weight: var(--najimu-weight-bold);
-}
-
-.cells [data-as="number"] {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.cells [data-as="wrong"] {
-  color: var(--najimu-danger);
-}
-
 .pages {
   overflow-x: auto;
   white-space: nowrap;
-  border-block-start: 1px solid var(--najimu-border);
 }
 
 /* On the name of a page with something in it that has changed */

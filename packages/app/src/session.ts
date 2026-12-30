@@ -17,13 +17,13 @@ import {
   type Place,
 } from './disk';
 import { failureOf, isNamed, unsavedFor } from './failure';
-import { fileFor, isMoreThanTable, namedAs, readAs, sameForm, savedName } from './format';
+import { fileFor, namedAs, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
-import { openedIn } from './opened';
+import { factsOf, isFact, lookedAt, openedIn } from './opened';
 import { outsideOf, UNTOUCHED } from './outside';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
-import { answersOf, stateOf, type Session, type State } from './sessionState';
+import { answersOf, stateOf, UNCOVERED, type Session, type State } from './sessionState';
 import { entryOf, type Entry, type Shelf } from './shelf';
 import { createSlot } from './slot';
 import type { Words } from './words';
@@ -39,8 +39,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   let state = stateOf(now, shelf === undefined ? false : undefined);
 
   const set = (next: Partial<State>): void => {
-    const isMore = isMoreThanTable(now);
-    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined, isMore };
+    state = { ...state, ...next, ...factsOf(now, saved, place) };
     state = { ...state, current: slot?.isUsed() === true && !state.atList ? slot.id() : undefined };
     onState?.(state);
   };
@@ -69,7 +68,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     place = from;
     const kept = shelf === undefined ? false : undefined;
     const plain = { name: undefined, kept, fromLink: false, question: undefined };
-    const seen = { atList: false, over: undefined, failed: undefined, ...UNTOUCHED };
+    const seen = { atList: false, failed: undefined, ...UNCOVERED, ...UNTOUCHED };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
@@ -126,6 +125,11 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     try {
       const file = await choose();
       if (file === undefined) return;
+      const looked = lookedAt(file);
+      if (looked !== undefined) {
+        set(looked);
+        return;
+      }
       const entries = (await shelf?.list()) ?? [];
       const known = file.place && (await entryOf(entries, file.place.handle));
       const go = async (): Promise<void> => {
@@ -227,8 +231,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       now = diagram;
       if (now !== saved) slot?.use();
       const name = namedAs(state.name, words.untitled, now);
-      const isNew = state.name !== name || state.isMore !== isMoreThanTable(now);
-      if (state.edited !== (now !== saved) || isNew) set({ name });
+      if (state.name !== name || !isFact(state, factsOf(now, saved, place))) set({ name });
       if (slot?.isUsed() !== true) return;
       clearTimeout(later);
       later = setTimeout(() => void keep(false), slot.pause());
@@ -247,7 +250,6 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       };
       void leaving(() => void go());
     },
-    lay: (over) => set({ over }),
     ...pastOf(shelf?.history, slot, {
       current: () => ({ diagram: now, name: state.name ?? words.untitled }),
       async put(diagram) {
@@ -294,7 +296,5 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       if (slot?.isUsed() === true || state.entries.length === 0) return;
       set({ atList: true, failed: undefined });
     },
-    say: (failed) => set({ failed }),
-    dismiss: () => set({ failed: undefined }),
   };
 }

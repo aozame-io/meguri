@@ -1,7 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
-import { databaseIn, isScribed, showsOnlyTables, tellsTables } from '@meguri-dev/core/internal';
+import {
+  databaseIn,
+  hasDynamo,
+  isScribed,
+  showsOnlyTables,
+  tellsTables,
+} from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
@@ -176,7 +182,7 @@ function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
   const hasTables = useMemo(() => databaseIn({ things }).tables.length > 0, [things]);
   const isAllTables = useMemo(() => hasTables && showsOnlyTables(page), [hasTables, page]);
   if (hasText(stage)) return <Muted>{words.chooseTold}</Muted>;
-  const make = (telling: 'mermaid' | 'er' | 'sql') => (): void => {
+  const make = (telling: 'mermaid' | 'er' | 'sql' | 'dynamo') => (): void => {
     try {
       commands.makeTold(telling);
     } catch (error) {
@@ -195,6 +201,12 @@ function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
     );
   return (
     <>
+      {hasDynamo(page) ? (
+        <>
+          <Muted>{words.makeDynamoHint}</Muted>
+          <Button onClick={make('dynamo')}>{words.makeDynamo}</Button>
+        </>
+      ) : null}
       {hasTables ? (
         <>
           <Muted>{words.makeSqlHint}</Muted>

@@ -13,7 +13,8 @@
     "site/.vitepress/cache",
     "site/.vitepress/dist",
     "examples",
-    "packages/core/src/painter/glue.*"
+    "packages/core/src/painter/glue.*",
+    "packages/core/src/viewer/code.ts"
   ],
   "overrides": [
     {

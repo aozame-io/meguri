@@ -10,9 +10,10 @@ import {
   type DataTable,
 } from '../database/tables';
 import { broken, type Measure } from '../draw/text';
+import { isDynamo } from '../dynamo/known';
 import { newShape } from '../file/fresh';
 import { arrowOf } from '../looks';
-import { NO_ARROW, richOf, type Page, type Shape } from '../model';
+import { NO_ARROW, richOf, type Page, type Shape, type Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { ROW } from '../written/sizes';
 import { patched, removed } from './edits';
@@ -153,9 +154,11 @@ export function widened(page: Page, id: string, measure: Measure): Page {
 }
 /** A table with hardly any text in it still has to be hit, and to have room for its signs. */
 const LEAST = 120;
-/** The page with each table as wide as its texts, as far as these are not those of before. */
-export function fittedTables(before: Page, after: Page, measure: Measure): Page {
-  if (before.things === after.things) return after;
+/** The page with each table as wide as its texts, as far as these are not those of before. The cards of a design for DynamoDB
+ * always are, and `areAll` is for a drawing of nothing but tables. */
+export function fittedTables(before: Page, after: Page, measure: Measure, areAll: boolean): Page {
+  const isFor = (thing: Thing): boolean => areAll || isDynamo(thing);
+  if (before.things === after.things || !after.things.some(isFor)) return after;
   const old = new Map(before.things.map((thing) => [thing.id, thing]));
   const others = after.things.filter((thing) => {
     const was = old.get(thing.id);
@@ -166,7 +169,10 @@ export function fittedTables(before: Page, after: Page, measure: Measure): Page 
   if (touched.size === 0) return after;
   const family = familyOf(after.things);
   return after.things
-    .filter((thing) => 'shape' in thing && thing.shape === 'swimlane' && touched.has(thing.id))
+    .filter(
+      (thing) =>
+        'shape' in thing && thing.shape === 'swimlane' && touched.has(thing.id) && isFor(thing),
+    )
     .reduce((page, { id }) => wideFor(page, family, id, measure, LEAST), after);
 }
 const RANKS = ['PK', 'FK', 'UK', 'NN', 'IX'];

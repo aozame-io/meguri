@@ -7,7 +7,7 @@ import { INHERIT } from '../shapes/tableEdges';
 import { CELL, ROW, TABLE } from '../shapes/tables';
 import type { Stamp } from './commands';
 import { newRow } from './dataRows';
-import { freshShape, isScreen, ROW_STACK, SECTION, sizeOf } from './newShapes';
+import { freshShape, isScreen, NAMED_SCREEN, ROW_STACK, SECTION, sizeOf } from './newShapes';
 
 export const UML_CLASS = 'umlClass';
 export const TITLED_TABLE = 'titledTable';
@@ -155,7 +155,11 @@ export function stampOf(shape: string, name: string): Stamp {
   if (table !== undefined) return tableOf(name, table);
   if (isScreen(shape)) {
     const fresh = freshShape(shape, NO_THING, { x: 0, y: 0, ...sizeOf(shape) });
-    return [shape === SECTION ? { ...fresh, text: richOf(name) } : { ...fresh, name }];
+    return [
+      shape === SECTION || shape === NAMED_SCREEN
+        ? { ...fresh, text: richOf(name) }
+        : { ...fresh, name },
+    ];
   }
   if (shape === DATA_TABLE) return dataTable();
   if (shape === ITEM_LIST) return itemList(name);

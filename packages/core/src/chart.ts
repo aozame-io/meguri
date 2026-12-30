@@ -17,6 +17,10 @@ export type Chart = {
   readonly stacked?: boolean | undefined;
   /** Each number is written where it is drawn. */
   readonly numbers?: boolean | undefined;
+  /** The series that are drawn as lines over the columns, by their places. */
+  readonly lines?: readonly number[] | undefined;
+  /** The least and the most number beside it. Left out, they come from the numbers. */
+  readonly range?: readonly [number, number] | undefined;
   /** One for each series, or for each part of a circle. Those left out are the usual ones. */
   readonly colors?: readonly Color[] | undefined;
   /** Where its numbers come from. They follow when those change. */
@@ -81,13 +85,14 @@ const soundValue = (value: ChartValue): ChartValue =>
     ? undefined
     : Math.min(LARGEST, Math.max(-LARGEST, value));
 /** With a place in each row for each series, whatever a file says. */
-export function soundChart(chart: Chart): Chart {
+export function soundChart({ range, ...chart }: Chart): Chart {
   const series = chart.series.slice(0, MOST_SERIES);
   const rows = chart.rows.slice(0, MOST_ROWS).map(({ label, values }) => ({
     label,
     values: series.map((_, i) => soundValue(values[i])),
   }));
-  return { ...chart, series, rows };
+  const [least = 0, most = 0] = (range ?? []).map(soundValue);
+  return { ...chart, series, rows, ...(least < most ? { range: [least, most] } : {}) };
 }
 
 /** The chart as the cells of a table: the names of the series above, and the label of each row before its numbers. */

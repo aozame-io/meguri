@@ -151,6 +151,8 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each d
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
+A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too. It is only read: what you change in the drawing does not go back into it.
+
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
 ```ts nocheck
@@ -162,7 +164,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
-Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
+Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read. `withTold` also takes a schema of Drizzle, so that the tables follow the code.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
@@ -239,6 +241,39 @@ The table is a page like others, so a `.megu` or `.drawio` file can have tables 
 
 Colors and borders of cells, merged cells, and files of Excel (`.xlsx`) are not there.
 
+## Documents of a drawing
+
+“Make a document of the drawing…” in the File menu writes a text of Markdown or MDX, and shows how it reads. There are three:
+
+- **Design**: each page as a picture, with the tables of a database, the list of its screens, or what leads where. Then what was
+  [decided in the comments](#comments), and what is still open.
+- **Decisions and their reasons** (ADR): one part for each, with the reason, the objections and what else was said.
+- **Screens and where they lead**: the list of the screens, and for each what is pressed, when that holds, and what comes next.
+
+With pictures in it, the download is a `.zip` that has them in a folder beside the text. A grey line in the document says what a person should write there; a press on it
+in the app begins to write, and it is not seen on GitHub.
+
+Write into the document wherever you like. When the drawing has changed, open the window again and press “Renew one made before…”:
+only what was made of the drawing is made anew, and your words stay as they are. What was made stands between two marks:
+
+```md
+<!-- meguri:page order 3f2a91bc -->
+
+## Order
+
+![Order](design-pictures/order.svg)
+
+<!-- /meguri -->
+
+Your own words.
+```
+
+- Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
+- When a page is gone but somebody wrote about it, its heading stays with a line that says so.
+- A part that you take out does not come back.
+- In a text of your own, a mark without the number, such as `<!-- meguri:page order -->` with `<!-- /meguri -->` below it, is filled
+  in the same way. An AI does the same with [`meguri document`](./ai.md).
+
 ## Screen flows
 
 A `*.flow.json` file lists the screens of an app and the moves between them, in the form of
@@ -276,6 +311,22 @@ is what `screens` is asked for.
 To begin a prototype, put “Prototype of an app” from the [templates](#templates) on a page and press “Try”: it is a small shop to
 go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
 choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
+
+### From names to a flow
+
+A flow can begin with only the names of the screens:
+
+1. Take “Screen” from the list of shapes and type its name. Enter ends the name.
+2. Press Tab. The next screen stands to the right and is joined already, so type its name. Alt+Shift+Enter puts another one beside it from
+   the same screen, for a second way.
+3. Choose a line and write “What is done” and “Only when” in the format panel, such as “Press Sign in” and “wrong password”. Both are the
+   text of the line, `Press Sign in [wrong password]`, and can be typed there as well.
+
+“Try the screens” goes through the same drawing: a line leads on by itself, and nothing is joined twice. Where several lines begin at one
+place, a press asks which way to go. Put shapes, pictures or a real screen on a screen whenever you like. Its name then goes above it.
+
+With nothing chosen, “Check the ways through” in the format panel lists the screens that no line leads to, and the ones that nothing leads on
+from. The [template](#templates) “Screen flow” has the way from signing in to an order.
 
 ### Drawing a screen
 
@@ -419,7 +470,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## Templates
 
-“Insert a template” in the File menu has sixteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
+“Insert a template” in the File menu has seventeen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
 there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
 common architectures are there too.
@@ -440,6 +491,10 @@ like any others from then on: they can be moved, written on and joined. The text
   `@startyaml`) are read too
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
+- a [design for DynamoDB](#designs-for-dynamodb), or the JSON of its tables from AWS
+- a schema of [Drizzle](https://orm.drizzle.team) for PostgreSQL, MySQL or SQLite, in TypeScript. It becomes tables in the same
+  way, with `/** … */` as their descriptions. The code is only read, never run, so a value that only the program knows stays out. Paste
+  the files of a schema one after the other when it has several. Where nothing says `references`, the lines come from its `relations`
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
   column says, or its first one
 - a plain list. What is indented comes from the line above it, and `a -> b` or `a -> says -> b` joins two
@@ -560,15 +615,21 @@ In an SVG the shapes move by themselves wherever it is shown, also in a README, 
 There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
 that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
-The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
-shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
-diagrams.net exports is opened too.
+The kind “HTML” makes one file with all pages that opens in any browser, for those who only
+look at the drawing. They move about in it, zoom, look for texts, go from page to page, and follow the links of the shapes. Lines flow
+and shapes move in it. The editor is not in it, so the file is small: a drawing with a few dozen shapes has 20 to 50 KB. It follows the light or dark
+theme of the reader, and can be opened here and edited again. The HTML that diagrams.net exports is opened too.
+
+[Slides](#slides) fill the window in it: the arrow keys, the space bar and a click go on to the next one, and “Full screen” leaves nothing else in sight. What comes up one by one is there from the start.
+
+Nothing that is written in a drawing can run in the file: the browser is told to run no script but the small one that moves the drawing. Where not even
+that is allowed, the pages stand below each other. Folding containers and links that do something on the page need the editor.
 
 On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page of the web of them: a ZIP with `index.html`,
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it. The buttons of a game controller work as well.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Where several lines without a condition begin at one place, a press lists the ways to choose from. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it. The buttons of a game controller work as well.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1822,10 +1883,13 @@ With nothing chosen, “Tables of this page” in the format panel lists all tab
 “Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
-“Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
-document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
+“Export the tables (SQL, Drizzle)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite. For a text that lists the
+columns of each table, [make a document](#documents-of-a-drawing). Types that a database does not have get the name that they have there. Indexes get names of their own.
 
-A drawing does not hold all that a database can have. When you insert SQL with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
+The schema of Drizzle is for version 0.45 and for 1.0. It has no `relations`, as those are written another way in each of the two. A type
+that Drizzle has no function for gets a `customType`, and a type for SQLite becomes one of the five that Drizzle has there.
+
+A drawing does not hold all that a database can have. When you insert SQL or a schema of Drizzle with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
 expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
 with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 
@@ -1909,6 +1973,71 @@ export const withTags = (diagram: Diagram): Diagram =>
     tables.setKey(word, 'NN', true);
   });
 ```
+
+## Designs for DynamoDB
+
+DynamoDB has no joins, and finds things only by their keys. So a design for it begins with what is to be read, and not with the tables. “Design for
+DynamoDB” among the [templates](#templates) has three kinds of cards:
+
+- **Access patterns**: what has to be read, and what is known by then
+- **The table**, with its key and its indexes (GSI and LSI)
+- **The kinds of items** in the table, with what their keys are made of
+
+From each access pattern a line leads to the key or the index that answers it. The lines are made by what the cards say, and follow each
+change. What stands on them is the call: `GetItem` or `Query`. An orange one costs more than it has to, because something is filtered, sorted afterwards or read once more.
+A red one is a `Scan`: no key and no index answers it, so the whole table would be read.
+
+With nothing chosen, the format panel lists how each access pattern is read, and what may not be right yet: a partition that takes all requests, two kinds of items
+with the same key, or a number in a text key, where 10 comes before 9. With a row chosen, it has the condition for the keys, and a
+field to write in the row.
+
+All that a design knows stands in these rows, so you can write the whole design as a text as well. “Insert from text” takes it, and so does a file that
+ends in `.dynamo`:
+
+```text
+dynamodb
+
+reads Access patterns
+  A customer: Customer by customerId
+  Orders of a customer: Order by customerId sorted orderedAt desc
+  Orders to send: Order by status sorted orderedAt
+
+table Shop
+  key: PK, SK
+  GSI1: status, orderedAt (INCLUDE total)
+
+item Customer
+  PK = CUSTOMER#{customerId}
+  SK = PROFILE
+  name: S
+
+item Order
+  PK = CUSTOMER#{customerId}
+  SK = ORDER#{orderedAt}#{orderId}
+  status: S
+  orderedAt: S
+  total: N
+```
+
+| Row                                  | What it says                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `Order by customerId, orderedAt..`   | Find orders by a customer, and by a time in a range (`..`)                                 |
+| `Customer + Order by customerId`     | Read several kinds of items at once                                                        |
+| `sorted orderedAt desc`              | The order they have to come in                                                             |
+| `key: PK, SK`                        | The partition key and the sort key of the table. `SK: N` is a number                       |
+| `GSI1: status, orderedAt`            | A global index. Several attributes in one key are joined by `+`: `GSI1: shop + status, at` |
+| `local LSI1: PK, total`              | A local index                                                                              |
+| `(KEYS_ONLY)`, `(INCLUDE total)`     | What the index has of the items. All of it when nothing is said                            |
+| `SK = ORDER#{orderedAt}`, `total: N` | An attribute that is made of others, and one with its type                                 |
+
+With several tables, the title of an item says which one it is in: `item Order in Shop`.
+
+“Export the DynamoDB design…” in the File menu writes the tables with their keys and indexes as CloudFormation (JSON), as the input of
+`aws dynamodb create-table`, or as a document in Markdown with the access patterns. Nothing is sent to AWS. The other way, a CloudFormation template or the
+output of `aws dynamodb describe-table` becomes a design when it is opened or inserted. These files know nothing of access patterns and items, so you add those yourself.
+
+- Only JSON is read, and no YAML. Of a template, only its tables come in, and names that are made by functions such as `!Sub` do not.
+- How often something is read or written, and how large it is, is not looked at. The lines say what a key can answer, not what it costs.
 
 ## Pictures
 

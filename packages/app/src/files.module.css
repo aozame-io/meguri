@@ -1,0 +1,207 @@
+/* The files of a folder, over the drawing */
+.files {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: inherit;
+  background: var(--najimu-surface);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-s);
+  align-items: center;
+  padding: var(--najimu-space-xs) var(--najimu-space-m);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--najimu-text-m);
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--najimu-border);
+}
+
+.list {
+  box-sizing: border-box;
+  flex: none;
+  width: 17rem;
+  padding: var(--najimu-space-s);
+  overflow: auto;
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.about {
+  margin: var(--najimu-space-s);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
+}
+
+.shown {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.none {
+  padding: var(--najimu-space-l) var(--najimu-space-m);
+}
+
+.shown .drawing {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.text {
+  flex: 1;
+  min-height: 0;
+  padding: var(--najimu-space-m);
+  margin: 0;
+  overflow: auto;
+  font-family: var(--najimu-font-mono);
+  font-size: var(--najimu-text-s);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.edit,
+.edit :has(> textarea) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.edit textarea {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: var(--najimu-space-m);
+  font-size: var(--najimu-text-s);
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.picture {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--najimu-space-m);
+  background: var(--najimu-surface-hover);
+}
+
+.picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  justify-content: center;
+  padding: var(--najimu-space-xs);
+  font-size: var(--najimu-text-s);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--najimu-border);
+}
+
+.pages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--najimu-surface-hover);
+}
+
+.pages ol {
+  display: grid;
+  gap: var(--najimu-space-m);
+  justify-content: safe center;
+  padding: var(--najimu-space-m);
+  margin: 0;
+  list-style: none;
+}
+
+/* White in both themes, as paper is */
+.page {
+  position: relative;
+  overflow: hidden;
+  /* stylelint-disable-next-line najimu/token-values -- the paper of the PDF, white in both themes */
+  background: #fff;
+}
+
+.page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The text of the page over its picture: it cannot be seen, only selected. PDF.js gives the places and the sizes */
+.letters {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+}
+
+.letters :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(calc(1 / var(--min-font-size, 1)));
+  transform-origin: 0 0;
+}
+
+.letters > span,
+.letters span span {
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size, 1) * var(--font-height, 0));
+}
+
+.letters [class="markedContent"] {
+  display: contents;
+}
+
+/* On a phone the files are above the one that is shown */
+@media (width <= 640px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .list {
+    width: 100%;
+    max-height: 35%;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--najimu-border);
+  }
+}

@@ -48,8 +48,15 @@ export type Told = {
   readonly key?: string | undefined;
 };
 
-export const MEANINGS = ['table', 'column', 'relation'] as const;
-/** What something that was drawn freely stands for now. */
+/** What stands for a part of a design for DynamoDB: a table with its indexes, a kind of item, what is read, and what reads it. */
+export const DYNAMO_MEANINGS = [
+  'dynamoTable',
+  'dynamoItem',
+  'dynamoReads',
+  'dynamoAnswer',
+] as const;
+export const MEANINGS = ['table', 'column', 'relation', ...DYNAMO_MEANINGS] as const;
+/** What something stands for: the first three also of what was drawn freely before. */
 export type Means = {
   readonly as: (typeof MEANINGS)[number];
   /**

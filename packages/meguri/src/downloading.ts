@@ -63,7 +63,8 @@ export async function download(
 ): Promise<Failure | undefined> {
   const { editor } = stage;
   const own = editor.diagram();
-  const isWhole = DRAWINGS.has(kind) && kind !== 'pptx';
+  // A page of HTML can show a table too
+  const isWhole = (DRAWINGS.has(kind) && kind !== 'pptx') || kind === 'html';
   const drawn = isWhole ? { diagram: own, page: editor.place() } : drawnPages(own, editor.place());
   const { diagram } = GIVEN.has(kind) ? await cutFonts(drawn.diagram) : drawn;
   const shown = {

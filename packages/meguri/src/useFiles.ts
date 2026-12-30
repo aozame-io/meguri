@@ -22,6 +22,8 @@ type Around = {
   opened: (diagram: Diagram) => void;
 };
 export type Files = {
+  /** What the drawing is called, for the files that are made of it. */
+  name: string;
   fileItems: readonly FileItem[] | undefined;
   onOpen: () => void;
   onSave: (() => void) | undefined;
@@ -56,6 +58,7 @@ export function useFiles(
   };
   return {
     files: {
+      name,
       fileItems,
       onOpen: onOpen ?? (() => askFile(input.current)),
       onSave: onSave && (() => stage && onSave(stage.editor.diagram())),
