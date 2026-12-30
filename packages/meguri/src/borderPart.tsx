@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Look, Shape } from '@meguri-dev/core';
+import type { Commands, Look, Shape } from '@meguri-dev/core';
 import {
   canPaint,
   canRound,
@@ -22,6 +22,7 @@ import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 import { HandLineRows } from './handLineRows';
 import { PaintStack } from './paintsPart';
+import { sourcesIn } from './sourcesIn';
 
 import s from './panel.module.css';
 
@@ -35,10 +36,10 @@ const CORNERS = [
   [2, 'bottomRight'],
 ] as const;
 
-type BorderPartProps = SomeProps & { look: Look; shape: Shape };
+type BorderPartProps = SomeProps & { commands: Commands; look: Look; shape: Shape };
 
 /** Where the line lies and how it looks at its ends and corners. */
-export function BorderPart({ editor, words, ids, look, shape }: BorderPartProps) {
+export function BorderPart({ editor, commands, words, ids, look, shape }: BorderPartProps) {
   const { border = {}, dash, stroke, strokeWidth } = look;
   const { sides } = border;
   const smooth = shape.params[CORNER_SMOOTH] ?? 0;
@@ -247,6 +248,7 @@ export function BorderPart({ editor, words, ids, look, shape }: BorderPartProps)
             title={words.linePaints}
             paints={border.paints ?? []}
             color={stroke}
+            sources={sourcesIn(editor, commands, words)}
             onChange={(paint, group) =>
               lookAs(
                 (now) => ({

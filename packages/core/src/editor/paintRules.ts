@@ -55,6 +55,8 @@ function pictures(paint: Paint, tone: Tone): string[] {
         : [
             `url("picture.${/^data:image\/(?<kind>\w+)/u.exec(paint.image)?.groups?.['kind'] ?? 'png'}") ${lying(paint)}`,
           ],
+    // It has no word for that either
+    shape: () => [],
     color: () => [`linear-gradient(${color}, ${color})`],
   };
   return made[paint.as]();

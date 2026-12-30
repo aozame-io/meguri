@@ -22,12 +22,19 @@ import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { begun, FIRST, turnedInto, withStop } from './paintTurns';
 import { PictureRows } from './pictureRows';
+import { ShapeFillRows } from './shapeFillRows';
+import { sourcesIn, type Sources } from './sourcesIn';
 import { StackTools } from './stackTools';
 import { GrainRows, StopRows, type PaintRowsProps } from './stopRows';
 
 import s from './panel.module.css';
 
-function PaintRows({ words, paint, onChange }: PaintRowsProps) {
+function PaintRows({
+  words,
+  paint,
+  onChange,
+  sources,
+}: PaintRowsProps & { sources: Sources | undefined }) {
   const { as, stops, gap = GAP, size = SIZE, opacity = 1 } = paint;
   const { across = 0.5, down = 0.5, reach = 1 } = paint;
   const [first] = stops;
@@ -38,6 +45,8 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
     <>
       {as === 'picture' ? (
         <PictureRows words={words} paint={paint} onChange={onChange} />
+      ) : as === 'shape' && sources !== undefined ? (
+        <ShapeFillRows words={words} paint={paint} onChange={onChange} sources={sources} />
       ) : isGradient ? (
         <StopRows words={words} paint={paint} onChange={onChange} />
       ) : as === 'grain' ? (
@@ -65,7 +74,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(angle) => set({ angle }, 'angle')}
         />
       )}
-      {isGradient || as === 'color' || as === 'picture' ? null : (
+      {isGradient || ['color', 'picture', 'shape'].includes(as) ? null : (
         <NumberRow
           label={words.patternGap}
           value={gap}
@@ -75,7 +84,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(next) => set({ gap: next }, 'gap')}
         />
       )}
-      {isGradient || ['color', 'checks', 'picture'].includes(as) ? null : (
+      {isGradient || ['color', 'checks', 'picture', 'shape'].includes(as) ? null : (
         <NumberRow
           label={words.patternSize}
           value={size}
@@ -139,10 +148,13 @@ type PaintStackProps = Pick<SomeProps, 'words'> & {
   color: Color | undefined;
   onChange: (change: (now: readonly Paint[]) => readonly Paint[], group?: string) => void;
   /** Which of them is pulled on the drawing, and what the button for that does. Left out, there is none. */
+  /** For a pattern that is made of another shape. Left out, there is no such kind. */
+  sources?: Sources | undefined;
   pull?: { pulled: number | undefined; onPull: (at: number) => void } | undefined;
 };
 /** Paints one over the other, the uppermost first. */
-export function PaintStack({ words, title, paints, color, onChange, pull }: PaintStackProps) {
+export function PaintStack(props: PaintStackProps) {
+  const { words, title, paints, color, onChange, sources, pull } = props;
   const setOne = (i: number, change: (now: Paint) => Paint, group?: string): void =>
     onChange(
       (now) => now.map((paint, j) => (i === j ? change(paint) : paint)),
@@ -175,7 +187,9 @@ export function PaintStack({ words, title, paints, color, onChange, pull }: Pain
               <ChooseRow
                 label={words.paintKind}
                 value={paint.as}
-                options={PAINT_KINDS.map((kind) => [kind, paintKinds[kind]] as const)}
+                options={PAINT_KINDS.filter(
+                  (kind) => kind !== 'shape' || sources !== undefined,
+                ).map((kind) => [kind, paintKinds[kind]] as const)}
                 onChange={(as) => setOne(i, (now) => turnedInto(now, as, color))}
               />
               <StackTools
@@ -198,6 +212,7 @@ export function PaintStack({ words, title, paints, color, onChange, pull }: Pain
             <PaintRows
               words={words}
               paint={paint}
+              sources={sources}
               onChange={(change, group) => setOne(i, change, group)}
             />
             {(isBlend(paint) || paint.as === 'grain') && paint.stops.length < MOST_STOPS ? (
@@ -235,6 +250,7 @@ export function PaintsPart({
       title={words.paints}
       paints={look.paints ?? []}
       color={look.fill}
+      sources={sourcesIn(editor, commands, words)}
       onChange={(change, group) => {
         editor.edit(
           (page) =>

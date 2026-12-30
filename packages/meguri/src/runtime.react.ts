@@ -4,6 +4,7 @@ import { createPortal as portal } from 'react-dom';
 
 export {
   Fragment,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,

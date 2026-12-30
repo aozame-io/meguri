@@ -15,6 +15,7 @@ import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
 import { repeatCommands } from './repeating';
 import { sectionCommands } from './sections';
+import { sourceCommands } from './sourcing';
 import { motionCommands } from './timing';
 
 export type Read = {
@@ -37,6 +38,7 @@ export const readCommands = (editor: Editor) => ({
   ...repeatCommands(editor),
   ...motionCommands(editor),
   ...blendCommands(editor),
+  ...sourceCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();

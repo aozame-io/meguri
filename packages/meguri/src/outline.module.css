@@ -83,7 +83,10 @@
   padding: var(--najimu-space-s);
 }
 
+/* The height of a line before it is drawn */
 .tree {
+  --row-h: var(--najimu-control-m);
+
   -webkit-user-select: none;
   user-select: none;
 }
@@ -93,7 +96,7 @@
   display: flex;
   gap: var(--najimu-space-2xs);
   align-items: center;
-  min-height: var(--najimu-control-s);
+  height: var(--najimu-control-m);
   border-radius: var(--najimu-radius-s);
 }
 

@@ -150,3 +150,41 @@ test('a line out of a container goes around what is beside its start', async () 
   );
   expect(said.findings.map(({ text }) => text)).toEqual(['the text of the line lies on the shape']);
 });
+
+test('a shape between two others goes between them, and nothing else moves', async () => {
+  const things = [
+    { id: 'a', box: [0, 0, 60, 60] },
+    { id: 'b', box: [260, 0, 60, 60] },
+    { id: 'c', box: [260, 120, 60, 60] },
+    { id: 'a-b', from: 'a', to: 'b' },
+    { id: 'new', box: [80, 40] },
+    { from: 'a', to: 'new' },
+    { from: 'new', to: 'c' },
+  ];
+  const { diagram, findings } = await checkFile(fileOf(things), 'plan.megu');
+  expect(findings).toEqual([]);
+  const { x = 0, y = 0 } = (diagram && shapesOf(diagram).get('new')?.box) ?? {};
+  expect(x).toBeGreaterThan(60);
+  expect(x + 80).toBeLessThan(260);
+  expect(y).toBeGreaterThan(30);
+});
+
+const LOGO = { shape: 'image', textLook: { valign: 'top', wraps: false, beside: [0, 1] } };
+test('the check sees the names below the pictures, and lines that lie on each other', async () => {
+  const things = [
+    { id: 'frame', box: [0, 0, 200, 200] },
+    { id: 'low', parent: 'frame', box: [20, 135, 60, 60], text: 'Low', ...LOGO },
+    { id: 'a', box: [300, 0, 60, 60], text: 'A', ...LOGO },
+    { id: 'b', box: [300, 200, 60, 60], text: 'B', ...LOGO },
+    { id: 'c', box: [500, 200, 60, 60], text: 'C', ...LOGO },
+    { id: 'a-b', from: 'a', to: 'b' },
+    { id: 'b-c', from: 'b', to: 'c' },
+    { id: 'c-b', from: 'c', to: 'b' },
+  ];
+  const { findings } = await checkFile(fileOf(things), 'plan.megu');
+  expect(findings.map(({ ids, text }) => `${ids.join(' ')}: ${text}`)).toEqual([
+    'low frame: its name goes over the edge of what it lies in',
+    'a-b a: the line leaves through the name of its own shape',
+    'b-c c-b: the lines lie on each other and look like one',
+  ]);
+});

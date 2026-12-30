@@ -1110,11 +1110,14 @@ of the others, up to eight.
   time.
 - A picture fills the shape, is shown as a whole, is stretched, or lies side by side. “Size of each” says how large each one is then,
   and the angle turns it.
+- “Another shape” covers the shape with another one of the page, with all that lies in it. Press “Choose on the drawing” and then that shape, or
+  take it from the list. You set its size, its angle, the room between, and whether every other row or column stands half a step further.
+  Changing that shape changes the pattern. When it is hidden or deleted, the pattern is gone too.
 - “Paint opacity” is for one paint as a whole.
 - The eye hides a paint, which keeps all that was set. The arrow puts it over the next one.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
-“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach. A picture is called `picture.png` there, or by another ending: put your own file in its place.
+“Measures and CSS” has them as one `background`. CSS has no other shapes as a pattern and no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach. A picture is called `picture.png` there, or by another ending: put your own file in its place.
 
 A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
 
@@ -1192,6 +1195,11 @@ set in the format panel is for the whole text, and takes the place of what its p
 “Direction” writes it in lines that go down, as in Japanese and Chinese, from the right to the left for Arabic and Hebrew, or upwards on its side. Without “Break long lines”, a text stays in one line until you begin a new one.
 “Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
 A lane has its title in its head, so it has no place to choose.
+
+“Along the line” under “Direction” lets the text of a shape go along its outline, as on a badge, and a check mark there does the same for the
+text of a line between shapes. “Place on the line” says where: a closed outline begins at the middle of its lower side, so 50 % is at the top. You
+also choose the distance, which may be less than 0, and the other side of the line. For words on the inside at the bottom of a circle, choose the other side and
+0 %. The text is one line then, and goes on straight where an open line ends. diagrams.net shows it in the shape as usual.
 
 ### Room for the text
 

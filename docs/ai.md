@@ -18,21 +18,21 @@ Now ask for what you want: “draw how an order goes through our services”, or
 
 ## What the AI does with it
 
-| Command                                    | What it does                                                           |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
-| `guide`                                    | says how a drawing is written, and how to work on one                  |
-| `tidy plan.megu`                           | gives places to what has none, checks, and writes the file             |
-| `check plan.megu`                          | says what is wrong, what lies on something else, and what does not fit |
-| `draw plan.megu -o plan.png`               | makes a picture, as PNG or SVG                                         |
-| `changes plan.megu --since main`           | says what is not as it was at a commit                                 |
-| `comments plan.megu`                       | lists what people wrote on the drawing and is not settled              |
-| `answer plan.megu <comment> "Done."`       | answers a comment, and settles it with `--done`                        |
-| `decisions plan.megu`                      | lists what was decided and why, with the objections                    |
-| `comment plan.megu <id> "…" --as decision` | writes a comment on a shape, here with what was decided                |
-| `page plan.megu -o plan.html`              | makes one HTML file to watch the drawing in the app of Claude or Codex |
-| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](./app.md)   |
-| `take <link> -o plan.megu`                 | writes the drawing that you changed in the app and gave back as a link |
-| `shapes`, `icons lambda`                   | lists the shapes, and finds logos of AWS                               |
+| Command                                    | What it does                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `guide`                                    | says how a drawing is written, and how to work on one                                             |
+| `tidy plan.megu`                           | gives places to what has none, checks, and writes the file                                        |
+| `check plan.megu`                          | says what is wrong, what lies on something else, and what does not fit                            |
+| `draw plan.megu -o plan.png`               | makes a picture, as PNG or SVG                                                                    |
+| `changes plan.megu --since main`           | says what is not as it was at a commit                                                            |
+| `comments plan.megu`                       | lists what people wrote on the drawing and is not settled                                         |
+| `answer plan.megu <comment> "Done."`       | answers a comment, and settles it with `--done`                                                   |
+| `decisions plan.megu`                      | lists what was decided and why, with the objections                                               |
+| `comment plan.megu <id> "…" --as decision` | writes a comment on a shape, here with what was decided                                           |
+| `page plan.megu -o plan.html`              | makes one HTML file to watch the drawing in the app of Claude or Codex, and to read the decisions |
+| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](./app.md)                              |
+| `take <link> -o plan.megu`                 | writes the drawing that you changed in the app and gave back as a link                            |
+| `shapes`, `icons lambda, sqs`              | lists the shapes, and finds logos of AWS                                                          |
 
 The tool sends nothing anywhere: the whole drawing is in the link itself.
 

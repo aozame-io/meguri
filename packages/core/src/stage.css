@@ -40,6 +40,7 @@
   .meguri-canvas[data-tool="lasso"],
   .meguri-canvas[data-tool="bucket"],
   .meguri-canvas[data-tool="builder"],
+  .meguri-canvas[data-tool="source"],
   .meguri-canvas[data-tool="rectangle"],
   .meguri-canvas[data-tool="ellipse"],
   .meguri-canvas[data-tool="text"] {
@@ -227,6 +228,7 @@
   .meguri-canvas[data-tool="lasso"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="bucket"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="builder"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="source"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="rectangle"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="ellipse"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="text"] .meguri-paper [data-thing],
@@ -545,6 +547,10 @@
     fill: none;
     stroke-width: 5px;
     stroke-linejoin: round;
+  }
+
+  .meguri-over [data-part="marked"] [data-part="glow"] {
+    stroke-width: 10px;
   }
 
   .meguri-over [data-part="foreseen"] [data-part="glow"] {

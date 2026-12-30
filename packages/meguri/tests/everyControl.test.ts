@@ -177,6 +177,8 @@ const OPENING: ReadonlySet<string> = new Set([
   'Chart / Edit the numbers…',
   'Chart / Close',
   'Motion / Edit the times…',
+  'Paints over the fill / Choose on the drawing',
+  'Line and corners / Choose on the drawing',
   'Make one shape / Build by drawing over',
 ]);
 /** A button with a color on it opens what that is chosen with. */

@@ -5,8 +5,10 @@ import { mark, type Mark } from '../canvas/marks';
 import { arrowAt, type DrawnArrow } from '../lines/arrows';
 import { besideLine } from '../lines/route';
 import type { Line } from '../model';
-import { pathText } from '../shapes/path';
+import { flattened, pathText } from '../shapes/path';
 import type { Said } from '../shapes/saying';
+import { guideOn } from './along';
+import { alongText } from './alongText';
 import { bodyMarks } from './bodyMarks';
 import { fadedWords } from './fading';
 import { flowingDashes, flowMarks } from './flow';
@@ -97,7 +99,12 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
         live,
       ),
       ...(look.stroke === undefined ? [] : flowMarks(line.flow, d, ink, look.strokeWidth)),
-      ...fadedWords(lineText(said?.text ?? line.text, line.textLook, spot, measure), look.fade),
+      ...fadedWords(
+        line.textLook.along === undefined
+          ? lineText(said?.text ?? line.text, line.textLook, spot, measure)
+          : alongText(said?.text ?? line.text, line.textLook, guideOn(flattened(path)), measure),
+        look.fade,
+      ),
       ...numberMarks(said, besideLine(points, { x: -0.5, y: 0 }), true, measure),
     ],
     line.id,

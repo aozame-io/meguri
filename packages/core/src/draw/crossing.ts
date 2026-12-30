@@ -27,7 +27,7 @@ export function isStrange(family: Family, { line }: Laid, shape: Shape): boolean
   });
 }
 
-export function goesOver({ points }: Laid, box: Box): boolean {
+export function goesOver(points: readonly Point[], box: Box): boolean {
   const inner = grow(box, -GIVE);
   return points.slice(1).some((point, i) => crosses(inner, points[i] ?? point, point));
 }
