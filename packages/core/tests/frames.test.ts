@@ -66,6 +66,10 @@ test('what lies in a chosen frame is only laid out by its lines when there are s
   const line = newLine(screen, endOn(one), endOn(two), 'around');
   editor.edit((page) => inserted(page, [line]), { select: [screen] });
   expect(commands.inLayout()).toBe(2);
+  commands.foresee('right');
+  expect(commands.foreseen()[0]?.children.length).toBeGreaterThan(1);
+  commands.foresee(undefined);
+  expect(commands.foreseen()).toEqual([]);
 });
 
 describe('a line from a screen', () => {

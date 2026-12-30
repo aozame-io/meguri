@@ -23,7 +23,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from '#icons';
-import { Tool, ToolButton } from '#najimu-ui';
+import { Heading, Tool, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, TextRow } from './fields';
 import type { PanelProps, SomeProps } from './formatParts';
@@ -50,7 +50,9 @@ export function LayersPart({ editor, words }: PanelProps) {
   };
   return (
     <section className={s['part']} aria-label={words.layers}>
-      <h3 className={s['title']}>{words.layers}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.layers}
+      </Heading>
       <ul className={s['layers']}>
         {layers
           .map((one, i) => ({ one, name: nameOf(one, i, words) }))

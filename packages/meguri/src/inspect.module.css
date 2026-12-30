@@ -12,9 +12,7 @@
 }
 
 .title {
-  margin: 0;
   font-size: var(--najimu-text-s);
-  font-weight: var(--najimu-weight-bold);
 }
 
 .facts {

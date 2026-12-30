@@ -5,7 +5,7 @@ import { tagsIn } from '@meguri-dev/core/internal';
 
 import { EyeIcon, EyeOffIcon, PlusIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Choice, Muted, TextField, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Heading, Muted, TextField, Tool, ToolButton } from '#najimu-ui';
 
 import type { KeyEvent } from './events';
 import { Fold } from './fold';
@@ -21,7 +21,9 @@ export function TagsPart({ commands, words }: TagProps) {
   if (tags.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.tags}>
-      <h3 className={s['title']}>{words.tags}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.tags}
+      </Heading>
       <ul className={s['layers']}>
         {tags.map(({ name, count, hidden }) => (
           <li key={name} className={s['layer']}>

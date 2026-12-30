@@ -5,7 +5,7 @@ import { catalogsIn, copyName, partShape } from '@meguri-dev/core/internal';
 
 import { CloseIcon } from '#icons';
 import { useState } from '#jsx';
-import { Accordion, Button, Disclosure, SearchField, Tool, ToolButton } from '#najimu-ui';
+import { Accordion, Button, Disclosure, Heading, SearchField, Tool, ToolButton } from '#najimu-ui';
 
 import { CatalogSources } from './catalogSources';
 import { wantedWords } from './catalogWords';
@@ -144,7 +144,9 @@ export function CatalogList({ catalogs, ...common }: Common & { catalogs: Catalo
   return (
     <section className={s['owns']} aria-label={words.catalogs}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.catalogs}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.catalogs}
+        </Heading>
       </div>
       {known.size === 0 && missing.length === 0 ? (
         <p className={s['none']}>{words.noCatalogs}</p>

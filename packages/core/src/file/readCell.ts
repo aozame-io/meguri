@@ -42,6 +42,7 @@ import { asRead } from './kept';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { labelNumberOf } from './numbers';
+import { orderingOf } from './orderings';
 import { paintsOf } from './paints';
 import { leadingOf } from './passages';
 import { portsIn } from './ports';
@@ -244,6 +245,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     component: componentOf(find),
     ...wayOf(find('meguriWay'), shape),
     stack: stackOf(find),
+    ordering: orderingOf(find),
     anchors: anchorsOf(find),
     ...portsIn(find),
     ...columnsOf(find),

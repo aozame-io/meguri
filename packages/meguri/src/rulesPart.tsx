@@ -4,7 +4,7 @@ import type { Commands, Rule, Thing } from '@meguri-dev/core';
 import { isFor, legendOf, MOST_RULES } from '@meguri-dev/core/internal';
 
 import { useId, useRef } from '#jsx';
-import { Button, Dialog, DialogActions, Muted } from '#najimu-ui';
+import { Button, Dialog, DialogActions, Heading, Muted } from '#najimu-ui';
 
 import type { PanelProps } from './formatParts';
 import { RuleCard } from './ruleCard';
@@ -45,7 +45,9 @@ export function RulesPart({ editor, commands, words }: PanelProps & { commands: 
   };
   return (
     <section className={p['part']} aria-label={words.rules}>
-      <h3 className={p['title']}>{words.rules}</h3>
+      <Heading level={3} className={p['title']}>
+        {words.rules}
+      </Heading>
       {rules.length === 0 ? null : <Muted>{words.ruleCount(rules.length)}</Muted>}
       <Button opens={id}>{words.editRules}</Button>
       <Dialog id={id} title={words.rules} description={words.rulesHint} wide>

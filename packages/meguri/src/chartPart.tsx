@@ -14,7 +14,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Choice, Dialog, DialogActions, Table, TextField } from '#najimu-ui';
+import { Button, Choice, Dialog, DialogActions, Heading, Table, TextField } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, ColorRow } from './fields';
@@ -138,7 +138,9 @@ export function ChartPart({ commands, words }: { commands: Commands; words: Diag
   const change = (to: Partial<Chart>): void => commands.setChart({ ...chart, ...to });
   return (
     <section className={p['part']} aria-label={words.chart}>
-      <h3 className={p['title']}>{words.chart}</h3>
+      <Heading level={3} className={p['title']}>
+        {words.chart}
+      </Heading>
       <ChooseRow
         label={words.chartKind}
         value={chart.as}

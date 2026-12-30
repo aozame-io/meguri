@@ -5,10 +5,8 @@
 }
 
 .title {
-  margin: 0;
   margin-block: var(--najimu-space-s) var(--najimu-space-2xs);
   font-size: var(--najimu-text-s);
-  font-weight: var(--najimu-weight-bold);
 }
 
 .cards {

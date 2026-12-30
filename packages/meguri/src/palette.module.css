@@ -142,9 +142,7 @@
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0;
   font-size: var(--najimu-text-s);
-  font-weight: var(--najimu-weight-bold);
 }
 
 .kit-name {
