@@ -118,3 +118,30 @@ test('puts all of them in one archive', async () => {
   expect(text).toContain('First.drawio');
   expect(text).toContain('Untitled.drawio');
 });
+
+test('with many drawings one is found by its name or its text', async () => {
+  expect(all('main input[type="search"]')).toHaveLength(0);
+  const shelf = fakeShelf(disk);
+  await Promise.all(
+    ['Trip', 'Home', 'Shop', 'Team', 'Road'].map((name) =>
+      shelf.write(entryFor(name, { picture: `<svg><text>in ${name}</text></svg>` }), drawing(name)),
+    ),
+  );
+  // The list is read again
+  await pick('First', 'Duplicate');
+  await waitFor(() => all('main li').length === 8);
+  const field = one('main input[type="search"]');
+  if (!(field instanceof HTMLInputElement)) throw new Error('no field');
+  const type = async (text: string): Promise<void> => {
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+  };
+  await type('inhome');
+  expect(names()).toEqual(['Home']);
+  await type('nowhere');
+  expect(names()).toEqual([]);
+  expect(one('main').textContent).toContain('No drawing has this in its name or its text.');
+  await type('');
+  expect(names()).toHaveLength(8);
+});
