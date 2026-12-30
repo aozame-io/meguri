@@ -15,8 +15,8 @@ import {
   referToMember,
   relateOnce,
 } from './diagramDatabase';
+import { answerInMongo, answerWithIndex } from './diagramDesigns';
 import { drawScreen } from './diagramDrawn';
-import { answerWithIndex } from './diagramDynamo';
 import { formLetters } from './diagramLetters';
 import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
@@ -44,6 +44,7 @@ import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { poster } from './sampleLetters';
 import { journey } from './sampleLineMotion';
+import { mongoShop } from './sampleMongo';
 import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
 import { paintedWays } from './samplePaintedWays';
@@ -168,6 +169,12 @@ export const BeginWithAText: Story = {
 export const DesignForDynamoDB: Story = {
   args: { label: 'A shop in one table', defaultDiagram: dynamoShop },
   play: inEnglish(answerWithIndex),
+};
+
+/** A design for MongoDB. Each access pattern has a line to the index that answers it, and a red one where the whole collection would be read (`COLLSCAN`). Grey lines show which collection a field refers to. An index is added here, and the line changes. */
+export const DesignForMongoDB: Story = {
+  args: { label: 'A shop in two collections', defaultDiagram: mongoShop },
+  play: inEnglish(answerInMongo),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

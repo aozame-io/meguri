@@ -1,5 +1,6 @@
 /** A design for DynamoDB as others take it: a template of CloudFormation, the input of `create-table`, or a document. */
-import type { ThingId } from '../brands';
+import { cell, tableOf, waysTable } from '../designs/sheet';
+import type { DesignTitles, Way } from '../designs/speech';
 import {
   fieldsOf,
   keyType,
@@ -8,10 +9,8 @@ import {
   type Index,
   type Item,
   type Projection,
-  type Read,
   type Table,
 } from './design';
-import { answerTo } from './plan';
 
 const partsOf = ({ partition, sort }: Index) => [
   ...partition.map(({ name }) => ({ AttributeName: name, KeyType: 'HASH' })),
@@ -76,23 +75,14 @@ export function cloudFormationOf(design: Design): string {
   });
 }
 
-/** What the columns of the document are called, and what stands in them. */
-export type DynamoTitles = Readonly<
-  Record<'reads' | 'read' | 'item' | 'by' | 'way' | 'keys' | 'notes' | 'items' | 'fields', string>
->;
-const cell = (text: string): string => text.replaceAll(/[\\|*`<[\]]/gu, String.raw`\$&`);
-const row = (cells: readonly string[]): string => `| ${cells.join(' | ')} |`;
-const tableOf = (head: readonly string[], rows: readonly (readonly string[])[]): string =>
-  [row(head), row(head.map(() => '---')), ...rows.map((one) => row(one.map(cell)))].join('\n');
-
 /** What is read and how, and what the items hold. `notes` says of each what is wrong with it. */
 export function dynamoSheet(
   design: Design,
-  titles: DynamoTitles,
-  label: (read: ThingId) => string,
-  notes: (read: ThingId) => string,
+  titles: DesignTitles,
+  ways: readonly Way[],
+  notesOf: (read: string) => string,
 ): string {
-  const { tables, items, reads } = design;
+  const { tables, items } = design;
   const keyNames = [
     ...new Set(
       tables.flatMap(({ indexes }) =>
@@ -100,18 +90,6 @@ export function dynamoSheet(
       ),
     ),
   ];
-  const patternOf = (read: Read): readonly string[] => {
-    const { index, keys, table } = answerTo(design, read);
-    const place = index === undefined || index.name === '' ? (table?.name ?? '') : index.name;
-    return [
-      read.name,
-      [...read.items.map(({ name }) => name), ...read.strangers].join(', '),
-      [...read.given, ...read.ranges.map((field) => `${field}..`)].join(', '),
-      [place, label(read.id)].filter((part) => part !== '').join(': '),
-      keys,
-      notes(read.id),
-    ];
-  };
   const heldBy = (item: Item): readonly string[] => [
     item.name,
     ...keyNames.map((name) => {
@@ -120,11 +98,11 @@ export function dynamoSheet(
     }),
     [...fieldsOf(item)].filter((name) => !keyNames.includes(name)).join(', '),
   ];
-  const { read, item, by, way, keys, notes: said, fields } = titles;
+  const { item, fields } = titles;
   return `${[
     `# ${tables.map(({ name }) => cell(name)).join(', ')}`,
     `## ${titles.reads}`,
-    tableOf([read, item, by, way, keys, said], reads.map(patternOf)),
+    waysTable(ways, titles, notesOf),
     `## ${titles.items}`,
     tableOf([item, ...keyNames.map(cell), fields], items.map(heldBy)),
   ].join('\n\n')}\n`;

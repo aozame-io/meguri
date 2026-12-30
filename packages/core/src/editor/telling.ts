@@ -1,9 +1,9 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { ThingId } from '../brands';
 import type { Only } from '../database/only';
+import { mayBeDesignFile } from '../designs/known';
+import { asDesign, loadDesigns } from '../designs/later';
 import { loadDrizzle } from '../drizzle/later';
-import { mayBeDynamoFile } from '../dynamo/known';
-import { asDesign, loadDynamo } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import { routeFor } from '../file/fresh';
 import { newId } from '../id';
@@ -48,7 +48,7 @@ type TellingOptions = {
 export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   // A text can be typed or pasted from now on
   void loadPlant();
-  void loadDynamo();
+  void loadDesigns();
   void loadLate();
   void loadDrizzle();
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
@@ -90,7 +90,7 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
           tellsTables(text) ||
           tellsDrizzle(text) ||
           tellsDesign(text) ||
-          mayBeDynamoFile(text)
+          mayBeDesignFile(text)
           ? thingsIn(text)
           : undefined;
       } catch {

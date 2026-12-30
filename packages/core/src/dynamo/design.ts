@@ -3,10 +3,8 @@
  * by cards with a title and rows. The rows are all that is known of it, so that they can be typed on the page and in a text.
  */
 import type { ThingId } from '../brands';
-
-export type CardKind = 'table' | 'item' | 'reads';
-export type Row = { readonly id: ThingId; readonly text: string };
-export type Card = Row & { readonly kind: CardKind; readonly rows: readonly Row[] };
+import { listed, patternIn } from '../designs/rowWords';
+import type { Card, Row } from '../designs/speech';
 
 /** The types that a key can have: a text, a number or bytes. */
 type KeyType = 'S' | 'N' | 'B';
@@ -67,12 +65,6 @@ export type Design = {
   readonly unread: readonly Row[];
 };
 
-const listed = (text: string, sign: RegExp): string[] =>
-  text
-    .split(sign)
-    .map((one) => one.trim())
-    .filter((one) => one !== '');
-
 function partOf(text: string): KeyPart {
   const { name = text, type } = /^(?<name>.+?)\s*:\s*(?<type>[SNB])$/u.exec(text)?.groups ?? {};
   return { name, type: type === 'N' || type === 'B' || type === 'S' ? type : undefined };
@@ -127,25 +119,18 @@ function attributeOf({ id, text }: Row): Attribute | undefined {
 const isSame = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 /** `newest orders: Order by customerId, placedAt.. sorted placedAt desc`. */
 function readOf({ id, text }: Row, items: readonly Item[]): Read | undefined {
-  const found =
-    /^(?<name>.*\S)\s*[:：]\s*(?<of>[^:：]+?)(?:\s+by\s+(?<by>[^:：]+?))?(?:\s+sorted\s+(?:by\s+)?(?<order>[^:：]+?)(?:\s+(?<way>asc|desc))?)?$/iu.exec(
-      text.trim(),
-    )?.groups;
+  const found = patternIn(text);
   if (found === undefined) return undefined;
-  const { name = '', of = '', by = '', order, way = '' } = found;
-  const names = listed(of, /[+,、]/u);
-  const known = listed(by, /[,、]/u).map((one) => ({
-    field: one.replace(/\s*(?:\.\.|…)$/u, ''),
-    isRange: /(?:\.\.|…)$/u.test(one),
-  }));
+  const { name, of, given, ranges, order } = found;
+  const { field = '', way } = /^(?<field>.*?)(?:\s+(?<way>asc|desc))?$/iu.exec(order)?.groups ?? {};
   return {
     id,
     name,
-    items: names.flatMap((one) => items.find((item) => isSame(item.name, one)) ?? []),
-    strangers: names.filter((one) => !items.some((item) => isSame(item.name, one))),
-    given: known.filter(({ isRange }) => !isRange).map(({ field }) => field),
-    ranges: known.filter(({ isRange }) => isRange).map(({ field }) => field),
-    order: order === undefined ? undefined : { field: order, isDown: isSame(way, 'desc') },
+    items: of.flatMap((one) => items.find((item) => isSame(item.name, one)) ?? []),
+    strangers: of.filter((one) => !items.some((item) => isSame(item.name, one))),
+    given,
+    ranges,
+    order: order === '' ? undefined : { field, isDown: isSame(way ?? '', 'desc') },
   };
 }
 
@@ -159,7 +144,7 @@ export function designOf(cards: readonly Card[]): Design {
       if (said === undefined) unread.push(row);
       return said ?? [];
     });
-  const ofKind = (kind: CardKind): Card[] => cards.filter((card) => card.kind === kind);
+  const ofKind = (kind: string): Card[] => cards.filter((card) => card.kind === kind);
   const tables = ofKind('table').map((card): Table => {
     const indexes = readAll(card, indexOf);
     return {

@@ -375,7 +375,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## 模板
 
-“文件”菜单的“从模板创建”中有 17 种可以作为起点的图：可以马上试用的应用页面、业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。带有 [AWS 徽标](#aws-徽标)的应用中，常见架构也在这里。空白页面的中央也会显示同样的入口。
+“文件”菜单的“从模板创建”中有 18 种可以作为起点的图：可以马上试用的应用页面、业务等流程、软件的结构与步骤，以及思维导图、任务看板、时间线等想法与计划的图。选中的模板会以编辑器的语言放在页面现有内容的下方，由普通的图形和线组成，可以直接编辑。带有 [AWS 徽标](#aws-徽标)的应用中，常见架构也在这里。空白页面的中央也会显示同样的入口。
 
 ## 从文本生成图
 
@@ -385,6 +385,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 - [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。也可以读取 C4 模型（`Person`、`Container`、`Rel` 等）和旧写法的活动图（`(*) --> "步骤"`），以及思维导图（`@startmindmap`）、工作分解图（`@startwbs`）、甘特图（`@startgantt`）和数据（`@startjson`、`@startyaml`）
 - SQL 的 `CREATE TABLE`，以及之后的外键和注释，例如 PostgreSQL 或 MySQL 的转储文件。每个表变成列出各列的[数据库表](#数据库表)，每个外键变成连接两列的线
 - [DynamoDB 设计](#dynamodb-设计)，以及 AWS 的表的 JSON
+- [MongoDB 设计](#mongodb-设计)，以及集合的 JSON
 - [Drizzle](https://orm.drizzle.team) 的 schema（TypeScript），支持 PostgreSQL、MySQL 和 SQLite。它同样变成表，`/** … */` 成为说明。代码只读取，不会运行，因此只有程序运行时才知道的值不会放入图中。schema 分成多个文件时，请依次粘贴在一起。没有 `references` 时，根据 `relations` 画线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 - 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者
@@ -1472,6 +1473,74 @@ item Order
 
 - 只能读取 JSON，不能读取 YAML。模板中只读取表，由 `!Sub` 等函数生成的名称不会读入。
 - 不考虑读写次数和数据大小。线表示的是键能否回答，而不是费用。
+
+## MongoDB 设计
+
+MongoDB 的设计同样从“要读取什么”开始。[模板](#模板)中的“MongoDB 设计”有两种卡片：访问模式，以及集合。集合的卡片中写字段、引用和索引。
+
+每个访问模式都有一条线，指向能够回答它的索引。线上的文字与 MongoDB 的 `explain()` 相同：
+
+- **蓝色**：用索引（`IXSCAN`）或 `_id` 读取
+- **橙色**：有额外开销。`+ filter` 表示检查的数据比返回的多，`+ sort` 表示在内存中排序
+- **红色**：`COLLSCAN`。没有可用的索引，需要读取整个集合
+
+灰色的线表示字段引用哪个集合。没有选中任何内容时，格式面板会列出每个访问模式的读取方式，以及可能有问题的地方：被其他索引取代的索引、含有两个数组的索引，或必须读取整个集合的 `$lookup`。
+
+索引中字段的顺序很重要：先写已知的字段，再写决定顺序的字段，最后写范围。
+
+设计也可以写成文本，放入“从文本生成图”，或作为以 `.mongo` 结尾的文件打开：
+
+```text
+mongodb
+
+reads Access patterns
+  A customer by e-mail: customers by email
+  Orders of a customer: orders by customerId sorted orderedAt desc
+  An order with its customer: orders + customers by _id
+  Orders to send: orders by status sorted orderedAt
+
+collection customers
+  _id: objectId
+  email: string (required)
+  index email (unique)
+
+collection orders
+  _id: objectId
+  customerId: objectId -> customers (required)
+  status: string
+  orderedAt: date
+  lines: object[]
+  lines.quantity: int
+  index customerId, orderedAt desc
+```
+
+| 行                                       | 含义                                                 |
+| ---------------------------------------- | ---------------------------------------------------- |
+| `orders by customerId, orderedAt..`      | 按客户和时间范围（`..`）查找订单                     |
+| `sorted status, orderedAt desc`          | 需要的顺序                                           |
+| `orders + customers by _id`              | 查找订单，并用 `$lookup` 连接其客户                  |
+| `email: string (required)`               | 字段及其类型。`string \| null` 可以为空              |
+| `lines: object[]`、`lines.quantity: int` | 数组，以及其中的字段                                 |
+| `customerId: objectId -> customers`      | 保存客户的 `_id`                                     |
+| `index customerId, orderedAt desc`       | 索引。字段还可以用 `hashed`、`text` 或 `2dsphere`    |
+| `(unique)`、`(sparse)`、`(expires 3600)` | 写在索引末尾。`expires` 会在日期之后的若干秒删除文档 |
+| `(partial)`                              | 只包含部分文档的索引，不用来回答访问模式             |
+
+“文件”菜单中的“导出 MongoDB 设计…”可以生成 `mongosh` 脚本，或 Markdown 文档。脚本会创建带有字段类型（`$jsonSchema`）和索引的集合。meguri 不会连接数据库，请自行运行。运行之后，MongoDB 会拒绝不符合类型的文档，所以已有数据时请先在副本上尝试。
+
+反过来，打开 `mongodump` 的 `.metadata.json` 会得到设计。在 `mongosh` 中运行下面的代码，其结果也可以打开：
+
+```js
+EJSON.stringify(
+  db
+    .getCollectionInfos({ type: 'collection' })
+    .map((one) => ({ ...one, indexes: db.getCollection(one.name).getIndexes() })),
+);
+```
+
+- 验证规则中只读取类型。这些文件中没有引用和访问模式，需要自己补充。没有验证规则的集合只有 `_id` 和索引。
+- 不考虑数据量和读取次数。MongoDB 选择索引时会考虑这些，所以有了数据库之后请用 `explain()` 确认。
+- `text` 和 `2dsphere` 索引可以绘制和导出，但访问模式不会连到它们。
 
 ## 图片
 

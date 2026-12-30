@@ -1,11 +1,12 @@
-import { NO_THING } from '../brands';
 /**
  * Tables of DynamoDB from JSON: a template of CloudFormation, what `aws dynamodb create-table` takes, or what
  * `describe-table` gives. They are told in our own text; nobody is asked, and nothing is sent.
  */
-import { isRaw, jsonIn, listIn, rawIn, rawsIn, textIn, type Raw } from '../loose';
+import { NO_THING } from '../brands';
+import { isDynamoFile } from '../designs/known';
+import type { FromFile } from '../designs/speech';
+import { isRaw, listIn, rawIn, rawsIn, textIn, type Raw } from '../loose';
 import { indexOf } from './design';
-import { isDynamoFile } from './known';
 
 /** What says nothing about the design, but only how AWS keeps it or what it gives back. */
 const ABOUT = new Set([
@@ -27,7 +28,6 @@ const ABOUT = new Set([
   'CreationDateTime',
   'DeletionProtectionEnabled',
 ]);
-type Told = { readonly text: string; readonly left: ReadonlyMap<string, number> };
 
 /** The tables in it, each with the name that the template has for it. */
 function tablesIn(file: Raw): { readonly name: string; readonly table: Raw }[] {
@@ -49,7 +49,7 @@ const projected = (index: Raw): string => {
   return type === 'INCLUDE' ? ` (INCLUDE ${names.join(', ')})` : '';
 };
 
-function toldByJson(file: Raw): Told {
+function toldByJson(file: Raw): FromFile {
   const left = new Map<string, number>();
   const leave = (what: string): void => {
     left.set(what, (left.get(what) ?? 0) + 1);
@@ -101,8 +101,5 @@ function toldByJson(file: Raw): Told {
   if (others > 0 && isRaw(file['Resources'])) left.set('Resources', others);
   return { text: `${['dynamodb', 'reads', ...cards].join('\n\n')}\n`, left };
 }
-/** The same for a text, when it is such JSON. */
-export function toldByJsonText(text: string): Told | undefined {
-  const file = jsonIn(text);
-  return isDynamoFile(file) ? toldByJson(file) : undefined;
-}
+export const dynamoFromFile = (file: unknown): FromFile | undefined =>
+  isDynamoFile(file) ? toldByJson(rawIn(file)) : undefined;

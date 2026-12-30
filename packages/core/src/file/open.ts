@@ -1,11 +1,12 @@
 /** Opens and saves a drawing in any of the forms. */
 import { isCsvName } from '../cells/csv';
 import { loadCsv, writeCsv } from '../cells/later';
+import { hasDesign, isDesignFile, mayBeDesignFile } from '../designs/known';
+import { answered, asDesign, loadDesigns } from '../designs/later';
 import { withShown } from '../draw/shown';
 import { loadDrizzle } from '../drizzle/later';
-import { hasDynamo, isDynamoFile } from '../dynamo/known';
-import { answered, asDesign, loadDynamo } from '../dynamo/later';
 import { isGliffy, isLucid } from '../foreign/known';
+import { jsonIn } from '../loose';
 import type { Diagram, DiagramFormat, Thing } from '../model';
 import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
@@ -69,6 +70,7 @@ export const OPENED_FILES = {
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
   'text/x-dynamodb-design': ['.dynamo'],
+  'text/x-mongodb-design': ['.mongo'],
   'text/typescript': ['.ts'],
 } as const;
 
@@ -115,8 +117,8 @@ export async function readDiagram(
   if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
   if (hasText(diagram, mayHaveLate)) await loadLate();
   if (diagram.pages.some(({ cells }) => cells !== undefined)) await loadCsv();
-  if (!diagram.pages.some(hasDynamo)) return diagram;
-  await loadDynamo();
+  if (!diagram.pages.some(hasDesign)) return diagram;
+  await loadDesigns();
   return { ...diagram, pages: diagram.pages.map(answered) };
 }
 const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
@@ -158,9 +160,9 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     await loadPlant();
     return readPlant(text);
   }
-  if (tellsDesign(text)) {
-    await loadDynamo();
-    return readMermaid(text);
+  if (tellsDesign(text) || (mayBeDesignFile(text) && isDesignFile(jsonIn(text)))) {
+    await loadDesigns();
+    return readMermaid(asDesign(text));
   }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
@@ -174,10 +176,6 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     return isText && tellsTables(text) ? readMermaid(text) : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
-  if (isDynamoFile(file)) {
-    await loadDynamo();
-    return readMermaid(asDesign(text));
-  }
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);

@@ -1,8 +1,8 @@
 import type { ThingId } from '../brands';
 import { databaseIn } from '../database/tables';
-import type { Measure } from '../draw/text';
 /** Finds what can become tables and relations among what was drawn freely, and makes them of it. */
-import { isDynamo } from '../dynamo/known';
+import { isDesigned } from '../designs/known';
+import type { Measure } from '../draw/text';
 import type { Line, Page, Shape } from '../model';
 import { familyOf, withInner, type Family } from '../shapes/place';
 import { freeName } from './dataRows';
@@ -54,7 +54,7 @@ export function drawnAmong(page: Page, ids: readonly ThingId[], isSaid = false):
     return plans.get(shape.id);
   };
   const all = page.things.filter(
-    (thing): thing is Line => thing.kind === 'line' && !isDynamo(thing),
+    (thing): thing is Line => thing.kind === 'line' && !isDesigned(thing),
   );
   const { references, crowds } = databaseIn(page);
   const known = new Set([...references.map(({ id }) => id), ...crowds]);

@@ -1,7 +1,7 @@
 /** Files of Mermaid (`.mmd`), and those of SQL: opened as a drawing that keeps their text, and written of any drawing. */
 import { NO_THING } from '../brands';
+import { answered } from '../designs/later';
 import { lettersHere, type Measure } from '../draw/text';
-import { answered } from '../dynamo/later';
 import { areAllTables } from '../editor/tablesOn';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';

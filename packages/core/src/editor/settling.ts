@@ -1,6 +1,6 @@
+import { answered } from '../designs/later';
 /** Puts a page in order after an edit: tables, stacks, laid out containers, forms, and what is held to the sides of its container. */
 import type { Measure } from '../draw/text';
-import { answered } from '../dynamo/later';
 import { filled } from '../form/paper';
 import type { Page } from '../model';
 import { anchored } from './anchors';

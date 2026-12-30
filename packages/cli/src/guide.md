@@ -39,6 +39,29 @@ item Order
 
 `by a, b..` is what is known, `..` a range. `local LSI1: PK, at` is a local index. The JSON of CloudFormation or of `describe-table` opens as well, without patterns and items.
 
+One for MongoDB is `shop.mongo`, and says of each pattern `IXSCAN` or `COLLSCAN` (no index finds it). In an index, put the known fields first, then the order, then the ranges.
+
+```text
+mongodb
+
+reads Access patterns
+  Orders of a customer: orders by customerId, orderedAt.. sorted orderedAt desc
+  An order with its customer: orders + customers by _id
+
+collection customers
+  _id: objectId
+  email: string (required)
+  index email (unique)
+
+collection orders
+  _id: objectId
+  customerId: objectId -> customers
+  orderedAt: date
+  lines: object[]
+  lines.quantity: int
+  index customerId, orderedAt desc
+```
+
 ## The file
 
 ```json

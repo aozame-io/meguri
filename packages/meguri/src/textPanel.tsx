@@ -3,7 +3,8 @@
 import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
 import {
   databaseIn,
-  hasDynamo,
+  type DesignName,
+  designsOn,
   isOnlyShown,
   isScribed,
   showsOnlyTables,
@@ -12,7 +13,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
 import { Button, FormField, Muted, TextArea } from '#najimu-ui';
 
 import { FromText } from './fromText';
@@ -185,7 +186,7 @@ function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
   const hasTables = useMemo(() => databaseIn({ things }).tables.length > 0, [things]);
   const isAllTables = useMemo(() => hasTables && showsOnlyTables(page), [hasTables, page]);
   if (hasText(stage)) return <Muted>{words.chooseTold}</Muted>;
-  const make = (telling: 'mermaid' | 'er' | 'sql' | 'dynamo') => (): void => {
+  const make = (telling: 'mermaid' | 'er' | 'sql' | DesignName) => (): void => {
     try {
       commands.makeTold(telling);
     } catch (error) {
@@ -204,12 +205,12 @@ function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
     );
   return (
     <>
-      {hasDynamo(page) ? (
-        <>
-          <Muted>{words.makeDynamoHint}</Muted>
-          <Button onClick={make('dynamo')}>{words.makeDynamo}</Button>
-        </>
-      ) : null}
+      {designsOn(page).map((name) => (
+        <Fragment key={name}>
+          <Muted>{words.designs[name].makeTextHint}</Muted>
+          <Button onClick={make(name)}>{words.designs[name].makeText}</Button>
+        </Fragment>
+      ))}
       {hasTables ? (
         <>
           <Muted>{words.makeSqlHint}</Muted>

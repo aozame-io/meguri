@@ -1,8 +1,8 @@
+import { isDesign, mayBeDesignFile } from '../designs/known';
+import { leftOutOfDesign, thingsOfDesign } from '../designs/later';
 /** A text that tells a diagram, made into one that can be edited. */
 import { drizzleHere } from '../drizzle/later';
 import { dialectOfDrizzle, isDrizzle } from '../drizzle/text';
-import { isDesign, mayBeDynamoFile } from '../dynamo/known';
-import { dynamoHere, dynamoNow } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import type { Thing } from '../model';
 import { isLate, lateThings } from '../more/later';
@@ -52,7 +52,7 @@ export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !==
 export function toldBy(text: string, home: Home): Thing[] {
   if (isPlant(text)) return plantThings(text, home);
   const clean = unfenced(text);
-  if (isDesign(clean)) return dynamoNow().designThings(clean, home);
+  if (isDesign(clean)) return thingsOfDesign(clean, home);
   const reader = readerOf(clean);
   if (reader !== undefined) return withTitle(clean, reader(clean, home), home);
   if (isDrizzle(clean)) return thingsOf(sketchOfTables(drizzleHere().read(clean)), home);
@@ -64,7 +64,7 @@ export function toldBy(text: string, home: Home): Thing[] {
   );
 }
 
-/** Whether a text is a design for DynamoDB. */
+/** Whether a text is a design for DynamoDB or MongoDB. */
 export const tellsDesign = (text: string): boolean => isDesign(unfenced(text));
 const isOther = (text: string): boolean =>
   isPlant(text) || tellsDesign(text) || readerOf(unfenced(text)) !== undefined;
@@ -91,7 +91,7 @@ export function halfTypedLine(text: string, old: string): number | undefined {
  * other text, and for one that cannot be read.
  */
 export function leftOutOf(text: string): readonly (readonly [string, number])[] {
-  if (mayBeDynamoFile(text)) return [...(dynamoHere()?.toldByJsonText(text)?.left ?? [])];
+  if (mayBeDesignFile(text)) return leftOutOfDesign(text);
   try {
     if (tellsDrizzle(text)) return [...drizzleHere().read(unfenced(text)).left];
     if (!tellsTables(text)) return [];

@@ -2,7 +2,7 @@
 import type { ThingId } from '../brands';
 import { tableAt } from '../database/only';
 import { databaseIn } from '../database/tables';
-import { isDynamo } from '../dynamo/known';
+import { isDesigned } from '../designs/known';
 import type { Line, Page, Thing } from '../model';
 import { familyOf, withInner, type Family } from '../shapes/place';
 import { freedRelation, withRelation } from './drawnRelations';
@@ -20,7 +20,7 @@ function meantAmong(family: Family, ids: readonly ThingId[]): Thing[] {
   const groups = ids.filter((id) => isGroup(family.byId.get(id)));
   const all = [...ids, ...withInner(family, groups)].flatMap((id) => {
     const thing = tableAt(family, id) ?? family.byId.get(id);
-    return thing?.means === undefined || isDynamo(thing) ? [] : [thing];
+    return thing?.means === undefined || isDesigned(thing) ? [] : [thing];
   });
   return [...new Set(all)];
 }
