@@ -70,7 +70,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     place = from;
     const kept = shelf === undefined ? false : undefined;
     const plain = { name: undefined, kept, fromLink: false, question: undefined };
-    const seen = { atList: false, atHistory: false, failed: undefined };
+    const seen = { atList: false, over: undefined, failed: undefined };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
@@ -243,17 +243,17 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       if (entry === undefined) return;
       const go = async (): Promise<void> => {
         await openEntry(entry);
-        if (view === 'history' && state.current === wanted) set({ atHistory: true });
+        if (state.current === wanted) set({ over: view });
       };
       void leaving(() => void go());
     },
-    showHistory: (atHistory) => set({ atHistory }),
+    lay: (over) => set({ over }),
     ...pastOf(shelf?.history, slot, {
       current: () => ({ diagram: now, name: state.name ?? words.untitled }),
       async put(diagram) {
         now = diagram;
         slot?.use();
-        set({ opened: diagram, atHistory: false });
+        set({ opened: diagram, over: undefined });
         await keep();
       },
     }),

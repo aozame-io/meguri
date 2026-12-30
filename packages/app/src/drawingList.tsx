@@ -21,7 +21,7 @@ import { saveAll } from './archive';
 import { Card } from './card';
 import { canPickFolder } from './disk';
 import { FolderPart } from './folderPart';
-import type { Session } from './sessionState';
+import type { Over, Session } from './sessionState';
 import { copied, renamed, type Entry, type Shelf } from './shelf';
 import type { Folders } from './useFolder';
 import type { Words } from './words';
@@ -32,15 +32,15 @@ type Asked = { entry: Entry; to: 'rename' | 'drop' };
 type EntryCardProps = {
   entry: Entry;
   words: Words;
-  onOpen: () => void;
-  onHistory: () => void;
+  /** Also with something over it. */
+  onOpen: (over?: Over) => void;
   onCopy: () => void;
   onAsk: (to: Asked['to']) => void;
 };
-function EntryCard({ entry, words, onOpen, onHistory, onCopy, onAsk }: EntryCardProps) {
+function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
   const { name = words.untitled, used, picture, place, unsaved } = entry;
   return (
-    <Card name={name} picture={picture} onOpen={onOpen}>
+    <Card name={name} picture={picture} onOpen={() => onOpen()}>
       <span>
         <RelativeTime date={used} />
         {place === undefined ? null : ` · ${unsaved ? words.unsavedFile : words.inFile}`}
@@ -52,7 +52,8 @@ function EntryCard({ entry, words, onOpen, onHistory, onCopy, onAsk }: EntryCard
             <MenuItem title={words.copy} onClick={onCopy} />
           </>
         ) : null}
-        <MenuItem title={words.history} onClick={onHistory} />
+        <MenuItem title={words.history} onClick={() => onOpen('history')} />
+        <MenuItem title={words.link} onClick={() => onOpen('link')} />
         <MenuSeparator />
         <MenuItem
           title={place === undefined ? words.remove : words.forget}
@@ -168,8 +169,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
               key={one.id}
               entry={one}
               words={words}
-              onOpen={() => session.resume(one.id)}
-              onHistory={() => session.resume(one.id, 'history')}
+              onOpen={(over) => session.resume(one.id, over)}
               onCopy={() => void change(one, () => copied(shelf, one, words.copyOf))}
               onAsk={(to) => setAsked({ entry: one, to })}
             />

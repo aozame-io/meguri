@@ -121,7 +121,7 @@ export function HistoryView({ language, name, session, title }: HistoryViewProps
   return (
     <section className={s['history']} aria-label={name}>
       <header className={s['head']}>
-        <Button ref={backRef} size="s" onClick={() => session.showHistory(false)}>
+        <Button ref={backRef} size="s" onClick={() => session.lay(undefined)}>
           {words.backToDrawing}
         </Button>
         <h1 className={s['title']}>{`${name}: ${title}`}</h1>

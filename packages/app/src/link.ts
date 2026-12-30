@@ -11,6 +11,17 @@ const [START, FORM] = ['#drawing=', '1'];
 /** What is read at most: the letters of the link, the bytes that come out of them, and the letters of the name. */
 const [LETTERS, BYTES, NAME] = [2_000_000, 50_000_000, 200];
 
+/** Some chats cut off what is longer than the first, and some browsers do not open what is longer than the second. */
+export const [CUT, LONGEST] = [4000, 60_000];
+
+/** Where the app is for everybody. */
+const PUBLIC = 'https://aozame-io.github.io/meguri/app/';
+/** The address of the app that a link opens: this one, or in a window of its own, which has no address, the public one. */
+export function pageOf({ protocol, hostname, port, href }: Location | URL): string {
+  const isOwn = !/^https?:$/u.test(protocol) || (hostname.endsWith('localhost') && port === '');
+  return isOwn ? PUBLIC : href;
+}
+
 /** The link was cut off or changed on its way, or comes from a newer app. */
 export class LinkError extends Error {
   override name = 'LinkError';

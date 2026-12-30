@@ -1,10 +1,13 @@
 /** A drawing in a link: it comes out as it went in, and nothing in a link can harm what the reader has. */
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
+import { startPwa } from '@okeru/pwa';
 import { readDrawio } from 'meguri/preact';
 
-import { flush, setupDom } from '../../../tests/dom';
-import { hasDrawing, linkTo, readLink } from '../src/link';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
+import { all, clear, draw, one } from '../../../tests/stage';
+import { App, type AppProps } from '../src/app';
+import { CUT, hasDrawing, linkTo, LONGEST, pageOf, readLink } from '../src/link';
 import { createSession } from '../src/session';
 import type { Session } from '../src/sessionState';
 import { wordsIn } from '../src/words';
@@ -63,6 +66,68 @@ describe('the link', () => {
     const hash = await hashOf(' '.repeat(60_000_000));
     expect(hash.length).toBeLessThan(100_000);
     await expect(readLink(hash)).rejects.toMatchObject({ isNewer: false });
+  });
+});
+
+test('a link opens the app where it is, and from a window without an address the public one', () => {
+  const PUBLIC = 'https://aozame-io.github.io/meguri/app/';
+  const from = (address: string): string => pageOf(new URL(address));
+  expect(from(PAGE)).toBe(PAGE);
+  expect(from('http://localhost:4567/')).toBe('http://localhost:4567/');
+  expect(from('okeru://localhost/index.html')).toBe(PUBLIC);
+  expect(from('https://okeru.localhost/')).toBe(PUBLIC);
+});
+
+describe('the window that makes one', () => {
+  let session: Session;
+  /** What cannot be made small. */
+  const noise = (length: number): string =>
+    Array.from({ length: Math.ceil(length / 36) }, () => crypto.randomUUID()).join('');
+  const shown = async (text: string): Promise<string> => {
+    session.edit(await readDrawio(drawing(text)));
+    session.rename('Plan');
+    await flush();
+    const button = all('header button').find((el) => el.textContent === 'Share a link');
+    button?.click();
+    await waitFor(() => all('dialog[open]').some((el) => /large|Copy/u.test(el.textContent)));
+    return one('dialog[open]').textContent;
+  };
+  const link = (): string => {
+    const field = one('dialog[open] input');
+    return field instanceof HTMLInputElement ? field.value : '';
+  };
+  beforeEach(async () => {
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      value: 600,
+      configurable: true,
+    });
+    HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
+    const words = wordsIn('en');
+    const shelf = fakeShelf(fakeDisk());
+    session = createSession(words, shelf);
+    await session.start();
+    draw<AppProps>(App, { language: 'en', words, session, shelf, pwa: startPwa() });
+  });
+  afterEach(clear);
+
+  test('has the drawing as it is now, and says who can see it', async () => {
+    expect(await shown('Now')).toContain('everyone who has the link can see it');
+    const { name, file } = await readLink(new URL(link()).hash);
+    expect(name).toBe('Plan');
+    expect(await file.text()).toContain('Now');
+    expect(one('dialog[open]').textContent).not.toContain('This link is long');
+  });
+
+  test('a long one says that it may be cut off', async () => {
+    expect(await shown(noise(8000))).toContain('This link is long');
+    expect(link().length).toBeWithin(CUT, LONGEST);
+  });
+
+  test('one that is too long is not given: a file is better', async () => {
+    expect(await shown(noise(120_000))).toContain('too large for a link');
+    expect(all('dialog[open] input')).toHaveLength(0);
+    expect(all('dialog[open] button').map((el) => el.textContent)).toContain('Save as a file');
   });
 });
 

@@ -13,6 +13,7 @@ import { DrawingList } from './drawingList';
 import { formOf } from './format';
 import { HistoryView } from './historyView';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
+import { LinkDialog } from './linkDialog';
 import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
@@ -41,7 +42,7 @@ const ICON_SETS = [aws];
 function onKey(session: Session, event: KeyboardEvent): void {
   // On the drawing the editor has saved already
   if (
-    session.state().atHistory ||
+    session.state().over !== undefined ||
     event.defaultPrevented ||
     event.altKey ||
     !(event.ctrlKey || event.metaKey)
@@ -65,7 +66,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
-  const { atHistory } = state;
+  const { over } = state;
   /** It is still as it came with a link. */
   const isLinked = state.fromLink && current === undefined;
   /** Nobody else keeps it. */
@@ -112,7 +113,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['app']}>
         {/* The drawing stays as it is below the history, with all that can be undone */}
-        <div className={s['under']} inert={atHistory}>
+        <div className={s['under']} inert={over === 'history'}>
           <header className={s['head']}>
             <h1 className={s['name']}>
               {atList || inFile ? (
@@ -141,9 +142,19 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                 size="s"
                 emphasis="quiet"
                 className={s['wide']}
-                onClick={() => session.showHistory(true)}
+                onClick={() => session.lay('history')}
               >
                 {words.history}
+              </Button>
+            )}
+            {current === undefined && !isLinked ? null : (
+              <Button
+                size="s"
+                emphasis="quiet"
+                className={s['wide']}
+                onClick={() => session.lay('link')}
+              >
+                {words.link}
               </Button>
             )}
             <Button size="s" emphasis="quiet" onClick={() => session.create()}>
@@ -232,11 +243,12 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               }}
             />
           )}
+          {over === 'link' ? <LinkDialog name={name} words={words} session={session} /> : null}
           {question === undefined ? null : (
             <Asking kind={question.kind} words={words} session={session} />
           )}
         </div>
-        {atHistory ? (
+        {over === 'history' ? (
           <HistoryView language={language} name={words.history} session={session} title={title} />
         ) : null}
       </main>
