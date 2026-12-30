@@ -11,6 +11,8 @@ export type OpenedFile = {
   readonly file: File;
   /** Missing where the browser only gives a copy. */
   readonly place: Place | undefined;
+  /** It is no file at all, but came with a link. */
+  readonly fromLink?: true;
 };
 
 /** The reader closed the window without choosing. */

@@ -8,6 +8,7 @@ import { jsx, render } from '#jsx';
 import { App } from './app';
 import { wasOpen } from './kept';
 import { watchKeyboard } from './keyboard';
+import { hasDrawing } from './link';
 import { isAppleTouch } from './platform';
 import { createSession } from './session';
 import { keptShelf } from './shelf';
@@ -25,6 +26,11 @@ const shelf = keptShelf();
 const session = createSession(words, shelf);
 // An iPhone or an iPad ends the app while another one is in front: there it goes on where it was
 await session.start(wasOpen(), isAppleTouch() ? 'last' : undefined);
+const follow = (): void => {
+  if (hasDrawing(location.hash)) session.follow(location.hash);
+};
+follow();
+addEventListener('hashchange', follow);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void session.keep();
 });

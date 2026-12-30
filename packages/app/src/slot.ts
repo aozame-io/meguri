@@ -12,6 +12,8 @@ type Taken = {
   id: string;
   letGo: LetGo | undefined;
   picture?: string | undefined;
+  /** It belongs to nothing, and is as good as new until it is changed. */
+  isCopy?: boolean;
   /** As it was opened, and when it became so. Its first change puts that into its history. */
   first?: { diagram: Diagram; name: string | undefined; time: number };
 };
@@ -69,7 +71,7 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
       if (next?.id !== id) letGo?.();
       id = next?.id ?? crypto.randomUUID();
       ({ letGo, picture } = { picture: undefined, letGo: undefined, ...next });
-      isUsed = next !== undefined;
+      isUsed = next !== undefined && next.isCopy !== true;
       took = 0;
       const begin = next?.first;
       first = begin?.diagram;
