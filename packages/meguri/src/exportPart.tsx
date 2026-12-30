@@ -8,6 +8,7 @@ import { Button, Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { restIf } from './rest';
 
 import s from './panel.module.css';
 
@@ -35,7 +36,7 @@ export function ExportPart({ editor, words, ids, shape, onDownload }: ExportPart
   const known = new Set(exports.map(keyOf));
   const free = CHOICES.find((key) => !known.has(key));
   return (
-    <section className={s['part']} aria-label={words.exports}>
+    <section className={s['part']} aria-label={words.exports} {...restIf(exports.length === 0)}>
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {words.exports}

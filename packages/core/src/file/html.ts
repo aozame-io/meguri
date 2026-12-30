@@ -23,7 +23,7 @@ type Open = {
   held: Map<number, Held>;
 };
 
-const TOKEN =
+export const TOKEN =
   /<!--[\s\S]*?-->|<(?<close>\/?)(?<tag>[a-zA-Z][\w:-]*)(?<attrs>(?:"[^"]*"|'[^']*'|[^>"'])*)>|(?<text>[^<]+|<)/gu;
 const BLOCKS = new Set(
   'address article blockquote center dd div dl dt figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table tr ul'.split(

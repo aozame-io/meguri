@@ -2,8 +2,9 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { askFirst } from './asking';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, showAll, type Steps } from './diagramPanels';
 import { listShapes } from './listShapes';
+import { pressTool } from './pressTool';
 
 /** The list of shapes, which a narrow place closes once the drawing is there. */
 export async function openShapes({ canvas, userEvent }: Steps): Promise<HTMLElement> {
@@ -37,6 +38,7 @@ export async function startButton(steps: Steps): Promise<void> {
     ),
   );
   await userEvent.keyboard('{Escape}');
+  await showAll(canvas, userEvent);
   const styles = within(await canvas.findByRole('region', { name: 'Styles' }));
   await userEvent.click(styles.getByLabelText('Make a style', { selector: 'summary' }));
   await userEvent.click(await styles.findByRole('menuitem', { name: 'Fill' }));
@@ -64,7 +66,7 @@ export async function layDialog(steps: Steps): Promise<void> {
   await drawn(1);
   await put('Dialog');
   await drawn(2);
-  await userEvent.click(canvas.getByRole('button', { name: 'Draw a line' }));
+  await pressTool(steps, 'Draw a line');
   const [from, to] = Array.from(drawing.querySelectorAll('[data-thing]'), (thing) => {
     const { left, top, width, height } = thing.getBoundingClientRect();
     return { thing, coords: { clientX: left + width / 2, clientY: top + height / 2 } };

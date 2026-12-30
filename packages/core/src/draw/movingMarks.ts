@@ -11,6 +11,7 @@ import { movingOn, pageAt, type Mover } from '../shapes/motions';
 import { around } from '../shapes/place';
 import { framesOf } from './cutting';
 import { motionAs } from './motionRules';
+import { renamed } from './renaming';
 import { sceneOf, type Scene } from './scene';
 import { signsOf } from './sceneStep';
 import type { DrawOptions } from './thingParts';
@@ -39,35 +40,14 @@ const looksAt = (motions: readonly Motion[]): readonly number[] => {
   return Array.from({ length: LOOKS + 1 }, (_, i) => (round * i) / LOOKS);
 };
 
-const LINK = /#(?<name>[\w.-]+)/gu;
-const namesIn = ({ attrs, children }: Mark): string[] => [
-  ...(attrs['id'] === undefined ? [] : [String(attrs['id'])]),
-  ...children.flatMap((child) => (typeof child === 'string' ? [] : namesIn(child))),
-];
-/** The same with other names for all that has one in it: two moments of a thing have the same ones. */
-function renamed(one: Mark, end: string): Mark {
-  const names = new Set(namesIn(one));
-  if (names.size === 0) return one;
-  const within = (now: Mark): Mark => ({
-    ...now,
-    attrs: Object.fromEntries(
-      Object.entries(now.attrs).map(([name, value]) => {
-        if (name === 'id') return [name, `${String(value)}${end}`];
-        if (typeof value !== 'string' || !value.includes('#')) return [name, value];
-        return [
-          name,
-          value.replaceAll(LINK, (all: string, link: string) =>
-            names.has(link) ? all + end : all,
-          ),
-        ];
-      }),
-    ),
-    children: now.children.map((child) => (typeof child === 'string' ? child : within(child))),
-  });
-  return within(one);
-}
-
 const isTurned = (thing: Thing): boolean => thing.kind === 'shape' && thing.rotation !== 0;
+/** No rule here turns a picture in space. */
+const isTilted = (thing: Thing): boolean =>
+  thing.kind === 'shape' &&
+  (thing.tilt !== undefined ||
+    [thing.motion?.keys.tiltX, thing.motion?.keys.tiltY, thing.motion?.keys.depth].some(
+      (keys) => keys !== undefined,
+    ));
 const repeats = (thing: Thing): boolean => thing.kind === 'shape' && thing.repeats !== undefined;
 
 type Moving = Mover & { readonly motion: Motion };
@@ -109,7 +89,8 @@ export function movingMarks(page: Page, scene: Scene, options: DrawOptions): Mov
   const goesAlong = (thing: Thing, chain: readonly Mover[]): boolean => {
     // No rule draws a line in part
     if (movers.get(thing.id)?.motion.keys.drawn !== undefined) return false;
-    if (isTied || [thing, ...around(family, thing)].some(repeats)) return false;
+    if (isTied || [thing, ...around(family, thing)].some((one) => repeats(one) || isTilted(one)))
+      return false;
     // In what is turned, across is not across on the sheet
     if (chain.some((shape) => around(family, shape).some(isTurned))) return false;
     // What cuts it off has to go the same way

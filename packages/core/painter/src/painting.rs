@@ -70,7 +70,12 @@ impl<D: Drawer> Painting<'_, D> {
         self.scene.set_transform(at);
         if let Some((clip, rule)) = &group.clip {
             self.scene.set_fill_rule(*rule);
-            self.scene.push_clip_path(clip);
+            if group.has_filter() {
+                // A path would cut what is blurred before that is done, and its edges would fade
+                self.scene.push_layer(Some(clip), None, None, None, None);
+            } else {
+                self.scene.push_clip_path(clip);
+            }
         }
         let filter = group.filter.as_ref();
         let filter = filter.filter(|filter| crate::parts::spread(filter) * scale_of(at) > SHARP);
@@ -92,7 +97,11 @@ impl<D: Drawer> Painting<'_, D> {
             self.scene.pop_layer();
         }
         if group.clip.is_some() {
-            self.scene.pop_clip();
+            if group.has_filter() {
+                self.scene.pop_layer();
+            } else {
+                self.scene.pop_clip();
+            }
         }
         done
     }

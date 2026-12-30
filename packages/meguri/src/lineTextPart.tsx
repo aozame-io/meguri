@@ -55,7 +55,9 @@ export function LineTexts({
           }
         />
       )}
-      <h4 className={s['title']}>{words.writeOnLine}</h4>
+      <Heading level={4} className={s['title']}>
+        {words.writeOnLine}
+      </Heading>
       <div className={s['tools']}>
         {SPOTS.map((spot) => (
           <Button key={spot} size="s" onClick={() => commands.writeOnLine(line.id, spot)}>

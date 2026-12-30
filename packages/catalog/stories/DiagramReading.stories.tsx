@@ -52,7 +52,7 @@ export const ChangedTables: Story = {
   play: inEnglish(checkTables),
 };
 
-/** The change that is chosen in the list has a button that puts it back, and the others stay. */
+/** Each change in the list has a button that puts it back, and the others stay. */
 export const PuttingOneChangeBack: Story = {
   args: {
     label: 'A lending library',
@@ -126,4 +126,10 @@ export const OneScenario: Story = {
 /** Ctrl+K finds a button or an item of a menu by a part of its name, and Enter does what it does. */
 export const FindingActions: Story = {
   play: inEnglish(plays.findAction),
+};
+
+/** The list of a page with many things, narrowed down by name. What the found ones lie in stays. */
+export const FindingInContents: Story = {
+  args: { readOnly: false, label: 'Products', defaultDiagram: samples.products },
+  play: inEnglish(plays.findEntry),
 };

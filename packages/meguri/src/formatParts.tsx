@@ -9,6 +9,7 @@ import { ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { FrameRows } from './frameRows';
 import { NudgeRows } from './nudgeRows';
+import { restIf } from './rest';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -66,7 +67,7 @@ export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
   return (
     <section className={s['part']} aria-label={words.place}>
       {narrow ? (
-        <Fold editor={editor} title={words.place} isSet={isFrame(family, shape)}>
+        <Fold editor={editor} title={words.place} isNear isSet={isFrame(family, shape)}>
           {rows}
         </Fold>
       ) : (
@@ -87,6 +88,7 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
   const set = (change: Partial<Page>, group?: string): void => {
     editor.edit((now) => ({ ...now, ...change }), group === undefined ? {} : { group });
   };
+  const isUsual = !editor.state().whitePaper && page.math !== true && page.gridSize === 10;
   return (
     <section className={s['part']} aria-label={words.page}>
       <Heading level={3} className={s['title']}>
@@ -95,32 +97,6 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
-      {page.slide === undefined ? (
-        <Choice
-          type="checkbox"
-          checked={editor.state().whitePaper}
-          onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
-        >
-          {words.whitePaper}
-        </Choice>
-      ) : null}
-      {math ? (
-        <Choice
-          type="checkbox"
-          checked={page.math === true}
-          onChange={(on: boolean) => set({ math: on ? true : undefined })}
-        >
-          {words.formulas}
-        </Choice>
-      ) : null}
-      <NumberRow
-        label={words.gridSize}
-        value={page.gridSize}
-        min={1}
-        max={200}
-        onChange={(gridSize) => set({ gridSize }, 'grid')}
-      />
-      <NudgeRows editor={editor} words={words} />
       <ColorRow
         label={words.background}
         value={page.background}
@@ -128,6 +104,34 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
         words={words}
         onChange={(background) => set({ background }, 'background')}
       />
+      <div className={s['loose']} {...restIf(isUsual)}>
+        {page.slide === undefined ? (
+          <Choice
+            type="checkbox"
+            checked={editor.state().whitePaper}
+            onChange={(whitePaper: boolean) => editor.set({ whitePaper })}
+          >
+            {words.whitePaper}
+          </Choice>
+        ) : null}
+        {math ? (
+          <Choice
+            type="checkbox"
+            checked={page.math === true}
+            onChange={(on: boolean) => set({ math: on ? true : undefined })}
+          >
+            {words.formulas}
+          </Choice>
+        ) : null}
+        <NumberRow
+          label={words.gridSize}
+          value={page.gridSize}
+          min={1}
+          max={200}
+          onChange={(gridSize) => set({ gridSize }, 'grid')}
+        />
+        <NudgeRows editor={editor} words={words} />
+      </div>
     </section>
   );
 }

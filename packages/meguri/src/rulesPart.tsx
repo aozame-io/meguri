@@ -8,6 +8,7 @@ import { useId, useRef } from '#jsx';
 import { Button, Dialog, DialogActions, Heading, Muted } from '#najimu-ui';
 
 import type { PanelProps } from './formatParts';
+import { restIf } from './rest';
 import { RuleCard } from './ruleCard';
 
 import p from './panel.module.css';
@@ -45,7 +46,7 @@ export function RulesPart({ editor, commands, words }: PanelProps & { commands: 
     commands.fit();
   };
   return (
-    <section className={p['part']} aria-label={words.rules}>
+    <section className={p['part']} aria-label={words.rules} {...restIf(rules.length === 0)}>
       <Heading level={3} className={p['title']}>
         {words.rules}
       </Heading>

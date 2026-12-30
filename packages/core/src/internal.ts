@@ -95,7 +95,8 @@ export {
 export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
-export { canRepeat, withRepeat } from './editor/repeating';
+export { canRepeat, withRepeat, withTilt } from './editor/repeating';
+export { FARTHEST_TILT, FLAT, type Tilt } from './tilt';
 export { FARTHEST_REPEAT, MOST_REPEATS, type Repeat } from './repeat';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
@@ -123,6 +124,7 @@ export {
   isRounded,
   isScreen,
   LANE_ON_SIDE,
+  PLAIN_FRAME,
   SECTION,
   sizeOf,
 } from './editor/newShapes';

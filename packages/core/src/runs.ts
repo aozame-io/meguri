@@ -36,7 +36,7 @@ const KEYS = [
   'merged',
   'upward',
 ] as const;
-const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
+export const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
 export const sameLetters = (a: RichText, b: RichText): boolean =>
   a.length === b.length &&
   a.every((run, i) => {

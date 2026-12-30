@@ -2,16 +2,13 @@
 /** @jsxImportSource #jsx */
 import { PAINT_FITS, pictureIn, PICTURES, type Paint } from '@meguri-dev/core/internal';
 
-import { useRef } from '#jsx';
-import { Button } from '#najimu-ui';
+import { FileButton } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
-import { FilePick } from './filePick';
 import type { PaintRowsProps } from './stopRows';
 
 /** Which picture a paint has, how it lies in the shape, and how large it is where it lies there side by side. */
 export function PictureRows({ words, paint, onChange }: PaintRowsProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const bring = async ([file]: readonly File[]): Promise<void> => {
     const found = file && (await pictureIn(file, document));
     if (found === undefined) return;
@@ -22,10 +19,9 @@ export function PictureRows({ words, paint, onChange }: PaintRowsProps) {
     onChange((now) => ({ ...now, ...change }), group);
   return (
     <>
-      <Button size="s" onClick={() => fileRef.current?.click()}>
+      <FileButton size="s" accept={PICTURES} onFiles={(files) => void bring(files)}>
         {words.choosePicture}
-      </Button>
-      <FilePick inputRef={fileRef} accept={PICTURES} onFiles={(files) => void bring(files)} />
+      </FileButton>
       {paint.image === undefined ? null : (
         <ChooseRow
           label={words.paintFit}

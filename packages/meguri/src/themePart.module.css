@@ -6,35 +6,10 @@
 }
 
 .theme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--najimu-space-2xs);
-  padding: var(--najimu-space-2xs);
-  font: inherit;
   font-size: var(--najimu-text-s);
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--najimu-radius-s);
 }
 
-.theme:hover {
-  background: var(--najimu-surface-hover);
-}
-
-.theme:focus-visible {
-  outline: 2px solid var(--najimu-accent-text);
-  outline-offset: 1px;
-}
-
-.theme[aria-pressed="true"] {
-  background: var(--najimu-accent-soft);
-  border-color: var(--najimu-accent);
-}
-
-.look {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--najimu-border);
+/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
+.theme > :last-child {
+  padding: var(--najimu-space-2xs) var(--najimu-space-xs);
 }

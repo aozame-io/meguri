@@ -34,13 +34,17 @@
           {
             "forbid": [
               { "element": "a", "message": "Najimu の Link か ButtonLink を使う" },
-              { "element": "button", "message": "Najimu の Button、ToolButton、Tool を使う" },
+              {
+                "element": "button",
+                "message": "Najimu の Button、ToolButton、Tool、RowButton、PictureCard を使う"
+              },
               { "element": "details", "message": "Najimu の Disclosure を使う" },
               { "element": "dialog", "message": "Najimu の Dialog か Drawer を使う" },
               { "element": "fieldset", "message": "Najimu の Fieldset か Choices を使う" },
               { "element": "h1", "message": "Najimu の Heading を使う" },
               { "element": "h2", "message": "Najimu の Heading を使う" },
               { "element": "h3", "message": "Najimu の Heading を使う" },
+              { "element": "h4", "message": "Najimu の Heading を使う" },
               { "element": "input", "message": "Najimu の TextField、Choice、Slider などを使う" },
               { "element": "meter", "message": "Najimu の Meter を使う" },
               { "element": "progress", "message": "Najimu の Progress を使う" },

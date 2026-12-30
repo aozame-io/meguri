@@ -1,11 +1,22 @@
 /** How a shape moves by itself while the screens are tried and slides are shown. Time is in milliseconds. */
 import { eased, type Ease } from './ease';
+import { FARTHEST_TILT } from './tilt';
 
 /**
  * What can change on the way: how far it is from where it is drawn, how many times as large it is, how many degrees it is
- * turned beside its own turn, how much of its own opacity it has, and how much of its line is drawn. All of them are as drawn where nothing is said.
+ * turned beside its own turn, how much of its own opacity it has, how much of its line is drawn, and how it is turned in space (tilt.ts). All of them are as drawn where nothing is said.
  */
-export const MOTION_WAYS = ['x', 'y', 'scale', 'turn', 'opacity', 'drawn'] as const;
+export const MOTION_WAYS = [
+  'x',
+  'y',
+  'scale',
+  'turn',
+  'opacity',
+  'drawn',
+  'tiltX',
+  'tiltY',
+  'depth',
+] as const;
 /** Those that a line has: its place is that of what it joins. */
 export const LINE_WAYS: readonly MotionWay[] = ['opacity', 'drawn'];
 export type MotionWay = (typeof MOTION_WAYS)[number];
@@ -16,6 +27,9 @@ export const REST: Readonly<Record<MotionWay, number>> = {
   turn: 0,
   opacity: 1,
   drawn: 1,
+  tiltX: 0,
+  tiltY: 0,
+  depth: 0,
 };
 export type MotionKey = {
   readonly at: number;
@@ -50,6 +64,9 @@ const LIMITS: Readonly<Record<MotionWay, readonly [number, number]>> = {
   turn: [-36_000, 36_000],
   opacity: [0, 1],
   drawn: [0, 1],
+  tiltX: [-36_000, 36_000],
+  tiltY: [-36_000, 36_000],
+  depth: [-FARTHEST_TILT, FARTHEST_TILT],
 };
 /** The value as it can be set. */
 export const soundValue = (way: MotionWay, value: number): number =>
@@ -103,6 +120,9 @@ export function movedAt(motion: Motion, time: number): Moved {
     turn: at('turn'),
     opacity: at('opacity'),
     drawn: at('drawn'),
+    tiltX: at('tiltX'),
+    tiltY: at('tiltY'),
+    depth: at('depth'),
   };
 }
 export const isRest = (moved: Moved): boolean =>
@@ -139,6 +159,7 @@ export const MOTION_KINDS = [
   'rise',
   'slide',
   'drop',
+  'flip',
   'grow',
   'draw',
   'vanish',
@@ -188,6 +209,14 @@ export function motionLike(kind: MotionKind, length = MOTION_TIME): Motion {
         opacity: [
           { at: 0, to: 0 },
           { at: Math.round(moment * 0.3), to: 1 },
+        ],
+      },
+    },
+    flip: {
+      keys: {
+        tiltY: [
+          { at: 0, to: -90 },
+          { at: moment, to: 0 },
         ],
       },
     },

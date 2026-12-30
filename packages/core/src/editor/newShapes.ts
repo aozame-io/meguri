@@ -1,5 +1,5 @@
 /** The shapes that are offered: how large a new one is, and what it is made from. */
-import type { ThingId } from '../brands';
+import { Color, sure, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
 import { CHART, SAMPLE_CHART } from '../chart';
@@ -88,7 +88,12 @@ export const SECTION = 'section';
 /** How far what is in a section stays from its edge, and below its title. */
 export const SECTION_ROOM = { side: 40, top: 100 } as const;
 /** Frames with the size of a screen, whose things have places of their own. */
+/** A screen of any size, as its tool draws it. */
+export const PLAIN_FRAME = 'frame';
+/** Light, as it only tells where the screen ends on the white sheet. */
+const EDGE = sure(Color, '#c5ccd6');
 const SCREENS: Readonly<Record<string, Size>> = {
+  [PLAIN_FRAME]: { width: 100, height: 100 },
   phoneScreen: { width: 390, height: 844 },
   tabletScreen: { width: 820, height: 1180 },
   desktopScreen: { width: 1440, height: 1024 },
@@ -189,7 +194,7 @@ export function freshShape(shape: string, layer: ThingId, box: Box): Shape {
       container: true,
       foldable: true,
       section: true,
-      look: { ...thing.look, fill: '#f3f5f8', stroke: '#c5ccd6' },
+      look: { ...thing.look, fill: '#f3f5f8', stroke: EDGE },
       textLook: {
         ...thing.textLook,
         size: 20,
@@ -200,10 +205,16 @@ export function freshShape(shape: string, layer: ThingId, box: Box): Shape {
       },
     };
   if (isScreen(shape)) {
-    const screen = { ...thing, container: true, foldable: false, clips: true };
+    const screen = {
+      ...thing,
+      container: true,
+      foldable: false,
+      clips: true,
+      look: { ...thing.look, stroke: EDGE },
+    };
     if (shape !== DIALOG) return screen;
     const params = { ...thing.params, absoluteArcSize: 1, arcSize: 24 };
-    return { ...screen, params, look: { ...thing.look, rounded: true } };
+    return { ...screen, params, look: { ...screen.look, rounded: true } };
   }
   if (isRounded(shape)) return { ...thing, look: { ...thing.look, rounded: true } };
   return shape === LANE_ON_SIDE

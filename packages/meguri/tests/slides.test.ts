@@ -25,7 +25,7 @@ const deck: Diagram = {
 const names = ({ pages }: Diagram): string[] => pages.map(({ name }) => name);
 const listed = (): (string | null)[] =>
   all('ol button').map((slide) => slide.getAttribute('aria-label'));
-const shown = (): string | null => one('ol [aria-current="page"]').getAttribute('aria-label');
+const shown = (): string | null => one('ol [aria-current]').getAttribute('aria-label');
 
 test('a plain drawing has no list of slides, and the File menu begins one', async () => {
   const editor = await open();
@@ -43,10 +43,10 @@ test('a plain drawing has no list of slides, and the File menu begins one', asyn
 test('the keys go through the list, move a slide, and take it away', async () => {
   const editor = await open({ defaultDiagram: deck });
   expect(listed()).toHaveLength(3);
-  one('ol [aria-current="page"]').focus();
+  one('ol [aria-current]').focus();
   await key('ArrowDown');
   expect(shown()).toBe('Slide 2: Two');
-  await waitFor(() => document.activeElement?.getAttribute('aria-current') === 'page');
+  await waitFor(() => document.activeElement?.hasAttribute('aria-current') === true);
   await key('ArrowDown', { altKey: true });
   expect(names(editor.now())).toEqual(['One', 'Three', 'Two']);
   await key('Delete');
@@ -57,12 +57,11 @@ test('in the show, a press on the slide goes on, and nothing beside the slide is
   await open({ defaultDiagram: deck });
   await click('File');
   await click('Present the pages');
-  const host = 'dialog[aria-label="Present the pages"] [role="application"]';
+  const host = 'dialog[open] [role="application"]';
   await waitFor(() => all(host).length > 0 && one(host).style.clipPath !== '');
   // 800 × 600 for a slide of 16 to 9
   expect(one(host).style.clipPath).toBe('inset(75.00px 0.00px 75.00px 0.00px)');
-  const at = (): string =>
-    one('dialog[aria-label="Present the pages"] [role="group"] [role="status"]').textContent;
+  const at = (): string => one('dialog[open] [role="group"] [role="status"]').textContent;
   expect(at()).toBe('1 of 3: One');
   pointer('pointerdown', one(host), [400, 300]);
   pointer('pointerup', one(host), [400, 300]);
@@ -79,7 +78,7 @@ test('a button in the bar starts the show at the open slide, and is only there w
   await click('Slide 2: Two');
   one(button).click();
   await flush();
-  const at = 'dialog[aria-label="Present the pages"] [role="group"] [role="status"]';
+  const at = 'dialog[open] [role="group"] [role="status"]';
   await waitFor(() => one(at).textContent === '2 of 3: Two');
   await click('End');
   await waitFor(() => all(at).length === 0);

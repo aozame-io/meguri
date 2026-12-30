@@ -36,8 +36,10 @@ import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
+import { NewFramePart } from './newFramePart';
 import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
+import { Parts } from './parts';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
 import type { Presented } from './presented';
@@ -57,6 +59,7 @@ import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
 import { TiePart } from './tiePart';
+import { TiltPart } from './tiltPart';
 import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 import { WebFontsPart } from './webFontsPart';
@@ -95,8 +98,9 @@ export function FormatPanel({
   const first = shape ?? line;
   if (first === undefined)
     return (
-      <>
+      <Parts words={words} isPage>
         <SketchPart editor={editor} words={words} />
+        <NewFramePart editor={editor} commands={commands} words={words} />
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
@@ -111,7 +115,7 @@ export function FormatPanel({
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />
         <TagsPart commands={commands} words={words} />
-      </>
+      </Parts>
     );
   const ids = editor.selection();
   const some = { editor, words, ids };
@@ -126,11 +130,12 @@ export function FormatPanel({
   const hasPart = !isScreen || catalogs.some(({ address }) => address === '');
   const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? NO_THING);
   return (
-    <>
+    <Parts words={words} isPage={false}>
       {/* These work on what is chosen too, or beside it */}
       {editor.state().tool === 'eraser' || editor.state().tool === 'bucket' ? (
         <SketchPart editor={editor} words={words} />
       ) : null}
+      <NewFramePart editor={editor} commands={commands} words={words} />
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
@@ -174,7 +179,7 @@ export function FormatPanel({
           line={line}
         />
       )}
-      <MeaningPart commands={commands} words={words} />
+      <MeaningPart commands={commands} words={words} isRest={chosen.length === 1} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart
@@ -187,6 +192,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <RepeatPart {...some} commands={commands} shape={shape} />}
+      {shape === undefined ? null : <TiltPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
       {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />
@@ -226,6 +232,6 @@ export function FormatPanel({
       )}
       <TagRows editor={editor} commands={commands} words={words} chosen={chosen} />
       {chosen.length === 1 ? <AboutPart {...some} commands={commands} thing={first} /> : null}
-    </>
+    </Parts>
   );
 }

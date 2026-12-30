@@ -12,15 +12,14 @@ import {
 import { isPlayable, startsOn } from '@meguri-dev/core/internal';
 
 import { PlayIcon } from '#icons';
-import { useEffect, useRef, useState } from '#jsx';
-import { Tool } from '#najimu-ui';
+import { useState } from '#jsx';
+import { Dialog, Tool } from '#najimu-ui';
 
 import { later } from './later';
 import type { PlayedProps } from './played';
 import type { DiagramWords } from './words';
 
 import bar from './diagram.module.css';
-import s from './play.module.css';
 
 export type PlayProps = { stage: Stage; words: DiagramWords; screens: Screens | undefined };
 
@@ -54,12 +53,8 @@ const Played = later<PlayedProps>(async () => {
 /** A button that plays the drawing in a window. There is none on a page without screens, frames that lead on or scroll, and components that do something. */
 export function PlayButton(props: PlayProps) {
   const { stage, words } = props;
-  const ref = useRef<HTMLDialogElement>(null);
   const [began, setBegan] = useState<Began | undefined>(undefined);
-  const isOpen = began !== undefined;
-  useEffect(() => {
-    if (isOpen) ref.current?.showModal();
-  }, [isOpen]);
+  const close = (): void => setBegan(undefined);
   const page = stage.editor.page();
   if (!isPlayable(stage.editor.diagram(), page)) return null;
   return (
@@ -75,15 +70,9 @@ export function PlayButton(props: PlayProps) {
       </Tool>
       {/* All of the browser's window: on a phone nothing less shows a screen in its own size */}
       {began === undefined ? null : (
-        // oxlint-disable-next-line react/forbid-elements -- Najimu has no dialog as large as the window yet
-        <dialog
-          ref={ref}
-          className={s['window']}
-          aria-label={words.play}
-          onClose={() => setBegan(undefined)}
-        >
-          <Played began={began} words={words} onClose={() => ref.current?.close()} />
-        </dialog>
+        <Dialog open fullscreen title={words.play} onClose={close}>
+          <Played began={began} words={words} onClose={close} />
+        </Dialog>
       )}
     </>
   );

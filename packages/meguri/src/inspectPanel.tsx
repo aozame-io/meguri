@@ -5,7 +5,7 @@ import { COLOR_WAYS } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Choice, Heading, Muted } from '#najimu-ui';
+import { Button, Choice, Disclosure, Heading, Muted } from '#najimu-ui';
 
 import { ComparePart } from './comparePart';
 import { ChooseRow } from './fields';
@@ -96,16 +96,21 @@ export function InspectPanel({ isCompared, ...props }: InspectPanelProps) {
   return (
     <>
       {isCompared ? <ComparePart {...props} isGiven /> : null}
-      {read === undefined ? (
-        <>
-          <div className={s['part']}>
-            <Muted>{words.inspectHelp}</Muted>
-          </div>
-          <ReadyList {...props} />
-        </>
-      ) : (
-        <Chosen {...props} read={read} />
-      )}
+      {isCompared && read !== undefined ? (
+        // The changes are what it is open for
+        <div className={s['part']}>
+          <Disclosure title={words.inspect} level={3}>
+            <Chosen {...props} read={read} />
+          </Disclosure>
+        </div>
+      ) : null}
+      {isCompared || read === undefined ? null : <Chosen {...props} read={read} />}
+      {read === undefined && !isCompared ? (
+        <div className={s['part']}>
+          <Muted>{words.inspectHelp}</Muted>
+        </div>
+      ) : null}
+      {read === undefined ? <ReadyList {...props} /> : null}
       {isCompared ? null : <ComparePart {...props} />}
     </>
   );

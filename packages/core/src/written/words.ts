@@ -40,7 +40,8 @@ export function labelOf(text: string): string {
     .trim();
 }
 
-const colorIn = (value = ''): string | undefined => (value === 'none' ? value : colorOf(value));
+export const colorIn = (value = ''): string | undefined =>
+  value === 'none' ? value : colorOf(value);
 
 /** `fill:#f9f,stroke:#333,stroke-width:4px` */
 export function lookIn(text: string): SketchLook {

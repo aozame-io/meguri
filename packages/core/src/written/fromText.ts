@@ -13,7 +13,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram, a mind map or a Gantt chart of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram, a mind map, a Gantt chart or a C4 diagram of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {

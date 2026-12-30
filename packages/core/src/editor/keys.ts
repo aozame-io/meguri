@@ -1,6 +1,7 @@
 /** The keyboard on the drawing. */
 import type { Point } from '../canvas/geometry';
 import { blendingKey } from './blending';
+import { isOnBoards } from './boards';
 import type { Commands } from './commands';
 import { isComposing } from './composing';
 import { croppingKey } from './cropping';
@@ -209,13 +210,17 @@ const TOOLS: Readonly<Record<string, ToolName>> = {
   t: 'text',
   r: 'rectangle',
   o: 'ellipse',
+  f: 'frame',
   q: 'lasso',
 };
 const WITH_SHIFT: Readonly<Record<string, ToolName>> = { p: 'freehand', e: 'eraser', b: 'bucket' };
-/** A letter takes a tool while nothing is chosen: else it begins to type. */
-function takeTool({ editor, isLimited }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
+/** A letter takes a tool while nothing is chosen, and in a screen. Else it begins to type. */
+export function takeTool(
+  { editor, isLimited }: KeyOptions,
+  { key, shiftKey }: KeyboardEvent,
+): boolean {
   const tool = (shiftKey ? WITH_SHIFT : TOOLS)[key.toLowerCase()];
-  if (tool === undefined || editor.selection().length > 0) return false;
+  if (tool === undefined || (editor.selection().length > 0 && !isOnBoards(editor))) return false;
   if (editor.state().fixed || isLimited?.() === true) return false;
   editor.set({ tool });
   return true;
@@ -255,6 +260,8 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
     return true;
   }
   if (single(options, event) || takeTool(options, event)) return true;
+  // In a screen a letter is never a text, as some of them take a tool there
+  if (/^[!-~]$/u.test(event.key) && isOnBoards(editor)) return true;
   const [only, second] = editor.selection();
   // A letter begins to type the text of the chosen thing. It lands in the field, which has the focus by then
   if (event.key.length === 1 && event.key !== ' ' && only !== undefined && second === undefined)

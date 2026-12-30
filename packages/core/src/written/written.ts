@@ -4,6 +4,7 @@ import type { Thing } from '../model';
 import { plantThings } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { readClasses } from './classes';
+import { CONTEXT_HEADER, readContexts } from './contexts';
 import { csvThings } from './csv';
 import { isCsv, readCsv } from './csvText';
 import { readEntities } from './entities';
@@ -34,6 +35,7 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
   [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
   [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text).ideas, home)],
   [/^gantt\b/iu, planThings],
+  [CONTEXT_HEADER, sketched(readContexts)],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */

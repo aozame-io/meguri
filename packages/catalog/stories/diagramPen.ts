@@ -1,7 +1,8 @@
 import { expect, fireEvent, waitFor } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, showAll, type Steps } from './diagramPanels';
+import { pressTool } from './pressTool';
 
 /** Shows the points of the cup with the keyboard, and chooses the first of them. */
 export async function shapeCup(steps: Steps): Promise<void> {
@@ -21,7 +22,7 @@ export async function formLine(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await drawnThings(2)(steps);
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   drawing.focus();
   await userEvent.keyboard('{Enter}');
   const wide = await canvas.findByRole('spinbutton', { name: 'Width' });
@@ -39,10 +40,11 @@ export async function formLine(steps: Steps): Promise<void> {
 }
 
 /** Draws a ring around the third box, not as round as a compass would. */
-export async function ringShape({ canvas, userEvent }: Steps): Promise<void> {
+export async function ringShape(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(9));
-  await userEvent.click(canvas.getByRole('button', { name: 'Freehand' }));
+  await pressTool(steps, 'Freehand');
   const box = [...drawing.querySelectorAll('[data-thing]')].at(-4);
   if (box === undefined) throw new Error('no box');
   const { left, top, width, height } = box.getBoundingClientRect();
@@ -67,10 +69,11 @@ export async function ringShape({ canvas, userEvent }: Steps): Promise<void> {
 }
 
 /** Paints a wave with a pen that is pressed harder in the middle of each stroke. */
-export async function paintWave({ canvas, userEvent }: Steps): Promise<void> {
+export async function paintWave(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await openFormat(canvas, userEvent);
-  await userEvent.click(canvas.getByRole('button', { name: 'Freehand' }));
+  await pressTool(steps, 'Freehand');
   await userEvent.click(await canvas.findByRole('checkbox', { name: 'Brush' }));
   const { left, top, width, height } = drawing.getBoundingClientRect();
   const paint = async (down: number): Promise<void> => {
@@ -102,7 +105,8 @@ const isCut = (one: Element): boolean =>
 const wave = (down: number) => (part: number) =>
   [0.2 + 0.6 * part, down + 0.05 * Math.sin(part * 4 * Math.PI)] as const;
 /** Draws two waves with the hand, and rubs a gap into both with one stroke. */
-export async function rubOut({ canvas, userEvent }: Steps): Promise<void> {
+export async function rubOut(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await openFormat(canvas, userEvent);
   const { left, top, width, height } = drawing.getBoundingClientRect();
@@ -118,7 +122,7 @@ export async function rubOut({ canvas, userEvent }: Steps): Promise<void> {
       { keys: '[/MouseLeft]', target: drawing, coords: rest.at(-1) ?? first },
     ]);
   };
-  await userEvent.click(canvas.getByRole('button', { name: 'Freehand' }));
+  await pressTool(steps, 'Freehand');
   await stroke(wave(0.35));
   await stroke(wave(0.55));
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(2));

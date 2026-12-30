@@ -87,10 +87,19 @@ function partsIn(editor: Element, words: DiagramWords): Command[] {
       keywords: [finds.get(name) ?? '', ...inside].join(' '),
       onRun: () => {
         const summary = title.closest('summary');
+        const more = panel?.querySelector<HTMLElement>('[data-more][aria-expanded="false"]');
+        const isLeftOut =
+          title.closest('section, [data-rest]')?.matches(':has([data-rest]), [data-rest]') === true;
+        if (isLeftOut) more?.click();
         // As by hand, so that it is open for what is chosen next too
         if (summary?.closest('details')?.open === false) summary.click();
-        part?.scrollIntoView({ block: 'start' });
-        (summary ?? part?.querySelector<HTMLElement>(CONTROLS))?.focus({ preventScroll: true });
+        const show = (): void => {
+          part?.scrollIntoView({ block: 'start' });
+          (summary ?? part?.querySelector<HTMLElement>(CONTROLS))?.focus({ preventScroll: true });
+        };
+        // It is there again when it is drawn anew
+        if (isLeftOut) setTimeout(show, 50);
+        else show();
       },
     };
   });

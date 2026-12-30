@@ -39,7 +39,7 @@ export function SeveralPart({ editor, commands, words }: PanelProps & { commands
   }, [text]);
   return (
     <section className={s['part']} aria-label={words.several}>
-      <Fold editor={editor} title={words.several} isSet={false}>
+      <Fold isNear editor={editor} title={words.several} isSet={false}>
         <NumberedChoice commands={commands} words={words} />
         <label ref={ref} className={s['row']}>
           <span className={s['name']}>{words.textOfAll}</span>

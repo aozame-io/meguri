@@ -6,7 +6,7 @@
   "//": "npm には出さない。mise run site:build → site/.vitepress/dist。main に入ると .github/workflows/site.yml が GitHub Pages に出す",
   "type": "module",
   "devDependencies": {
-    "@najimu/theme": "0.2.0",
+    "@najimu/theme": "0.2.1-alpha.2",
     "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.48"
   }

@@ -62,15 +62,13 @@ export async function checkTables({ canvas }: Steps): Promise<void> {
   await expect(list.getByText(/loans\.member_id → members\.id/u)).toBeVisible();
 }
 
-/** Chooses one table in the list and puts it back. */
+/** Puts one table of the list back. */
 export async function putBack({ canvas, userEvent }: Steps): Promise<void> {
   const list = within(await canvas.findByRole('region', { name: 'What has changed' }));
-  await expect(list.queryByRole('button', { name: 'Put this back' })).toBeNull();
-  await userEvent.click(await list.findByRole('button', { name: /^books/u }));
-  await userEvent.click(await list.findByRole('button', { name: 'Put this back' }));
+  await userEvent.click(await list.findByRole('button', { name: 'Put back: books' }));
   await waitFor(() => expect(list.queryByRole('button', { name: /^books/u })).toBeNull());
   await userEvent.click(list.getByRole('button', { name: /^members/u }));
-  await expect(await list.findByRole('button', { name: 'Put this back' })).toBeVisible();
+  await expect(await list.findByRole('button', { name: /^Put back: members/u })).toBeVisible();
 }
 
 /** Waits for the changes in the text, and puts the first one back. */
@@ -145,6 +143,18 @@ export async function listContents(steps: Steps): Promise<void> {
   await waitFor(() =>
     expect(canvasElement.querySelector('[data-thing="tray-title"]')).not.toBeInTheDocument(),
   );
+}
+
+/** Leaves only the prices in the list. */
+export async function findEntry(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(14)(steps);
+  if (canvas.queryByRole('tab', { name: 'Layers' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Layers' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find by name' }), 'yen');
+  await expect(await canvas.findByRole('button', { name: '3,600 yen' })).toBeVisible();
+  await expect(canvas.queryByRole('button', { name: 'Tray' })).toBeNull();
 }
 
 /** Opens the panel with the measures by a part of its name. */

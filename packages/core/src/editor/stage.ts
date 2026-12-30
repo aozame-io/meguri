@@ -153,6 +153,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     editor,
     workflow: options.workflow,
     tables: () => (options.only?.() === 'database' ? commands : undefined),
+    frameName: () => words().frameName,
     stays: () => options.only?.() === 'places',
     guide(next) {
       guides = next;

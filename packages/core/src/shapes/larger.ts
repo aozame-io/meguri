@@ -96,6 +96,7 @@ export const shapeBy = (shape: Shape, by: number): Shape => ({
   ...change('repeats', shape.repeats, (repeats) =>
     repeats.how === 'ring' ? times(repeats, by, 'radius') : times(repeats, by, 'gapX', 'gapY'),
   ),
+  ...change('tilt', shape.tilt, (tilt) => times(tilt, by, 'depth', 'camera')),
   ...change('columns', shape.columns, (columns) => times(columns, by, 'gap', 'margin')),
   ...change('rows', shape.rows, (rows) => times(rows, by, 'gap', 'margin')),
   ...change('squares', shape.squares, (size) => tidy(size * by)),

@@ -4,7 +4,7 @@ use std::cell::Cell;
 use vello_common::color::{DynamicColor, parse_color};
 use vello_common::filter_effects::Filter;
 use vello_common::kurbo::{Affine, BezPath, Cap, Join, Rect, Shape, Stroke};
-use vello_common::peniko::{Color, Fill, Gradient, Mix};
+use vello_common::peniko::{Color, Fill, Gradient, InterpolationAlphaSpace, Mix};
 
 /// What the page wrote is something else than what is read here.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -81,7 +81,10 @@ impl<'a> Reader<'a> {
         };
         let stops = (0..self.count()?).map(|_| Ok((self.part()?, self.color()?)));
         let stops: Vec<(f32, Color)> = stops.collect::<Read<_>>()?;
-        let gradient = gradient.with_stops(&stops[..]);
+        // As SVG does: a color that cannot be seen yet still counts on the way to the next
+        let gradient = gradient
+            .with_stops(&stops[..])
+            .with_interpolation_alpha_space(InterpolationAlphaSpace::Unpremultiplied);
         Ok(Some(Paint::Gradient(Box::new(gradient))))
     }
     /// How a line is drawn that is painted with that along the path.

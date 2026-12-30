@@ -59,40 +59,10 @@
   list-style: none;
 }
 
-.time {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--najimu-space-s);
-  align-items: baseline;
-  width: 100%;
-  padding: var(--najimu-space-xs) var(--najimu-space-s);
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--najimu-radius-s);
-}
-
-.time:hover {
-  background: var(--najimu-surface-hover);
-}
-
-.time[aria-current] {
-  font-weight: var(--najimu-weight-bold);
-  background: var(--najimu-accent-soft);
-}
-
-.reason,
-.about {
-  font-size: var(--najimu-text-s);
-  font-weight: var(--najimu-weight-normal);
-  color: var(--najimu-text-muted);
-}
-
 .about {
   margin: var(--najimu-space-m) var(--najimu-space-s);
+  font-size: var(--najimu-text-s);
+  color: var(--najimu-text-muted);
 }
 
 .body .drawing {

@@ -42,6 +42,12 @@ export type MenuWords = FolderWords & {
   pageMenu: string;
   /** The tools that a narrow bar has no room for. */
   moreTools: string;
+  moreDeeds: string;
+  moreSettings: string;
+  fewerSettings: string;
+  /** What is among them, for a thing and for the page. */
+  moreThing: string;
+  morePage: string;
   duplicatePage: string;
   /** What a second one of a page is called at first. */
   copiedPage: (name: string) => string;
@@ -83,6 +89,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
       'The browser does not let this menu use the clipboard. Copy and paste with the keyboard instead: Ctrl+C and Ctrl+V, or ⌘C and ⌘V on a Mac.',
     pageMenu: 'More for this page',
     moreTools: 'More tools',
+    moreDeeds: 'More…',
+    moreSettings: 'More settings',
+    fewerSettings: 'Fewer settings',
+    moreThing: 'Effects, motion, links, exports and more',
+    morePage: 'The step of the grid, the paper, styles and more',
     duplicatePage: 'Duplicate this page',
     copiedPage: (name) => `${name} (copy)`,
     pageBack: 'Move to the left',
@@ -121,6 +132,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
       'このメニューからのコピーと貼り付けを、ブラウザーが許可していません。キーボードの Ctrl+C と Ctrl+V（Mac では ⌘C と ⌘V）を使ってください。',
     pageMenu: 'このページのほかの操作',
     moreTools: 'ほかの道具',
+    moreDeeds: 'ほかの操作…',
+    moreSettings: 'ほかの設定',
+    fewerSettings: 'ほかの設定を閉じる',
+    moreThing: '効果、動き、リンク、書き出しなど',
+    morePage: 'グリッドの間隔、用紙、スタイルなど',
     duplicatePage: 'このページを複製',
     copiedPage: (name) => `${name}のコピー`,
     pageBack: '左へ移動',
@@ -159,6 +175,11 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
       '浏览器不允许此菜单使用剪贴板。请改用键盘：Ctrl+C 和 Ctrl+V（Mac 上为 ⌘C 和 ⌘V）。',
     pageMenu: '此页面的更多操作',
     moreTools: '更多工具',
+    moreDeeds: '更多操作…',
+    moreSettings: '更多设置',
+    fewerSettings: '收起更多设置',
+    moreThing: '效果、动作、链接、导出等',
+    morePage: '网格间距、纸张、样式等',
     duplicatePage: '复制此页面',
     copiedPage: (name) => `${name} 副本`,
     pageBack: '向左移动',

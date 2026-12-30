@@ -188,6 +188,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 页面内容的列表。可以在这里选中、隐藏和锁定，拖动某一行可以更改顺序。
 
+## diagrams-reading--finding-in-contents
+
+按名称筛选内容较多的页面列表，找到的内容所在的容器会保留。
+
 ## diagrams-diagrameditor--variant-properties
 
 组件的变体可以按多个属性区分，这里是按钮的状态和尺寸。选中副本后，每个属性都有一个列表。
@@ -274,7 +278,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-reading--putting-one-change-back
 
-只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
+每项更改都有“恢复”按钮。只恢复点按的那一项，其他更改保持不变。
 
 ## diagrams-reading--changed-text
 
@@ -351,6 +355,14 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 ## diagrams-shapes--repeating
 
 在格式面板的“重复”中，可以把一个图形沿直线或环形重复绘制。实际只有第一个图形，修改它，全部都会改变。
+
+## diagrams-shapes--drawing-a-screen
+
+框架工具。格式面板会列出手机等的尺寸，点按即可放置页面。在页面中绘制的内容是没有线条的面，之后仍可用字母键切换工具。
+
+## diagrams-shapes--turned-in-space
+
+用格式面板的“立体”，可以让图形连同其中的内容向后倾斜、向侧面转，或靠近眼前。
 
 ## diagrams-shapes--line-draws-itself
 
@@ -515,6 +527,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-files--from-gantt
 
 Mermaid 的甘特图。把条形拖到另一天，等待它的任务会一起移动，文本中的日期也会改变。灰色是休息日。
+
+## diagrams-files--from-c-4
+
+Mermaid 的 C4 图。修改方框中的文字，或把方框拖到另一个边界，文本也会改变。方框的第二行是种类和所用技术。
 
 ## diagrams-files--from-markdown
 

@@ -51,7 +51,8 @@ import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
 import { sizing } from './sizing';
 import { slideCommands } from './slides';
-import { slotAt, slotted, stacking, steppedInStack } from './stacks';
+import { stacking } from './stackCommands';
+import { slotAt, slotted, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
@@ -111,9 +112,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const box = editor.bounds(ids);
     return box !== undefined && holdsBox(sightOf(editor.state().view, screen()), box);
   };
-  /** Shows the whole page when some of these are out of sight. */
-  const bring = (ids: readonly ThingId[]): void => {
-    if (editor.bounds(ids) !== undefined && screen().width > 0 && !isInSight(...ids)) fit();
+  /** Shows the whole page when some of these are out of sight, or in any case. */
+  const bring = (ids: readonly ThingId[], isAnyway = false): void => {
+    if (editor.bounds(ids) === undefined || screen().width === 0) return;
+    if (isAnyway || !isInSight(...ids)) fit();
   };
   const whole = wholeView(editor, screen);
   const { fit } = whole;
@@ -137,8 +139,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   const withNew = (what: Stamp, point: Point, home: Placed | undefined): Copies => {
     const { page, ids } = withStamp(what, point, home);
     if (home?.shape.stack === undefined) return { page, ids };
-    const slot = slotAt(editor.scene(), home, point);
-    return { page: slotted(page, ids, home.shape.id, slot), ids };
+    return { page: slotted(page, ids, home.shape.id, slotAt(editor.scene(), home, point)), ids };
   };
   const withStamp = (what: Stamp, point: Point, home: Placed | undefined): Copies => {
     const page = editor.page();
