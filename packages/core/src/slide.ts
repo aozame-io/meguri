@@ -26,6 +26,17 @@ export const soundSlide = ({ width, height }: Slide): Slide => ({
 export const SLOTS = ['title', 'subtitle', 'body'] as const;
 export type Slot = (typeof SLOTS)[number];
 
+/** The parts of the width and height of the slide: from the left, from the top, how wide, how high. */
+export type Part = readonly [x: number, y: number, width: number, height: number];
+/** Below the title, where a text stands that has no other beside it. */
+export const BELOW_TITLE: Part = [0.07, 0.25, 0.86, 0.66];
+export const boxOn = ({ width, height }: Slide, [x, y, wide, high]: Part): Box => ({
+  x: Math.round(x * width),
+  y: Math.round(y * height),
+  width: Math.round(wide * width),
+  height: Math.round(high * height),
+});
+
 /** The slide on the sheet: its corner is where the sheet begins. */
 export const slideBox = ({ slide }: { readonly slide?: Slide | undefined }): Box | undefined =>
   slide && { x: 0, y: 0, ...slide };

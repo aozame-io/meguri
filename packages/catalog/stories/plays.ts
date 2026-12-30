@@ -17,6 +17,7 @@ import { askForFont, fixFaint, hidePanels, seeDots, seeOutlines, useStyles } fro
 import {
   buildScreens,
   layOnPaper,
+  makeLiveSvg,
   makePicture,
   writeBeside,
   writeDocument,
@@ -57,7 +58,7 @@ import {
 import { askOnTop, chooseSpring } from './diagramPassages';
 import { drawShapes, formLine, paintWave, rubOut, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
-import { beginPrototype } from './diagramPrototype';
+import { beginPrototype, nameScreens } from './diagramPrototype';
 import {
   chooseFirst,
   findAction,
@@ -75,7 +76,15 @@ import { giveForms, giveLines, openFonts, seeLetters } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
-import { countHarvest, dressSlides, makeSlides, orderTurns, showSlides } from './diagramSlides';
+import {
+  countHarvest,
+  dressSlides,
+  followPlan,
+  makeSlides,
+  orderTurns,
+  showSlides,
+  writeTalk,
+} from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { growTree, makeChart } from './diagramTrees';
@@ -116,6 +125,7 @@ export const plays = {
   layInGrid,
   playVideo,
   beginPrototype,
+  nameScreens,
   putSection,
   sizeFrame,
   answerCard,
@@ -164,7 +174,10 @@ export const plays = {
   findEntry,
   listContents,
   makePicture,
+  makeLiveSvg,
   makeSlides,
+  writeTalk,
+  followPlan,
   countHarvest,
   dressSlides,
   orderTurns,

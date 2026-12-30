@@ -222,7 +222,7 @@ export function textBox({ shape, box, edges }: Placed): Box {
 export const cornersOn = ({ box, rotation }: Placed): Point[] => turnedCorners(box, rotation);
 
 export const isOn = ({ box, rotation }: Placed, point: Point): boolean =>
-  holds(box, turned(point, middle(box), -rotation));
+  holds(box, rotation === 0 ? point : turned(point, middle(box), -rotation));
 
 /** Whether a pointer there means the shape. Of an open lane that is its title: the rest is for what lies in it. */
 export function isHit(placed: Placed, point: Point): boolean {

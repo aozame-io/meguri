@@ -4,6 +4,7 @@ import { expect } from '@soroe/soroe/test';
 import type { Diagram } from 'meguri/preact';
 
 import { Palette } from '../../../meguri/src/palette';
+import { usedOn } from '../../../meguri/src/usedShapes';
 import { inEnglish } from '../../texts/language';
 import { samples } from '../samples';
 import { BesideDrawing } from './inPanel';
@@ -21,6 +22,7 @@ const meta: Meta<Args> = {
         <Palette
           stage={() => stage}
           words={words}
+          used={usedOn(stage.editor.page())}
           onAdded={() => undefined}
           onPictures={() => undefined}
         />

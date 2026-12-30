@@ -15,6 +15,7 @@ import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
 import { movingMarks, reachOf } from './movingMarks';
 import { withNames } from './naming';
+import { forReader } from './reader';
 import { apart } from './renaming';
 import { sceneOf, type Scene } from './scene';
 import { sceneOfOnly } from './sceneOnly';
@@ -42,8 +43,8 @@ export type SvgOptions = {
   readonly background?: string | undefined;
   /** Draws the grid of the page behind everything, as the editor shows it. */
   readonly grid?: boolean | undefined;
-  /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. `auto` for an SVG inside of a page, whose `color-scheme` then decides. Left out, `light`. */
-  readonly theme?: 'light' | 'dark' | 'auto' | undefined;
+  /** `dark` for a picture on a dark page: the paper becomes dark, and each color gets one that stands out from it as much. `auto` for an SVG inside of a page, whose `color-scheme` then decides. `reader` for a file: light, and dark for whoever has a dark screen. Left out, `light`. */
+  readonly theme?: 'light' | 'dark' | 'auto' | 'reader' | undefined;
   /** The names of shapes that are buttons in an SVG inside of a page, by their ids. Each can be reached with the Tab key, and has its id as `data-thing`. What a press does is up to the page. */
   readonly buttons?: Buttons | undefined;
   /** Gives each thing its id as `data-thing`, for a page that the picture is a part of. A link to another page of the drawing goes to `#page-2` then. */
@@ -82,10 +83,10 @@ function gridMarks(size: number, box: Box, colors: Colors): Mark[] {
     mark('rect', { ...box, fill: `url(#${id})` }),
   ];
 }
-const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
+const COLORS = { light: 'light', dark: 'dark', auto: 'both', reader: 'both' } as const;
 
-/** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
-export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
+/** The picture as marks, with the names in it that it is asked for. The files of the fonts are not in it. */
+export function drawnSvg(diagram: Diagram, options: SvgOptions): Mark {
   const asked = diagram.pages[options.page ?? 0];
   if (asked === undefined) throw new RangeError('the drawing has no such page');
   const then = options.time === undefined ? asked : pageAt(asked, options.time);
@@ -121,6 +122,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const background = options.background ?? paperOf(page, colors);
   const pressed = withButtons({ ...scene, marks }, options.buttons ?? {});
   const things = options.named === true ? withNames(pressed, scene, diagram) : pressed;
+  const isPart = options.named === true || options.ending !== undefined || options.theme === 'auto';
   const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
   const picture = mark(
     'svg',
@@ -142,15 +144,21 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
       ...(fonts === undefined ? [] : [mark('style', {}, [fonts])]),
       ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
       ...(style === '' ? [] : [mark('style', {}, [style])]),
-      // Colors mix with those of other things, and not with the paper
-      ...(isMixed && background !== undefined
+      // Colors mix with those of other things, and not with the paper, nor with the page that the picture is a part of
+      ...(isMixed && (background !== undefined || isPart)
         ? [mark('g', { style: 'isolation:isolate' }, things)]
         : things),
       ...(hasButtons ? [mark('style', {}, [ringStyle(colors)])] : []),
     ],
   );
   const { ending } = options;
-  const text = svgText(ending === undefined ? picture : apart(picture, ending));
+  const own = options.theme === 'reader' ? forReader(picture) : picture;
+  return ending === undefined ? own : apart(own, ending);
+}
+
+/** The drawing as the text of an SVG file, as large as what is on the page, or as the slide. */
+export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
+  const text = svgText(drawnSvg(diagram, options));
   const faces =
     options.fonts === false ? [] : fontsIn(text, diagram.fonts).map((font) => fontFace(font));
   // Behind the first tag: there is no `>` in what the tag says

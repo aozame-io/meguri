@@ -12,6 +12,7 @@ export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type CutFonts, cutFonts } from './cutting/cutting';
 export { type Font, guessed, type Measure } from './draw/text';
 export { fontFamily, type FontFile, fontFrom, fontTable, withFonts } from './fontFile';
+export { drawReact, type ReactOptions } from './draw/react';
 export { drawHtml, type HtmlOptions } from './draw/html';
 export { buildSite } from './site/build';
 export type { Site, SiteOptions } from './site/site';
@@ -42,6 +43,16 @@ export {
 } from './database/tables';
 export { writeSqlChanges } from './database/sqlChanges';
 export { type SqlOptions, writeSql } from './database/writeSql';
+export {
+  documentFrom,
+  documentKindsOf,
+  documentParts,
+  isDrawnDocument,
+  DOCUMENT_KINDS,
+  type DocumentKind,
+  type DocumentOptions,
+  type DrawnDocument,
+} from './documents/document';
 export { changeTables, type TableChanges } from './editor/changeTables';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';
@@ -118,6 +129,7 @@ export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export type { Stage, StageOptions } from './editor/stageOptions';
+export type { Cells } from './cells/cells';
 export type { Chart, ChartKind, ChartRow } from './chart';
 export { diagramFromChart, type FromChartOptions } from './charted';
 export { hasSlides, type SlideLayout } from './editor/slides';

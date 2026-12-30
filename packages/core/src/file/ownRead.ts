@@ -1,6 +1,7 @@
 import type { ThingId } from '../brands';
 import { FILM_ADDRESS } from '../film';
 /** Opens a drawing in the form of our own, which `ownWrite.ts` writes. */
+import { isRaw } from '../loose';
 import {
   LOOK,
   NO_ARROW,
@@ -17,6 +18,7 @@ import { nameOfWay } from '../shapes/wayForm';
 import type { Direction } from '../written/sketch';
 import { isDataName } from './about';
 import { readBody } from './bodies';
+import { readCells } from './cells';
 import { readChart } from './charts';
 import { readArranged } from './columns';
 import { readComment } from './comments';
@@ -40,7 +42,14 @@ import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { placed } from './placing';
-import { readSize, wholeThing, withLineIds, type Unplaced } from './rough';
+import {
+  readSize,
+  shortScreens,
+  wholeThing,
+  withLineIds,
+  withNamesAbove,
+  type Unplaced,
+} from './rough';
 import { readApart, readTied } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
@@ -194,6 +203,7 @@ const thing =
       flipY: get('flipY', flag, false),
       params: get('params', record(number), {}),
       image: get('image', still(image), undefined),
+      shows: get('shows', maybe(pageId), undefined),
       film: get('film', readFilm(image), undefined),
       chart: get('chart', readChart, undefined),
       ...readLying(value, at),
@@ -219,6 +229,7 @@ const page =
       id: need('id', pageId),
       name: need('name', string),
       folder: get('folder', readFolder, undefined),
+      cells: get('cells', readCells, undefined),
       things: need('things', list(thing(image, unplaced))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),
@@ -245,8 +256,10 @@ const ownPage =
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
     const leaning = new Set<ThingId>();
-    const read = soundPage(withLineIds(page(image, unplaced)(value, at), way, leaning));
-    return onLayer(freed(placed(read, unplaced, way), leaning));
+    const screens = shortScreens(isRaw(value) ? value['things'] : undefined);
+    const told = withNamesAbove(page(image, unplaced)(value, at), screens, unplaced);
+    const read = soundPage(withLineIds(told, way, leaning));
+    return onLayer(freed(placed(read, unplaced, way), leaning, way));
   };
 
 /** A thing, and a page, with the pictures in it as they are. */

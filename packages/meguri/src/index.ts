@@ -44,6 +44,8 @@ export {
   diagramFromWorkflow,
   drawGif,
   drawHtml,
+  drawReact,
+  type ReactOptions,
   drawPicture,
   drawPng,
   drawSvg,

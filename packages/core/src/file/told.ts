@@ -26,7 +26,7 @@ function tellerIn({ pages }: Diagram, isKnown = isScribed): Teller | undefined {
 }
 /** Whether a drawing can be saved as the text that it was made of. */
 export const isTold = (diagram: Diagram): boolean => tellerIn(diagram) !== undefined;
-/** A text that is only read can change as well, and the drawing follows it. */
+/** A schema of Drizzle for a database that none can be written for changes as well, and the drawing follows it. */
 const isFollowed = (text: string): boolean => isScribed(text) || tellsDrizzle(text);
 /** Whether `withTold` can put another text into a drawing: that of a file, or a schema of Drizzle. */
 export const followsText = (diagram: Diagram): boolean =>

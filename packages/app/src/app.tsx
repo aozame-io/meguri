@@ -10,6 +10,7 @@ import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
 import { FileOf, fittingOf } from './checked';
+import { documentFolderOf } from './documentFolder';
 import { DrawingList } from './drawingList';
 import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
@@ -163,6 +164,9 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
           )}
+          {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
+            <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
+          ) : null}
           {atList && shelf !== undefined ? (
             <DrawingList
               entries={entries}
@@ -179,11 +183,13 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              tableRow={state.row}
               earlier={state.reviews ? state.before : undefined}
               follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
               fileItems={fileItems(session, words)}
+              documentFolder={documentFolderOf(ofFolder, session, shelf)}
               barStart={<HeadStart {...head} />}
               barEnd={<HeadEnd {...head} />}
               onSave={() => void session.save()}
@@ -223,6 +229,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         {over === 'files' ? (
           <Files
             language={language}
+            words={words}
             session={session}
             alone={state.alone}
             folder={ofFolder.folder}

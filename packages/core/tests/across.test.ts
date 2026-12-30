@@ -1,7 +1,7 @@
 /** What the panel asks about the chosen things, on a page with very many of them. */
 import { expect, test } from 'bun:test';
 
-import type { ThingId } from '../src/brands';
+import { Color, sure, type ThingId } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { beginningAt } from '../src/editor/across';
 import { createEditor } from '../src/editor/editor';
@@ -62,4 +62,17 @@ test('how well texts can be read is said for a few on a large page, and not for 
   expect(commands.legible()?.level).toBe('AAA');
   editor.select(idsOf(all));
   expect(commands.legible()).toBeUndefined();
+});
+
+test('the texts that are hard to read are looked for once, and not each time that the panel asks', () => {
+  const editor = createEditor(
+    { pages: [pageOf(boxAt('a', 0, 0), boxAt('b', 200, 0))], kept: undefined },
+    { measure: guessed, onChange: () => undefined, onDraw: () => undefined },
+  );
+  const commands = readableCommands(editor);
+  const found = commands.faintTexts();
+  editor.set({ view: { ...editor.state().view, scale: 2 } });
+  expect(commands.faintTexts()).toBe(found);
+  editor.edit((page) => ({ ...page, background: sure(Color, '#101010') }));
+  expect(commands.faintTexts()).not.toBe(found);
 });

@@ -5,7 +5,6 @@ import type { EditorState } from '@meguri-dev/core/internal';
 export const shownOf = (state: EditorState): readonly unknown[] => {
   const {
     history,
-    view,
     tool,
     fixed,
     whitePaper,
@@ -29,7 +28,6 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
   return [
     seenAs,
     history,
-    view.scale,
     tool,
     fixed,
     whitePaper,

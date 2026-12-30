@@ -35,7 +35,8 @@ function parsed(text: string): unknown {
   }
 }
 
-export function readData(text: string): Sketch {
+/** The tables for a value, joined with each other. */
+function sketchOfData(all: unknown): Sketch {
   const draft = drafting();
   draft.turn('right');
   let count = 0;
@@ -63,9 +64,9 @@ export function readData(text: string): Sketch {
       });
     });
   };
-  const all = parsed(text);
   const entries = entriesOf(all);
   if (entries === undefined) draft.node('root', { label: saidOf(all) });
   else table('root', Array.isArray(all) ? '[ ]' : '{ }', entries);
   return draft.finish();
 }
+export const readData = (text: string): Sketch => sketchOfData(parsed(text));

@@ -13,16 +13,15 @@ import { useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { BarHead } from './barHead';
+import { Cover } from './cover';
 import { cx } from './cx';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
-import { DocumentScreen } from './documentScreen';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
-import type { OnAdded } from './events';
 import { FileNotice } from './fileNotice';
 import { HtmlLeft, type LeftOut } from './htmlPart';
-import { makeWay } from './makeWay';
+import { useMakeWay } from './makeWay';
 import { show } from './opening';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
@@ -31,7 +30,6 @@ import {
   PANELS,
   rearranged,
   roomAround,
-  shownOf,
   toggled,
   toolsOver,
   type Panels,
@@ -42,6 +40,7 @@ import { Spoken } from './spoken';
 import { stageWords } from './stageWords';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
+import { panelTurns } from './turns';
 import { useBare } from './useBare';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
@@ -53,7 +52,7 @@ import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
 import { useOwn } from './useOwn';
 import { roomClasses, useRoom } from './useRoom';
-import { wordsOf } from './words';
+import { useWords } from './useWords';
 
 import '@meguri-dev/core/stage.css';
 import s from './diagram.module.css';
@@ -66,7 +65,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
   const { className, paper = 'theme', scenario } = props;
   const locale = useLocale(props.locale);
-  const words = { ...wordsOf(locale, props.words), offers: { ...props, locale } };
+  const words = useWords(locale, props);
   const helpId = useId();
   const hostRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage | undefined>(undefined);
@@ -111,7 +110,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (host === null) return undefined;
     const now = latestRef.current;
     const first = now.shown ?? newDiagram(now.words.pageName(1));
-    let before: readonly unknown[] = [];
+    const turns = panelTurns(() => setVersion((version: number) => version + 1));
     const made = createStage(host, {
       diagram: first,
       fixed: now.props.readOnly === true,
@@ -127,18 +126,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
       noPicture: (isTooLarge) => setFailed(isTooLarge ? 'filmTooLarge' : 'noPicture'),
       onHtml: setLeft,
       onChange: (next) => now.told(next),
-      onState() {
-        const next = [...shownOf(made.editor.state()), made.commands.isLost()];
-        if (next.every((value, i) => value === before[i])) return;
-        before = next;
-        setVersion((version: number) => version + 1);
-      },
+      onState: () => turns.told(made),
     });
     now.shown = made.editor.diagram();
     setStage(made);
+    turns.begin(made);
     const room = roomAround(host);
     if (room.narrow || room.tight) setPanels((shown) => rearranged(shown, room));
-    return () => made.destroy();
+    return () => {
+      turns.stop();
+      made.destroy();
+    };
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
   useEarlier(stage, props.earlier, setPanels);
@@ -162,7 +160,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const { files, write } = useFiles(
+  const { files, write, tabulate } = useFiles(
     stage,
     { ...props, name, words },
     {
@@ -179,10 +177,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (which === 'comments' && !panels.comments && commenting.isNew()) commenting.write?.();
     else setPanels((before: Panels) => toggled(before, which));
   };
-  const added: OnAdded = (by) => makeWay(by, hostRef.current, panels, setPanels);
+  const added = useMakeWay(hostRef, panels.narrow, setPanels);
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
-  const hasPageBar = readOnly || view.isRead || !listsPages(panels, stage);
+  const hasPageBar = readOnly || view.isBehind || !listsPages(panels, stage);
   const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
@@ -190,8 +188,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
       className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
-      <BarHead props={props} isShown={panels.narrow || view.isRead} />
-      {view.isRead ? null : (
+      <BarHead props={props} isShown={panels.narrow || view.isBehind} />
+      {view.isBehind ? null : (
         <DiagramBar
           {...files}
           barStart={props.barStart}
@@ -215,17 +213,18 @@ export function DiagramEditor(props: DiagramEditorProps) {
       )}
       <FileNotice said={failed} words={words} onClose={() => setFailed(undefined)} />
       <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
-      {view.isRead && stage !== undefined ? (
-        <DocumentScreen
+      {view.isBehind && stage !== undefined ? (
+        <Cover
           {...files}
           stage={stage}
           words={words}
+          tableRow={props.tableRow}
           readOnly={readOnly}
           screens={catalogs.screens}
           view={view}
         />
       ) : null}
-      <div className={cx(s['body'], view.isRead && s['is-behind'])} inert={view.isRead}>
+      <div className={cx(s['body'], view.isBehind && s['is-behind'])} inert={view.isBehind}>
         {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
@@ -254,6 +253,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           tools={toolsOver(props, panels)}
           templates={readOnly ? undefined : templates}
           onWrite={write}
+          onTable={tabulate}
           actions={actions}
           onForms={forms.show}
           file={props.file}

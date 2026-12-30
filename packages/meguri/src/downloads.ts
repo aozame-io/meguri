@@ -23,7 +23,9 @@ export type DownloadKind =
   | 'gif'
   | VideoKind
   | 'html'
+  | 'react'
   | 'site'
+  | 'drawio.html'
   | 'drawio.svg'
   | 'drawio.png';
 /** What went wrong with a file, by the name of the words that say so. */
@@ -57,8 +59,10 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
 /** How a picture looks, where that is not as usual. */
 export type PictureLook = Pick<
   PictureOptions,
-  'margin' | 'scale' | 'background' | 'theme' | 'grid' | 'quality'
+  'margin' | 'scale' | 'background' | 'grid' | 'quality'
 > & {
+  /** `reader` for a file that goes by the screen of whoever opens it. */
+  readonly theme?: 'light' | 'dark' | 'reader' | undefined;
   /** Whether an SVG moves by itself. Left out, it does. */
   readonly moves?: boolean | undefined;
 };

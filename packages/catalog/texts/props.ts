@@ -8,6 +8,8 @@ export const PROPS_JA: Words = {
     '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
   'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
     'いま渡した `diagram` が、前の図をほかの誰かが変えたものであることを伝えます。AI がファイルを書き換えたときなどに使います。ページ、拡大率、選択はそのままで、変更は元に戻せます。',
+  'The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too.':
+    'ページが表のときに、最初に選ぶ行。探した行を開くときなどに使います。0 から数え、列の名前の行も 1 行に数えます。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
@@ -55,6 +57,8 @@ export const PROPS_JA: Words = {
     '図の中に本物の画面を出します。データに `screen` がある図形について、そのページの `<iframe>` など、見せるものを作って返します。ダブルクリックか Enter で画面の中を操作でき、画面の外を押すと終わります。名前はファイルから来るので、アプリが持つ一覧と照らし合わせてください。',
   'The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.':
     'パネルの「画面」の欄で選べる画面の一覧。`name` は `screens` に渡る名前です。省くと、画面の名前は図形のデータに書きます。',
+  'The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.':
+    '図から作った文書を保存するフォルダー。次からは文書を選び直さずに、そこで新しくできます。省くとダウンロードになります。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     'ダウンロードするファイルの名前。`.drawio` のような拡張子は付けません。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':
@@ -83,6 +87,8 @@ export const PROPS_ZH: Words = {
     '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
   'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
     '表示当前传入的 `diagram` 是前一张图被他人更改后的结果，例如 AI 改写了文件。页面、缩放和选择保持不变，更改可以撤销。',
+  'The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too.':
+    '页面是表格时最先选中的行，例如要打开查找到的那一行。从 0 开始数，列名所在的行也算一行。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
@@ -129,6 +135,8 @@ export const PROPS_ZH: Words = {
     '在图中显示真实的界面：为数据中有 `screen` 的图形生成要显示的内容，例如该页面的 `<iframe>`。双击或按 Enter 后可以操作其中的内容，点按界面以外的地方结束操作。名称来自文件，请在应用自己的列表中查找。',
   'The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.':
     '面板“页面”一栏中可以选择的页面列表，`name` 是传给 `screens` 的名称。省略时，在图形的数据中填写页面名称。',
+  'The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.':
+    '保存由图生成的文档的文件夹。以后无需重新选择文档即可在其中更新。省略时以下载方式提供。',
   'The name of the files that are downloaded, without the end such as `.drawio`.':
     '下载文件的名称，不含 `.drawio` 这样的扩展名。',
   'What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.':

@@ -8,14 +8,14 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Thing } from '../../core/src/model';
 import { familyOf, placeOf } from '../../core/src/shapes/place';
-import { drawnAlone, nameOf } from '../../core/src/templates/drawnAlone';
+import { drawnAlone, nameOf, readTemplates } from '../../core/src/templates/drawnAlone';
 import type { Language } from '../../core/src/templates/template';
-import { TEMPLATES } from '../../core/src/templates/templates';
 import { clear, click, open, thingsOf } from './editorStage';
 
 setupDom();
 afterEach(clear);
 const LANGUAGES: readonly Language[] = ['en', 'ja', 'zh'];
+const TEMPLATES = await readTemplates();
 const cases = TEMPLATES.flatMap((template) =>
   LANGUAGES.map((language) => ({ name: nameOf(template, language), template, language })),
 );

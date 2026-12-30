@@ -34,16 +34,15 @@ const looked = await readDiagram(
     ],
   }),
 );
+const SLIDE = { width: 960, height: 540 };
+const pageOf = (id: string) => ({ id, name: id, things: [box(id, 100)] });
+const slideOf = (id: string) => ({ ...pageOf(id), slide: SLIDE });
 const slides = await readDiagram(
   JSON.stringify({
     type: 'meguri',
     version: 1,
-    pages: ['s1', 's2', 's3'].map((id) => ({
-      id,
-      name: id,
-      slide: { width: 960, height: 540 },
-      things: [box(id, 100)],
-    })),
+    // The diagram is only there to be shown on a slide
+    pages: [...['s1', 's2', 's3'].map(slideOf), pageOf('plan')],
   }),
 );
 const FILES: Readonly<Record<string, string>> = {
@@ -140,6 +139,8 @@ test('a slide fills the window, and keys and clicks go on to the next', async ()
   await view.press('ArrowRight');
   expect(await view.evaluate<string>(PAGE)).toBe('page-2');
   await click('main');
+  expect(await view.evaluate<string>(PAGE)).toBe('page-3');
+  await view.press('ArrowRight');
   expect(await view.evaluate<string>(PAGE)).toBe('page-3');
   await view.press('ArrowLeft');
   expect(await view.evaluate<string>(PAGE)).toBe('page-2');

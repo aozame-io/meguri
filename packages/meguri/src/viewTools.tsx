@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Thing } from '@meguri-dev/core';
+import type { Stage, Thing } from '@meguri-dev/core';
 import { hasJoins } from '@meguri-dev/core/internal';
 
 import {
@@ -22,8 +22,20 @@ import { HandItems } from './handTools';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
 import { PresentButton } from './presentButton';
+import { useFollowed } from './turns';
 
 import s from './diagram.module.css';
+
+const scaleOf = ({ editor }: Stage): number => editor.state().view.scale;
+/** How large the drawing is seen. It follows the wheel by itself: nothing else in the panels changes with that. */
+function ScaleTool({ stage, words, locale }: Pick<DiagramBarProps, 'stage' | 'words' | 'locale'>) {
+  const scale = useFollowed(stage, scaleOf) ?? 1;
+  return (
+    <Tool className={s['scale']} title={words.actualSize} onClick={() => stage?.commands.zoomTo(1)}>
+      {percentOf(scale, locale)}
+    </Tool>
+  );
+}
 
 const hasFlow = (thing: Thing): boolean => thing.kind === 'line' && thing.flow !== undefined;
 
@@ -42,9 +54,7 @@ export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: 
             label={words.zoomOut}
             onClick={() => commands?.zoomBy(-1)}
           />
-          <Tool className={s['scale']} title={words.actualSize} onClick={() => commands?.zoomTo(1)}>
-            {percentOf(state?.view.scale ?? 1, locale)}
-          </Tool>
+          <ScaleTool stage={stage} words={words} locale={locale} />
           <ToolButton
             icon={<ZoomInIcon />}
             label={words.zoomIn}

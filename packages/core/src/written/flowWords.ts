@@ -1,8 +1,9 @@
 /** How the parts of a flowchart of Mermaid are written: a name with its form and text, and the signs of a line. */
 import type { Tongue } from './drawn';
 import { BRACKETS, mermaidName } from './flowForms';
-import { PROP, type Link, type Mention } from './flowText';
-import { written, type SaidEdge, type SaidNode } from './saying';
+import type { Link, Mention } from './flowItems';
+import { PROP } from './flowText';
+import { quoted, written, type SaidEdge, type SaidNode } from './saying';
 
 const FORMS = new Set(BRACKETS.map(({ shape }) => shape));
 export const FLOW_TONGUE: Tongue = {
@@ -26,6 +27,26 @@ export function dressed(
   const { label, shape, flipped } = node;
   const dress = mention?.dress ?? '';
   const isSame = was?.shape === shape && was.flipped === flipped;
+  // `["Text"]@{ shape: doc }`: each says its part
+  const { form = '', props = '' } =
+    /^(?<form>[^@].*?)(?<props>@\{[\s\S]*\})$/su.exec(dress)?.groups ?? {};
+  if (props !== '') {
+    const own = { ...node, shape: 'rectangle', flipped: false };
+    const isBox =
+      form.startsWith('[') &&
+      BRACKETS.every((one) => one.open.length < 2 || !form.startsWith(one.open));
+    const text = isBox
+      ? dressed(own, own, { id: '', dress: form, wears: '' })
+      : `[${written(label)}]`;
+    const values = isSame
+      ? props
+      : dressed(
+          { ...node, label: '' },
+          { ...node, label: '', shape: '' },
+          { id: '', dress: props, wears: '' },
+        );
+    return `${text}${values}`;
+  }
   if (dress.startsWith('@{')) {
     const values = new Map(
       [...dress.slice(2, -1).matchAll(PROP)].map(({ groups }) => [
@@ -79,6 +100,8 @@ export function linkText(link: Link, edge: SaidEdge, was: SaidEdge): string {
       : linkFor(edge);
   const { raw, text, textAt } = link;
   const isPiped = raw.endsWith('|');
-  const next = written(edge.label, text);
+  // Two of these signs end a text without quotes
+  const isOpen = !isPiped && /--|==|-\./u.test(edge.label);
+  const next = isOpen ? quoted(edge.label) : written(edge.label, text);
   return `${raw.slice(0, textAt)}${isPiped ? next : ` ${next} `}${raw.slice(textAt + text.length)}`;
 }

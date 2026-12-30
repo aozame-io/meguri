@@ -1,14 +1,14 @@
 /** Slides: pages of a fixed size, what they begin with, and their order. */
-import { type Color, NO_THING, type ThingId } from '../brands';
-import type { Box } from '../canvas/geometry';
+import { type Color, NO_THING, type PageId, type ThingId } from '../brands';
 import { newShape } from '../file/fresh';
 import { newPage, plain, type Diagram, type Page, type Shape, type TextLook } from '../model';
-import { SLIDE_SIZES, type Slide, type Slot } from '../slide';
+import { BELOW_TITLE, boxOn, SLIDE_SIZES, type Part, type Slide, type Slot } from '../slide';
 import { chartCommands } from './charting';
 import type { Editor } from './editor';
 import { inserted, moved, removed } from './edits';
 import { enteringCommands } from './entering';
 import { layerOf } from './layers';
+import { filled } from './slideRoom';
 import { dressed, isOfTheme } from './theming';
 
 export const SLIDE_LAYOUTS = [
@@ -22,8 +22,6 @@ export const SLIDE_LAYOUTS = [
 ] as const;
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
 
-/** The parts of the width and height of the slide: from the left, from the top, how wide, how high. */
-type Part = readonly [x: number, y: number, width: number, height: number];
 type Place = { readonly slot: Slot; readonly on: Part } & Pick<
   TextLook,
   'size' | 'bold' | 'align' | 'valign'
@@ -57,7 +55,7 @@ const PLACES: Readonly<Record<SlideLayout, readonly Place[]>> = {
     { ...heading, on: [LEFT, 0.36, WIDE, 0.2], size: 60, valign: 'bottom' },
     { ...body([LEFT, 0.58, WIDE, 0.12]), slot: 'subtitle' },
   ],
-  content: [heading, body([LEFT, 0.25, WIDE, 0.66])],
+  content: [heading, body(BELOW_TITLE)],
   columns: [heading, body([LEFT, 0.25, HALF, 0.66]), body([1 - LEFT - HALF, 0.25, HALF, 0.66])],
   title: [heading],
   statement: [
@@ -69,12 +67,6 @@ const PLACES: Readonly<Record<SlideLayout, readonly Place[]>> = {
 /** Letters go by the height: on a narrow slide they are as large as on a wide one. */
 const LETTERS = SLIDE_SIZES.wide.height;
 const ROOM = 6;
-const boxOn = ({ width, height }: Slide, [x, y, wide, high]: Part): Box => ({
-  x: Math.round(x * width),
-  y: Math.round(y * height),
-  width: Math.round(wide * width),
-  height: Math.round(high * height),
-});
 const lookAt = (slide: Slide, { size, bold, align, valign }: Place): Partial<TextLook> => ({
   size: Math.round((size * slide.height) / LETTERS),
   bold,
@@ -222,6 +214,37 @@ export function slideCommands(editor: Editor, fit: () => void) {
       }));
       if (isFirst) fit();
       else openPage(next.id);
+    },
+    /** Puts the slides of a talk behind the page that is shown, and shows the first. They take the place of an empty drawing. */
+    addSlides(slides: readonly Page[], styles: Diagram['styles']): void {
+      const [head] = slides;
+      if (head === undefined) return;
+      const { pages } = editor.diagram();
+      const now = editor.page();
+      const isFirst = pages.length === 1 && isUntouched(now);
+      const first = isFirst ? { ...head, id: now.id } : head;
+      const all = [first, ...slides.slice(1)];
+      const at = editor.place() + 1;
+      editor.editAll((diagram) => ({
+        ...diagram,
+        styles,
+        pages: isFirst ? all : pages.toSpliced(at, 0, ...all),
+      }));
+      if (isFirst) fit();
+      else openPage(first.id);
+    },
+    /** The pages that a slide can show: diagrams, and not other slides. */
+    pagesToShow: (): readonly Page[] =>
+      editor.page().slide === undefined
+        ? []
+        : editor.diagram().pages.filter((page) => !isSlide(page)),
+    /** Shows a page of the drawing on the slide, as large as there is room. It is drawn anew when that page is changed. */
+    showOnSlide(id: PageId): void {
+      const page = editor.page();
+      if (page.slide === undefined) return;
+      const shape = newShape('image', editor.layer(), boxOn(page.slide, [0.25, 0.25, 0.5, 0.5]));
+      const next = inserted(page, [{ ...shape, shows: id }]);
+      editor.edit(() => filled(next, [shape.id], editor.measure) ?? next, { select: [shape.id] });
     },
     layOutSlide(layout: SlideLayout): void {
       const { styles } = editor.diagram();

@@ -18,11 +18,21 @@ const compare = () => import('./documentCompare');
 
 export type DocumentScreenProps = Pick<
   FileMenuProps,
-  'readOnly' | 'screens' | 'fileItems' | 'onOpen' | 'onSave' | 'onDownload' | 'onPrint'
+  | 'name'
+  | 'readOnly'
+  | 'screens'
+  | 'fileItems'
+  | 'documentFolder'
+  | 'onOpen'
+  | 'onSave'
+  | 'onDownload'
+  | 'onPrint'
 > & {
   stage: Stage;
   words: DiagramWords;
   view: DocumentView;
+  /** The row of a table to begin at. */
+  tableRow?: number | undefined;
 };
 
 type ViewSwitchProps = { words: DiagramWords; view: DocumentView };

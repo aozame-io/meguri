@@ -1,18 +1,25 @@
 /** Opens and saves a drawing in any of the forms. */
+import { isCsvName } from '../cells/csv';
+import { loadCsv, writeCsv } from '../cells/later';
+import { withShown } from '../draw/shown';
 import { loadDrizzle } from '../drizzle/later';
+import { hasDynamo, isDynamoFile } from '../dynamo/known';
+import { answered, asDesign, loadDynamo } from '../dynamo/later';
 import { isGliffy, isLucid } from '../foreign/known';
 import type { Diagram, DiagramFormat, Thing } from '../model';
+import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid, tellsDrizzle, tellsTables } from '../written/written';
+import { isMermaid, tellsDesign, tellsDrizzle, tellsTables } from '../written/written';
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
 import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
 import { withMeanings } from './meant';
 import { readMermaid } from './mermaid';
+import { TYPE } from './ownForm';
 import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
 import { readPlant } from './plant';
@@ -26,6 +33,7 @@ export const DIAGRAM_FILES = {
   drawio: { extension: '.drawio', type: 'application/vnd.jgraph.mxfile' },
   flow: { extension: '.flow.json', type: 'application/json' },
   md: { extension: '.md', type: 'text/markdown' },
+  csv: { extension: '.csv', type: 'text/csv' },
 } as const satisfies Record<DiagramFormat, { extension: string; type: string }>;
 
 /**
@@ -50,12 +58,14 @@ export const OPENED_FILES = {
   'application/vnd.visio': ['.vsd'],
   'application/vnd.ms-powerpoint': ['.ppt'],
   'application/gliffy+json': ['.gliffy'],
-  'text/csv': ['.csv'],
+  [DIAGRAM_FILES.csv.type]: [DIAGRAM_FILES.csv.extension],
+  'text/tab-separated-values': ['.tsv'],
   'text/vnd.mermaid': ['.mmd', '.mermaid'],
   [DIAGRAM_FILES.md.type]: [DIAGRAM_FILES.md.extension, '.markdown'],
   'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
+  'text/x-dynamodb-design': ['.dynamo'],
   'text/typescript': ['.ts'],
 } as const;
 
@@ -94,13 +104,17 @@ export async function readDiagram(
   { name = nameOf(source) }: { name?: string | undefined } = {},
 ): Promise<Diagram> {
   refuseTooLarge(source);
-  const diagram = await readAny(source, name);
+  const diagram = withShown(await readAny(source, name));
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there
   if (hasText(diagram, isPlant)) await loadPlant();
   if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
-  return diagram;
+  if (hasText(diagram, mayHaveLate)) await loadLate();
+  if (diagram.pages.some(({ cells }) => cells !== undefined)) await loadCsv();
+  if (!diagram.pages.some(hasDynamo)) return diagram;
+  await loadDynamo();
+  return { ...diagram, pages: diagram.pages.map(answered) };
 }
 const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
   pages.some(({ things }) =>
@@ -111,6 +125,7 @@ const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =
   );
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
+  const csv = isCsvName(name) ? await loadCsv() : undefined;
   let text = source;
   if (typeof text !== 'string') {
     const bytes = new Uint8Array(await text.arrayBuffer());
@@ -126,16 +141,23 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
           isTooOld: true,
         },
       );
-    text = isNamed ? markdownOf(bytes) : await textOf(bytes);
+    text = isNamed ? markdownOf(bytes) : (csv?.textIn(bytes) ?? (await textOf(bytes)));
   }
+  if (mayHaveLate(text)) await loadLate();
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');
     return readLucid(text);
   }
+  // The app keeps more of it than a table when there is more: then it is a drawing of our own
+  if (csv !== undefined && !(isOwn(text) && text.includes(OWN_SIGN))) return csv.read(text, name);
   if (isPlant(text)) {
     await loadPlant();
     return readPlant(text);
+  }
+  if (tellsDesign(text)) {
+    await loadDynamo();
+    return readMermaid(text);
   }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
@@ -149,6 +171,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     return isText && tellsTables(text) ? readMermaid(text) : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
+  if (isDynamoFile(file)) {
+    await loadDynamo();
+    return readMermaid(asDesign(text));
+  }
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);
@@ -156,6 +182,7 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   return isFlow(file) ? readFlow(file) : withMeanings(readOwn(file));
 }
 
+const OWN_SIGN = `"type": "${TYPE}"`;
 const nameOf = (source: string | Blob): string =>
   typeof source === 'object' && 'name' in source && typeof source.name === 'string'
     ? source.name
@@ -165,6 +192,7 @@ const WRITERS: Readonly<Record<DiagramFormat, (diagram: Diagram) => string>> = {
   drawio: writeDrawio,
   flow: writeFlow,
   md: writeMarkdown,
+  csv: writeCsv,
 };
 /** The drawing as the text of a file: in the form it was opened from, and one that began here in our own. */
 export const writeDiagram = (diagram: Diagram, format: DiagramFormat = formatOf(diagram)): string =>

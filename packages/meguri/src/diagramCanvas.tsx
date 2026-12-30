@@ -141,7 +141,8 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       onState() {
         const { stage: ours } = made;
         if (ours === undefined) return;
-        const seen = [...shownOf(ours.editor.state()), ours.commands.isLost(), placed];
+        const state = ours.editor.state();
+        const seen = [...shownOf(state), state.view.scale, ours.commands.isLost(), placed];
         if (seen.every((value, i) => value === before[i])) return;
         before = seen;
         forget(ours, places);

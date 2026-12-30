@@ -3,10 +3,19 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeSteps, checkTables, checkText, putBack } from './diagramReading';
+import {
+  changeSteps,
+  checkTables,
+  checkText,
+  makeDocument,
+  putBack,
+  renewInFolder,
+} from './diagramReading';
+import { folderInMemory } from './folderInMemory';
 import { plays } from './plays';
 import { guided } from './sampleActions';
 import { lending, lendingLater } from './sampleDatabase';
+import { reviewed } from './sampleFlow';
 import { markdown, markdownLater } from './sampleMarkdown';
 import { samples } from './samples';
 
@@ -61,6 +70,25 @@ export const PuttingOneChangeBack: Story = {
     readOnly: false,
   },
   play: inEnglish(putBack),
+};
+
+/** A design, the decisions or the screens as a text of Markdown, made of the drawing. Made again later, it keeps what people wrote in it. */
+export const DocumentOfADrawing: Story = {
+  args: { label: 'From shop to order', defaultDiagram: reviewed, readOnly: false },
+  play: inEnglish(makeDocument),
+};
+
+/** With `documentFolder`, the document is saved into a folder of the app. The next time the window finds it there, and what people wrote in it stays. */
+export const DocumentInAFolder: Story = {
+  args: {
+    label: 'From shop to order',
+    name: 'shop',
+    defaultDiagram: reviewed,
+    documentFolder: folderInMemory(),
+    readOnly: false,
+  },
+  argTypes: { documentFolder: LOCKED },
+  play: inEnglish(renewInFolder),
 };
 
 /** What an AI changed in a file of Markdown stands in the text itself: the words as they were and as they are. Each change can be put back. */

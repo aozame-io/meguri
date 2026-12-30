@@ -7,6 +7,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
 import { App, type AppProps } from '../src/app';
 import { readHandle } from '../src/disk';
+import { inField, outOfField } from '../src/fileText';
 import { filesIn, insideOf, isFolder } from '../src/folder';
 import { copiedFolder } from '../src/folderCopy';
 import { platform } from '../src/platform';
@@ -14,7 +15,15 @@ import { seenIn } from '../src/seen';
 import { createSession } from '../src/session';
 import type { Session } from '../src/sessionState';
 import { wordsIn } from '../src/words';
-import { drawing, fakeDisk, fakeFile, fakeFolder, fakeShelf, type FakeFolder } from './fakes';
+import {
+  drawing,
+  fakeDisk,
+  fakeFile,
+  fakeFolder,
+  fakeShelf,
+  type FakeFile,
+  type FakeFolder,
+} from './fakes';
 
 setupDom();
 
@@ -76,19 +85,57 @@ describe('a file is shown', () => {
       kindOf('schema.sql', 'CREATE TABLE users (id bigint);'),
       kindOf('fill.sql', 'INSERT INTO users VALUES (1);'),
       kindOf('broken.drawio', 'not a drawing'),
+      kindOf('data.csv', 'a,b\n1,2'),
       kindOf('main.ts', 'const a = 1;'),
       kindOf('data.bin', new Uint8Array([1, 0, 2])),
     ]);
-    expect(kinds).toEqual(['pdf', 'picture', 'drawing', 'drawing', 'text', 'text', 'text', 'none']);
+    expect(kinds).toEqual([
+      'pdf',
+      'picture',
+      'drawing',
+      'drawing',
+      'text',
+      'text',
+      'drawing',
+      'text',
+      'none',
+    ]);
   });
 
   test('also when its text is in the old letters of Japanese, or very long', async () => {
-    const old = await seenIn(new File([new Uint8Array([0x97, 0x5c, 0x96, 0xf1])], 'old.csv'));
-    expect(old).toMatchObject({ kind: 'text', text: '予約', isCut: false });
+    const old = await seenIn(new File([new Uint8Array([0x97, 0x5c, 0x96, 0xf1])], 'old.txt'));
+    expect(old).toMatchObject({ kind: 'text', text: '予約', fixed: 'old' });
     // The end of the part falls into a letter
     const long = await seenIn(new File(['あ'.repeat(400_000)], 'long.txt'));
-    expect(long).toMatchObject({ kind: 'text', isCut: true });
+    expect(long).toMatchObject({ kind: 'text', fixed: 'cut' });
     if (long.kind === 'text') expect(new Set(long.text)).toEqual(new Set('あ'));
+  });
+});
+
+describe('a text that was changed', () => {
+  test('goes back with its mark at the start and with the ends of its lines', () => {
+    const before = '\uFEFFa\r\nb\nc\r\n\r\nd';
+    expect(inField(before)).toBe('a\nb\nc\n\nd');
+    expect(outOfField(before, inField(before))).toBe(before);
+    expect(outOfField(before, 'a\nb\nnew\nc\n\nd')).toBe('\uFEFFa\r\nb\nnew\r\nc\r\n\r\nd');
+    expect(outOfField(before, 'a\nb\nc\n\nd\ne\n')).toBe('\uFEFFa\r\nb\nc\r\n\r\nd\r\ne\r\n');
+    expect(outOfField(before, '')).toBe('\uFEFF');
+    expect(outOfField('', 'a\nb')).toBe('a\nb');
+    expect(outOfField('x\rx\rx\r', 'x\nx\n')).toBe('x\rx\r');
+  });
+
+  test('is what was typed, whatever that was', () => {
+    const parts = ['a', 'b', '\r\n', '\n', '\r', '\uFEFF', ''];
+    const some = (from: number): string =>
+      Array.from({ length: 9 }, (_, at) => parts[Math.floor(from / (at * 5 + 1)) % 7]).join('');
+    Array.from({ length: 3000 }, (_, at) => at * 7919).forEach((from) => {
+      const before = some(from);
+      const typed = inField(some(from + 31));
+      expect(inField(outOfField(before, typed))).toBe(
+        before.startsWith('\uFEFF') ? typed : inField(typed),
+      );
+      expect(outOfField(before, inField(before))).toBe(before);
+    });
   });
 });
 
@@ -124,6 +171,28 @@ describe('in the app', () => {
     if (found === undefined) throw new Error(`no button: ${text}`);
     found.click();
   };
+  const field = (): HTMLTextAreaElement => {
+    const found = one('textarea');
+    if (!(found instanceof HTMLTextAreaElement)) throw new Error('no field');
+    return found;
+  };
+  const typeIn = async (text: string): Promise<void> => {
+    field().value = text;
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+  };
+  const has = (text: string): boolean => all('main button').some((el) => el.textContent === text);
+  const openText = async (): Promise<FakeFile> => {
+    press('Open a folder');
+    await waitFor(() => all('main section li').length === 1);
+    press('All files');
+    await waitFor(() => rows().length === 2);
+    row('main.ts');
+    await waitFor(() => all('textarea').length === 1);
+    const file = folder.inside[1];
+    if (file === undefined || 'inside' in file) throw new Error('no file');
+    return file;
+  };
   const rows = () => all('[role="treeitem"]');
   const row = (text: string): void => {
     rows()
@@ -137,8 +206,8 @@ describe('in the app', () => {
     press('All files');
     await waitFor(() => rows().length === 2);
     row('main.ts');
-    await waitFor(() => all('pre').length === 1);
-    expect(one('pre').textContent).toBe('const a = 1;');
+    await waitFor(() => all('textarea').length === 1);
+    expect(field().value).toBe('const a = 1;');
     row('docs');
     await waitFor(() => rows().length === 3);
     row('plan.drawio');
@@ -146,6 +215,70 @@ describe('in the app', () => {
     press('Edit');
     await waitFor(() => document.title.startsWith('plan.drawio'));
     expect(session.state()).toMatchObject({ over: undefined, inFile: true });
+  });
+
+  test('a text is changed and saved, and is not lost on the way', async () => {
+    const file = await openText();
+    expect(has('Save')).toBe(false);
+    await typeIn('const a = 2;');
+    expect(rows().at(-1)?.textContent).toBe('main.ts •');
+    // As it was: there is nothing to save
+    await typeIn('const a = 1;');
+    expect(has('Save')).toBe(false);
+    await typeIn('const a = 3;');
+    row('docs');
+    await waitFor(() => rows().length === 3);
+    row('plan.drawio');
+    await waitFor(() => has('Edit'));
+    row('main.ts •');
+    await waitFor(() => all('textarea').length === 1);
+    expect(field().value).toBe('const a = 3;');
+    dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, cancelable: true }));
+    await waitFor(() => !has('Save'));
+    expect(file.text).toBe('const a = 3;');
+    expect(field().value).toBe('const a = 3;');
+  });
+
+  test('a file that another program changed is only replaced after a question', async () => {
+    const file = await openText();
+    await typeIn('mine');
+    file.text = 'theirs';
+    file.changed = 9;
+    press('Save');
+    await waitFor(() => all('dialog button').some((el) => el.textContent === 'Replace'));
+    expect(file.text).toBe('theirs');
+    all('dialog button')
+      .find((el) => el.textContent === 'Replace')
+      ?.click();
+    await waitFor(() => file.text === 'mine');
+    await waitFor(() => !has('Save'));
+    // Without a draft, what the others write is shown
+    file.text = 'theirs again';
+    file.changed = 20;
+    dispatchEvent(new Event('focus'));
+    await waitFor(() => field().value === 'theirs again');
+  });
+
+  test('leaving asks about a draft, and one that cannot be saved stays', async () => {
+    const file = await openText();
+    await typeIn('mine');
+    file.allowed = 'denied';
+    const answer = async (text: string): Promise<void> => {
+      press(back);
+      await waitFor(() => all('dialog button').some((el) => el.textContent === text));
+      all('dialog button')
+        .find((el) => el.textContent === text)
+        ?.click();
+      await flush();
+    };
+    const back = one('main section[aria-label] header button').textContent;
+    await answer('Save');
+    await waitFor(() => all('[role="alert"]').length === 1);
+    expect(field().value).toBe('mine');
+    expect(session.state().over).toBe('files');
+    await answer('Don’t save');
+    await waitFor(() => session.state().over !== 'files');
+    expect(file.text).toBe('const a = 1;');
   });
 });
 

@@ -1,6 +1,8 @@
 /** What the window of the drawings to begin with needs before it has read them. */
 import { NO_THING } from '../brands';
+import { answered, loadDynamo } from '../dynamo/later';
 import { newPage, type Diagram, type Thing } from '../model';
+import { loadLate } from '../more/later';
 import type { Home } from '../written/things';
 import type { Language, Template, TemplateKind } from './template';
 
@@ -8,7 +10,7 @@ export const TEMPLATE_KINDS: readonly TemplateKind[] = ['screens', 'flows', 'sof
 
 /** They take room that an editor does not need at its start. */
 export const readTemplates = async (): Promise<readonly Template[]> => {
-  const { TEMPLATES } = await import('./templates');
+  const [{ TEMPLATES }] = await Promise.all([import('./templates'), loadDynamo(), loadLate()]);
   return TEMPLATES;
 };
 
@@ -22,7 +24,10 @@ export function drawnBy(
 ): Diagram {
   const page = newPage(name);
   const home = { layer: page.things[0]?.id ?? NO_THING, route: 'around', measure } as const;
-  return { pages: [{ ...page, things: [...page.things, ...draw(home)] }], kept: undefined };
+  return {
+    pages: [answered({ ...page, things: [...page.things, ...draw(home)] })],
+    kept: undefined,
+  };
 }
 export const drawnAlone = (
   template: Template,

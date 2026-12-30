@@ -10,7 +10,7 @@ import { siteFiles, siteInOne } from '../src/site/files';
 import { buildSite, type Site, type SiteOptions } from '../src/site/site';
 import { NO_STYLES } from '../src/style';
 import { thingId } from './ids';
-import { button, cart, drawn, leads, screen, shape, shop } from './siteSamples';
+import { button, cart, drawn, leads, screen, shape, shop, signIn } from './siteSamples';
 
 const built = (diagram: Diagram, options: SiteOptions = {}): Site => {
   const site = buildSite(diagram, { measure: guessed, ...options });
@@ -107,6 +107,16 @@ test('what the screens remember is a state that the script changes', () => {
   ].forEach((line) => expect(js).toContain(line));
   expect(html).toMatch(/data-words="packs">0</u);
   expect(html).toMatch(/data-shown="as-a-gift" hidden>Ribbon</u);
+});
+
+test('several ways from one place are a list to choose from, and only then it is there', () => {
+  const { css, js } = built(signIn);
+  expect(js).toContain(
+    "onPress('sign-in', () => choose('sign-in', [['it worked', () => go('home')], ['wrong password', () => go('failed')]]));",
+  );
+  expect(css).toContain('.ways[open]');
+  const other = built(shop);
+  expect(`${other.js}${other.css}`).not.toMatch(/choose|\.ways/u);
 });
 
 test('a stack is a flexbox, and what lies in it says no place', () => {
