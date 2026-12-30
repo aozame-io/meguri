@@ -24,7 +24,7 @@ export type Run = {
   /** The color of the lines around the cells of its line. */
   readonly cell?: string | undefined;
   /** A color behind the whole cell that these letters are in, or that begins with this tab. */
-  readonly cellBack?: string | undefined;
+  readonly cellBack?: Color | undefined;
   /** The cell that begins with this tab is one with that before it. */
   readonly merged?: boolean | undefined;
 };
