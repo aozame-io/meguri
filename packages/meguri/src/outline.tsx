@@ -29,6 +29,7 @@ import { EntryName } from './entryName';
 import type { PressEvent } from './events';
 import { layerNameOf } from './layerName';
 import { LayerMenu } from './layersPart';
+import { linesOf, useNear } from './nearLines';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
@@ -80,20 +81,21 @@ const lineOf = (list: HTMLElement | null, id: string): HTMLElement | undefined =
     (line) => line.dataset['item'] === id,
   );
 
-const items = new WeakMap<Entry, Item>();
-/** The same one while nothing in it changes: the list draws only the lines that are new. */
-function itemOf(entry: Entry, naming: Naming): Item {
-  const { id, thing, parts } = entry;
-  const title = nameOf(thing, naming);
-  const children = parts?.map((part) => itemOf(part, naming));
-  const before = items.get(entry);
-  const isSame =
-    before?.title === title && before.children?.every((one, i) => one === children?.[i]) !== false;
-  if (isSame) return before;
-  const item: Item = { id, title, entry, ...(children === undefined ? {} : { children }) };
-  items.set(entry, item);
-  return item;
-}
+/** The entries as the list has them. With `near`, only those are in it that are made. */
+const itemsOf = (
+  entries: readonly Entry[],
+  naming: Naming,
+  isOpen: (id: string) => boolean,
+  near: ReadonlySet<string> | undefined,
+): readonly Item[] =>
+  entries.flatMap((entry) => {
+    const { id, thing, parts } = entry;
+    if (near?.has(id) === false) return [];
+    const children = parts && (isOpen(id) ? itemsOf(parts, naming, isOpen, near) : []);
+    return [
+      { id, title: nameOf(thing, naming), entry, ...(children === undefined ? {} : { children }) },
+    ];
+  });
 
 /** What is on the page, the front first, with what lies in it: to choose, hide and lock, and to change the order. */
 export function Outline({ stage, words }: { stage: Stage; words: DiagramWords }) {
@@ -109,6 +111,16 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
   const page = editor.page();
   const selection = editor.selection();
   const last = selection.at(-1);
+  const naming = {
+    words,
+    components: commands.componentNames(),
+    layers: new Map(layersOf(page).map((one, i) => [one.id, layerNameOf(one, i, words)])),
+  };
+  const contents = commands.contents();
+  const opened = new Set<string>(open);
+  const lines = linesOf(contents, opened);
+  const { near, reveal } = useNear(ref, lines, [last, named], ({ thing }) => nameOf(thing, naming));
+  const isLong = near !== undefined;
   useEffect(() => {
     if (last === undefined) return;
     const family = familyOf(editor.page().things);
@@ -121,8 +133,9 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
   }, [editor, last]);
   useEffect(() => {
     if (last === undefined) return;
-    lineOf(ref.current, last)?.scrollIntoView({ block: 'nearest' });
-  }, [last, open]);
+    if (isLong) reveal(last);
+    else lineOf(ref.current, last)?.scrollIntoView({ block: 'nearest' });
+  }, [last, open, isLong, reveal]);
 
   // Before anything is seen: a key that is pressed right then would else be lost
   useLayoutEffect(() => {
@@ -144,11 +157,6 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
 
   const chosen = new Set(selection);
   const layer = editor.layer();
-  const naming = {
-    words,
-    components: commands.componentNames(),
-    layers: new Map(layersOf(page).map((one, i) => [one.id, layerNameOf(one, i, words)])),
-  };
   const { byId } = familyOf(page.things);
   const canHold = (id: string): boolean => {
     const thing = byId.get(id);
@@ -235,18 +243,24 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         </Heading>
         <LayerMenu editor={editor} words={words} />
       </div>
-      <Tree<Item>
-        className={s['tree']}
-        label={words.contents}
-        items={commands.contents().map((entry) => itemOf(entry, naming))}
-        expanded={open}
-        onExpand={setOpen}
-        selected={last}
-        nameId={({ id }) => nameIdOf(names, id)}
-        empty={words.noContents}
+      <div
+        style={{
+          paddingBlock: `calc(${String(near?.above ?? 0)} * var(--najimu-control-m)) calc(${String(near?.below ?? 0)} * var(--najimu-control-m))`,
+        }}
       >
-        {line}
-      </Tree>
+        <Tree<Item>
+          className={s['tree']}
+          label={words.contents}
+          items={itemsOf(contents, naming, (id) => opened.has(id), near?.ids)}
+          expanded={open}
+          onExpand={setOpen}
+          selected={last}
+          nameId={({ id }) => nameIdOf(names, id)}
+          empty={words.noContents}
+        >
+          {line}
+        </Tree>
+      </div>
       {page.things.length > 2 ? (
         <p className={s['help']}>
           <Muted>{words.contentsHelp}</Muted>
