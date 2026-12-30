@@ -6,15 +6,17 @@ import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { cssOfShape } from '../src/editor/css';
 import { createEditor } from '../src/editor/editor';
-import { withLook } from '../src/editor/edits';
+import { patched, withLook } from '../src/editor/edits';
 import { kitFrom } from '../src/editor/kits';
 import { withStack, withWay } from '../src/editor/stacks';
 import { readDiagram, writeDiagram } from '../src/file/open';
-import { plain, type Diagram } from '../src/model';
+import { plain, type Diagram, type Thing } from '../src/model';
 import { withRadius } from '../src/shapes/corners';
 import { thingId, thingIds } from './ids';
 import { A, B, drawing, frame, get, HUG } from './stackSamples';
 
+const withWidth = (thing: Thing, width: number): Thing =>
+  thing.kind === 'shape' ? { ...thing, box: { ...thing.box, width } } : thing;
 const open = (diagram: Diagram) => {
   const editor = createEditor(diagram, {
     measure: guessed,
@@ -131,4 +133,39 @@ test('a shape can say one as its number', async () => {
   expect([said('a'), said('b')]).toEqual([before, '2.5']);
   const again = await readDiagram(writeDiagram(editor.diagram(), 'drawio'));
   expect(open(again).shape('b').styled).toMatchObject({ words: id });
+});
+test('the size, the line and how much is seen of a shape can go by lengths', async () => {
+  const { commands, editor, shape } = open(drawing([frame(), A, B]));
+  editor.select(thingIds('frame'));
+  const parts = ['width', 'height', 'strokeWidth', 'opacity'] as const;
+  parts.forEach((part) => commands.makeStyle(part, part));
+  const all = commands.styles().lengths ?? [];
+  expect(all.map(({ name }) => name)).toEqual([...parts]);
+  const change = (name: string, length: number): void =>
+    commands.changeLengthStyle(all.find((one) => one.name === name)?.id ?? '', { length });
+  change('width', 320);
+  change('strokeWidth', 4);
+  change('opacity', 50);
+  expect(shape('frame')).toMatchObject({
+    box: { width: 320 },
+    look: { strokeWidth: 4, opacity: 0.5 },
+  });
+  const read = await readDiagram(writeDiagram(editor.diagram(), 'drawio'));
+  expect(open(read).shape('frame').styled).toEqual(shape('frame').styled);
+  const { family, placed } = editor.scene();
+  const at = placed.get(thingId('frame'));
+  expect(at && cssOfShape(at, { family, styles: commands.styles() })).toContain(
+    'width: 320px; /* width */',
+  );
+  // Another width by hand, and the others stay
+  editor.edit((page) => patched(page, ['frame'], (thing) => withWidth(thing, 200)));
+  expect(Object.keys(shape('frame').styled ?? {}).filter((part) => part === 'width')).toEqual([]);
+  expect(shape('frame').styled?.opacity).toBeDefined();
+});
+test('what is as wide as its content goes by no width', () => {
+  const { commands, editor, shape } = open(drawing([frame({ sizing: HUG }), A, B]));
+  editor.select(thingIds('frame'));
+  commands.makeStyle('width', 'Wide');
+  expect(commands.styles().lengths).toBeUndefined();
+  expect(shape('frame').styled).toBeUndefined();
 });

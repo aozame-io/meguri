@@ -24,4 +24,15 @@ export async function changeRoom(steps: Steps): Promise<void> {
   await waitFor(() => expect(heights()).toEqual([196, 196, 196]));
   await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(heights()).toEqual([164, 164, 164]));
+  // The height of a card goes by its content, and its width can have a name
+  drawing.focus();
+  await userEvent.keyboard('{Enter}');
+  const opener = await canvas.findByLabelText('Length for “Width”', { selector: 'summary' });
+  await userEvent.click(opener);
+  const menu = within(opener.closest('details') ?? drawing);
+  await userEvent.click(menu.getByRole('menuitem', { name: 'Make a style' }));
+  const name = await canvas.findByRole('textbox', { name: 'Name of the style “Length 3”' });
+  await userEvent.clear(name);
+  await userEvent.type(name, 'Card{Enter}');
+  await waitFor(() => expect(canvas.getByLabelText('Card', { selector: 'summary' })).toBeVisible());
 }

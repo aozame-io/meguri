@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Look, Shape } from '@meguri-dev/core';
+import type { Commands, Look, Shape } from '@meguri-dev/core';
 import {
   canRound,
   cornerRadius,
@@ -12,17 +12,19 @@ import {
 
 import { ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { LengthRow } from './lengthRow';
 
 import s from './panel.module.css';
 
 /** How round the corners are and what the shadow looks like, where there are any. */
 export function EdgeRows({
   editor,
+  commands,
   words,
   ids,
   look,
   shape,
-}: SomeProps & { look: Look; shape: Shape }) {
+}: SomeProps & { commands: Commands; look: Look; shape: Shape }) {
   const shade = look.shade ?? SHADE;
   /** Each of the chosen shapes keeps what is not changed. */
   const cast = (change: Partial<typeof SHADE>): void => {
@@ -42,7 +44,9 @@ export function EdgeRows({
   return (
     <>
       {look.rounded && canRound(shape.shape) ? (
-        <NumberRow
+        <LengthRow
+          {...{ editor, commands, words }}
+          part="radius"
           label={words.cornerRadius}
           value={cornerRadius(shape)}
           min={0}

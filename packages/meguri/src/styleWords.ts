@@ -36,6 +36,8 @@ export type StyleWords = {
   styleName: (name: string) => string;
   /** The menu that makes a style of the look of the chosen thing. */
   makeStyle: string;
+  /** The menu beside a number, while that goes by no style. */
+  lengthFor: (field: string) => string;
   stylesFrom: Readonly<Record<keyof Styled, string>>;
   noStyle: string;
   /** The colors of all that is chosen. */
@@ -69,6 +71,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     removeStyle: (name) => `Delete the style “${name}”`,
     styleName: (name) => `Name of the style “${name}”`,
     makeStyle: 'Make a style',
+    lengthFor: (field) => `Length for “${field}”`,
     stylesFrom: {
       fill: 'Fill',
       stroke: 'Line',
@@ -78,6 +81,10 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       across: 'Padding, left and right',
       down: 'Padding, top and bottom',
       radius: 'Corner radius',
+      width: 'Width',
+      height: 'Height',
+      strokeWidth: 'Line width',
+      opacity: 'Opacity',
       words: 'Words',
       shown: 'Shown or hidden',
     },
@@ -108,6 +115,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     removeStyle: (name) => `スタイル「${name}」を削除`,
     styleName: (name) => `スタイル「${name}」の名前`,
     makeStyle: 'スタイルを作る',
+    lengthFor: (field) => `「${field}」の長さのスタイル`,
     stylesFrom: {
       fill: '塗り',
       stroke: '線',
@@ -117,6 +125,10 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       across: '左右の余白',
       down: '上下の余白',
       radius: '角の半径',
+      width: '幅',
+      height: '高さ',
+      strokeWidth: '線の太さ',
+      opacity: '不透明度',
       words: '文章',
       shown: '出す・隠す',
     },
@@ -147,6 +159,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
     removeStyle: (name) => `删除样式“${name}”`,
     styleName: (name) => `样式“${name}”的名称`,
     makeStyle: '创建样式',
+    lengthFor: (field) => `“${field}”的长度样式`,
     stylesFrom: {
       fill: '填充',
       stroke: '线条',
@@ -156,6 +169,10 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
       across: '左右边距',
       down: '上下边距',
       radius: '圆角半径',
+      width: '宽度',
+      height: '高度',
+      strokeWidth: '线条粗细',
+      opacity: '不透明度',
       words: '文案',
       shown: '显示或隐藏',
     },

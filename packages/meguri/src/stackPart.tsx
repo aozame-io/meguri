@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Shape, Sizing, Stack } from '@meguri-dev/core';
+import type { Commands, Shape, Sizing, Stack } from '@meguri-dev/core';
 import {
   canStack,
   MOST_COLUMNS,
@@ -19,6 +19,7 @@ import { ChooseRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
 import { InStackRows } from './inStackRows';
+import { LengthRow } from './lengthRow';
 
 import s from './panel.module.css';
 
@@ -30,7 +31,8 @@ const IN_ROW = [...ALIGNS, 'baseline'] as const;
 const COLUMNS = 3;
 const SIDES = ['width', 'height'] as const;
 
-function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) {
+type OfAll = SomeProps & { commands: Commands };
+function StackRows({ editor, commands, words, ids, stack }: OfAll & { stack: Stack }) {
   const { padding, way, columns } = stack;
   const isGrid = way === 'row' && columns !== undefined;
   const wraps = isGrid || stack.wraps === true;
@@ -49,7 +51,9 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
           onChange={(count) => editor.edit((page) => withGrid(page, ids, count), { group: 'grid' })}
         />
       ) : null}
-      <NumberRow
+      <LengthRow
+        {...{ editor, commands, words }}
+        part="gap"
         label={words.gap}
         value={stack.gap}
         min={0}
@@ -78,14 +82,18 @@ function StackRows({ editor, words, ids, stack }: SomeProps & { stack: Stack }) 
           onChange={(lineGap) => set({ lineGap }, 'lines')}
         />
       ) : null}
-      <NumberRow
+      <LengthRow
+        {...{ editor, commands, words }}
+        part="across"
         label={words.paddingAcross}
         value={padding.left}
         min={0}
         max={1000}
         onChange={(side) => set({ padding: { ...padding, left: side, right: side } }, 'across')}
       />
-      <NumberRow
+      <LengthRow
+        {...{ editor, commands, words }}
+        part="down"
         label={words.paddingDown}
         value={padding.top}
         min={0}
@@ -200,7 +208,7 @@ const isPlainText = ({ shape, sizing = {} }: Shape): boolean =>
   );
 
 /** How a frame puts what lies in it in a row, and what the sides of a shape go by. */
-export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Shape }) {
+export function StackPart({ editor, commands, words, ids, shape }: OfAll & { shape: Shape }) {
   const can = sizingsFor(editor.scene().family, shape);
   const isStack = canStack(shape);
   const home = editor.scene().family.byId.get(shape.parent ?? '');
@@ -235,9 +243,7 @@ export function StackPart({ editor, words, ids, shape }: SomeProps & { shape: Sh
             }}
           />
         ) : null}
-        {stack === undefined ? null : (
-          <StackRows editor={editor} words={words} ids={ids} stack={stack} />
-        )}
+        {stack === undefined ? null : <StackRows {...{ editor, commands, words, ids, stack }} />}
         <InStackRows {...{ editor, words, ids, shape }} />
         {can.content || can.fill
           ? SIDES.map((side) => (

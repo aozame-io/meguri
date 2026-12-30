@@ -24,7 +24,7 @@ export type TextStyleLook = Pick<
   StyledFlow;
 export type TextStyle = InModes<TextStyleLook> &
   TextStyleLook & { readonly id: StyleId; readonly name: string };
-/** For the room between things and the corners of shapes, in the pixels of the drawing. */
+/** For the room between things, the corners of shapes, their size and more, in the pixels of the drawing. */
 export type LengthStyle = InModes<{ readonly length: number }> & {
   readonly id: StyleId;
   readonly name: string;
@@ -70,13 +70,28 @@ export type Styled = {
   readonly down?: StyleId | undefined;
   /** For how round the corners are. */
   readonly radius?: StyleId | undefined;
+  readonly width?: StyleId | undefined;
+  readonly height?: StyleId | undefined;
+  /** For how thick its line is. */
+  readonly strokeWidth?: StyleId | undefined;
+  /** For how much of it is seen, in percent. */
+  readonly opacity?: StyleId | undefined;
   /** For what it says. */
   readonly words?: StyleId | undefined;
   /** For whether it is seen. */
   readonly shown?: StyleId | undefined;
 };
 export type StyledPart = keyof Styled;
-export const LENGTH_PARTS = ['gap', 'across', 'down', 'radius'] as const satisfies StyledPart[];
+export const LENGTH_PARTS = [
+  'gap',
+  'across',
+  'down',
+  'radius',
+  'width',
+  'height',
+  'strokeWidth',
+  'opacity',
+] as const satisfies StyledPart[];
 export type LengthPart = (typeof LENGTH_PARTS)[number];
 export const STYLED_PARTS = [
   'fill',
@@ -135,7 +150,15 @@ export const eachStyle = (
   switches: some(change(switches ?? [])),
 });
 /** What a thing goes by for its look. What it says, how things lie in it and whether it is seen stay its own. */
-const OWN: ReadonlySet<StyledPart> = new Set(['gap', 'across', 'down', 'words', 'shown']);
+const OWN: ReadonlySet<StyledPart> = new Set([
+  'gap',
+  'across',
+  'down',
+  'width',
+  'height',
+  'words',
+  'shown',
+]);
 export const styledLike = (own: Styled | undefined, from: Styled | undefined): Styled =>
   styledBy((part) => (OWN.has(part) ? own : from)?.[part]);
 /** What a style says of a text, without its name. */

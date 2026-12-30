@@ -49,9 +49,7 @@ function withStyle(
     if (thing.kind === 'layer' || thing.styled?.[part] === style) return thing;
     const named = { ...thing, styled: { ...thing.styled, [part]: style } };
     if (part === 'words' || part === 'shown') return spoken(named, styles);
-    return length === undefined || named.kind !== 'shape' || !isLength(part)
-      ? named
-      : lengthened(named, part, length);
+    return length === undefined || !isLength(part) ? named : lengthened(named, part, length);
   });
 }
 

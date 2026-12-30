@@ -89,6 +89,43 @@
   align-items: center;
 }
 
+/* The menu with the lengths stands before the number, and is seen when it is of use */
+.named-length {
+  position: relative;
+}
+
+.named-length > :last-child {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(5.5em + var(--najimu-space-xs));
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+
+.pairs .named-length > :last-child {
+  inset-inline-end: 0;
+}
+
+.named-length:is(:hover, :focus-within, [data-named]) > :last-child {
+  opacity: 1;
+}
+
+.named-length[data-named] > :last-child summary {
+  color: var(--najimu-accent-mark);
+}
+
+/* All of the row, where the fields are in pairs */
+.length-name {
+  grid-column: 1 / -1;
+}
+
+@media (hover: none) {
+  .named-length > :last-child {
+    opacity: 1;
+  }
+}
+
 .choose {
   flex: none;
   width: 9.5em;

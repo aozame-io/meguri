@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
-import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal';
+import { darkOf, hasStyles, isLength, partsAt, stylesFor } from '@meguri-dev/core/internal';
 
 import { BoldIcon, ItalicIcon, PlusIcon } from '#icons';
 import { useState } from '#jsx';
@@ -149,7 +149,7 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
         </Heading>
         <Menu label={words.makeStyle} icon={<PlusIcon />}>
           {parts
-            .filter(({ isSet }) => isSet)
+            .filter(({ part, isSet }) => isSet && !isLength(part))
             .map(({ part }) => (
               <MenuItem
                 key={part}
@@ -175,7 +175,8 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
         const now = first.styled?.[part];
         const fresh =
           now !== undefined && now === made ? all.find(([id]) => id === now) : undefined;
-        if (all.length === 0) return [];
+        // The field for the number offers them
+        if (all.length === 0 || (isLength(part) && now === undefined)) return [];
         const row = (
           <ChooseRow
             key={part}

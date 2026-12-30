@@ -7,8 +7,9 @@ import { Choice, Heading, Muted } from '#najimu-ui';
 
 import { colorNameNow } from './colorNames';
 import { EdgeRows } from './edgeRows';
-import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { ChooseRow, ColorRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { LengthRow } from './lengthRow';
 import { NamedColors } from './namedColors';
 
 import s from './panel.module.css';
@@ -54,7 +55,9 @@ export function LookPart({
         {...named('stroke')}
         onChange={(stroke) => set({ stroke }, 'stroke')}
       />
-      <NumberRow
+      <LengthRow
+        {...{ editor, commands, words }}
+        part="strokeWidth"
         label={words.strokeWidth}
         value={look.strokeWidth}
         min={0}
@@ -72,7 +75,9 @@ export function LookPart({
         ]}
         onChange={(name) => set({ dash: DASHES[name] ?? [] })}
       />
-      <NumberRow
+      <LengthRow
+        {...{ editor, commands, words }}
+        part="opacity"
         label={words.opacity}
         value={look.opacity * 100}
         min={0}
@@ -108,9 +113,7 @@ export function LookPart({
           {words.sketch}
         </Choice>
       </div>
-      {shape === undefined ? null : (
-        <EdgeRows editor={editor} words={words} ids={ids} look={look} shape={shape} />
-      )}
+      {shape === undefined ? null : <EdgeRows {...{ editor, commands, words, ids, look, shape }} />}
       {shape === undefined || look.sketch === undefined ? null : (
         <ChooseRow
           label={words.sketchFill}

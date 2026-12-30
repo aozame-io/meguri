@@ -1,6 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { type Editor, type Page, type Shape, type ThingId, NO_THING } from '@meguri-dev/core';
+import {
+  type Commands,
+  type Editor,
+  type Page,
+  type Shape,
+  type ThingId,
+  NO_THING,
+} from '@meguri-dev/core';
 import { isFrame, placedAt, turnedTo } from '@meguri-dev/core/internal';
 
 import { Choice, Heading } from '#najimu-ui';
@@ -8,6 +15,7 @@ import { Choice, Heading } from '#najimu-ui';
 import { ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { FrameRows } from './frameRows';
+import { LengthRow } from './lengthRow';
 import { NudgeRows } from './nudgeRows';
 import { restIf } from './rest';
 import type { DiagramWords } from './words';
@@ -17,9 +25,9 @@ import s from './panel.module.css';
 export type PanelProps = { editor: Editor; words: DiagramWords };
 export type SomeProps = PanelProps & { ids: readonly ThingId[] };
 
-type PlaceProps = PanelProps & { shape: Shape; narrow: boolean };
+type PlaceProps = PanelProps & { commands: Commands; shape: Shape; narrow: boolean };
 /** Where one shape is, and how large. On a phone that is mostly done with the fingers, so only a frame shows its size at once. */
-export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
+export function PlacePart({ editor, commands, words, shape, narrow }: PlaceProps) {
   const placed = editor.scene().placed.get(shape.id);
   if (placed === undefined) return null;
   const { box } = placed;
@@ -28,12 +36,11 @@ export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
   const outer = editor.scene().placed.get(family.byId.get(shape.parent ?? '')?.id ?? NO_THING);
   const from = outer?.rotation === 0 ? outer.box : { x: 0, y: 0 };
   const start = { x: from.x, y: from.y, width: 0, height: 0 };
-  const row = (name: 'x' | 'y' | 'width' | 'height') => (
-    <NumberRow
-      label={words[name]}
-      value={box[name] - start[name]}
-      {...(name === 'x' || name === 'y' ? {} : { min: 1 })}
-      onChange={(value) => {
+  const row = (name: 'x' | 'y' | 'width' | 'height') => {
+    const field = {
+      label: words[name],
+      value: box[name] - start[name],
+      onChange: (value: number): void => {
         // Where it is by now: two fields can change before the panel is drawn again
         const now = editor.scene().placed.get(shape.id)?.box ?? box;
         editor.edit(
@@ -42,9 +49,14 @@ export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
             group: `${shape.id} ${name}`,
           },
         );
-      }}
-    />
-  );
+      },
+    };
+    return name === 'x' || name === 'y' ? (
+      <NumberRow {...field} />
+    ) : (
+      <LengthRow {...{ editor, commands, words }} {...field} part={name} min={1} />
+    );
+  };
   const rows = (
     <>
       <div className={s['pairs']}>

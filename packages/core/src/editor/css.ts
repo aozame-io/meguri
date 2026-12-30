@@ -9,10 +9,11 @@ import { canRound, formOf } from '../shapes/forms';
 import { hasSideTitle, isLane, paramsOf, titleOf } from '../shapes/lanes';
 import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
-import { stylesFor, type StyledPart, type Styles } from '../style';
+import type { Styles } from '../style';
 import { lettersLines } from '../textFlow';
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import { tiltRule } from '../tilt';
+import { naming, wordsOf, type Words } from './cssNames';
 import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules, letterRules, wayRules } from './flowRules';
 import { backgroundOf, framedBackground } from './paintRules';
@@ -20,7 +21,7 @@ import { NO_EDGES, placeRules, px, type Rule, sides, sizeRules, within } from '.
 import { stackAround } from './stackParts';
 
 /** What the CSS of a thing is written from, beside the thing. */
-type Around = {
+export type Around = {
   readonly family: Family;
   readonly styles: Styles;
   /** Writes a value that goes by a style, such as `var(--main)`. Left out, the name of the style is a note beside it. */
@@ -186,28 +187,6 @@ const textRules = (thing: Shape | Line, { named, as }: Words): Rule[] => {
   ];
 };
 
-/** The name of the style that something goes by. */
-type Named = (what: StyledPart) => string | undefined;
-type Words = {
-  /** What is noted beside a value. */
-  readonly named: Named;
-  /** A value as it is written. */
-  readonly as: (what: StyledPart, value: string) => string;
-};
-/** What can be a value by itself. The others are parts of a longer one, or many at once. */
-const REFERRED: ReadonlySet<StyledPart> = new Set(['fill', 'stroke', 'color', 'gap', 'radius']);
-const wordsOf = ({ styled }: Shape | Line, { styles, refer }: Around): Words => ({
-  named(what) {
-    const id = refer !== undefined && REFERRED.has(what) ? undefined : styled?.[what];
-    if (id === undefined) return undefined;
-    return stylesFor(styles, what).find((style) => style.id === id)?.name;
-  },
-  as(what, value) {
-    const id = styled?.[what];
-    return id === undefined || refer === undefined ? value : refer(id, value);
-  },
-});
-
 /** A name is what somebody typed: it may not end the comment that it stands in. */
 export const written = ([name, value, style]: Rule): string[] =>
   value === undefined
@@ -245,7 +224,7 @@ export function rulesOfShape(placed: Placed, about: Around): Rule[] {
   const edges = edgesOf(shape);
   const { inset } = shape.textLook;
   const hasText = shape.text.length > 0;
-  return [
+  const rules: Rule[] = [
     ...(home === undefined || stack !== undefined ? [] : placeRules(shape, home, edgesOf(home))),
     ['transform', shape.tilt && tiltRule(shape.tilt)],
     ...sizeRules(shape, home, stack),
@@ -264,6 +243,7 @@ export function rulesOfShape(placed: Placed, about: Around): Rule[] {
     ['object-fit', shape.image === undefined ? undefined : FITS[shape.fit ?? 'whole']],
     ...(hasText ? textRules(shape, words) : []),
   ];
+  return rules.map(naming(words));
 }
 export function cssOfShape(placed: Placed, around: Around): string {
   const { shape } = asRuled(placed);
