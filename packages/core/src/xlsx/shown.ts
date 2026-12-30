@@ -1,12 +1,10 @@
 /** How a number of Excel is seen. It has days and percents as plain numbers, and only the style of the cell says what they are. */
 import { amountText } from '../cells/amount';
-import { scan } from './scan';
+import { MOST_DIGITS, NUMBER_MARKS, type CellLook } from '../cells/look';
 
 export type Style =
   | { readonly as: 'plain' }
-  | { readonly as: 'percent' }
-  /** `mark` is what stands before the number, such as `¥`. */
-  | { readonly as: 'grouped'; readonly mark: string }
+  | { readonly as: 'number'; readonly look: CellLook }
   | {
       readonly as: 'time';
       readonly hasDay: boolean;
@@ -20,9 +18,13 @@ export type Style =
 export const PLAIN: Style = { as: 'plain' };
 
 /** Those that a file names by their number alone. From 27 on they are of Japanese, Chinese and Korean. */
-const KNOWN = new Map<number, string>([
-  ...[3, 4, 37, 38, 39, 40].map((id): [number, string] => [id, '#,##0']),
-  ...[9, 10].map((id): [number, string] => [id, '0%']),
+export const KNOWN = new Map<number, string>([
+  [1, '0'],
+  [2, '0.00'],
+  ...[3, 37, 38, 41].map((id): [number, string] => [id, '#,##0']),
+  ...[4, 39, 40, 43].map((id): [number, string] => [id, '#,##0.00']),
+  [9, '0%'],
+  [10, '0.00%'],
   ...[14, 15, 16, 17, 27, 28, 29, 30, 31, 36, 50, 51, 52, 53, 54, 55, 56, 57, 58].map(
     (id): [number, string] => [id, 'yyyy/m/d'],
   ),
@@ -34,7 +36,7 @@ const KNOWN = new Map<number, string>([
   [47, 'h:mm:ss'],
 ]);
 
-function styleOf(code: string): Style {
+export function styleOf(code: string): Style {
   // Only what holds for numbers above zero, without the words in it
   const [first = ''] = code.split(';');
   const words = first.replaceAll(/\\./gu, '').replaceAll(/"[^"]*"/gu, '');
@@ -52,31 +54,21 @@ function styleOf(code: string): Style {
       between: /y-m/iu.test(bare) ? '-' : '/',
       isSpan,
     };
-  if (bare.includes('%')) return { as: 'percent' };
-  const mark =
-    /^(?:[^#0?]*?)(?<mark>[¥\\$€£])/u.exec(first.replace(/\\(?=[¥$€£])/u, ''))?.groups?.['mark'] ??
-    '';
-  return /[#0?],[#0?]/u.test(bare) || mark !== ''
-    ? { as: 'grouped', mark: mark === '\\' ? '' : mark }
-    : PLAIN;
-}
-
-/** The styles of the cells by their number, and whether there are colors or borders. */
-export function stylesIn(xml: string): { styles: readonly Style[]; hasLook: boolean } {
-  const codes = new Map(KNOWN);
-  const styles: Style[] = [];
-  let isInCells = false;
-  const counts = { fill: 0, border: 0 };
-  scan(xml, ({ name, isEnd, isEmpty, attr }) => {
-    if (name === 'cellXfs') isInCells = !isEnd && !isEmpty;
-    if (isEnd) return;
-    if (name === 'numFmt') codes.set(Number(attr('numFmtId')), attr('formatCode') ?? '');
-    else if (name === 'xf' && isInCells)
-      styles.push(styleOf(codes.get(Number(attr('numFmtId'))) ?? ''));
-    else if (name === 'fill' || name === 'border') counts[name] += 1;
-  });
-  // Every file has two fills and one border that stand for none
-  return { styles, hasLook: counts.fill > 2 || counts.border > 1 };
+  const mark = bare.includes('%')
+    ? '%'
+    : /^(?:[^#0?]*?)(?<mark>[¥\\$€£])/u.exec(first.replace(/\\(?=[¥$€£])/u, ''))?.groups?.['mark'];
+  const number =
+    NUMBER_MARKS.find((one) => one === mark) ??
+    (/[#0?],[#0?]/u.test(bare) || mark !== undefined ? ',' : undefined);
+  if (!/[#0?]/u.test(bare)) return PLAIN;
+  // `0.0?`: a place that may stay empty is none that is always there
+  const digits = /\.(?<part>0*)(?<more>[#?]*)/u.exec(bare)?.groups;
+  if (digits?.['more'] !== undefined && digits['more'] !== '')
+    return number === undefined ? PLAIN : { as: 'number', look: { number } };
+  return {
+    as: 'number',
+    look: { number, digits: Math.min(MOST_DIGITS, digits?.['part']?.length ?? 0) },
+  };
 }
 
 const DAY = 86_400;
@@ -107,15 +99,12 @@ function timeText(
 /** The last day that Excel knows, in the year 9999. */
 const LAST = 2_958_466;
 
-/** All digits stay: `1,234.5` where Excel shows `1,235`. The sixteenth and those after it are of the machine. */
+/** The number as it is typed. What its look adds to it stands beside it. The sixteenth digit and those after it are of the machine. */
 export function numberText(value: number, style: Style, isFrom1904: boolean): string {
   const plain = String(Number(value.toPrecision(15)));
   if (style.as === 'time')
     return value >= 0 && value < LAST ? timeText(value, style, isFrom1904) : plain;
-  if (plain.includes('e')) return plain;
-  if (style.as === 'percent') return `${amountText(value * 100)}%`;
-  if (style.as === 'plain') return plain;
-  const [whole = '', part] = plain.replace('-', '').split('.');
-  const grouped = whole.replaceAll(/\B(?=(?:\d{3})+$)/gu, ',');
-  return `${value < 0 ? '-' : ''}${style.mark}${grouped}${part === undefined ? '' : `.${part}`}`;
+  if (style.as === 'number' && style.look.number === '%' && !plain.includes('e'))
+    return `${amountText(value * 100)}%`;
+  return plain;
 }

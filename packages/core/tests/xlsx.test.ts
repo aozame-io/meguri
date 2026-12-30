@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
+import { seenIn } from '../src/cells/looks';
+import { worthsOf } from '../src/cells/worth';
 import { zipOf } from '../src/file/zip';
 import { readDiagram, type Diagram } from '../src/index';
 
@@ -12,10 +14,11 @@ type Sample = {
   readonly sheets: readonly Sheet[];
   readonly shared?: string;
   readonly styles?: string;
+  readonly theme?: string;
   readonly settings?: string;
 };
 /** A file as Excel writes it. */
-function workbook({ sheets, shared = '', styles = '', settings = '' }: Sample): File {
+function workbook({ sheets, shared = '', styles = '', theme = '', settings = '' }: Sample): File {
   const list = sheets.map(
     ({ name = 'One', state }, i) =>
       `<sheet name="${name}" sheetId="${String(i + 1)}" ${state === undefined ? '' : `state="${state}" `}r:id="r${String(i + 1)}"/>`,
@@ -27,9 +30,11 @@ function workbook({ sheets, shared = '', styles = '', settings = '' }: Sample): 
       ...sheets.map((_, i) => ['worksheet', `worksheets/sheet${String(i + 1)}.xml`] as const),
       ['sharedStrings', 'sharedStrings.xml'],
       ['styles', 'styles.xml'],
+      ['theme', 'theme/theme1.xml'],
     ]),
     'xl/sharedStrings.xml': `<sst>${shared}</sst>`,
     'xl/styles.xml': `<styleSheet>${styles}</styleSheet>`,
+    'xl/theme/theme1.xml': theme,
     ...Object.fromEntries(
       sheets.map(({ inside }, i) => [
         `xl/worksheets/sheet${String(i + 1)}.xml`,
@@ -91,26 +96,50 @@ describe('a workbook of Excel', () => {
     ];
     const row = cells.map(([s, v]) => `<c s="${String(s)}"><v>${String(v)}</v></c>`).join('');
     const diagram = await read({ styles, sheets: [data(`<row>${row}</row>`)] });
-    expect(rowsOf(diagram)).toEqual([
-      [
-        '1234567890123',
-        '0.3',
-        '-¥1,234.5',
-        '2026/12/30',
-        '2026-12-30 18:00',
-        '12.5%',
-        '1900/01/01',
-        '36:00:00',
-        '2.25',
-        '1,000,000',
-      ],
+    const table = diagram.pages[0]?.cells ?? { rows: [] };
+    const worths = worthsOf(table);
+    expect(table.rows[0]?.map((_, at) => seenIn(table, worths, 0, at))).toEqual([
+      '1234567890123',
+      '0.3',
+      '-¥1,235',
+      '2026/12/30',
+      '2026-12-30 18:00',
+      '13%',
+      '1900/01/01',
+      '36:00:00',
+      '2.25',
+      '1,000,000.00',
     ]);
+    // What is behind the point is only not seen
+    expect(table.rows[0]?.[2]).toBe('-1234.5');
+    expect(table.rows[0]?.[5]).toBe('12.5%');
     const old = await read({
       styles,
       settings: '<workbookPr date1904="1"/>',
       sheets: [data('<row><c s="5"><v>0</v></c></row>')],
     });
     expect(rowsOf(old)).toEqual([['1904/01/01']]);
+  });
+
+  test('has the colors and lines of its cells, also those of a theme', async () => {
+    const styles =
+      '<fonts><font><color theme="1"/></font><font><b/></font></fonts>' +
+      '<fills><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE08A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor theme="4" tint="0.5"/></patternFill></fill></fills>' +
+      '<borders><border><left/><right/></border><border><left style="thin"><color auto="1"/></left><top style="double"/><bottom/></border></borders>' +
+      '<cellStyleXfs><xf fillId="2"/></cellStyleXfs><cellXfs><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="0" fillId="2" borderId="1"/><xf numFmtId="0" fontId="0" fillId="3"/><xf fontId="1"/></cellXfs>';
+    const sheets = [
+      data('<row r="1"><c r="A1" s="1"><v>1</v></c><c r="B1" s="2"/><c r="C1"/></row>'),
+    ];
+    const theme =
+      '<a:theme><a:clrScheme><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:accent1><a:srgbClr val="4472C4"/></a:accent1></a:clrScheme></a:theme>';
+    const diagram = await read({ styles, theme, sheets });
+    expect(diagram.pages[0]?.cells?.looks).toEqual([
+      { cells: 'A1', fill: '#ffe08a', lines: 'tl' },
+      { cells: 'B1', fill: '#a2b9e2' },
+    ]);
+    expect(diagram.unread).toBeUndefined();
+    const bold = await read({ styles, sheets: [data('<row><c s="3"><v>1</v></c></row>')] });
+    expect([...(bold.unread ?? [])]).toEqual(['look']);
   });
 
   test('keeps the sums that come to the same here, and the results of the others', async () => {

@@ -200,6 +200,64 @@
   border: 1px solid var(--najimu-accent);
 }
 
+/* The lines of a cell lie on those of the table */
+.edges {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid var(--najimu-text);
+}
+
+.edges[data-sides*="t"] {
+  border-block-start-width: 1px;
+}
+
+.edges[data-sides*="r"] {
+  border-inline-end-width: 1px;
+}
+
+.edges[data-sides*="b"] {
+  border-block-end-width: 1px;
+}
+
+.edges[data-sides*="l"] {
+  border-inline-start-width: 1px;
+}
+
+/* How far the chosen cells go on */
+.reach {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px dashed var(--najimu-accent);
+}
+
+/* The corner that they are pulled on by */
+.corner-grip {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  touch-action: none;
+  cursor: crosshair;
+  background: var(--najimu-accent);
+  border: 1px solid var(--najimu-surface);
+  translate: -5px -5px;
+}
+
+.corner-grip::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
+}
+
+@media (pointer: coarse) {
+  .corner-grip::after {
+    inset: -14px;
+  }
+}
+
 /* The cell that is written in. It takes no room, so that it can stand among the lines that stay in sight too */
 .writer {
   position: absolute;

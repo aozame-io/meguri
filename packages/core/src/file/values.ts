@@ -30,7 +30,7 @@ export const wrong = (at: string, wanted: string): DiagramError =>
   new DiagramError(`${at === '' ? 'the file' : at} has to be ${wanted}`);
 
 /** Reads by a schema of Valibot. `wanted` says in words what has to be there. */
-function by<S extends GenericSchema>(schema: S, wanted: string): Read<InferOutput<S>> {
+export function by<S extends GenericSchema>(schema: S, wanted: string): Read<InferOutput<S>> {
   return (value, at) => {
     const found = safeParse(schema, value, { abortEarly: true });
     if (found.success) return found.output;

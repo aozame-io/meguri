@@ -6,7 +6,7 @@ import { MOST } from '../outside';
 import { ofType, partsIn } from '../visio/parts';
 import { sharedIn } from './scan';
 import { sheetIn, type Book } from './sheet';
-import { stylesIn } from './shown';
+import { stylesIn } from './styles';
 
 /** Some programs write letters and a colon before every name. */
 const named = (element: XmlElement, name: string): XmlElement[] =>
@@ -31,8 +31,10 @@ async function read(file: Uint8Array<ArrayBuffer>, name: string): Promise<Diagra
     const bytes = part === undefined ? undefined : await parts.bytes(part);
     return bytes === undefined ? '' : new TextDecoder().decode(bytes);
   };
-  const [words, looks] = ['sharedStrings', 'styles'].map((type) => ofType(pointers, type)[0]);
-  const { styles, hasLook } = stylesIn(await textOf(looks));
+  const [words, looks, theme] = ['sharedStrings', 'styles', 'theme'].map(
+    (type) => ofType(pointers, type)[0],
+  );
+  const styles = stylesIn(await textOf(looks), await textOf(theme));
   const of1904 = named(root, 'workbookPr')[0]?.attrs['date1904'];
   const book: Book = {
     shared: sharedIn(await textOf(words)),
@@ -40,9 +42,10 @@ async function read(file: Uint8Array<ArrayBuffer>, name: string): Promise<Diagra
     isFrom1904: of1904 === '1' || of1904 === 'true',
     left: MOST.cells,
     letters: 100_000_000,
+    looked: MOST.cells,
   };
 
-  const unread = new Set<Unread>(hasLook ? ['look'] : []);
+  const unread = new Set<Unread>();
   const pages: Page[] = [];
   const sheets = named(root, 'sheets').flatMap((all) => named(all, 'sheet'));
   // oxlint-disable-next-line no-restricted-syntax -- one after the other: together they may have only so many cells

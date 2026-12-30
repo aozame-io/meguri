@@ -25,21 +25,21 @@ const listed = (
   between: string,
 ): string => [...what].map((one) => names[one]).join(between);
 const EN: Readonly<Record<Unread, string>> = {
-  look: 'colors, borders and the look of results (such as ¥ and %)',
+  look: 'colored or bold letters and conditional formatting',
   merged: 'merged cells',
   sums: 'some sums (their results are here)',
   hidden: 'hidden sheets',
   pictures: 'pictures and charts',
 };
 const JA: Readonly<Record<Unread, string>> = {
-  look: '色、罫線、計算結果の書式（¥ や % など）',
+  look: '文字の色や太さ、条件付き書式',
   merged: 'セルの結合',
   sums: '一部の計算式（結果の値だけ入れました）',
   hidden: '非表示のシート',
   pictures: '画像とグラフ',
 };
 const ZH: Readonly<Record<Unread, string>> = {
-  look: '颜色、边框和计算结果的格式（如 ¥ 和 %）',
+  look: '文字的颜色和粗细、条件格式',
   merged: '合并的单元格',
   sums: '部分公式（只保留了结果）',
   hidden: '隐藏的工作表',
@@ -52,7 +52,7 @@ const en: ToldWords = {
   notTold:
     'The file was not changed: its text has no words for one of the changes in the diagram. They are still in the app. “Save as” with .megu keeps all of them in a file.',
   onlyTable:
-    'The file of CSV holds only the text of the table. Charts and other pages are not in it: the app remembers them for you. “Save as” with .megu keeps all of them in a file.',
+    'The file of CSV holds only the text of the table. Number formats, colors, borders, charts and other pages are not in it: the app remembers them for you. “Save as” with .megu keeps all of them in a file.',
   unreadLine: (line) =>
     `This file could not be opened: line ${String(line)} could not be read. The file is not changed.`,
   unreadBlocks: (lines) =>
@@ -66,7 +66,7 @@ const ja: ToldWords = {
   notTold:
     'ファイルは変えていません。図の変更の中に、このファイルの書き方では書けないものがあります。変更はアプリに残っています。「名前を付けて保存」で .megu を選ぶと、全部ファイルに残せます。',
   onlyTable:
-    'CSV のファイルに入るのは、表の文字だけです。グラフやほかのページはファイルに入らず、このアプリが覚えています。「名前を付けて保存」で .megu を選ぶと、全部ファイルに残せます。',
+    'CSV のファイルに入るのは、表の文字だけです。数字の書式、色、罫線、グラフ、ほかのページはファイルに入らず、このアプリが覚えています。「名前を付けて保存」で .megu を選ぶと、全部ファイルに残せます。',
   unreadLine: (line) =>
     `このファイルは開けませんでした。${String(line)} 行目を読み取れません。ファイルは変わっていません。`,
   unreadBlocks: (lines) =>
@@ -80,7 +80,7 @@ const zh: ToldWords = {
   notTold:
     '文件没有更改：图中有些更改无法用此文件的写法表达。更改仍保存在应用中。用“另存为”选择 .megu，可以把全部内容保存到文件。',
   onlyTable:
-    'CSV 文件只保存表格中的文字。图表和其他页面不在文件中，由应用替您记住。用“另存为”选择 .megu，可以把全部内容保存到文件。',
+    'CSV 文件只保存表格中的文字。数字格式、颜色、边框、图表和其他页面不在文件中，由应用替您记住。用“另存为”选择 .megu，可以把全部内容保存到文件。',
   unreadLine: (line) => `无法打开此文件：无法读取第 ${String(line)} 行。文件没有更改。`,
   unreadBlocks: (lines) =>
     `此文件中有 ${String(lines.length)} 个 Mermaid 图无法读取（第 ${lines.join('、')} 行）。文字会原样保留在文件中。`,
