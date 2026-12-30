@@ -20,7 +20,7 @@ export function freed(page: Page, leaning: ReadonlySet<ThingId>): Page {
     return shapes.some(({ shape, box }) => {
       if (!isStrange(scene.family, laid, shape)) return false;
       // One along its edge is as hard to read
-      const isOn = goesOver(laid, grow(box, 2 * GIVE));
+      const isOn = goesOver(laid.points, grow(box, 2 * GIVE));
       return isOn || (text !== undefined && !isLane(shape) && overlaps(box, text));
     });
   };

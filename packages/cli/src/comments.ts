@@ -38,16 +38,19 @@ export function answered(diagram: Diagram, id: string, { isDone, ...said }: Answ
   };
 }
 
-/** Writes one on a shape. */
-export function commentedOn(diagram: Diagram, page: number, on: ThingId, said: Said): Diagram {
+/** Writes one on a shape, and says which one it is. */
+export function commentedOn(
+  diagram: Diagram,
+  page: number,
+  on: ThingId,
+  said: Said,
+): { readonly diagram: Diagram; readonly id: CommentId } {
   const isThere = diagram.pages[page]?.things.some(({ id, kind }) => id === on && kind === 'shape');
   if (isThere !== true) throw new ToldError(`there is no shape ${on} on this page`);
   if (said.text === '') throw new ToldError('say something');
   const comment = { ...remarkOf(said), on, place: { x: 1, y: 0 }, replies: [] };
-  return {
-    ...diagram,
-    pages: diagram.pages.map((one, at) =>
-      at === page ? { ...one, comments: [...(one.comments ?? []), comment] } : one,
-    ),
-  };
+  const pages = diagram.pages.map((one, at) =>
+    at === page ? { ...one, comments: [...(one.comments ?? []), comment] } : one,
+  );
+  return { diagram: { ...diagram, pages }, id: comment.id };
 }

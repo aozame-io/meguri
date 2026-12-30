@@ -147,5 +147,13 @@ export const changeGlows = (scene: Scene, view: View, changes: readonly Change[]
     const ids = changes
       .flatMap(glowing)
       .flatMap((change) => (change.kind === kind ? [change.id] : []));
-    return glowMarks(scene, view, [{ ids, color: TONES[kind], opacity: 1 }]);
+    const { lines = [], shapes = [] } = Object.groupBy(ids, (id) =>
+      scene.lines.has(id) ? 'lines' : 'shapes',
+    );
+    const color = TONES[kind];
+    // As with a marker pen: the text on a line and its arrowhead are read through it
+    const marked = glowMarks(scene, view, [{ ids: lines, color, opacity: 0.35 }]);
+    const around = glowMarks(scene, view, [{ ids: shapes, color, opacity: 1 }]);
+    around.unshift(mark('g', { 'data-part': 'marked' }, marked));
+    return around;
   });

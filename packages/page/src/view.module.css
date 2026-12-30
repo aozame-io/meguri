@@ -67,7 +67,7 @@
   overflow-wrap: anywhere;
 }
 
-.row del {
+.things del {
   color: var(--najimu-text-muted);
 }
 
