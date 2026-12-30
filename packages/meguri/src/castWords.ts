@@ -13,6 +13,15 @@ export type CastWords = {
   raiseEffect: (number: number) => string;
   effectKind: string;
   effectKinds: Readonly<Record<EffectKind, string>>;
+  /** The blur at the other end, and where that is. */
+  effectUntil: string;
+  effectGrows: string;
+  effectAngle: string;
+  effectBend: string;
+  effectDepth: string;
+  effectLight: string;
+  effectRough: string;
+  effectGrain: string;
   effectSpread: string;
   effectBlur: string;
   mix: string;
@@ -28,7 +37,22 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     hideEffect: (number) => `Hide effect ${String(number)}`,
     raiseEffect: (number) => `Move effect ${String(number)} up`,
     effectKind: 'Kind',
-    effectKinds: { shadow: 'Shadow', inner: 'Shadow inside', blur: 'Blur of the shape' },
+    effectKinds: {
+      shadow: 'Shadow',
+      inner: 'Shadow inside',
+      blur: 'Blur of the shape',
+      backdrop: 'Blur of what is behind',
+      glass: 'Glass',
+      texture: 'Rough edge',
+    },
+    effectGrows: 'Changes along the way',
+    effectUntil: 'Blur at the end',
+    effectAngle: 'Angle',
+    effectBend: 'Bend',
+    effectDepth: 'Depth of the edge',
+    effectLight: 'Light',
+    effectRough: 'Roughness',
+    effectGrain: 'Grain size',
     effectSpread: 'Spread',
     effectBlur: 'Blur',
     mix: 'Mix with below',
@@ -59,7 +83,22 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     hideEffect: (number) => `効果 ${String(number)} を隠す`,
     raiseEffect: (number) => `効果 ${String(number)} を上へ`,
     effectKind: '種類',
-    effectKinds: { shadow: '影', inner: '内側の影', blur: '図形のぼかし' },
+    effectKinds: {
+      shadow: '影',
+      inner: '内側の影',
+      blur: '図形のぼかし',
+      backdrop: '後ろのぼかし',
+      glass: 'ガラス',
+      texture: 'ざらついた縁',
+    },
+    effectGrows: 'だんだん変える',
+    effectUntil: '終わりのぼかし',
+    effectAngle: '角度',
+    effectBend: '曲がり方',
+    effectDepth: '縁の幅',
+    effectLight: '光の強さ',
+    effectRough: '粗さ',
+    effectGrain: '粒の大きさ',
     effectSpread: '広がり',
     effectBlur: 'ぼかし',
     mix: '下との混ぜ方',
@@ -90,7 +129,22 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
     hideEffect: (number) => `隐藏效果 ${String(number)}`,
     raiseEffect: (number) => `将效果 ${String(number)} 上移`,
     effectKind: '种类',
-    effectKinds: { shadow: '阴影', inner: '内阴影', blur: '图形模糊' },
+    effectKinds: {
+      shadow: '阴影',
+      inner: '内阴影',
+      blur: '图形模糊',
+      backdrop: '背景模糊',
+      glass: '玻璃',
+      texture: '粗糙边缘',
+    },
+    effectGrows: '逐渐变化',
+    effectUntil: '终点模糊',
+    effectAngle: '角度',
+    effectBend: '折射',
+    effectDepth: '边缘宽度',
+    effectLight: '光照强度',
+    effectRough: '粗糙度',
+    effectGrain: '颗粒大小',
     effectSpread: '扩展',
     effectBlur: '模糊',
     mix: '与下方的混合',

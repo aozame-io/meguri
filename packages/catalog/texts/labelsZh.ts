@@ -55,6 +55,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Gradients And Patterns': '渐变与图案',
   'Pictures As Paints': '图片填充',
   'Painted Lines': '线条填充',
+  'Seen Through': '玻璃与背景模糊',
   'Finer Letters': '精细文字设置',
   'Lines And Corners': '线条与圆角',
   Effects: '效果',

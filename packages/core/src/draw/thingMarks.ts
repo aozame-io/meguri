@@ -1,6 +1,7 @@
 /** What a shape looks like, as marks. */
 import type { Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import { effectOf } from '../effects';
 import { shownOf } from '../layered';
 import type { Look, Shape } from '../model';
 import { canPaint } from '../paint';
@@ -24,6 +25,7 @@ import { pictureMarks } from './pictureMarks';
 import { shadowMarks, withShadow } from './shadow';
 import { tableMarks } from './tableMarks';
 import { boxText } from './textMarks';
+import { textured } from './texture';
 import { inStyle, linked, pen, tooltipMarks, type DrawOptions } from './thingParts';
 
 /** The look with what the form itself says of a line. */
@@ -62,6 +64,12 @@ export function shapePath({ shape, box }: Placed): Path {
   );
 }
 
+/** With the edge that a texture gives it. */
+function uneven(form: Path, look: Look): Path {
+  const texture = effectOf(look, 'texture');
+  return texture === undefined ? form : textured(form, texture.blur, texture.spread);
+}
+
 export function transformOf({ box, rotation }: Placed): string {
   const [x, y] = [String(tidy(box.width / 2)), String(tidy(box.height / 2))];
   const turn = rotation === 0 ? '' : ` rotate(${String(tidy(rotation))} ${x} ${y})`;
@@ -81,9 +89,10 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const size = drawnSize(shape, box);
   const hasGradient = look.fill !== undefined && look.gradient !== undefined;
   // Drawn with the pen, it is hit where it is seen, not in the whole of its box
-  const edge = shape.way && settled(shape, box, pathOfWay(sizedWay(shape.way, ...size)));
+  const edge =
+    shape.way && uneven(settled(shape, box, pathOfWay(sizedWay(shape.way, ...size))), look);
   const fill = hasGradient ? `url(#${gradientId(look)})` : (look.fill ?? 'none');
-  const outline = shapePath(placed);
+  const outline = canPaint(shape) ? uneven(shapePath(placed), look) : shapePath(placed);
   const d = pathText(outline);
   const hasNoOutline = isBare(shape.shape);
   const isLine = shape.shape === 'line';
@@ -95,7 +104,13 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
   const on = isInTable ? [] : (formOf(shape.shape).on?.(...size, paramsOf(shape)) ?? []);
   const lined = penned(look, formOf(shape.shape).pen?.(paramsOf(shape)));
   const nib = nibOf(lined);
-  const around = { size: box, radii: isRectangle(shape) ? radiiOf({ ...shape, box }) : undefined };
+  const around = {
+    size: box,
+    radii:
+      isRectangle(shape) && effectOf(look, 'texture') === undefined
+        ? radiiOf({ ...shape, box })
+        : undefined,
+  };
   const border = canPaint(shape) ? borderMarks({ d: form, ...around }, lined) : undefined;
   const linePaints =
     canPaint(shape) && look.sketch === undefined
@@ -196,7 +211,7 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
       style: look.mix === undefined ? undefined : `mix-blend-mode:${look.mix}`,
       'data-thing': live ? shape.id : undefined,
     },
-    blurredWhole(children, look, box),
+    blurredWhole(children, shape, box),
     shape.id,
   );
   return linked(made, shape.link, live);

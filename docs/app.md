@@ -120,6 +120,15 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
 - A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
 
+### When another program changes the file
+
+An AI or an editor may change the file while you have it open. In Chrome and Edge the drawing follows within two seconds, and you stay
+where you are.
+
+- What you have not saved yet stays, and the changes of the other program come beside it. “Undo” takes them back.
+- Where both changed the same, such as the text of one shape, yours stays. The other state is in the history.
+- In a file of Markdown, this works only while you have no changes of your own. Otherwise “Save” asks before it replaces the file.
+
 ## On an iPhone or an iPad
 
 Open the address of the app in Safari, press the share button, and choose “Add to Home Screen”. From then on it opens in a

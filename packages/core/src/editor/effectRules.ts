@@ -1,6 +1,7 @@
 /** The shadows, the blur and the mixing of a shape in the words of CSS. */
 import { tidy } from '../canvas/marks';
-import { blurOf } from '../effects';
+import { blurOf, effectOf, strongest } from '../effects';
+import { lightsOf } from '../glass';
 import { shownOf } from '../layered';
 import type { Look } from '../model';
 import { SHADE, type Shade } from '../shade';
@@ -33,16 +34,24 @@ export function effectRules(
 ): (readonly [name: string, value: string | undefined])[] {
   const { shadow, shade = SHADE, mix } = look;
   const all = [
-    ...(casts ? (shownOf(look.effects) ?? []).filter(({ as }) => as !== 'blur') : []),
+    ...(casts
+      ? (shownOf(look.effects) ?? []).filter(({ as }) => as === 'shadow' || as === 'inner')
+      : []),
     ...(shadow ? [shade] : []),
   ];
   const blur = blurOf(look);
+  const behind = casts ? (effectOf(look, 'glass') ?? effectOf(look, 'backdrop')) : undefined;
+  const lights = behind?.as === 'glass' ? lightsOf(behind) : [];
   const filter = [toneRule(tone), blur === 0 ? undefined : `blur(${px(blur / 2)})`].filter(
     (word) => word !== undefined,
   );
   return [
-    ['box-shadow', all.length === 0 ? undefined : all.map(castRule).join(', ')],
+    [
+      'box-shadow',
+      all.length + lights.length === 0 ? undefined : [...lights, ...all].map(castRule).join(', '),
+    ],
     ['filter', filter.length === 0 ? undefined : filter.join(' ')],
+    ['backdrop-filter', behind === undefined ? undefined : `blur(${px(strongest(behind) / 2)})`],
     ['mix-blend-mode', mix],
   ];
 }

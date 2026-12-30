@@ -7,8 +7,9 @@ import type { Formulas } from '../draw/formulas';
 import { sceneOf, type Scene } from '../draw/scene';
 import { withStandIns, type ScreenPictures } from '../draw/standIns';
 import { lettersHere, measureOn, withFormulas, type Measure } from '../draw/text';
-import type { Diagram, Shape } from '../model';
+import type { Diagram, Page, Shape } from '../model';
 import { nameOf } from '../play/moves';
+import { hasTurns } from '../play/turning';
 import { createViews } from '../play/views';
 import { NO_STYLES } from '../style';
 import { builder } from './building';
@@ -19,6 +20,7 @@ import { looks, withFallback } from './look';
 import { memoryOf } from './memory';
 import { pictures, type SitePicture } from './pictures';
 import { scriptOf } from './script';
+import { livingOn, withVariants, type Variants } from './variants';
 import { pressedIn, wiringOf } from './wiring';
 import { hasWords } from './words';
 
@@ -53,21 +55,35 @@ const commonFont = (shapes: readonly Shape[]): string => {
   });
   return [...counts].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'Helvetica';
 };
+const NO_VARIANTS: Variants = new Map();
 /** Nothing for a page that has no screens. */
 export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | undefined {
   const asked = diagram.pages[options.page ?? 0];
   if (asked === undefined) throw new RangeError('the drawing has no such page');
   const { styles = NO_STYLES } = diagram;
-  const memory = memoryOf(withStandIns(asked, options.screens), styles);
-  const { page } = memory;
+  const plain = memoryOf(withStandIns(asked, options.screens), styles).page;
   const letters = options.measure ?? lettersHere();
-  const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
-  const { prototype } = createViews(measure, undefined).viewOf({ page, styles, living: [] });
-  const scene: Scene = sceneOf(page, { measure, live: false });
-  const all = gathered(scene, prototype);
+  const measure = measureOn(plain, withFormulas(letters, options.formulas ?? letters.formulas));
+  const screensOn = (at: Page, living: readonly string[]) => {
+    const { prototype } = createViews(measure, undefined).viewOf({ page: at, styles, living });
+    const scene: Scene = sceneOf(at, { measure, live: false });
+    return { page: at, scene, prototype, all: gathered(scene, prototype) };
+  };
+  const living = livingOn(diagram, plain);
+  const seen = screensOn(plain, living);
+  if (seen.all === undefined) return undefined;
+  const { screens: known } = seen.all;
+  const varied =
+    living.length === 0 && !hasTurns(diagram, plain)
+      ? { page: plain, variants: NO_VARIANTS }
+      : withVariants(plain, { diagram, prototype: seen.prototype, screens: known, measure });
+  const { variants } = varied;
+  const { page, scene, prototype, all } =
+    variants.size === 0 ? seen : screensOn(varied.page, [...variants.keys()]);
   if (all === undefined) return undefined;
-  const happenings = happeningsOf({ scene, prototype, styles, memory });
-  const found = inButtons(all, pressedIn(happenings, all.screens));
+  const memory = memoryOf(page, styles);
+  const happenings = happeningsOf({ scene, prototype, styles, memory, variants });
+  const found = inButtons(all, pressedIn(happenings, all.screens), variants);
   const { screens, first, family } = found;
   const shapes = [...family.byId.values()].flatMap((thing) =>
     thing.kind === 'shape' ? thing : [],
@@ -78,7 +94,7 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
 
   const wiring = wiringOf({ scene, prototype, happenings, found });
   const { names } = wiring;
-  const build = builder({ scene, measure, found, look, files, wiring, memory });
+  const build = builder({ scene, measure, found, look, files, wiring, memory, variants });
   const sections = screens.flatMap((id): Element[] => {
     const shape = family.byId.get(id);
     if (shape?.kind !== 'shape') return [];

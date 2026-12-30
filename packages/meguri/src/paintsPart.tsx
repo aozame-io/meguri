@@ -20,50 +20,12 @@ import { Button, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { begun, FIRST, turnedInto, withStop } from './paintTurns';
 import { PictureRows } from './pictureRows';
 import { StackTools } from './stackTools';
-import { StopRows, type PaintRowsProps } from './stopRows';
+import { GrainRows, StopRows, type PaintRowsProps } from './stopRows';
 
 import s from './panel.module.css';
-
-const FIRST = '#7b61ff';
-const LAST = '#ffffff';
-/** From the color of the fill to another one, so that something is seen at once. */
-const begun = (fill: string | undefined): Paint => ({
-  as: 'linear',
-  stops: [
-    { at: 0, color: fill === undefined || fill === LAST ? FIRST : fill },
-    { at: 1, color: fill === undefined || fill === LAST ? '#ffd166' : LAST },
-  ],
-});
-/** A gradient needs two colors. The one of a pattern has to be seen on the fill. */
-function turnedInto(paint: Paint, as: Paint['as'], fill: string | undefined): Paint {
-  const next = { ...paint, as, angle: undefined };
-  const [only, second] = paint.stops;
-  if (only === undefined) return next;
-  if (!isBlend(next)) {
-    const seen = paint.stops.find(({ color }) => color !== fill) ?? only;
-    return { ...next, stops: [seen, ...paint.stops.filter((stop) => stop !== seen)] };
-  }
-  return second === undefined
-    ? {
-        ...next,
-        stops: [
-          { ...only, at: 0 },
-          { at: 1, color: LAST },
-        ],
-      }
-    : next;
-}
-/** Another color in the middle of the widest gap. */
-function withStop({ stops }: Paint): Stop[] {
-  const all = stops.toSorted((a, b) => a.at - b.at);
-  const gaps = all.map(({ at }, i) => (all[i + 1]?.at ?? at) - at);
-  const widest = gaps.indexOf(Math.max(...gaps));
-  const [before, after] = [all[widest], all[widest + 1]];
-  const at = ((before?.at ?? 0) + (after?.at ?? 1)) / 2;
-  return all.toSpliced(widest + 1, 0, { at, color: after?.color ?? FIRST });
-}
 
 function PaintRows({ words, paint, onChange }: PaintRowsProps) {
   const { as, stops, gap = GAP, size = SIZE, opacity = 1 } = paint;
@@ -78,6 +40,8 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
         <PictureRows words={words} paint={paint} onChange={onChange} />
       ) : isGradient ? (
         <StopRows words={words} paint={paint} onChange={onChange} />
+      ) : as === 'grain' ? (
+        <GrainRows words={words} paint={paint} onChange={onChange} />
       ) : (
         <ColorRow
           label={words.stop(1)}
@@ -234,10 +198,15 @@ export function PaintStack({ words, title, paints, color, onChange, pull }: Pain
               paint={paint}
               onChange={(change, group) => setOne(i, change, group)}
             />
-            {isBlend(paint) && paint.stops.length < MOST_STOPS ? (
+            {(isBlend(paint) || paint.as === 'grain') && paint.stops.length < MOST_STOPS ? (
               <Button
                 size="s"
-                onClick={() => setOne(i, (now) => ({ ...now, stops: withStop(now) }))}
+                onClick={() =>
+                  setOne(i, (now) => ({
+                    ...now,
+                    stops: isBlend(now) ? withStop(now) : [...now.stops, { at: 1, color: FIRST }],
+                  }))
+                }
               >
                 {words.addStop}
               </Button>

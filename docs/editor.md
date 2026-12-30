@@ -489,7 +489,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Variants of components are not in it yet, and shapes that move from screen to screen fade over instead.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1046,13 +1046,17 @@ that. The plus sign adds an effect on top of the others, up to eight.
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
 - A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
 - A blur is for all of the shape, with its text.
+- “Blur of what is behind” is for cards that things are seen through, and “Glass” bends what is behind it at its edge too, and is lit
+  there. Both make a fill that hides everything half as strong. “Changes along the way” lets a blur grow towards one side.
+- “Rough edge” makes the edge uneven, as of chalk or torn paper.
 - The eye hides an effect, and the arrow puts it over the next one.
 - “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
   is left out, so that a picture without a background looks the same.
 
-Shadows need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
+Most need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
 and in the CSS of a shape as well. In a `.drawio` file it is kept under names of this editor, which diagrams.net does not show.
-What lies behind a shape cannot be blurred.
+What lies behind a shape is drawn once more within it, over the color of the page: a picture without a background is not seen
+through there, and real screens and components of a page are not blurred.
 
 ## Hand-drawn shapes
 
@@ -2269,6 +2273,7 @@ Working on a drawing together.
 | --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` \*            | `string`                                | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                       |
 | `diagram`             | `Diagram`                               | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                   |
+| `follows`             | `boolean`                               | The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.                                                                                      |
 | `defaultDiagram`      | `Diagram`                               | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                           |
 | `onChange`            | `(diagram: Diagram) => void`            | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
 | `onSave`              | `(diagram: Diagram) => void`            | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |

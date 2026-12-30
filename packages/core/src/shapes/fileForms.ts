@@ -4,8 +4,13 @@
  */
 import { ARROW_FORMS } from './arrowForms';
 import { BASIC } from './basicForms';
+import { BASIC_SOLIDS } from './basicSolids';
 import { box, corners, ink, inks, type Form, type Params, type Part } from './form';
+import { MOCK } from './mockForms';
+import { MORE_ARROWS } from './moreArrowForms';
+import { MORE_BASIC } from './moreBasicForms';
 import { closed, CLOSE, curve, ellipse, jump, line, mapped, open, type Path } from './path';
+import { SYSML_FORMS } from './sysmlForms';
 import { around, disc, half, whole } from './turns';
 
 const reel: Form = {
@@ -187,7 +192,12 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   ['waypoint', { outline: (w, h) => ellipse(w / 2 - 3, h / 2 - 3, 6, 6) }],
   ...named('flowchart', FLOWCHART),
   ...named('basic', BASIC),
+  ...named('basic', MORE_BASIC),
+  ...named('basic', BASIC_SOLIDS),
   ...named('arrows2', ARROW_FORMS),
+  ...named('arrows2', MORE_ARROWS),
+  ...named('mockup', MOCK),
+  ...SYSML_FORMS,
 ]);
 
 /** The second edge inside, of a weak entity and of what joins it: as far from the first one on every side. */

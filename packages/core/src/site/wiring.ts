@@ -8,8 +8,8 @@ import { nameOfShape, naming, slugOf } from './names';
 import type { Wired } from './script';
 
 /** Neither with a key nor by itself. */
-export const isForPointer = ({ trigger }: Happening): boolean =>
-  trigger?.on !== 'key' && trigger?.on !== 'wait';
+export const isForPointer = ({ trigger, isQuiet }: Happening): boolean =>
+  isQuiet !== true && trigger?.on !== 'key' && trigger?.on !== 'wait';
 /** An address outside, and nothing else. */
 export const linkOf = (doings: readonly Happening[]): string | undefined => {
   const [only, ...others] = doings.flatMap(({ steps, ways }) => [...steps, ...ways]);
@@ -72,10 +72,12 @@ export function wiringOf({ scene, prototype, happenings, found }: Known): Wiring
     });
     const all = happenings(screen);
     all.forEach((doing) => {
-      doingsAt.set(doing.at, [...(doingsAt.get(doing.at) ?? []), doing]);
+      if (doing.isQuiet !== true)
+        doingsAt.set(doing.at, [...(doingsAt.get(doing.at) ?? []), doing]);
     });
     all.forEach((doing) => {
-      if (doing.at !== screen && linkOf(doingsAt.get(doing.at) ?? []) !== undefined) return;
+      const isPlace = doing.isQuiet !== true && doing.at !== screen;
+      if (isPlace && linkOf(doingsAt.get(doing.at) ?? []) !== undefined) return;
       giveName(doing.at, doing.label);
       const [on, at] = [names.get(screen), names.get(doing.at)];
       if (on !== undefined && at !== undefined) wired.push({ screen: on, at, doing });

@@ -251,6 +251,12 @@ export const LinesAndCorners: Story = {
   play: inEnglish(plays.changeBorder),
 };
 
+/** Cards that blur what lies behind them, evenly or more and more, a lens of glass, a rough edge and grain in three colors. The last card becomes glass. */
+export const SeenThrough: Story = {
+  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
+  play: inEnglish(plays.makeGlass),
+};
+
 /** Shadows of two colors, shadows inside, a blur, grain, and lights that mix. */
 export const Effects: Story = {
   args: { label: 'Effects', defaultDiagram: samples.effects },
