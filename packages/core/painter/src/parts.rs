@@ -92,6 +92,17 @@ pub struct Group {
     pub clip: Option<(BezPath, Fill)>,
     pub filter: Option<Filter>,
 }
+impl Group {
+    /// Whether it, or something in it, is blurred.
+    #[must_use]
+    pub fn has_filter(&self) -> bool {
+        self.filter.is_some()
+            || self.parts.iter().any(|part| match &part.what {
+                What::Group(group) => group.has_filter(),
+                _ => false,
+            })
+    }
+}
 impl Default for Group {
     fn default() -> Self {
         Self {

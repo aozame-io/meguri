@@ -4,14 +4,29 @@ import { expect, test } from 'bun:test';
 import { guessed } from '../../core/src/draw/text';
 import { createEditor } from '../../core/src/editor/editor';
 import { mathjax } from '../../core/src/math/mathjax';
+import type { Diagram } from '../../core/src/model';
 import { writeThing } from '../../core/src/painter/flat';
-import { samples } from '../stories/samples';
 
-const pages = Object.entries(samples).flatMap(([name, sample]) =>
-  'pages' in sample
-    ? sample.pages.map((page) => ({ name: `${name}: ${page.name}`, sample, page }))
-    : [],
+const STORIES = new URL('../stories/', import.meta.url).pathname;
+const isDiagram = (one: unknown): one is Diagram =>
+  typeof one === 'object' && one !== null && 'pages' in one && Array.isArray(one.pages);
+/** Of every file with samples, so that none has to be named here. */
+const files = await Promise.all(
+  [...new Bun.Glob('sample*.ts').scanSync(STORIES)]
+    .filter((file) => file !== 'samples.ts')
+    .toSorted()
+    .map(async (file): Promise<[string, unknown][]> => {
+      const made: unknown = await import(STORIES + file);
+      return typeof made === 'object' && made !== null ? Object.entries(made) : [];
+    }),
 );
+const pages = files
+  .flat()
+  .flatMap(([name, sample]) =>
+    isDiagram(sample)
+      ? sample.pages.map((page) => ({ name: `${name}: ${page.name}`, sample, page }))
+      : [],
+  );
 
 test('there are drawings to look at', () => {
   expect(pages.length).toBeGreaterThan(35);
