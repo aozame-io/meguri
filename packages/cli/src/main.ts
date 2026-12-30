@@ -217,10 +217,10 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       if (out === undefined) throw new ToldError('name the page with -o');
       const name = one(names);
       const before = since === undefined ? undefined : await earlier(name, since);
-      const written = { text: writeDiagram(await opened(name)), name: basename(name) };
-      const page = pageWith(await emptyPage(), {
-        ...written,
-        earlier: before && writeDiagram(before),
+      const page = await pageWith(await emptyPage(), {
+        diagram: await opened(name),
+        name: basename(name),
+        earlier: before,
       });
       await put(out, page);
       say(out);

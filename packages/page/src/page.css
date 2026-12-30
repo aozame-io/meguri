@@ -1,3 +1,10 @@
 body {
   margin: 0;
 }
+
+/* The drawing fills the window, below what is said about it */
+.viewer body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
