@@ -9,6 +9,8 @@ export type FileHandle = {
     write: (text: string) => Promise<void>;
     close: () => Promise<void>;
   }>;
+  /** The browser gave the file only to read it: what is made of it is saved elsewhere. */
+  readonly isCopy?: true;
   isSameEntry?: (other: FileHandle) => Promise<boolean>;
   requestPermission?: (options: { mode: 'readwrite' }) => Promise<PermissionState>;
 };

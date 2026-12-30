@@ -32,7 +32,7 @@ const TOLD = /\.(?:sql|mmd|mermaid|puml|plantuml|pu)$/iu;
 const isOurs = (name: string): boolean =>
   TOLD.test(name) || (formOf(name) !== undefined && !name.toLowerCase().endsWith('.xml'));
 /** What has to be in a file that is no drawing by its name alone. */
-const signOf = (name: string): RegExp | undefined =>
+export const signOf = (name: string): RegExp | undefined =>
   /\.sql$/iu.test(name) ? /\bCREATE\s+(?:\w+\s+){0,3}TABLE\b/iu : undefined;
 
 type Level = readonly { readonly way: string; readonly folder: FolderHandle }[];
@@ -72,6 +72,24 @@ export async function filesIn(folder: FolderHandle): Promise<readonly FolderFile
     .slice(0, FILES)
     .toSorted(
       (a, b) => order.compare(wayTo(a), wayTo(b)) || order.compare(a.handle.name, b.handle.name),
+    );
+}
+
+const DIRECTORY = 'directory';
+/** Nobody looks for these, and one of them can have thousands of files. */
+const HIDDEN = new Set(['.git', '.DS_Store']);
+export type Inside = FileHandle | FolderHandle;
+export const isFolder = (one: Inside): one is FolderHandle => 'values' in one;
+/** All that is directly in the folder, whatever it is: the folders first. Throws when it may not be read. */
+export async function insideOf(folder: FolderHandle): Promise<readonly Inside[]> {
+  const all = await Array.fromAsync(folder.values());
+  const order = new Intl.Collator(undefined, { numeric: true });
+  return all
+    .filter(({ name }) => !HIDDEN.has(name))
+    .toSorted(
+      (a, b) =>
+        Number(b.kind === DIRECTORY) - Number(a.kind === DIRECTORY) ||
+        order.compare(a.name, b.name),
     );
 }
 

@@ -1,6 +1,7 @@
 /** Files on the reader's computer: chosen, read, and written back to where they came from. */
 import { OPENED_FILES, saveFile } from 'meguri/preact';
 
+import { copiedFolder } from './folderCopy';
 import { kindsFor } from './format';
 import { isAppleTouch, platform, type FileHandle, type FolderHandle } from './platform';
 
@@ -33,7 +34,7 @@ export async function readHandle(handle: FileHandle): Promise<OpenedFile> {
   return {
     name: file.name,
     file,
-    place: { handle, changed: file.lastModified },
+    place: handle.isCopy === true ? undefined : { handle, changed: file.lastModified },
   };
 }
 
@@ -41,13 +42,16 @@ export async function readHandle(handle: FileHandle): Promise<OpenedFile> {
 export const mayAsk = (): boolean =>
   !('userActivation' in navigator) || navigator.userActivation.isActive;
 
+/** PDFs are shown, and no drawing is made of them. */
+const CHOSEN = { ...OPENED_FILES, 'application/pdf': ['.pdf'] } as const;
+
 /** Where there is no window that gives the file itself, a field gives a copy of it. */
 function pickCopy(): Promise<OpenedFile | undefined> {
   const { promise, resolve } = Promise.withResolvers<OpenedFile | undefined>();
   const field = document.createElement('input');
   field.type = 'file';
   // An iPhone does not know our kinds of files, and lets nobody choose one of those
-  if (!isAppleTouch()) field.accept = Object.values(OPENED_FILES).flat().join(',');
+  if (!isAppleTouch()) field.accept = Object.values(CHOSEN).flat().join(',');
   field.addEventListener('cancel', () => resolve(undefined));
   field.addEventListener('change', () => {
     const [file] = field.files ?? [];
@@ -61,19 +65,34 @@ export async function pickFile(description: string): Promise<OpenedFile | undefi
   const { showOpenFilePicker } = platform();
   if (showOpenFilePicker === undefined) return pickCopy();
   const handle = await chosen(async () => {
-    const [first] = await showOpenFilePicker({ types: [{ description, accept: OPENED_FILES }] });
+    const [first] = await showOpenFilePicker({ types: [{ description, accept: CHOSEN }] });
     return first;
   });
   return handle === undefined ? undefined : readHandle(handle);
 }
 
+const canCopyFolder = (): boolean => 'webkitdirectory' in HTMLInputElement.prototype;
+/** Safari and Firefox have no window that gives the folder itself, but a field that gives a copy of all files in it. */
+function pickFolderCopy(): Promise<FolderHandle | undefined> {
+  const { promise, resolve } = Promise.withResolvers<FolderHandle | undefined>();
+  const field = document.createElement('input');
+  field.type = 'file';
+  field.webkitdirectory = true;
+  field.addEventListener('cancel', () => resolve(undefined));
+  field.addEventListener('change', () => resolve(copiedFolder([...(field.files ?? [])])));
+  field.click();
+  return promise;
+}
+
 /** Only reads it: whether a file in it may be changed is asked when it is saved. */
-export const canPickFolder = (): boolean => platform().showDirectoryPicker !== undefined;
-export const pickFolder = (): Promise<FolderHandle | undefined> =>
-  chosen(async () => {
-    const folder = await platform().showDirectoryPicker?.({ mode: 'read' });
-    return folder;
-  });
+export const canPickFolder = (): boolean =>
+  platform().showDirectoryPicker !== undefined || canCopyFolder();
+export function pickFolder(): Promise<FolderHandle | undefined> {
+  const { showDirectoryPicker } = platform();
+  return showDirectoryPicker === undefined
+    ? pickFolderCopy()
+    : chosen(() => showDirectoryPicker({ mode: 'read' }));
+}
 
 /** Asks where to save. `none` when the browser cannot: the file is then a download. */
 export async function pickPlace(
