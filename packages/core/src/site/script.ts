@@ -1,4 +1,5 @@
 /** The script of a page: first what happens on its screens, one line for each, and below how that is done. */
+import { easeRule } from '../ease';
 import type { Passage } from '../passage';
 import type { Move } from '../play/moves';
 import type { Check, Setting } from '../trigger';
@@ -32,13 +33,6 @@ const objectOf = (values: Readonly<Record<string, unknown>>): string => {
   return parts.length === 0 ? '' : `{ ${parts.join(', ')} }`;
 };
 
-const EASES = {
-  out: undefined,
-  in: 'ease-in',
-  both: 'ease-in-out',
-  even: 'linear',
-  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-} as const;
 /** Things that are on both screens do not move to their new places there: the screens fade into each other. */
 const wayOf = ({ as }: Passage): string => (as === 'morph' ? 'fade' : as);
 const passageOf = (passage: Passage | undefined, at: string): string =>
@@ -48,7 +42,8 @@ const passageOf = (passage: Passage | undefined, at: string): string =>
         as: wayOf(passage),
         from: passage.side,
         time: passage.time,
-        ease: EASES[passage.ease ?? 'out'],
+        ease:
+          passage.ease === undefined || passage.ease === 'out' ? undefined : easeRule(passage.ease),
         shade: passage.shade === 'none' ? 'transparent' : passage.shade,
         keeps: passage.keeps,
         below: passage.side === 'under' ? at : undefined,

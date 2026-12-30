@@ -109,6 +109,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Grid Of Cards': '网格排列的卡片',
   'Asking Copies': '副本可以更改的属性',
   Modes: '切换模式',
+  'Speed Of Motion': '动画速度与弹簧',
   'Screen Motion': '页面切换动画',
   'Moving Along': '移动到下一页面的图形',
   'Lines As Shapes': '由线条变成的图形',

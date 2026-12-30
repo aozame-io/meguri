@@ -1,4 +1,6 @@
 /** How one screen takes the place of another while a drawing is tried as a prototype. */
+import type { Ease } from './ease';
+
 export const PASSAGES = ['fade', 'morph', 'push', 'slide', 'over', 'swap', 'scroll'] as const;
 export const PASSAGE_SIDES = ['right', 'left', 'top', 'bottom'] as const;
 export type PassageSide = (typeof PASSAGE_SIDES)[number];
@@ -12,9 +14,6 @@ export const PASSAGE_PLACES = [
   'under',
 ] as const;
 export type PassagePlace = (typeof PASSAGE_PLACES)[number];
-/** How the speed goes. `spring` goes a little too far, and comes back. Left out, it is `out`: slower at the end. */
-export const PASSAGE_EASES = ['out', 'in', 'both', 'even', 'spring'] as const;
-export type PassageEase = (typeof PASSAGE_EASES)[number];
 /**
  * `morph` moves the things that are on both screens to their new places, and the others fade. `push` moves both screens, `slide` moves the new one over the last, and `over` lays it on the last one, which stays
  * behind it, as a dialog or a menu does. `swap` puts it in the place of the one that lies on top, and `scroll` stays on
@@ -29,7 +28,8 @@ export type Passage = {
   readonly side?: PassagePlace | undefined;
   /** In milliseconds. */
   readonly time: number;
-  readonly ease?: PassageEase | undefined;
+  /** How the speed goes. Left out, it is `out`: slower at the end. */
+  readonly ease?: Ease | undefined;
   /** For `over`: the color on the screen behind it, or `none`. Left out, it is darkened. */
   readonly shade?: string | undefined;
   /** For `over`: whether it stays when someone presses beside it. */

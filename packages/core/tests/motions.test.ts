@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { reelOf } from '../src/draw/moving';
 import { drawSvg } from '../src/draw/svg';
+import { eased, NAMED_EASES } from '../src/ease';
 import { motionRules } from '../src/editor/motionRules';
 import { readOwn } from '../src/file/ownRead';
 import { writeOwn } from '../src/file/ownWrite';
@@ -11,7 +12,6 @@ import { writeDrawio } from '../src/file/write';
 import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
 import {
   clockOf,
-  eased,
   isOver,
   MOTION_KINDS,
   motionLike,
@@ -23,7 +23,6 @@ import {
   withKey,
   type Motion,
 } from '../src/motion';
-import { PASSAGE_EASES } from '../src/passage';
 import { pageOf, part } from './playSamples';
 
 const slide: Motion = {
@@ -53,7 +52,7 @@ describe('the clock', () => {
     expect(at('back')).toEqual([0, 0, 400, 1000, 700, 100]);
   });
   test('every ease begins at 0 and ends at 1, and only the spring goes too far', () => {
-    PASSAGE_EASES.forEach((ease) => {
+    NAMED_EASES.forEach((ease) => {
       const way = Array.from({ length: 101 }, (_, i) => eased(ease, i / 100));
       expect([way[0], way.at(-1)]).toEqual([0, 1]);
       expect(Math.max(...way) > 1).toBe(ease === 'spring');

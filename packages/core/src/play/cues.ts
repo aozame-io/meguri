@@ -1,6 +1,8 @@
 /** What begins something on a screen beside a press: the pointer that comes, goes, holds or drags, a key, and time. */
 import { distance, holds, type Point } from '../canvas/geometry';
+import { pressOf } from '../trigger';
 import type { Doing } from './doings';
+import { isOfPad, watchPads } from './pads';
 
 /** The screen in front, and what can be done on it. */
 type Front = {
@@ -66,6 +68,10 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
     cues(on)
       .filter(({ at }) => ids.has(at))
       .toSorted((a, b) => sizeOf(front()?.elementOf(a.at)) - sizeOf(front()?.elementOf(b.at)))[0];
+  const keyed = (key: string): Doing | undefined =>
+    front()?.doings.find(
+      ({ trigger }) => trigger?.on === 'key' && trigger.key.toLowerCase() === key.toLowerCase(),
+    );
   const finish = (): void => {
     const was = lasting;
     lasting = undefined;
@@ -156,17 +162,24 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
   );
   on('keydown', (event) => {
     if (event.defaultPrevented || event.repeat || isTaken(event)) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const doing = front()?.doings.find(
-      ({ trigger }) =>
-        trigger?.on === 'key' && trigger.key.toLowerCase() === event.key.toLowerCase(),
-    );
+    const doing = keyed(pressOf(event));
     if (doing === undefined) return;
     event.preventDefault();
     start(doing);
   });
 
+  let pads: (() => void) | undefined;
+  /** The controller is only asked on a screen that goes by it. */
+  const listen = (): void => {
+    const isWanted =
+      front()?.doings.some(({ trigger }) => trigger?.on === 'key' && isOfPad(trigger.key)) === true;
+    if (isWanted === (pads !== undefined)) return;
+    pads?.();
+    pads = isWanted ? watchPads(page.defaultView, (key) => void start(keyed(key))) : undefined;
+  };
+
   const wait = (): void => {
+    listen();
     const doings = front()?.doings ?? [];
     const there = new Set(doings.map(({ key: name }) => name));
     timers.forEach((timer, name) => {
@@ -200,6 +213,7 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
     refresh: wait,
     destroy(): void {
       stop();
+      pads?.();
       ending.abort();
     },
   };
