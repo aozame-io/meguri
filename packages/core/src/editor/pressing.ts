@@ -28,6 +28,7 @@ import { piecingAt } from './pieces';
 import { aimAt } from './ports';
 import { pullingAt } from './pulling';
 import { framingKnots, shapingAt } from './shapingHands';
+import { sourceAt } from './sourcing';
 import { isDrawn, spanning } from './spanning';
 
 const isSide = (name: string | undefined): name is Side =>
@@ -155,6 +156,10 @@ export function beginPress(
     if (drag !== undefined) return drag;
     // Beside the pieces it is over
     editor.set({ tool: 'select' });
+  }
+  if (!fixed && tool === 'source') {
+    const pressed = thingNear(editor, at.target, at.at);
+    return sourceAt(editor, pressed && meant(editor.scene(), pressed, editor.selection()));
   }
   if (!fixed && tool === 'lasso') return lassoAt(tools, commands, at);
   const note = onNote(commands, at);

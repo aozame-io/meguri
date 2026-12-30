@@ -10,6 +10,7 @@ import type { Page, Shape } from '../model';
 import { canPaint } from '../paint';
 import { pathText } from '../shapes/path';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
+import { bare } from './bare';
 import { framesOf, type Cutting } from './cutting';
 import { darkOf, type Colors } from './dark';
 import { placed as insetForm } from './effectMarks';
@@ -31,28 +32,6 @@ function paperIn({ background = WHITE }: Pick<Page, 'background'>, colors: Color
   return colors === 'dark'
     ? darkOf(background)
     : `light-dark(${background}, ${darkOf(background)})`;
-}
-
-const bares = new WeakMap<Mark, Mark>();
-/** Only what is seen of it: no pointer finds it, and nobody hears it twice. */
-function bare(of: Mark): Mark {
-  const known = bares.get(of);
-  if (known !== undefined) return known;
-  const {
-    'data-thing': _,
-    'pointer-events': _events,
-    role: _role,
-    'aria-label': _label,
-    ...attrs
-  } = of.attrs;
-  const children = of.children.flatMap((child): (string | Mark)[] => {
-    if (typeof child === 'string') return [child];
-    return child.tag === 'title' ? [] : [bare(child)];
-  });
-  const isLink = of.tag === 'a';
-  const made = mark(isLink ? 'g' : of.tag, isLink ? {} : attrs, children);
-  bares.set(of, made);
-  return made;
 }
 
 /** The rings in which glass bends more and more towards its edge. */

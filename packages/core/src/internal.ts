@@ -87,6 +87,7 @@ export {
   MOST_STOPS,
   PAINT_FITS,
   PAINT_KINDS,
+  TILE_OFFSETS,
   SIZE,
   soundPaints,
   type Paint,

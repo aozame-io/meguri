@@ -2,13 +2,23 @@
  * The paints over a fill in a file. A style has a word of our own for them, with `|` between two paints:
  * `meguriPaints=linear a90 0:#ff0000 1:#0000ff:0.5|dots g12 s3 o0.4 0:#000000`.
  */
+import { safeParse } from 'valibot';
+
+import { ThingId } from '../brands';
 import { tidy } from '../canvas/marks';
-import { PAINT_FITS, PAINT_KINDS, soundPaints, type Paint, type Stop } from '../paint';
+import {
+  PAINT_FITS,
+  PAINT_KINDS,
+  soundPaints,
+  TILE_OFFSETS,
+  type Paint,
+  type Stop,
+} from '../paint';
 import { isPicture } from '../picture';
 import { colorOf } from './color';
 import { heard, type Find } from './find';
 import { OFF, readHidden, withoutOff } from './hidden';
-import { color, list, number, oneOf, partsOf, type Read } from './values';
+import { color, list, number, oneOf, partsOf, thingId, type Read } from './values';
 
 /** For the paints over the fill, and for those over the line. */
 export type PaintsKey = 'meguriPaints' | 'meguriLinePaints';
@@ -23,6 +33,7 @@ const LETTERS = {
   wide: 'w',
   high: 'h',
   scale: 'z',
+  gapDown: 'd',
 } as const;
 const PARTS = [
   'angle',
@@ -35,6 +46,7 @@ const PARTS = [
   'wide',
   'high',
   'scale',
+  'gapDown',
 ] as const;
 
 function stopOf(word: string): Stop[] {
@@ -51,6 +63,14 @@ function pictureIn(words: readonly string[]): Pick<Paint, 'fit' | 'image'> {
   return {
     fit: PAINT_FITS.find((fit) => words.includes(`f${fit}`)),
     image: image !== undefined && isPicture(image) ? image : undefined,
+  };
+}
+/** `tstar` and `urows`: which thing is the pattern, and which of them stand further. */
+function sourceIn(words: readonly string[]): Pick<Paint, 'from' | 'offset'> {
+  const from = safeParse(ThingId, heard(words.find((word) => word.startsWith('t'))?.slice(1)));
+  return {
+    from: from.success ? from.output : undefined,
+    offset: TILE_OFFSETS.find((offset) => words.includes(`u${offset}`)),
   };
 }
 export function paintsOf(find: Find, key: PaintsKey): { paints?: readonly Paint[] } {
@@ -71,6 +91,7 @@ export function paintsOf(find: Find, key: PaintsKey): { paints?: readonly Paint[
           stops: words.flatMap(stopOf),
           ...Object.fromEntries(said),
           ...pictureIn(words),
+          ...sourceIn(words),
           ...hidden,
         },
       ];
@@ -92,6 +113,8 @@ export const paintsIn = (
         ),
         ...(paint.fit === undefined ? [] : [`f${paint.fit}`]),
         ...(paint.image === undefined ? [] : [`i${encodeURIComponent(paint.image)}`]),
+        ...(paint.from === undefined ? [] : [`t${encodeURIComponent(paint.from)}`]),
+        ...(paint.offset === undefined ? [] : [`u${paint.offset}`]),
         ...paint.stops.map(({ at, color: one, opacity }) =>
           [
             String(tidy(at)),
@@ -133,5 +156,8 @@ export const readPaint =
       high: maybe('high'),
       fit: get('fit', oneOf(...PAINT_FITS), undefined),
       scale: maybe('scale'),
+      from: get('from', thingId, undefined),
+      gapDown: maybe('gapDown'),
+      offset: get('offset', oneOf(...TILE_OFFSETS), undefined),
     };
   };

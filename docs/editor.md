@@ -1110,11 +1110,14 @@ of the others, up to eight.
   time.
 - A picture fills the shape, is shown as a whole, is stretched, or lies side by side. “Size of each” says how large each one is then,
   and the angle turns it.
+- “Another shape” covers the shape with another one of the page, with all that lies in it. Press “Choose on the drawing” and then that shape, or
+  take it from the list. You set its size, its angle, the room between, and whether every other row or column stands half a step further.
+  Changing that shape changes the pattern. When it is hidden or deleted, the pattern is gone too.
 - “Paint opacity” is for one paint as a whole.
 - The eye hides a paint, which keeps all that was set. The arrow puts it over the next one.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
-“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach. A picture is called `picture.png` there, or by another ending: put your own file in its place.
+“Measures and CSS” has them as one `background`. CSS has no other shapes as a pattern and no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach. A picture is called `picture.png` there, or by another ending: put your own file in its place.
 
 A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
 

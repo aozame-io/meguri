@@ -200,7 +200,7 @@ export function FormatPanel({
       <TextPart {...some} commands={commands} look={first.textLook} shape={shape} />
       {shape === undefined || look.sketch !== undefined || !canPaint(shape) ? null : (
         <>
-          <BorderPart {...some} look={look} shape={shape} />
+          <BorderPart {...some} commands={commands} look={look} shape={shape} />
           <PaintsPart {...some} commands={commands} look={look} />
         </>
       )}
