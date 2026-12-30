@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { isMet, withSetting, worthOf } from '../src/play/values';
 import type { Styles } from '../src/style';
-import type { Check, Deed } from '../src/trigger';
+import type { Check, Deed, Worth } from '../src/trigger';
 import { PLAY_STYLES as STYLES } from './playSamples';
 
 describe('a value', () => {
@@ -52,6 +52,28 @@ describe('a value', () => {
     const turn = { does: 'turn', style: 'agreed' } as const;
     expect(worthOf(then(turn), 'agreed')).toBe(true);
     expect(worthOf(then(turn, turn), 'agreed')).toBe(false);
+  });
+  test('it can be worked out, as long as the kind stays', () => {
+    const then = (style: string, term: string): Worth | undefined =>
+      worthOf(withSetting(STYLES, { does: 'work', style, term }), style);
+    expect(then('count', '({count} + 1) * 2')).toBe(6);
+    expect(then('count', '{count} - 5')).toBe(0);
+    expect(then('hello', '{hello} + " " + {count}')).toBe('Hello 2');
+    expect(then('agreed', '{count} > 1')).toBe(true);
+    expect(then('ink', '"#22" + "3344"')).toBe('#223344');
+    // Each of these leaves it as it was
+    expect(then('ink', '{hello}')).toBe('#111111');
+    expect(then('count', '{hello}')).toBe(2);
+    expect(then('count', '{gone} + 1')).toBe(2);
+    expect(then('count', '1 +')).toBe(2);
+  });
+  test('a condition holds as it is written, and one that is none always does', () => {
+    const met = (term: string): boolean => isMet(STYLES, { term });
+    expect([met('{count} > 1 and not {agreed}'), met('{count} > 2 or {agreed}')]).toEqual([
+      true,
+      false,
+    ]);
+    expect([met('{gone} == 1'), met('{count} >'), met('{count}')]).toEqual([true, true, true]);
   });
   test('a sum has no more digits than its parts', () => {
     const tenth = { ...STYLES, lengths: [{ id: 'count', name: 'Count', length: 0.1 }] };

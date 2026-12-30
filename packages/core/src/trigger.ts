@@ -59,18 +59,25 @@ export const soundMoment = (time: number): number =>
 /** What a style can be: words, a number, on or off, a color. */
 export type Worth = string | number | boolean;
 export const CHECKS = ['is', 'isNot', 'more', 'less'] as const;
-/** What a style has to be for something to happen. One of a style that is gone always holds. */
-export type Check = {
+/** What a style has to be. */
+export type Compared = {
   /** The id of the style. */
   readonly style: string;
   readonly how: (typeof CHECKS)[number];
   readonly than: Worth;
 };
+/**
+ * What has to be so for something to happen: of one style, or a whole condition, as `term.ts` reads it. One of a style that
+ * is gone always holds.
+ */
+export type Check = Compared | { readonly term: string };
 /** Something that gives a style another value, for as long as the screens are tried. */
 export type Setting =
   | { readonly does: 'set'; readonly style: string; readonly to: Worth }
   /** Makes a number so much larger, or smaller. */
   | { readonly does: 'add'; readonly style: string; readonly by: number }
+  /** Gives it what a term is worth, as `term.ts` reads it. */
+  | { readonly does: 'work'; readonly style: string; readonly term: string }
   /** Turns a switch on or off. */
   | { readonly does: 'turn'; readonly style: string }
   /** Shows all in a mode, or as it is without one. */
@@ -104,4 +111,4 @@ export type Deed = {
   | { readonly does: 'back' }
   | FilmAct
 );
-export const DEEDS = ['back', 'set', 'add', 'turn', 'mode', 'film'] as const;
+export const DEEDS = ['back', 'set', 'work', 'add', 'turn', 'mode', 'film'] as const;
