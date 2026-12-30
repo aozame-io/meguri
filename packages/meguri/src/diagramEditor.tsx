@@ -22,12 +22,12 @@ import { OPENED, type Failure } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import type { ClickEvent } from './events';
+import { HtmlLeft, type LeftOut } from './htmlPart';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
-import { TableBar } from './tableBar';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
@@ -67,7 +67,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
-  const commenting = useComments(stage, { words, on: panels.comments, author: props.author });
+  const [left, setLeft] = useState<LeftOut>([]);
+  const commenting = useComments(stage, props, { words, on: panels.comments, setPanels });
   const catalogs = useCatalogs(stage, props);
   // What the editor calls later is what the app passes now
   const latestRef = useRef({
@@ -105,12 +106,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
-      only: () => now.props.only,
       onDetails: () => now.details((times) => times + 1),
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
       noPicture: (isTooLarge) => setFailed(isTooLarge ? 'filmTooLarge' : 'noPicture'),
+      onHtml: setLeft,
       onChange: (next) => now.told(next),
       onState() {
         const next = [...shownOf(made.editor.state()), made.commands.isLost()];
@@ -171,18 +172,14 @@ export function DiagramEditor(props: DiagramEditorProps) {
   };
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
-  const Bar = props.only === undefined ? DiagramBar : TableBar;
+  const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
-      className={cx(
-        s['editor'],
-        ...roomClasses(panels, stage?.editor.state().typing !== undefined),
-        className,
-      )}
+      className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
       aria-label={label}
     >
       {view.isRead ? null : (
-        <Bar
+        <DiagramBar
           {...files}
           stage={stage}
           words={words}
@@ -216,6 +213,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           {words[failed]}
         </Notice>
       )}
+      <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
       {view.isRead && stage !== undefined ? (
         <DocumentScreen
           {...files}
@@ -227,7 +225,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         />
       ) : null}
       <div className={cx(s['body'], view.isRead && s['is-behind'])} inert={view.isRead}>
-        {readOnly || props.only !== undefined ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
             isShown={panels.shapes}
@@ -256,6 +254,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
           templates={readOnly ? undefined : templates}
           actions={actions}
           onForms={forms.show}
+          file={props.file}
+          onComment={commenting.write}
           onFailed={setFailed}
         />
         <OverCanvas

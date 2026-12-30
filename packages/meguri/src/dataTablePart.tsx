@@ -37,7 +37,7 @@ export function OnDeleteRow({
   );
 }
 
-export function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
+function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
   const { table, column, refersTo, onDelete, tables } = chosen;
   if (column === undefined) return null;
   const { keys, name, type, standard = '', note = '' } = column;
@@ -111,12 +111,7 @@ export function ColumnRows({ commands, words, chosen }: DataTableProps & { chose
 }
 
 /** The chosen table, and its columns to choose from. */
-export function TableRows({
-  editor,
-  commands,
-  words,
-  chosen,
-}: DataTableProps & { chosen: Chosen }) {
+function TableRows({ editor, commands, words, chosen }: DataTableProps & { chosen: Chosen }) {
   const { table, column, tables } = chosen;
   const parents = tables.filter(({ columns }) => columns.some(({ keys }) => keys.includes('PK')));
   return (
@@ -171,6 +166,38 @@ export function DataTablePart(props: DataTableProps) {
       <TableRows key={table.id} {...props} chosen={chosen} />
       {column === undefined ? null : <ColumnRows key={column.id} {...props} chosen={chosen} />}
     </>
+  );
+}
+
+/** All tables of the page, wherever they stand. A press goes to one, and to its columns in the panel. */
+export function DataTableList({ editor, commands, words }: DataTableProps) {
+  const all = commands.dataTables();
+  if (all.length === 0) return null;
+  return (
+    <section className={s['part']} aria-label={words.dataTableList}>
+      <h3 className={s['title']}>{words.dataTableList}</h3>
+      <ul className={s['layers']}>
+        {all.map((table) => (
+          <li key={table.id} className={s['layer']}>
+            <Tool
+              className={s['layer-name']}
+              onClick={() => {
+                editor.select([table.id]);
+                commands.show();
+              }}
+            >
+              {titleOf(table)}
+            </Tool>
+          </li>
+        ))}
+      </ul>
+      {editor.state().fixed ? null : (
+        <Button size="s" onClick={() => commands.addTable()}>
+          <PlusIcon />
+          {words.addTable}
+        </Button>
+      )}
+    </section>
   );
 }
 

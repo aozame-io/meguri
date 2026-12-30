@@ -12,7 +12,17 @@ import type { Piecing } from './pieces';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
 
-export type ToolName = 'select' | 'scale' | 'hand' | 'line' | 'pen' | 'freehand' | 'comment';
+/** What is drawn by a drag from corner to corner. A text goes where the press is. */
+export type DrawnShape = 'rectangle' | 'ellipse' | 'text';
+export type ToolName =
+  | 'select'
+  | 'scale'
+  | 'hand'
+  | 'line'
+  | 'pen'
+  | 'freehand'
+  | 'comment'
+  | DrawnShape;
 export type EditorState = {
   readonly history: History<Moment>;
   /** The page as it looks in the middle of a drag, before that is an edit. */

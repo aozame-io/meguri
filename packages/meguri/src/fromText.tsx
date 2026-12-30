@@ -3,7 +3,7 @@
 import { DiagramError, type Commands, type Stage } from '@meguri-dev/core';
 import { leftOutOf } from '@meguri-dev/core/internal';
 
-import { useRef, useState } from '#jsx';
+import { useRef, useState, type ReactNode } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, Muted, TextArea } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
@@ -26,6 +26,8 @@ type TextWindowProps = {
   words: DiagramWords;
   /** Said of a text that cannot be read at all. */
   unknown?: string;
+  /** What else can be said, below the field. */
+  children?: ReactNode;
   /** Another number puts `text` in the field again, whatever was typed there. */
   turn?: number;
 };
@@ -67,6 +69,7 @@ export function TextWindow(props: TextWindowProps) {
             />
           )}
         </FormField>
+        {props.children}
       </div>
       <DialogActions>
         <Button closes={id}>{words.cancel}</Button>
@@ -104,17 +107,16 @@ export function FromText({ id, stage, words }: FromTextProps) {
   const { editor, commands } = stage;
   const [last, setLast] = useState('');
   const [isLeft, setIsLeft] = useState(false);
-  const isAny = words.offers?.only === undefined;
-  const title = isAny ? words.fromText : words.fromSql;
+  const title = words.fromText;
   return (
     <>
       <TextWindow
         id={id}
         title={title}
-        hint={isAny ? words.fromTextHint : words.fromSqlHint}
+        hint={words.fromTextHint}
         text=""
         action={words.insert}
-        unknown={isAny ? words.unknownText : words.onlyTables}
+        unknown={words.unknownText}
         take={(text) => {
           const before = editor.diagram();
           commands.tell(text);

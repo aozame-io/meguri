@@ -5,6 +5,8 @@ export type CommentWords = {
   /** The same button, when some are not settled yet. */
   commentsOpen: (count: number) => string;
   addComment: string;
+  /** Copies all that are not settled, for the chat of an AI. */
+  copyComments: string;
   /** While the next press on the drawing says where. */
   commentWhere: string;
   noComments: string;
@@ -42,6 +44,7 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     comments: 'Comments',
     commentsOpen: (count) => `Comments (${String(count)} open)`,
     addComment: 'Add a comment',
+    copyComments: 'Copy the open ones for the AI',
     commentWhere:
       'Press the place on the drawing that it is about. Press the button again to stop.',
     noComments: 'Nobody has said anything about this page yet.',
@@ -71,6 +74,7 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     comments: 'コメント',
     commentsOpen: (count) => `コメント（未解決 ${String(count)} 件）`,
     addComment: 'コメントを書く',
+    copyComments: '未解決のものをAI用にコピー',
     commentWhere:
       '図の中で、コメントを付ける場所を押してください。もう一度ボタンを押すとやめます。',
     noComments: 'このページにはまだコメントがありません。',
@@ -100,6 +104,7 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     comments: '评论',
     commentsOpen: (count) => `评论（${String(count)} 条未解决）`,
     addComment: '添加评论',
+    copyComments: '复制未解决的评论给 AI',
     commentWhere: '请点按图中要评论的位置。再次点按按钮可取消。',
     noComments: '本页还没有评论。',
     commentText: '评论',

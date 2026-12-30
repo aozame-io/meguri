@@ -131,21 +131,6 @@
   width: 22rem;
 }
 
-/* Where only tables are drawn: with room for a table and its column beside each other, if the drawing keeps enough of it */
-.body:has(> .tables) {
-  container: with-tables / inline-size;
-}
-
-.format.tables {
-  container: tables / inline-size;
-}
-
-@container with-tables (width >= 54rem) {
-  .format.tables {
-    width: 29rem;
-  }
-}
-
 /*
  * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Najimu gets another look here:
  * which stylesheet comes last is up to the bundler of the app

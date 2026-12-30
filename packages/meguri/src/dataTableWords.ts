@@ -10,18 +10,11 @@ type Said = (table: string, column: string) => string;
 export type DataTableWords = ColumnWords &
   MeaningWords &
   RelationWords & {
-    addTable: string;
-    /** What stands in the panel where only tables come to the page, while none is chosen. */
-    addTableHint: string;
-    /** The window that takes tables as a text there, and the item that opens it. */
-    fromSql: string;
-    fromSqlHint: string;
-    /** The item there for a picture of the page. */
-    asPng: string;
-    /** Said of a text that is no table, there. */
-    onlyTables: string;
     /** The part of the panel for a table, and its fields. */
     dataTable: string;
+    /** The list of all of them on the page. */
+    dataTableList: string;
+    addTable: string;
     tableName: string;
     tableNote: string;
     /** The list of the columns, and what is done to it. */
@@ -60,14 +53,9 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...COLUMN_WORDS.en,
     ...RELATION_WORDS.en,
     ...MEANING_WORDS.en,
-    addTable: 'Add a table',
-    addTableHint:
-      'Choose a table to change its columns here. To make a relation, drag one of the arrows beside it to the table that refers to it.',
-    fromSql: 'Insert from SQL…',
-    fromSqlHint: 'Paste CREATE TABLE of SQL. An entity relationship diagram of Mermaid works too.',
-    asPng: 'Download as a picture (PNG)',
-    onlyTables: 'Only the tables of a database can be put here, such as SQL with CREATE TABLE.',
     dataTable: 'Database table',
+    dataTableList: 'Tables of this page',
+    addTable: 'Add a table',
     tableName: 'Name',
     tableNote: 'Description',
     dataColumns: 'Columns of the table',
@@ -139,14 +127,9 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...COLUMN_WORDS.ja,
     ...RELATION_WORDS.ja,
     ...MEANING_WORDS.ja,
-    addTable: 'テーブルを追加',
-    addTableHint:
-      'テーブルを選ぶと、ここで列を直せます。リレーションは、選んだテーブルの横の矢印を、参照する側のテーブルまでドラッグします。',
-    fromSql: 'SQL から追加…',
-    fromSqlHint: 'SQL の CREATE TABLE を貼り付けてください。Mermaid の ER 図も使えます。',
-    asPng: '画像でダウンロード（PNG）',
-    onlyTables: 'ここに入れられるのは、CREATE TABLE の SQL など、データベースのテーブルだけです。',
     dataTable: 'データベースのテーブル',
+    dataTableList: 'このページのテーブル',
+    addTable: 'テーブルを追加',
     tableName: '名前',
     tableNote: '説明',
     dataColumns: 'テーブルの列',
@@ -210,14 +193,9 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...COLUMN_WORDS.zh,
     ...RELATION_WORDS.zh,
     ...MEANING_WORDS.zh,
-    addTable: '添加表',
-    addTableHint:
-      '选中一张表后，可以在这里修改它的列。要建立关系，请把所选表旁边的箭头拖到引用它的表上。',
-    fromSql: '从 SQL 添加…',
-    fromSqlHint: '请粘贴 SQL 的 CREATE TABLE 语句，也可以使用 Mermaid 的 ER 图。',
-    asPng: '下载为图片（PNG）',
-    onlyTables: '这里只能放入数据库的表，例如 CREATE TABLE 的 SQL。',
     dataTable: '数据库表',
+    dataTableList: '此页面的表',
+    addTable: '添加表',
     tableName: '名称',
     tableNote: '说明',
     dataColumns: '表的列',

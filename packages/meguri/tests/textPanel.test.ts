@@ -97,6 +97,16 @@ test('a page that no text made gets one', async () => {
   await click('Make a text of this page');
   expect(field().value).toBe('flowchart TD\n  a --> b');
 });
+const labels = (): string[] => all('aside button').map((button) => button.textContent);
+test('tables have SQL or an ER diagram, and a flowchart only with more beside them', async () => {
+  const tables = diagramFromText(SQL);
+  await open({ defaultDiagram: tables });
+  await click('File');
+  await click('Edit as text');
+  expect(labels()).not.toContain('Make a text of this page');
+  await click('Make a Mermaid ER diagram of the tables');
+  expect(field().value).toBe('erDiagram\n  users {\n    bigint id PK\n  }');
+});
 test('a page with nothing on it is begun with a text', async () => {
   await open({ defaultDiagram: newDiagram('One') });
   await click('File');

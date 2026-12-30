@@ -6,6 +6,7 @@ import { databaseIn } from '../database/tables';
 import { lettersHere } from '../draw/text';
 import { joiningOf } from '../editor/joining';
 import { drawnAmong, withMeaning } from '../editor/meantTables';
+import { settled } from '../editor/settling';
 import type { Diagram, Page } from '../model';
 import { routeFor } from './fresh';
 
@@ -27,9 +28,10 @@ export function withMeanings(diagram: Diagram): Diagram {
       route: () => routeFor(diagram),
     });
     const ids = saidIn(page);
-    return ids.length === 0
-      ? page
-      : withMeaning(page, drawnAmong(page, ids, true), { joining, measure });
+    if (ids.length === 0) return page;
+    const next = withMeaning(page, drawnAmong(page, ids, true), { joining, measure });
+    // A table is as high as its rows, also before the first edit
+    return settled(page, next, measure);
   });
   return { ...diagram, pages };
 }

@@ -13,11 +13,11 @@ import { createViews } from '../play/views';
 import { NO_STYLES } from '../style';
 import { builder } from './building';
 import { writeElement, type Element } from './elements';
-import { gathered } from './gathering';
+import { gathered, inButtons } from './gathering';
 import { looks, withFallback } from './look';
 import { pictures, type SitePicture } from './pictures';
 import { scriptOf } from './script';
-import { wiringOf } from './wiring';
+import { pressedIn, wiringOf } from './wiring';
 import { hasWords } from './words';
 
 export type SiteOptions = {
@@ -61,8 +61,9 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
   const { styles = NO_STYLES } = diagram;
   const view = createViews(measure, undefined).viewOf({ page, styles, living: [] });
   const scene: Scene = sceneOf(page, { measure, live: false });
-  const found = gathered(scene, view.prototype);
-  if (found === undefined) return undefined;
+  const all = gathered(scene, view.prototype);
+  if (all === undefined) return undefined;
+  const found = inButtons(all, pressedIn(view, all.screens));
   const { screens, first, family } = found;
   const shapes = [...family.byId.values()].flatMap((thing) =>
     thing.kind === 'shape' ? thing : [],

@@ -56,6 +56,10 @@
 
 可以按词语或作者查找评论。作者可以修改自己写的内容，标记可以拖到其他位置。
 
+## diagrams-reading--pointing-for-an-ai
+
+按 Ctrl+Shift+C，可以把所选位置连同文件中的 id 一起复制，粘贴到 AI 的对话中。在“评论”中可以一次复制所有未解决的评论。
+
 ## diagrams-reading--link-actions
 
 链接可以显示或隐藏带有某个标签的对象。使用 `readOnly` 时只改变查看者的画面，图保持不变。
@@ -79,6 +83,10 @@
 ## diagrams-files--picture-with-settings
 
 在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
+
+## diagrams-files--screens-as-code
+
+界面可以导出为“HTML/CSS/JS”：点按即可进入下一个界面的网页，代码可以直接继续开发。导出之前就能在窗口中试用。
 
 ## diagrams-files--as-xml
 
@@ -207,6 +215,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--pictures-in-frames
 
 同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。在面板的“亮度与颜色”中，可以改变照片的颜色。
+
+## diagrams-shapes--picture-of-html
+
+将 HTML 按显示效果作为图片放入图中。图片保留原来的 HTML，之后可以修改并重新绘制。
 
 ## diagrams-diagrameditor--line-and-letter-spacing
 
@@ -468,10 +480,6 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 
 数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
 
-## diagrams-shapes--only-tables
-
-加上 `only="database"` 后，只能绘制表，并且只显示 ER 图所需的功能。用按钮添加表；双击列会转到面板中的输入栏；把表旁边的箭头拖到另一个表上，那个表就会引用它。
-
 ## diagrams-shapes--relation-of-tables
 
 两张表之间的连线，设置的是含义而不是外观：哪一列引用哪张表、一行可以对应多少行，以及删除被引用的行时怎么办。连线两端的符号会随之改变。
@@ -484,9 +492,13 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 
 把自由绘制的方框和线变成表和关系。在格式面板中点按“转为数据库表”，方框的第一行成为表名，其余各行成为列。之后仍可自由移动。点按“恢复为自由图形”，即可变回原来的图形。
 
+## diagrams-shapes--er-diagram-of-a-sketch
+
+由草图得到的表，旁边显示 Mermaid 写法的 ER 图文本。在“文件”菜单中选择“用文本编辑”，即可看到生成它的按钮。便笺不会放入 ER 图。修改文本时图会随之变化，修改图时文本也会随之变化。
+
 ## diagrams-shapes--sql-of-drawn-tables
 
-手绘的表也可以有自己的 SQL：点按上方的“用 SQL 编辑”，再点按“把表转为 SQL”。没有设置 `only` 时，请使用“文件”菜单中的“用文本编辑”。之后添加的表无论位于何处，都会写入 SQL。
+手绘的表也可以有自己的 SQL：打开“文件”菜单中的“用文本编辑”，再点按“把表转为 SQL”。之后添加的表无论位于何处，都会写入 SQL。
 
 ## diagrams-shapes--tables-and-sql
 
@@ -512,6 +524,10 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 
 在 draw.io 中绘制的 AWS 架构图。AWS 的图标显示为官方徽标。改成红色的 Lambda 和没有对应徽标的 QuickSight 仍使用 meguri 的图案。
 
+## diagrams-shapes--numbers-on-shapes
+
+可以给图形和线加上自动计数的编号标签，在说明文字中就能用编号来指代。选中两个图形后，用按钮可以交换它们的位置。
+
 ## diagrams-shapes--all-forms
 
 图形可以使用的所有形状，以及 BPMN 的标记。形状有改动时，这里的外观会随之变化。
@@ -535,6 +551,10 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--finer-letters
+
+各行长度均衡的细体文字、首行缩进、自定粗细和颜色的下划线，以及等宽数字。最后一张卡片改为小型大写字母。
 
 ## diagrams-design--painted-lines
 

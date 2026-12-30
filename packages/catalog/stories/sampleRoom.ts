@@ -21,6 +21,39 @@ const CARDS: readonly Card[] = [
   ],
 ];
 
-export const room: Diagram = await readDrawio(
-  `<mxfile><diagram id="p" name="Bus"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${CARDS.map(card).join('')}</root></mxGraphModel></diagram></mxfile>`,
-);
+const drawing = (name: string, cards: readonly Card[]): Promise<Diagram> =>
+  readDrawio(
+    `<mxfile><diagram id="p" name="${name}"><mxGraphModel grid="1"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cards.map(card).join('')}</root></mxGraphModel></diagram></mxfile>`,
+  );
+export const room: Diagram = await drawing('Bus', CARDS);
+/** Letters set with care: lines of like length, an indent, a line of its own under them, and figures below each other. */
+export const setLetters: Diagram = await drawing('Type', [
+  [
+    'even',
+    'The night bus leaves the old harbor',
+    'fillColor=#dcefe0;fontSize=22;meguriEvenLines=1;align=center;meguriWeight=300;',
+    40,
+    40,
+  ],
+  [
+    'indent',
+    'It follows the coast and stops at every village.&lt;br&gt;It comes back at dawn, with nobody on it.',
+    'fillColor=#fbe3b5;meguriFirstIndent=24;',
+    300,
+    40,
+  ],
+  [
+    'under',
+    'Ten in the evening',
+    'fillColor=#dbe7fb;fontSize=20;fontStyle=4;meguriUnderlineThick=5;meguriUnderlineBelow=3;meguriUnderlineColor=#e07a5f;meguriTrim=1;',
+    40,
+    180,
+  ],
+  [
+    'figures',
+    'From 10:41&lt;br&gt;Until 21:17',
+    'fillColor=#f3dcec;fontSize=26;fontFamily=Carlito;meguriLetterForms=tnum;',
+    300,
+    180,
+  ],
+]);

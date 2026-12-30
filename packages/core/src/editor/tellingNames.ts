@@ -1,4 +1,4 @@
-/** Tables and columns that have another name in the SQL now: they are the same ones, with their places and looks. */
+/** Tables and columns that have another name in the SQL or the ER diagram now: they are the same ones, with their places and looks. */
 import type { Thing } from '../model';
 
 const keyOf = (thing: Thing | undefined): string => thing?.told?.key ?? '';

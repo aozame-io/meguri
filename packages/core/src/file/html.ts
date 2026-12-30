@@ -6,9 +6,10 @@
 import { tidy } from '../canvas/marks';
 import { isInList, withLineLooks, type LineLook } from '../lists';
 import { TEXT_LOOK, type RichText, type Run } from '../model';
-import { joined, RULE, type Letters } from '../runs';
+import { CELL_BREAK, joined, RULE, type Letters } from '../runs';
 import { colorOf } from './color';
 import { ENTITIES } from './entities';
+import { asRows, cellLineOf, CELLS } from './htmlTables';
 import { decoded } from './xml';
 
 /** `count` is how many cells a row has so far. */
@@ -61,7 +62,10 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
   if (tag === 'u') style.underline = true;
   if (tag === 's' || tag === 'strike' || tag === 'del') style.strike = true;
   const align = attrOf(attrs, 'align');
-  if (BLOCKS.has(tag)) style.align = tag === 'center' ? tag : sideOf(align);
+  const isBox = BLOCKS.has(tag) || CELLS.has(tag);
+  if (isBox) style.align = tag === 'center' ? tag : sideOf(align);
+  const css = attrOf(attrs, 'style') ?? '';
+  if (tag === 'table' || CELLS.has(tag)) style.cell = cellLineOf(attrOf(attrs, 'border'), css);
   if (tag === 'sub' || tag === 'sup') style.level = tag;
   if (tag === 'mark') style.back = '#ffff00';
   if (tag === 'font') {
@@ -70,11 +74,11 @@ function styleOf(tag: string, attrs: string, around: number): Letters {
     if (color !== undefined) style.color = colorOf(color);
     if (size >= 1 && size <= 7) style.size = FONT_SIZES[size - 1];
   }
-  (attrOf(attrs, 'style') ?? '').split(';').forEach((part) => {
+  css.split(';').forEach((part) => {
     const at = part.indexOf(':');
     const [name, value] = [part.slice(0, at).trim().toLowerCase(), part.slice(at + 1).trim()];
     if (at === -1 || value === '') return;
-    if (name === 'text-align' && BLOCKS.has(tag)) style.align = sideOf(value) ?? style.align;
+    if (name === 'text-align' && isBox) style.align = sideOf(value) ?? style.align;
     if (name === 'color') style.color = colorOf(value) ?? style.color;
     if (name === 'background' || name === 'background-color') style.back = colorOf(value);
     if (name === 'font-family') style.family = familyIn(value);
@@ -109,9 +113,14 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
   /** What a line that begins here is: in a point of a list, it goes on below that. */
   const lineLook = (): LineLook =>
     open.some(({ tag }) => tag === 'li') ? { depth: depthNow() } : {};
+  /** One in a cell ends no row. */
+  const lineBreak = (): string => {
+    const inner = open.findLast(({ tag }) => tag === 'tr' || CELLS.has(tag));
+    return inner === undefined || inner.tag === 'tr' ? '\n' : CELL_BREAK;
+  };
   const write = (text: string): void => {
     if (isOwed) {
-      runs.push({ text: '\n' });
+      runs.push({ text: lineBreak() });
       looks.push(lineLook());
     }
     isOwed = false;
@@ -157,13 +166,13 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       if (tag === 'li') endPoint();
       if (at !== -1) open.splice(at);
       if (BLOCKS.has(tag)) block();
-      if (tag === 'td' || tag === 'th') {
+      if (CELLS.has(tag)) {
         // What is a block of its own in a cell ends no line of the text
         isOwed = false;
         isLineEmpty = false;
       }
     } else if (tag === 'br') {
-      write('\n');
+      write(lineBreak());
       looks.push(lineLook());
       isLineEmpty = true;
       isBare = false;
@@ -175,8 +184,7 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
         isLineEmpty = false;
         block();
       }
-      const row =
-        tag === 'td' || tag === 'th' ? open.findLast((one) => one.tag === 'tr') : undefined;
+      const row = CELLS.has(tag) ? open.findLast((one) => one.tag === 'tr') : undefined;
       if (row !== undefined) {
         // The break after the row before is written even when this cell is empty
         write(row.count > 0 ? '\t' : '');
@@ -188,8 +196,9 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       if (tag === 'li') beginPoint();
     }
   });
-  const text = withoutLastBreak(joined(runs), looks.at(-1)?.list !== undefined);
-  return looks.some(isInList) ? withLineLooks(text, looks) : text;
+  const rows = asRows(joined(runs), looks);
+  const text = withoutLastBreak(rows.text, rows.looks.at(-1)?.list !== undefined);
+  return rows.looks.some(isInList) ? withLineLooks(text, rows.looks) : text;
 }
 
 /** A `<br>` at the very end is how an editor holds an empty line open, and is not seen. An empty point of a list is. */

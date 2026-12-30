@@ -4,16 +4,30 @@ import type { Doing } from '../play/doings';
 import type { View } from '../play/views';
 import { around } from '../shapes/place';
 import type { Gathered } from './gathering';
-import { nameOfShape, naming } from './names';
+import { nameOfShape, naming, slugOf } from './names';
 import type { Wired } from './script';
 
 /** Whether it does something here. What only sets a value has nothing to set. */
 const isDone = ({ does }: Doing): boolean => does.some((act) => !('set' in act));
+/** Neither with a key nor by itself. */
+export const isForPointer = ({ trigger }: Doing): boolean =>
+  trigger?.on !== 'key' && trigger?.on !== 'wait';
 /** An address outside, and nothing else. */
 export const linkOf = (doings: readonly Doing[]): string | undefined => {
   const [only, ...others] = doings.flatMap(({ does }) => does);
   return others.length === 0 && only !== undefined && 'visit' in only ? only.visit : undefined;
 };
+
+/** The shapes that a press on them is for, or something else that a pointer does. */
+export const pressedIn = (view: View, screens: readonly string[]): ReadonlySet<string> =>
+  new Set(
+    screens.flatMap((screen) =>
+      view
+        .doings(screen)
+        .filter((doing) => isDone(doing) && isForPointer(doing) && doing.at !== screen)
+        .map(({ at }) => at),
+    ),
+  );
 
 export type Wiring = {
   /** What the script speaks of, by the ids in the drawing. */
@@ -28,10 +42,11 @@ export function wiringOf(scene: Scene, view: View, { screens, family }: Gathered
   const nameFor = naming();
   nameFor('app');
   const names = new Map<string, string>();
-  const giveName = (id: string): void => {
+  const giveName = (id: string, label?: string): void => {
     const shape = family.byId.get(id);
     if (names.has(id) || shape?.kind !== 'shape') return;
-    names.set(id, nameFor(nameOfShape(shape)));
+    const name = nameOfShape(shape);
+    names.set(id, nameFor(name === 'box' && label !== undefined ? slugOf(label) : name));
   };
   screens.forEach((id) => {
     const shape = family.byId.get(id);
@@ -53,7 +68,7 @@ export function wiringOf(scene: Scene, view: View, { screens, family }: Gathered
     });
     all.forEach((doing) => {
       if (doing.at !== screen && linkOf(doingsAt.get(doing.at) ?? []) !== undefined) return;
-      giveName(doing.at);
+      giveName(doing.at, doing.label);
       const [on, at] = [names.get(screen), names.get(doing.at)];
       if (on !== undefined && at !== undefined) wired.push({ screen: on, at, doing });
     });

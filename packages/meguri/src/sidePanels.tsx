@@ -12,7 +12,6 @@ import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import type { Panels } from './panels';
 import { StepPanel } from './stepPanel';
-import { TableFormat } from './tableFormat';
 import { TextPanel } from './textPanel';
 import type { Commenting } from './useComments';
 import type { useForms } from './useForms';
@@ -60,19 +59,11 @@ export function SidePanels(given: SidePanelsProps) {
   return (
     <>
       {props.readOnly === true || !panels.format ? null : (
-        <aside
-          ref={formatRef}
-          className={cx(s['format'], props.only !== undefined && s['tables'])}
-          aria-label={words.format}
-        >
-          {props.only === undefined ? (
-            props.workflow === undefined ? (
-              <FormatPanel {...format} />
-            ) : (
-              <StepPanel {...format} workflow={props.workflow} />
-            )
+        <aside ref={formatRef} className={s['format']} aria-label={words.format}>
+          {props.workflow === undefined ? (
+            <FormatPanel {...format} />
           ) : (
-            <TableFormat editor={editor} commands={commands} words={words} />
+            <StepPanel {...format} workflow={props.workflow} />
           )}
         </aside>
       )}
@@ -88,12 +79,7 @@ export function SidePanels(given: SidePanelsProps) {
       ) : null}
       {props.readOnly === true || !panels.text ? null : (
         <aside className={cx(s['format'], s['wide'])} aria-label={words.asText}>
-          <TextPanel
-            stage={stage}
-            words={words}
-            narrow={panels.narrow}
-            onlyTables={props.only !== undefined}
-          />
+          <TextPanel stage={stage} words={words} narrow={panels.narrow} />
         </aside>
       )}
       {panels.comments ? (
@@ -104,6 +90,7 @@ export function SidePanels(given: SidePanelsProps) {
             locale={locale}
             author={props.author}
             commenting={commenting}
+            file={props.file}
           />
         </aside>
       ) : null}

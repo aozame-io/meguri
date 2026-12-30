@@ -28,6 +28,7 @@ const KEYS = [
   'align',
   'list',
   'depth',
+  'cell',
 ] as const;
 const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
 export const sameLetters = (a: RichText, b: RichText): boolean =>
@@ -37,6 +38,8 @@ export const sameLetters = (a: RichText, b: RichText): boolean =>
     return other?.text === run.text && alike(run, other);
   });
 
+/** A line break in a cell, whose row goes on after it. */
+export const CELL_BREAK = '\u{2028}';
 /** A line with nothing but this is drawn as a rule, from one side of the text to the other. */
 export const RULE = '\u{2E3B}';
 /** Where those lines begin. */

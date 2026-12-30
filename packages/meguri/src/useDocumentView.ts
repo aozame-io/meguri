@@ -17,12 +17,11 @@ export type DocumentView = {
   draw: (page: string) => void;
 };
 
-type Given = Pick<DiagramEditorProps, 'only' | 'earlier'>;
+type Given = Pick<DiagramEditorProps, 'earlier'>;
 /** A file of Markdown begins with its text. What is compared with an earlier one is shown as a drawing, where the differences are. */
-export function useDocumentView(stage: Stage | undefined, { only, earlier }: Given): DocumentView {
+export function useDocumentView(stage: Stage | undefined, { earlier }: Given): DocumentView {
   const [wanted, setWanted] = useState<ViewName>('text');
-  const has =
-    stage?.editor.diagram().markdown !== undefined && only === undefined && earlier === undefined;
+  const has = stage?.editor.diagram().markdown !== undefined && earlier === undefined;
   const now = has ? wanted : 'drawing';
   const beforeRef = useRef(now);
   useEffect(() => {

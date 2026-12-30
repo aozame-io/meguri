@@ -1,5 +1,6 @@
 /** Files of Mermaid (`.mmd`), and those of SQL: opened as a drawing that keeps their text, and written of any drawing. */
 import { lettersHere, type Measure } from '../draw/text';
+import { areAllTables } from '../editor/tablesOn';
 import { scopeOf } from '../editor/tellingScope';
 import { toldGroup } from '../editor/toldGroup';
 import { newPage, type Diagram, type Line, type Page, type Shape } from '../model';
@@ -17,7 +18,7 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
 
-const tellersIn = ({ things }: Scope): Shape[] =>
+export const tellersIn = ({ things }: Scope): Shape[] =>
   things.filter(
     (thing): thing is Shape => thing.kind === 'shape' && thing.told?.text !== undefined,
   );
@@ -68,13 +69,19 @@ function headerFor({ family, things }: Scope): string {
   return turns.reduce((sum, turn) => sum + turn, 0) > 0 ? 'flowchart LR' : 'flowchart TD';
 }
 
-/** All that is seen on a page, and how a flowchart of it begins. */
+/** How a text begins that tells the tables of a database. */
+export const ENTITIES = 'erDiagram';
+
+/** All that is seen on a page, and how a text of it begins: tables alone are an ER diagram, all else is a flowchart. */
 export function drawnOn(page: Page): { scope: Scope; header: string } {
   const family = familyOf(page.things);
   const things = page.things.filter((thing) => thing.kind !== 'layer' && isShown(family, thing));
   const scope = { family, things };
-  return { scope, header: headerFor(scope) };
+  return { scope, header: areAllTables(scope) ? ENTITIES : headerFor(scope) };
 }
+
+/** Whether a page shows tables of a database and nothing else. */
+export const showsOnlyTables = (page: Page): boolean => drawnOn(page).header === ENTITIES;
 
 export type MermaidOptions = {
   /** Which page, from 0. */
@@ -84,7 +91,7 @@ export type MermaidOptions = {
 };
 /**
  * A page as the text of a Mermaid file. A page that was made of such a text gives that text, with what was changed in
- * the drawing; any other one becomes a flowchart. Mermaid lays it out itself: places, sizes, and looks that it has no words for are
+ * the drawing; one with nothing but tables of a database becomes an ER diagram, and any other one a flowchart. Mermaid lays it out itself: places, sizes, and looks that it has no words for are
  * not in it. Throws a `DiagramError` when there is nothing on the page that Mermaid has words for.
  */
 export function writeMermaid(diagram: Diagram, options: MermaidOptions = {}): string {
