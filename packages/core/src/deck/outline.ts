@@ -4,6 +4,8 @@
  */
 import { lexer, type Token, type Tokens } from 'marked';
 
+import { ENTITIES } from '../file/entities';
+import { decoded } from '../file/xml';
 import { withLineLooks, type LineLook } from '../lists';
 import type { RichText, Run } from '../model';
 import { joined } from '../runs';
@@ -32,15 +34,7 @@ export type Outline = {
 
 const MONO = 'Courier New';
 type Look = Omit<Run, 'text'>;
-const NAMED: Readonly<Record<string, string>> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  '#39': "'",
-};
-const unescaped = (text: string): string =>
-  text.replaceAll(/&(?<name>amp|lt|gt|quot|#39);/gu, (all, name: string) => NAMED[name] ?? all);
+const unescaped = (text: string): string => decoded(text, ENTITIES);
 
 const hasTokens = (token: Token): token is Token & { tokens: Token[] } =>
   'tokens' in token && Array.isArray(token.tokens);
@@ -62,7 +56,7 @@ function runsOf(tokens: readonly Token[], look: Look = {}): Run[] {
         return [{ ...look, text: '\n' }];
       }
       case 'codespan': {
-        return [{ ...look, family: MONO, text: unescaped(String(token.text)) }];
+        return [{ ...look, family: MONO, text: String(token.text) }];
       }
       case 'html': {
         return /^<br\s*\/?>$/iu.test(token.raw.trim()) ? [{ ...look, text: '\n' }] : [];
@@ -80,17 +74,40 @@ function runsOf(tokens: readonly Token[], look: Look = {}): Run[] {
   });
 }
 
+const isList = (token: Token): token is Tokens.List => token.type === 'list';
+const isTable = (token: Token): token is Tokens.Table => token.type === 'table';
+const isCode = (token: Token): token is Tokens.Code => token.type === 'code';
+const isDiagram = (token: Token): token is Tokens.Code =>
+  isCode(token) && /^(?:mermaid|plantuml|sql)\b/iu.test(token.lang ?? '');
+const insideOf = (token: Token): readonly Token[] =>
+  isList(token) ? token.items : hasTokens(token) ? token.tokens : [];
+
 type Line = { readonly runs: readonly Run[]; readonly look: LineLook };
 /** Between two points of a list, in pixels, so that each is seen as one. */
 const APART = 10;
+const BREAK: Run = { text: '\n' };
+/** What a point says, each of its paragraphs on a line of its own. */
+function pointRuns(tokens: readonly Token[], isQuote = false): Run[] {
+  const blocks = tokens.flatMap((token): Run[][] => {
+    // The points below are lines with signs of their own, but for those in a quote
+    if (isList(token))
+      return isQuote ? token.items.map(({ tokens: own }) => pointRuns(own, true)) : [];
+    if (isTable(token) || isDiagram(token)) return [];
+    if (isCode(token)) return [[{ text: token.text, family: MONO }]];
+    if (token.type === 'blockquote') return [pointRuns(insideOf(token), true)];
+    return [runsOf([token])];
+  });
+  return blocks
+    .filter((runs) => runs.some(({ text }) => text.trim() !== ''))
+    .flatMap((runs, i) => [i === 0 ? [] : [BREAK], runs].flat());
+}
 function listLines({ items, ordered }: Tokens.List, depth = 0): Line[] {
   return items.flatMap((item) => {
-    const own = item.tokens.filter(({ type }) => type !== 'list');
-    const deeper = item.tokens.filter((token): token is Tokens.List => token.type === 'list');
+    const deeper = item.tokens.filter(isList);
     const done = item.task ? [{ text: item.checked === true ? '☑ ' : '☐ ' }] : [];
     return [
       {
-        runs: [...done, ...runsOf(own)],
+        runs: [...done, ...pointRuns(item.tokens)],
         look: {
           list: ordered ? ('number' as const) : ('dot' as const),
           ...(depth > 0 && { depth }),
@@ -113,7 +130,7 @@ function textOf(lines: readonly Line[]): Said {
       i === 0 ? look : { ...look, list: undefined },
     );
   });
-  return { kind: 'text', text: withLineLooks(joined(text), looks), lines: lines.length };
+  return { kind: 'text', text: withLineLooks(joined(text), looks), lines: looks.length };
 }
 const isSaid = (part: Part | undefined): part is Said => part?.kind === 'text';
 /** Texts that follow each other are one. */
@@ -124,35 +141,33 @@ const withPart = (parts: readonly Part[], next: Part): Part[] => {
   return [...parts.slice(0, -1), { kind: 'text', text, lines: last.lines + next.lines }];
 };
 
-const picturesIn = (tokens: readonly Token[]): Part[] =>
+/** What stands in a text and is no text. */
+const drawnIn = (tokens: readonly Token[]): Part[] =>
   tokens.flatMap((token): Part[] =>
     token.type === 'image'
       ? [{ kind: 'picture', address: String(token.href), alt: String(token.text) }]
-      : hasTokens(token)
-        ? picturesIn(token.tokens)
-        : [],
+      : isTable(token) || isDiagram(token)
+        ? partsOf(token)
+        : drawnIn(insideOf(token)),
   );
 const paragraph = (tokens: readonly Token[], look: LineLook = {}): Part[] => {
   const runs = runsOf(tokens);
   const isEmpty = runs.every(({ text }) => text.trim() === '');
   return [
     ...(isEmpty ? [] : [textOf([{ runs, look: { above: APART, ...look } }])]),
-    ...picturesIn(tokens),
+    ...drawnIn(tokens),
   ];
 };
-const isList = (token: Token): token is Tokens.List => token.type === 'list';
-const isTable = (token: Token): token is Tokens.Table => token.type === 'table';
-const isCode = (token: Token): token is Tokens.Code => token.type === 'code';
 const cellsOf = (row: readonly Tokens.TableCell[]): RichText[] =>
   row.map(({ tokens }) => runsOf(tokens));
 function partsOf(token: Token): Part[] {
-  if (isList(token)) return [textOf(listLines(token))];
+  if (isList(token)) return [textOf(listLines(token)), ...drawnIn([token])];
+  if (token.type === 'blockquote') return insideOf(token).flatMap(partsOf);
+  if (isDiagram(token)) return [{ kind: 'diagram', text: token.text }];
   if (isTable(token))
     return [{ kind: 'table', rows: [cellsOf(token.header), ...token.rows.map(cellsOf)] }];
   if (isCode(token)) {
-    const { lang = '', text } = token;
-    if (/^(?:mermaid|plantuml|sql)\b/iu.test(lang)) return [{ kind: 'diagram', text }];
-    const lines = text.split('\n').map((line): Line => ({
+    const lines = token.text.split('\n').map((line): Line => ({
       runs: [{ text: line, family: MONO }],
       look: {},
     }));
@@ -171,9 +186,7 @@ const notesIn = (tokens: readonly Token[]): string[] =>
       ? [...token.raw.matchAll(COMMENT)]
           .map(({ groups }) => groups?.['said']?.trim() ?? '')
           .filter((said) => said !== '' && !SETTING.test(said))
-      : hasTokens(token)
-        ? notesIn(token.tokens)
-        : [],
+      : notesIn(insideOf(token)),
   );
 
 const isHeading = (token: Token, level: number): token is Tokens.Heading =>
