@@ -778,9 +778,13 @@ export function WithIconSet() {
 - “两端对齐”让段落中除最后一行外的各行两端对齐
 - “段落间距”加大手动换行处的空隙
 - “大小写”只改变显示方式，输入的文字保持不变
-- “下划线样式”把下划线变为双线、点线、虚线或波浪线
+- “下划线样式”把下划线变为双线、点线、虚线或波浪线，还可以设定下划线的粗细、距离和颜色
+- “字重”可以从极细到黑，取决于字体
+- “首行缩进”让每段第一行缩进；“各行长度均衡”换行时避免最后一行只剩一个词
+- “去除上下空白”把文字框收到首行大写字母顶端和末行基线，便于精确对齐
+- “字形”使用字体自带的其他形式：等宽数字、分数、小型大写字母等；其他字形用 `ss01` 这样的 OpenType 名称填写。“字体轴”用于可变字体，写作 `wdth 80, slnt -5`
 
-高度随文字变化的图形不会缩小文字，而是增高到最多行数为止。以“…”结尾的文字在输入时会全部显示。diagrams.net 没有这些功能：它会把它们留在文件里，但按通常的方式显示文字。在图的数据中，它们是 `textLook` 的 `long`、`maxLines`、`justified`、`paragraphGap`、`letterCase` 和 `underlineAs`。后三项也属于文字样式。
+高度随文字变化的图形不会缩小文字，而是增高到最多行数为止。以“…”结尾的文字在输入时会全部显示。diagrams.net 没有这些功能：它会把它们留在文件里，但按通常的方式显示文字。在图的数据中，它们是 `textLook` 的 `long`、`maxLines`、`justified`、`paragraphGap`、`letterCase` 和 `underlineAs`。其余为 `weight`、`firstIndent`、`evened`、`trimmed`、`underlineThick`、`underlineBelow`、`underlineColor`、`letterForms` 和 `axes`。除了文字放进图形的方式，它们也属于文字样式。
 
 ### 列表
 

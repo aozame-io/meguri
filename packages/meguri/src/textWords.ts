@@ -1,7 +1,8 @@
 /** The words for how letters look. */
+import { LETTER_WORDS, type LetterWords } from './letterWords';
 import type { TextPlace } from './textPlaceRows';
 
-export type TextWords = {
+export type TextWords = LetterWords & {
   textColor: string;
   font: string;
   /** Kinds of fonts, of which the device takes its own. */
@@ -56,6 +57,7 @@ export type TextWords = {
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
   en: {
+    ...LETTER_WORDS.en,
     textColor: 'Text color',
     font: 'Font',
     fonts: { serif: 'Serif', monospace: 'Monospaced' },
@@ -115,6 +117,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     lineText: 'Text on a line',
   },
   ja: {
+    ...LETTER_WORDS.ja,
     textColor: '文字の色',
     font: 'フォント',
     fonts: { serif: '明朝体', monospace: '等幅' },
@@ -168,6 +171,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
     lineText: '線の文字',
   },
   zh: {
+    ...LETTER_WORDS.zh,
     textColor: '文字颜色',
     font: '字体',
     fonts: { serif: '衬线', monospace: '等宽' },

@@ -4,6 +4,7 @@ import { tidy } from '../canvas/marks';
 import type { End, Line, Look, RichText, Shape, TextLook } from '../model';
 import type { Paint } from '../paint';
 import type { Sides } from '../stack';
+import { FLOW_LENGTHS } from '../textFlow';
 import { CORNER_RADII, lengthsIn } from './form';
 import { formOf } from './forms';
 import { isLane, paramsOf, titleOf } from './lanes';
@@ -43,7 +44,7 @@ const lookBy = (look: Look, by: number): Look => ({
   ...change('sketch', look.sketch, (sketch) => times(sketch, by, 'gap', 'weight')),
 });
 const lettersBy = (look: TextLook, by: number): TextLook => ({
-  ...times(look, by, 'size', 'letterSpacing', 'paragraphGap'),
+  ...times(look, by, 'size', 'letterSpacing', ...FLOW_LENGTHS),
   inset: sides(look.inset, by),
 });
 const textBy = (text: RichText, by: number): RichText => text.map((run) => times(run, by, 'size'));
