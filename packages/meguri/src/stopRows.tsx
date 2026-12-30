@@ -67,3 +67,31 @@ export function StopRows({ words, paint, onChange }: PaintRowsProps) {
     </div>
   ));
 }
+/** The colors of grain, which lie about by chance. */
+export function GrainRows({ words, paint: { stops }, onChange }: PaintRowsProps) {
+  return stops.map((stop, i) => (
+    <div key={words.stop(i + 1)} className={s['layer']}>
+      <ColorRow
+        words={words}
+        label={words.stop(i + 1)}
+        value={stop.color}
+        onChange={(color) =>
+          onChange(
+            (now) => ({
+              ...now,
+              stops: now.stops.with(i, { ...stop, color: color ?? stop.color }),
+            }),
+            `color ${String(i)}`,
+          )
+        }
+      />
+      {stops.length < 2 ? null : (
+        <ToolButton
+          icon={<TrashIcon />}
+          label={words.removeStop(i + 1)}
+          onClick={() => onChange((now) => ({ ...now, stops: now.stops.toSpliced(i, 1) }))}
+        />
+      )}
+    </div>
+  ));
+}

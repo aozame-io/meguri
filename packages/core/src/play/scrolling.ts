@@ -1,8 +1,9 @@
 /** Frames whose content moves while the screens are tried, as a long page does under a finger. */
 import { add, minus, type Box, type Point } from '../canvas/geometry';
-import { cutBox, cutting, framesOf } from '../draw/cutting';
+import { cutBox, framesOf } from '../draw/cutting';
 import { doesMask } from '../draw/masks';
 import { boundsOf, type Scene } from '../draw/scene';
+import { seenIn } from '../draw/seeing';
 import type { Page, Shape, Thing } from '../model';
 import { around, withInner, type Family } from '../shapes/place';
 
@@ -76,7 +77,7 @@ export function scrolledScreen(scene: Scene, screen: string, scrolledBy: (id: st
         (sum, { shape }) => add(sum, how.shiftOf(shape.id, id)),
         NOWHERE,
       ),
-    markOf: cutting(scene, scene.wholeOf, how),
+    markOf: seenIn(scene, how),
     /** What is seen of a thing now; nothing when all of it is cut off. */
     seenBox: (id: string): Box | undefined => cutBox(scene, id, boundsOf(scene, id), how),
   };
