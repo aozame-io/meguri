@@ -1,4 +1,5 @@
 /** Which shapes of a page the lines join, and which way. What is a part of a table or a class counts as that. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import type { Arrow, Line, Shape, Thing } from '../model';
 import { isLane } from '../shapes/lanes';
@@ -12,15 +13,15 @@ export type Way = (typeof WAYS)[number];
 export type Join = {
   readonly line: Line;
   /** The shapes at its two ends. */
-  readonly from: string;
-  readonly to: string;
+  readonly from: ThingId;
+  readonly to: ThingId;
 };
 export type Joins = {
   readonly all: readonly Join[];
   /** The shape that this thing is, or is a part of; nothing for what no line can lead to. */
-  readonly whole: (id: string | undefined) => string | undefined;
+  readonly whole: (id: ThingId | undefined) => ThingId | undefined;
   /** The shapes that one line leads to from there, each once, in the order of the drawing. */
-  readonly beside: (id: string, way: Way) => readonly string[];
+  readonly beside: (id: ThingId, way: Way) => readonly ThingId[];
 };
 
 const isGroup = (thing: Thing | undefined): thing is Shape =>
@@ -45,7 +46,7 @@ function openGroups(family: Family, lines: readonly Line[]): Set<string> {
 export function joinsOf({ family, order }: Scene): Joins {
   const lines = order.filter((thing): thing is Line => thing.kind === 'line');
   const isOpen = openGroups(family, lines);
-  const whole = (id: string | undefined): string | undefined => {
+  const whole = (id: ThingId | undefined): ThingId | undefined => {
     const thing = family.byId.get(id === undefined ? '' : seenAs(family, id));
     if (thing?.kind !== 'shape' || !isShown(family, thing)) return undefined;
     const parent = family.byId.get(thing.parent ?? '');
@@ -63,8 +64,8 @@ export function joinsOf({ family, order }: Scene): Joins {
     const [from, to] = [whole(line.from.thing), whole(line.to.thing)];
     return from === undefined || to === undefined || from === to ? [] : [{ line, from, to }];
   });
-  const found = new Map<string, Record<Way, Set<string>>>();
-  const add = (id: string, other: string, way: Way): void => {
+  const found = new Map<ThingId, Record<Way, Set<ThingId>>>();
+  const add = (id: ThingId, other: ThingId, way: Way): void => {
     let own = found.get(id);
     if (own === undefined) {
       own = { both: new Set(), out: new Set(), in: new Set() };
@@ -91,8 +92,8 @@ export function joinsOf({ family, order }: Scene): Joins {
 }
 
 /** The shape with the most others beside it. Of a drawing without lines, nothing. */
-export function busiest({ all, beside }: Joins): string | undefined {
-  let best: { id: string; count: number } | undefined;
+export function busiest({ all, beside }: Joins): ThingId | undefined {
+  let best: { id: ThingId; count: number } | undefined;
   new Set(all.flatMap(({ from, to }) => [from, to])).forEach((id) => {
     const count = beside(id, 'both').length;
     if (best === undefined || count > best.count) best = { id, count };

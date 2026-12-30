@@ -46,6 +46,8 @@ const KEYS = {
   makeStack: 'Shift+A',
   makeComponent: 'Ctrl+Alt+K',
   lock: 'Ctrl+L',
+  lasso: 'Q',
+  eraser: 'Shift+E',
 } as const;
 
 /** `Ctrl+Shift+F`, or `⇧⌘F` on a Mac. */

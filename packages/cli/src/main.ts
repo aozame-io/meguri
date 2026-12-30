@@ -13,6 +13,8 @@ import {
   openComments,
   writeDiagram,
   type Diagram,
+  ThingId,
+  sure,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
@@ -59,7 +61,7 @@ async function draw(name: string, { out, page, only, dark }: Given): Promise<voi
   const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
   const options = {
     page: pageIn(diagram, page),
-    ...(only === undefined ? {} : { only: only.split(',') }),
+    ...(only === undefined ? {} : { only: only.split(',').map((id) => sure(ThingId, id)) }),
     theme: dark === true ? ('dark' as const) : ('light' as const),
   };
   if (file.toLowerCase().endsWith('.svg')) await writeFile(file, drawSvg(diagram, options));

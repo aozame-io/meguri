@@ -6,7 +6,8 @@ import type { ToolName } from '@meguri-dev/core/internal';
 import { LineIcon, MoveIcon, PencilIcon, PointerIcon } from '#icons';
 import { ToolButton, ToolSeparator } from '#najimu-ui';
 
-import { FreehandIcon } from './freehandIcon';
+import { FreehandIcon } from './handIcon';
+import { HandTools } from './handTools';
 import { ShapeTools } from './shapeTools';
 import type { DiagramWords } from './words';
 
@@ -49,6 +50,7 @@ export function DrawTools({ stage, words, readOnly, mayDraw, narrow }: DrawTools
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {!mayDraw || (narrow && now !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
+      {mayDraw && !narrow ? <HandTools stage={stage} words={words} /> : null}
     </>
   );
 }

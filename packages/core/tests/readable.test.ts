@@ -7,6 +7,7 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { nudgeOf, nudgesFrom } from '../src/editor/nudges';
 import { readDrawio } from '../src/file/read';
+import { thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const WHITE: Light = [1, 1, 1];
@@ -65,16 +66,16 @@ describe('the texts of a page', () => {
       box('paper', 'fillColor=none;fontColor=#333333;', '1', 300),
       box('shine', 'fillColor=#ffffff;gradientColor=#000000;fontColor=#888888;', '1', 600),
     );
-    editor.select(['dark']);
+    editor.select(thingIds('dark'));
     expect(commands.legible()?.level).toBe('AAA');
     // It lies on the dark one
-    editor.select(['bare']);
+    editor.select(thingIds('bare'));
     expect(commands.legible()?.level).toBe('low');
-    editor.select(['paper']);
+    editor.select(thingIds('paper'));
     expect(commands.legible()?.level).toBe('AAA');
-    editor.select(['shine']);
+    editor.select(thingIds('shine'));
     expect(commands.legible()).toBeUndefined();
-    expect(commands.faintTexts().map(({ id }) => id)).toEqual(['bare']);
+    expect(commands.faintTexts().map(({ id }) => id)).toEqual(thingIds('bare'));
   });
   test('get a color that can be read, and are left alone where they had one', async () => {
     const { editor, commands } = await started(
@@ -96,17 +97,17 @@ test('the others are those that lie beside what is chosen', async () => {
     box('c', '', 'frame'),
     box('out', '', '1', 300),
   );
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.selectOthers();
-  expect(editor.selection()).toEqual(['b', 'c']);
-  editor.select(['out']);
+  expect(editor.selection()).toEqual(thingIds('b', 'c'));
+  editor.select(thingIds('out'));
   commands.selectOthers();
-  expect(editor.selection()).toEqual(['frame']);
+  expect(editor.selection()).toEqual(thingIds('frame'));
   commands.selectOthers();
-  expect(editor.selection()).toEqual(['out']);
+  expect(editor.selection()).toEqual(thingIds('out'));
   editor.select([]);
   commands.selectOthers();
-  expect(editor.selection()).toEqual(['frame', 'out']);
+  expect(editor.selection()).toEqual(thingIds('frame', 'out'));
 });
 
 test('an arrow key goes as far as the reader says', async () => {

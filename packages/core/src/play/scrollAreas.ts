@@ -2,6 +2,7 @@
  * The places on a screen that scroll. The browser does the scrolling, so that a wheel, a finger and the keys do what they
  * do everywhere; what is drawn below follows.
  */
+import type { ThingId } from '../brands';
 import { minus, type Box, type Point } from '../canvas/geometry';
 import { cutBox } from '../draw/cutting';
 import { boundsOf, type Scene } from '../draw/scene';
@@ -14,10 +15,10 @@ type Area = { readonly place: HTMLElement; readonly room: HTMLElement };
 /** Where something stands: in an area that scrolls or on the screen, from the corner of that. */
 export type Spot = { readonly on: HTMLElement; readonly box: Box };
 
-export function createAreas(frame: HTMLElement, screen: string, onScroll: () => void) {
+export function createAreas(frame: HTMLElement, screen: ThingId, onScroll: () => void) {
   const page = frame.ownerDocument;
-  const areas = new Map<string, Area>();
-  const made = (id: string): Area => {
+  const areas = new Map<ThingId, Area>();
+  const made = (id: ThingId): Area => {
     const [place, room] = [page.createElement('div'), page.createElement('div')];
     place.className = 'meguri-play-scroll';
     // The keys scroll it when it has the focus
@@ -30,7 +31,7 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
     return area;
   };
   /** The nearest frame around a shape that it scrolls with. */
-  const homeOf = ({ family }: Scene, id: string): string | undefined => {
+  const homeOf = ({ family }: Scene, id: string): ThingId | undefined => {
     const thing = family.byId.get(id);
     return (
       thing &&
@@ -39,7 +40,7 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
     );
   };
   /** What there is of a shape to press; nothing for what no scrolling brings into sight. */
-  const spotOf = (scene: Scene, id: string): Spot | undefined => {
+  const spotOf = (scene: Scene, id: ThingId): Spot | undefined => {
     const home = homeOf(scene, id);
     const inside = withInner(scene.family, [home ?? screen]);
     if (home !== undefined) inside.delete(home);
@@ -51,12 +52,12 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
   };
   return {
     spotOf,
-    scrolledBy(id: string): Point {
+    scrolledBy(id: ThingId): Point {
       const place = areas.get(id)?.place;
       return place === undefined ? NOWHERE : { x: place.scrollLeft, y: place.scrollTop };
     },
     /** Scrolls all that is around a shape until it is seen, from the outside in. */
-    reveal(scene: Scene, id: string, isCalm: boolean): void {
+    reveal(scene: Scene, id: ThingId, isCalm: boolean): void {
       const thing = scene.family.byId.get(id);
       const box = boundsOf(scene, id);
       if (thing === undefined || box === undefined) return;
@@ -70,7 +71,7 @@ export function createAreas(frame: HTMLElement, screen: string, onScroll: () => 
       });
     },
     /** Makes an area for each of the shapes that has more in it than is seen, and gives them back. */
-    lay(scene: Scene, ids: readonly string[]): (Spot & { readonly place: HTMLElement })[] {
+    lay(scene: Scene, ids: readonly ThingId[]): (Spot & { readonly place: HTMLElement })[] {
       const contents = new Map(ids.map((id) => [id, contentOf(scene, id)] as const));
       areas.forEach(({ place }, id) => {
         if (contents.get(id) !== undefined) return;

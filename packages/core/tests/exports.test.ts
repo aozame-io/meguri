@@ -9,11 +9,12 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { zipOf } from '../src/file/zip';
 import { richOf, type Diagram, type Shape } from '../src/model';
 import { readZip } from '../src/visio/zip';
+import { thingId, thingIds } from './ids';
 import { drawing, editing, get, made } from './stackSamples';
 
 const SVG = [{ kind: 'svg', scale: 1 }] as const;
 const own = (id: string, change: Partial<Shape> = {}): Shape =>
-  made(id, [80, 40], { parent: 'layer', exports: SVG, ...change });
+  made(thingId(id), [80, 40], { parent: thingId('layer'), exports: SVG, ...change });
 const namesOf = async (diagram: Diagram, only?: string[]): Promise<string[]> => {
   const files = await drawExports(diagram, { only });
   return files.map(({ name }) => name);
@@ -66,8 +67,11 @@ test('a picture has the shape and what lies in it, without what is around it', a
   const [file] = await drawExports(
     drawing([
       own('a', { container: true, look: { ...own('a').look, stroke: undefined } }),
-      made('in', [70, 30], { parent: 'a', text: richOf('Inner') }),
-      made('beside', [10, 10], { parent: 'layer', text: richOf('Beside') }),
+      made(thingId('in'), [70, 30], { parent: thingId('a'), text: richOf('Inner') }),
+      made(thingId('beside'), [10, 10], {
+        parent: thingId('layer'),
+        text: richOf('Beside'),
+      }),
     ]),
   );
   const svg = (await file?.file.text()) ?? '';
@@ -82,11 +86,11 @@ test('copies of a component are not exported themselves, and other duplicates ar
     newText: () => 'Text',
     visit: () => undefined,
   });
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.duplicate();
   const [twin = ''] = editor.selection();
   expect(get(editor.page(), twin).exports).toEqual(SVG);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeComponent();
   commands.duplicate();
   const [copy = ''] = editor.selection();

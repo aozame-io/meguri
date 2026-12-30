@@ -8,6 +8,7 @@ import { placeAt, spotOfComment } from '../src/editor/pins';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Diagram } from '../src/model';
+import { thingId } from './ids';
 import { BOX, cells, fileOf, PAIR } from './samples';
 
 const said = (id: string, more: Partial<Comment> = {}): Comment => ({
@@ -21,7 +22,7 @@ const said = (id: string, more: Partial<Comment> = {}): Comment => ({
 });
 const COMMENTS = [
   said('one', {
-    on: 'a',
+    on: thingId('a'),
     place: { x: 1, y: 0.25 },
     replies: [said('reply')].map(({ id, by, at, text }) => ({ id, by, at, text })),
   }),
@@ -102,17 +103,17 @@ test('one on a turned shape stays at its place on the shape', async () => {
   const [page] = diagram.pages;
   if (page === undefined) throw new Error('no page');
   const scene = sceneOf(page, { measure: () => 10, live: true });
-  const box = scene.placed.get('a')?.box;
+  const box = scene.placed.get(thingId('a'))?.box;
   if (box === undefined) throw new Error('no shape');
   // A quarter turn puts the lower right corner at the lower left
   const at = {
     x: box.x + box.width / 2 - box.height / 2,
     y: box.y + box.height / 2 + box.width / 2,
   };
-  const place = placeAt(scene, 'a', at);
-  expect(place).toEqual({ on: 'a', place: { x: 1, y: 1 } });
+  const place = placeAt(scene, thingId('a'), at);
+  expect(place).toEqual({ on: thingId('a'), place: { x: 1, y: 1 } });
   const spot = spotOfComment(scene, place);
   expect(spot?.x).toBeCloseTo(at.x);
   expect(spot?.y).toBeCloseTo(at.y);
-  expect(spotOfComment(scene, { on: 'gone', place: { x: 0, y: 0 } })).toBeUndefined();
+  expect(spotOfComment(scene, { on: thingId('gone'), place: { x: 0, y: 0 } })).toBeUndefined();
 });

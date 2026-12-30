@@ -1,4 +1,5 @@
 /** What the drags on the drawing do. Each shows a page that is no edit yet, and makes it one when it ends. */
+import { NO_THING, type ThingId } from '../brands';
 import {
   add,
   bearing,
@@ -65,7 +66,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
   const whole = single?.box ?? editor.bounds(ids);
   const around = standing(scene, topmost(page, ids)).others;
   const places = guidesSeen(editor);
-  const frame = scene.placed.get(single?.shape.parent ?? '')?.shape;
+  const frame = scene.placed.get(single?.shape.parent ?? NO_THING)?.shape;
   const [across, down] = HANDLES[handle];
   // Then lines and letters grow as well, and nothing is pulled out of shape
   const scales = editor.state().tool === 'scale';
@@ -154,7 +155,7 @@ export function framing({ editor, guide }: DragTools, from: Pressed): Drag {
   const start = sheetAt(editor, from);
   const before = editor.selection();
   const scene = editor.scene();
-  const inside = (marquee: Box): string[] => {
+  const inside = (marquee: Box): ThingId[] => {
     const found = scene.order.flatMap((thing) => {
       const isWhole = thing.kind !== 'layer' && spotOf(scene.family, thing) === undefined;
       const box = isWhole ? boundsOf(scene, thing.id) : undefined;

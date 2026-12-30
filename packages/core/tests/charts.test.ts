@@ -21,6 +21,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
 import { THEMES } from '../src/theme';
 import { chartOn, chartsOf, one, onSlide } from './chartsMade';
+import { thingId, thingIds } from './ids';
 import { box, deck } from './pptxDeck';
 
 const chartIn = ({ pages }: Diagram): Chart => {
@@ -179,16 +180,16 @@ describe('edited', () => {
   };
   test('only while it alone is chosen', () => {
     const { editor, commands } = opened(
-      deck((layer) => [chartOn(layer, SAMPLE_CHART), box('b', layer)]),
+      deck((layer) => [chartOn(layer, SAMPLE_CHART), box(thingId('b'), layer)]),
     );
     expect(commands.chart()).toBeUndefined();
-    editor.select(['c', 'b']);
+    editor.select(thingIds('c', 'b'));
     expect(commands.chart()).toBeUndefined();
     commands.setChart(one('pie', [1]));
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.setChart(one('pie', [1]));
     expect(chartIn(editor.diagram())).toEqual(SAMPLE_CHART);
-    editor.select(['c']);
+    editor.select(thingIds('c'));
     commands.setChart(one('pie', [1]));
     expect(commands.chart()?.as).toBe('pie');
     editor.undo();

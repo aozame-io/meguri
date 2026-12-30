@@ -1,4 +1,5 @@
 /** The way of a line on the sheet: from what it begins at to what it ends at, through the points in between. */
+import type { ThingId } from '../brands';
 import { between, distance, holds, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { End, Line } from '../model';
 import { isSlanted, type Leaning } from '../routing';
@@ -8,7 +9,7 @@ import { fixedOn, leaves, meets, sideOf, wayOf, type Way } from './edge';
 import { JETTY, withoutStraight, type Port } from './orthogonal';
 import { entityWay, isometricCorner, keptApart, uprightAims } from './slants';
 
-export type Find = (id: string) => Placed | undefined;
+export type Find = (id: ThingId) => Placed | undefined;
 
 const SIDES: readonly Way[] = ['n', 'e', 's', 'w'];
 const NO_WALLS: Walls = () => [];

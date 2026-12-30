@@ -11,6 +11,8 @@ import {
 } from '@meguri-dev/core';
 import { plain, richOf } from '@meguri-dev/core/internal';
 
+import type { ThingId } from '../../core/src/brands';
+import { thingId } from '../../core/tests/ids';
 import { entriesIn, entryIn, isEntry, textIn, type Entry } from '../src/json';
 import { merged } from '../src/merge';
 import { playedOf, type Play, type Played } from '../src/plays';
@@ -67,9 +69,9 @@ const lines = (diagram: Diagram): string[] => {
     thing.kind === 'line'
       ? [
           [
-            name.get(thing.from.thing ?? ''),
+            name.get(thingId(thing.from.thing ?? '')),
             plain(thing.text),
-            name.get(thing.to.thing ?? ''),
+            name.get(thingId(thing.to.thing ?? '')),
           ].join(' > '),
         ]
       : [],
@@ -89,11 +91,12 @@ const moved = (diagram: Diagram, name: string, x: number, y: number): Diagram =>
 };
 const without = (diagram: Diagram, id: string): Diagram =>
   withThings(diagram, (thing) =>
-    thing.id === id || (thing.kind === 'line' && [thing.from.thing, thing.to.thing].includes(id))
+    thing.id === id ||
+    (thing.kind === 'line' && [thing.from.thing, thing.to.thing].includes(thingId(id)))
       ? undefined
       : thing,
   );
-const commented = (diagram: Diagram, on: string | undefined): Diagram =>
+const commented = (diagram: Diagram, on: ThingId | undefined): Diagram =>
   edited(diagram, (page) => ({
     ...page,
     comments: [
@@ -227,7 +230,7 @@ test('shapes and lines that somebody added stay', async () => {
     if (line?.kind !== 'line') throw new Error('no line');
     const back = {
       ...line,
-      id: 'back',
+      id: thingId('back'),
       text: richOf('Back'),
       from: { ...line.from, thing: from.id },
       to: { ...line.to, thing: to.id },
@@ -235,7 +238,7 @@ test('shapes and lines that somebody added stay', async () => {
     };
     const note = {
       ...from,
-      id: 'note',
+      id: thingId('note'),
       shape: 'ellipse',
       text: richOf('Later'),
       data: undefined,

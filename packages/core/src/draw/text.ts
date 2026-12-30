@@ -7,7 +7,7 @@ import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
 import { inColumns, rowsApart } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
-import { isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
+import { isInCell, isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
 import { fontsAge } from './webFonts';
 
 export type Font = {
@@ -204,12 +204,20 @@ function brokenAt(
       width !== undefined &&
       !isSpace &&
       // The rows of a table with lines are as wide as their cells
-      piece.run.cell === undefined &&
+      !isInCell(piece.run) &&
       long + piece.width >
         Math.max(look.size, (narrowed[inList.line] ?? width) - indentNow()) * GIVE;
     if (isFull || (isOver && pieces.length > 0)) finish(false);
     // Nor does one where a line was broken
-    if (isSpace && pieces.length === 0 && lines.length > 0 && width !== undefined) return;
+    if (
+      isSpace &&
+      !isTab(piece) &&
+      !isInCell(piece.run) &&
+      pieces.length === 0 &&
+      lines.length > 0 &&
+      width !== undefined
+    )
+      return;
     pieces.push(piece);
     long += piece.width;
   };

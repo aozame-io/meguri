@@ -44,7 +44,11 @@ export function useRoom(
       last = now;
       if (now.width === before.width || now.width === 0 || before.width === 0) return;
       const [was, is] = [roomOf(before), roomOf(now)];
-      if (was.narrow === is.narrow && was.short === is.short) return;
+      if (was.narrow === is.narrow && was.short === is.short) {
+        // Only the bar changes, and the drawing keeps its place
+        if (was.tight !== is.tight) setPanels((shown) => rearranged(shown, is));
+        return;
+      }
       const { view } = stage.editor.state();
       stage.editor.set({
         view: {

@@ -6,6 +6,7 @@ import type { RowChange } from '../src/comparingTables';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
 import { takenBack } from '../src/takingBack';
+import { thingId } from './ids';
 import { open } from './toldEditor';
 
 const EMPTY = JSON.parse(writeDiagram(open().editor.diagram())) as object;
@@ -95,7 +96,7 @@ describe('changes of tables', () => {
     );
     const [page] = now.pages;
     if (page === undefined) throw new Error('no page');
-    const next = { ...now, pages: [takenBack(was, page, { id: 'users' })] };
+    const next = { ...now, pages: [takenBack(was, page, { id: thingId('users') })] };
     const rows = changesFrom(was, next).flatMap((one) => said(one.rows));
     expect(rows).toEqual(['changed: PK id: bigint | PK, NN id: int', 'gone: FK user_id: bigint']);
   });

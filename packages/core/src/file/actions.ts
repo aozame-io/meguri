@@ -2,6 +2,7 @@
  * Links that do something in the drawing instead of leading away from it. They are written as diagrams.net has them:
  * `data:action/json,` and a list of actions. What is not known here stays in the link, and is passed over.
  */
+import { ThingId, sure } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { isRaw, isText, jsonIn, listIn, numberIn, rawIn, wordIn, type Raw } from '../loose';
 
@@ -203,7 +204,7 @@ export const withSteps = (link: string, actions: readonly Step[]): string =>
   `${ACTIONS}${JSON.stringify({ ...saidIn(link), actions })}`;
 const NAMING = new Set(['cells', 'layers', 'excludeCells']);
 /** The link for a copy of what it was for: the things in it have other ids there. */
-export function forCopies(link: string, idOf: (id: string) => string): string {
+export function forCopies(link: string, idOf: (id: ThingId) => string): string {
   const steps = stepsOf(link);
   if (steps === undefined) return link;
   const renamed = steps.map((step) =>
@@ -211,7 +212,7 @@ export function forCopies(link: string, idOf: (id: string) => string): string {
       isRaw(given)
         ? mapped(given, ([name, ids]) =>
             NAMING.has(name) && Array.isArray(ids)
-              ? ids.map((id: unknown) => (isText(id) ? idOf(id) : id))
+              ? ids.map((id: unknown) => (isText(id) ? idOf(sure(ThingId, id)) : id))
               : ids,
           )
         : given,

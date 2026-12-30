@@ -5,6 +5,7 @@ import { databaseOf } from '../src/database/tables';
 import { changeTables } from '../src/editor/changeTables';
 import { diagramFromText, writeSqlChanges } from '../src/index';
 import type { Diagram } from '../src/model';
+import { thingId } from './ids';
 
 const shop =
   diagramFromText(`CREATE TABLE users (id bigint PRIMARY KEY, name text, age text DEFAULT '0', mail text UNIQUE);
@@ -30,7 +31,7 @@ describe('the change of the tables as SQL', () => {
   test('is empty where nothing changes, and all of it or nothing else', () => {
     expect(writeSqlChanges(shop, shop)).toBe('');
     const next = changeTables(shop, (tables) => {
-      tables.setKey(idOf('users', 'name'), 'NN', true);
+      tables.setKey(thingId(idOf('users', 'name')), 'NN', true);
     });
     expect(writeSqlChanges(shop, next)).toBe(`BEGIN;
 
@@ -45,8 +46,8 @@ COMMIT;
 
   test('another name keeps the rows, and the keys go by it too', () => {
     const [there, back] = both((tables) => {
-      tables.changeTable(idOf('users'), { name: 'people' });
-      tables.changeColumn(idOf('users', 'mail'), { name: 'email' });
+      tables.changeTable(thingId(idOf('users')), { name: 'people' });
+      tables.changeColumn(thingId(idOf('users', 'mail')), { name: 'email' });
     });
     expect(there).toEqual([
       'ALTER TABLE users RENAME TO people;',
@@ -60,8 +61,8 @@ COMMIT;
 
   test('two that change their names go by way of another', () => {
     const [there] = both((tables) => {
-      tables.changeColumn(idOf('users', 'name'), { name: 'age' });
-      tables.changeColumn(idOf('users', 'age'), { name: 'name' });
+      tables.changeColumn(thingId(idOf('users', 'name')), { name: 'age' });
+      tables.changeColumn(thingId(idOf('users', 'age')), { name: 'name' });
     });
     expect(there?.slice(0, 4)).toEqual([
       'ALTER TABLE users RENAME COLUMN name TO next__1;',
@@ -73,11 +74,11 @@ COMMIT;
 
   test('another type takes the values along, and new columns come before old ones go', () => {
     const [there, back] = both((tables) => {
-      tables.changeColumn(idOf('users', 'age'), { type: 'int', standard: '0' });
-      const first = tables.addColumn(idOf('users'));
+      tables.changeColumn(thingId(idOf('users', 'age')), { type: 'int', standard: '0' });
+      const first = tables.addColumn(thingId(idOf('users')));
       tables.changeColumn(first, { name: 'first', type: 'text' });
       tables.setKey(first, 'NN', true);
-      tables.removeColumn(idOf('users', 'name'));
+      tables.removeColumn(thingId(idOf('users', 'name')));
     });
     expect(there).toEqual([
       'DROP INDEX users_name_idx;',
@@ -94,8 +95,8 @@ COMMIT;
 
   test('what refers to a key goes before it, and comes after it', () => {
     const [there, back] = both((tables) => {
-      tables.changeColumn(idOf('users', 'id'), { type: 'uuid' });
-      tables.changeColumn(idOf('orders', 'user_id'), { type: 'uuid' });
+      tables.changeColumn(thingId(idOf('users', 'id')), { type: 'uuid' });
+      tables.changeColumn(thingId(idOf('orders', 'user_id')), { type: 'uuid' });
     });
     expect(there?.[0]).toBe('ALTER TABLE orders DROP CONSTRAINT orders_user_id_fkey;');
     expect(there).toContain('ALTER TABLE users ALTER COLUMN id TYPE uuid USING id::text::uuid;');

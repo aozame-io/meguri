@@ -1,8 +1,8 @@
-/* Over the drawing, as wide as its tools */
+/* Over the drawing, as wide as its tools. Not centered with `transform`: menus in it would be placed from here, not from the window */
 .over {
   position: absolute;
   inset-block-end: var(--najimu-space-m);
-  inset-inline-start: 50%;
+  inset-inline: 0;
   z-index: var(--najimu-layer-raised);
   display: flex;
   flex-wrap: wrap;
@@ -12,9 +12,9 @@
   width: max-content;
   max-width: calc(100% - 2 * var(--najimu-space-s));
   padding: var(--najimu-space-xs);
+  margin-inline: auto;
   background: var(--najimu-surface);
   border: 1px solid var(--najimu-border);
   border-radius: var(--najimu-radius-m);
   box-shadow: var(--najimu-shadow-m);
-  transform: translateX(-50%);
 }

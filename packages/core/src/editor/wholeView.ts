@@ -1,4 +1,5 @@
 /** Shows all of the page, and keeps it so while its screen changes. */
+import type { ThingId } from '../brands';
 import { boxAround, grow } from '../canvas/geometry';
 import { fitted, fittedLong, holding, type Size, type View } from '../canvas/view';
 import { formIn } from '../form/paper';
@@ -10,7 +11,7 @@ export function wholeView(editor: Editor, screen: () => Size) {
   /** The view that shows everything, as `fit` last set it. */
   let whole: View | undefined;
   /** Shows everything, or all of these, not larger than it is. */
-  const fit = (ids?: readonly string[]): void => {
+  const fit = (ids?: readonly ThingId[]): void => {
     const box = editor.bounds(ids);
     const size = screen();
     // A long form is read from its top, as a page is
@@ -29,7 +30,7 @@ export function wholeView(editor: Editor, screen: () => Size) {
     const size = screen();
     if (size.width === 0 || size.height === 0) return false;
     const sight = sightOf(editor.state().view, size);
-    const boxOf = ({ id }: { id: string }) => {
+    const boxOf = ({ id }: { id: ThingId }) => {
       const shape = placed.get(id);
       return boxAround(shape ? cornersOn(shape) : (lines.get(id)?.points ?? []));
     };

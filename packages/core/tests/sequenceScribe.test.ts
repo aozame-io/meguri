@@ -7,6 +7,7 @@ import { writeMermaid } from '../src/file/mermaid';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, plain, richOf, type Shape, type Thing } from '../src/model';
 import { diagramFromText } from '../src/written/written';
+import { thingId } from './ids';
 import { SEQUENCES, sequenceEdits } from './sequenceEdits';
 import {
   after,
@@ -114,7 +115,7 @@ describe('who takes part', () => {
   test('comes from the left to the right', () => {
     const add = (all: Told, x: number): void => {
       const { box, parent } = all.shape('Bo');
-      const next = newShape('umlLifeline', parent ?? '', { ...box, x: box.x + x });
+      const next = newShape('umlLifeline', thingId(parent ?? ''), { ...box, x: box.x + x });
       all.editor.edit((page) => inserted(page, [{ ...next, text: richOf('Cy') }]));
     };
     expect(after(TEXT, (all) => add(all, 300))).toBe(`${TEXT}\n  participant Cy`);
@@ -185,7 +186,7 @@ test('a text with a fence around it, and with the line ends of Windows', () => {
 test('the text is changed after the drawing was, and nothing of either is lost', () => {
   const all = told(`${START}  A->>B: one\n  B->>A: two`);
   write(all, lineOf(all, 'one').id, 'first');
-  all.editor.select([all.things().find((one) => one.told?.text !== undefined)?.id ?? '']);
+  all.editor.select([thingId(all.things().find((one) => one.told?.text !== undefined)?.id ?? '')]);
   all.commands.retell(`${all.text()}\n  A->>B: three`);
   expect(all.lines().map((one) => plain(one.text))).toEqual(['first', 'two', 'three']);
   expect(all.text()).toBe(`${START}  A->>B: first\n  B->>A: two\n  A->>B: three`);
@@ -208,8 +209,9 @@ function countsOf(things: readonly Thing[]) {
     messages: said(things.filter(({ kind }) => kind === 'line')),
     notes: said(shapes.filter(({ look }) => look.fill === '#fff9c4')),
     frames: shapes.filter(({ shape }) => shape === 'umlFrame').length,
-    works: shapes.filter(({ parent = '', shape }) => shape === 'rectangle' && lives.has(parent))
-      .length,
+    works: shapes.filter(
+      ({ parent = '', shape }) => shape === 'rectangle' && lives.has(thingId(parent)),
+    ).length,
   };
 }
 test('any edits are told, and are read as they were drawn', () => {

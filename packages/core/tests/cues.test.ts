@@ -6,6 +6,7 @@ import type { Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
 import type { Trigger } from '../src/trigger';
 import { cancel, click, down, hostOf, move, up, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { line, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -25,13 +26,13 @@ afterEach(() => {
 const ON = [50, 310] as const;
 const OFF = [5, 5] as const;
 const flow = (trigger: Trigger | undefined, more: readonly Thing[] = []): readonly Thing[] => [
-  shape('first', 0),
+  shape(thingId('first'), 0),
   part('button', 20, 300),
-  shape('last', 400),
+  shape(thingId('last'), 400),
   line('button', 'last', { trigger }),
   ...more,
 ];
-function open(things: readonly Thing[], start = 'first'): Player {
+function open(things: readonly Thing[], start = thingId('first')): Player {
   player = createPlayer(hostOf(), { page: pageOf(...things), start });
   return player;
 }
@@ -55,9 +56,9 @@ describe('the pointer', () => {
   });
   test('hover: a menu stays while the pointer is on it, and goes with it', () => {
     open([
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('menu', 400, { box: { x: 400, y: 0, width: 100, height: 60 } }),
+      shape(thingId('menu'), 400, { box: { x: 400, y: 0, width: 100, height: 60 } }),
       line('button', 'menu', {
         trigger: { on: 'hover' },
         passage: { as: 'over', side: 'under', time: 0 },
@@ -102,12 +103,12 @@ describe('the pointer', () => {
   });
   test('leave: a smaller shape on the place is still on it', () => {
     open([
-      shape('first', 0),
-      shape('card', 10, { box: { x: 10, y: 280, width: 150, height: 100 } }),
+      shape(thingId('first'), 0),
+      shape(thingId('card'), 10, { box: { x: 10, y: 280, width: 150, height: 100 } }),
       part('button', 20, 300),
-      shape('last', 400),
+      shape(thingId('last'), 400),
       line('card', 'last', { trigger: { on: 'leave' } }),
-      line('button', 'last', { id: 'other', trigger: { on: 'up' } }),
+      line('button', 'last', { id: thingId('other'), trigger: { on: 'up' } }),
     ]);
     move(12, 285);
     move(...ON);
@@ -144,7 +145,12 @@ describe('pressing', () => {
     expect(now()).toBe('first');
   });
   test('down goes on at once, and the click after it does nothing more', () => {
-    open([...flow({ on: 'down' }), part('next', 420, 300), shape('end', 800), line('next', 'end')]);
+    open([
+      ...flow({ on: 'down' }),
+      part('next', 420, 300),
+      shape(thingId('end'), 800),
+      line('next', 'end'),
+    ]);
     down(...ON);
     expect(now()).toBe('last');
     up(...ON);
@@ -194,7 +200,7 @@ describe('pressing', () => {
   test('the innermost place goes first, and the whole screen is one too', () => {
     open([
       ...flow({ on: 'down' }),
-      shape('other', 800),
+      shape(thingId('other'), 800),
       line('first', 'other', { trigger: { on: 'down' } }),
     ]);
     down(...ON);
@@ -207,7 +213,7 @@ describe('pressing', () => {
   test('a place has more than one: a press and what the pointer does', () => {
     open([
       ...flow(undefined),
-      shape('hint', 800),
+      shape(thingId('hint'), 800),
       line('button', 'hint', { trigger: { on: 'hold' } }),
     ]);
     // From the keys, it is the press

@@ -1,6 +1,6 @@
 /** A line of a text: how high it is, what its tabs do, and its words from one edge to the other. */
 import type { Run, TextLook } from '../model';
-import { RULE } from '../runs';
+import { RULE, type Letters } from '../runs';
 import type { Formula } from './formulas';
 
 /** Letters that a line may end before and after. */
@@ -17,8 +17,11 @@ export type Piece = {
   readonly isUpright?: boolean | undefined;
 };
 type Grid = {
-  readonly color: string;
+  /** Without one, only what is behind the cells is drawn. */
+  readonly color: string | undefined;
   readonly at: readonly number[];
+  /** The cells: what is behind each, and whether it is one with that before it. */
+  readonly cells: readonly Letters[];
   /** Whether its row begins with it, and whether nothing goes on below it. */
   readonly isFirst: boolean;
   readonly isLast: boolean;
@@ -69,6 +72,12 @@ function spread(pieces: readonly Piece[], reach: number): Piece[] | undefined {
   });
 }
 
+/** A space that is no part of a table. */
+const isLoose = (piece: Piece | undefined): boolean =>
+  piece?.text.trim() === '' && !isInCell(piece.run) && piece.run.merged !== true;
+export const isInCell = ({ cell, cellBack }: Run): boolean =>
+  cell !== undefined || cellBack !== undefined;
+
 type Around = {
   /** Room above the line. */
   readonly above?: number;
@@ -83,7 +92,7 @@ export function lineOf(
   const pieces = [...all];
   // A space at the end of a line takes no room
   // oxlint-disable-next-line no-restricted-syntax -- takes from the end until there is no space
-  while (pieces.at(-1)?.text.trim() === '' && pieces.at(-1)?.run.cell === undefined) pieces.pop();
+  while (isLoose(pieces.at(-1))) pieces.pop();
   const size = all.length === 0 ? look.size : Math.max(...all.map((piece) => piece.size));
   const height = size * look.lineHeight;
   // The letters stand on a line that is about a third of their size below the middle

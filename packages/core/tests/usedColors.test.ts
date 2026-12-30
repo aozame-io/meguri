@@ -3,11 +3,12 @@ import { expect, test } from 'bun:test';
 
 import { createCommands } from '../src/editor/commands';
 import { richOf, type Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { editing, get, made } from './stackSamples';
 
 const [RED, BLUE] = ['#c0303d', '#1f5fbf'];
 const colored = (id: string, fill: string, change: Partial<Shape> = {}): Shape => {
-  const shape = made(id, [80, 40], { parent: 'layer', ...change });
+  const shape = made(thingId(id), [80, 40], { parent: thingId('layer'), ...change });
   return { ...shape, look: { ...shape.look, fill, stroke: undefined } };
 };
 const open = (...things: Shape[]) => {
@@ -23,16 +24,19 @@ const open = (...things: Shape[]) => {
 test('they are counted with what lies in it, and only where they are seen', () => {
   const { editor, commands } = open(
     colored('card', '#FFFFFF', { container: true }),
-    colored('sign', RED, { parent: 'card', text: [{ text: 'a' }, { text: 'b', color: RED }] }),
+    colored('sign', RED, {
+      parent: thingId('card'),
+      text: [{ text: 'a' }, { text: 'b', color: RED }],
+    }),
     colored('other', BLUE),
   );
-  editor.select(['card']);
+  editor.select(thingIds('card'));
   expect(commands.usedColors()).toEqual([
     { color: '#ffffff', count: 1 },
     { color: RED, count: 2 },
     { color: get(editor.page(), 'sign').textLook.color, count: 1 },
   ]);
-  editor.select(['other']);
+  editor.select(thingIds('other'));
   expect(commands.usedColors()).toEqual([]);
 });
 test('one is changed wherever it is chosen, and nowhere else', () => {
@@ -42,7 +46,7 @@ test('one is changed wherever it is chosen, and nowhere else', () => {
     colored('b', '#ffffff', words),
     colored('c', RED),
   );
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   commands.changeUsedColor(0, BLUE);
   expect([fill('a'), fill('b'), fill('c')]).toEqual([BLUE, '#ffffff', RED]);
   expect(get(editor.page(), 'b').text).toEqual([{ text: 'b', color: BLUE }]);
@@ -51,7 +55,7 @@ test('one is changed wherever it is chosen, and nowhere else', () => {
 });
 test('a color that becomes another one on its way leaves that one alone, and it is one step back', () => {
   const { editor, commands, fill } = open(colored('a', RED), colored('b', BLUE));
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   expect(commands.usedColors()).toHaveLength(2);
   commands.changeUsedColor(0, BLUE);
   expect(commands.usedColors()).toHaveLength(2);
@@ -61,14 +65,14 @@ test('a color that becomes another one on its way leaves that one alone, and it 
   expect([fill('a'), fill('b')]).toEqual([RED, BLUE]);
   commands.changeUsedColor(0, BLUE);
   // Chosen anew, they are one
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.usedColors();
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   expect(commands.usedColors()).toEqual([{ color: BLUE, count: 2 }]);
 });
 test('a shape that gets another color this way goes by its style no longer', () => {
   const { editor, commands } = open(colored('a', RED, { text: richOf('') }));
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeStyle('fill', 'Main');
   commands.changeUsedColor(0, BLUE);
   expect(get(editor.page(), 'a').styled).toBeUndefined();
@@ -86,6 +90,6 @@ test('a picture over the fill has none, whatever was there before', () => {
         : thing,
     ),
   }));
-  editor.select(['card', 'other']);
+  editor.select(thingIds('card', 'other'));
   expect(commands.usedColors()).toEqual([{ color: RED, count: 2 }]);
 });

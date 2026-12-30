@@ -10,33 +10,43 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import { endAt, endOn, type Diagram, type Shape } from '../src/model';
 import { NO_STYLES } from '../src/style';
+import { thingId, thingIds } from './ids';
 import { line, of, pageOf, shape } from './playSamples';
 import { cells, fileOf, vertex } from './samples';
 
 /** A screen of 200 × 400 at the corner of the page. */
 const phone = (more: Partial<Shape> = {}): Shape =>
-  shape('phone', 0, { container: true, clips: true, ...more });
+  shape(thingId('phone'), 0, { container: true, clips: true, ...more });
 const inPhone = (id: string, x: number, y: number, more: Partial<Shape> = {}): Shape =>
-  shape(id, 0, { parent: 'phone', box: { x, y, width: 100, height: 50 }, ...more });
+  shape(thingId(id), 0, {
+    parent: thingId('phone'),
+    box: { x, y, width: 100, height: 50 },
+    ...more,
+  });
 const drawn = (...things: Parameters<typeof pageOf>): Scene =>
   sceneOf(pageOf(...things), { measure: guessed, live: true });
 
 describe('what is cut off', () => {
   test('is only what lies in the frame, and all of the frames count', () => {
     const inner = inPhone('inner', 150, 10, { container: true, clips: true });
-    const deep = shape('deep', 0, {
-      parent: 'inner',
+    const deep = shape(thingId('deep'), 0, {
+      parent: thingId('inner'),
       box: { x: 20, y: 20, width: 90, height: 90 },
     });
-    const scene = drawn(phone(), inner, deep, shape('beside', 100));
-    expect(scene.markOf('phone')?.attrs['clip-path']).toBeUndefined();
-    expect(scene.markOf('beside')?.attrs['clip-path']).toBeUndefined();
-    const outer = scene.markOf('deep');
+    const scene = drawn(phone(), inner, deep, shape(thingId('beside'), 100));
+    expect(scene.markOf(thingId('phone'))?.attrs['clip-path']).toBeUndefined();
+    expect(scene.markOf(thingId('beside'))?.attrs['clip-path']).toBeUndefined();
+    const outer = scene.markOf(thingId('deep'));
     expect(outer?.attrs['clip-path']).toStartWith('url(#meguri-cut-');
     const within = outer?.children[1];
     expect(typeof within === 'object' && within.attrs['clip-path']).toStartWith('url(#meguri-cut-');
     // From 170 to the side of the phone, and from 30 to the lower side of the frame in it
-    expect(seenBounds(scene, 'deep')).toEqual({ x: 170, y: 30, width: 30, height: 30 });
+    expect(seenBounds(scene, thingId('deep'))).toEqual({
+      x: 170,
+      y: 30,
+      width: 30,
+      height: 30,
+    });
   });
 
   test('is not in the size of a picture', () => {
@@ -47,17 +57,17 @@ describe('what is cut off', () => {
     const all: Diagram = { pages: [page], kept: undefined };
     expect(drawSvg(all, { margin: 0, measure: guessed })).toContain('viewBox="0 0 200 400"');
     // Taken out by itself, it is whole
-    const alone = drawSvg(all, { only: ['far'], margin: 0, measure: guessed });
+    const alone = drawSvg(all, { only: thingIds('far'), margin: 0, measure: guessed });
     expect(alone).toContain('viewBox="5000 10 100 50"');
     expect(alone).not.toContain('clip-path');
   });
 
   test('a level line is seen', () => {
     const level = {
-      ...newLine('phone', endOn({ x: 10, y: 20 }), endOn({ x: 900, y: 20 }), 'straight'),
-      id: 'level',
+      ...newLine(thingId('phone'), endOn({ x: 10, y: 20 }), endOn({ x: 900, y: 20 }), 'straight'),
+      id: thingId('level'),
     };
-    expect(seenBounds(drawn(phone(), level), 'level')).toEqual({
+    expect(seenBounds(drawn(phone(), level), thingId('level'))).toEqual({
       x: 10,
       y: 20,
       width: 190,
@@ -66,29 +76,33 @@ describe('what is cut off', () => {
   });
 
   test('stays as it was drawn while nothing changes, and follows the frame', () => {
-    const things = [phone(), inPhone('card', 150, 10), shape('other', 600)] as const;
+    const things = [phone(), inPhone('card', 150, 10), shape(thingId('other'), 600)] as const;
     const before = drawn(...things);
-    const card = before.markOf('card');
+    const card = before.markOf(thingId('card'));
     const options = { measure: guessed, live: true };
-    const same = sceneOf(pageOf(things[0], things[1], shape('other', 700)), options, before);
-    expect(same.markOf('card')).toBe(card);
+    const same = sceneOf(
+      pageOf(things[0], things[1], shape(thingId('other'), 700)),
+      options,
+      before,
+    );
+    expect(same.markOf(thingId('card'))).toBe(card);
     const open = sceneOf(pageOf(phone({ clips: false }), things[1], things[2]), options, before);
-    expect(open.markOf('card')?.attrs['clip-path']).toBeUndefined();
+    expect(open.markOf(thingId('card'))?.attrs['clip-path']).toBeUndefined();
   });
 });
 
 test('a card that reaches beyond the screen is on it, and leads on', () => {
-  const [card, next] = [inPhone('card', 150, 10), shape('next', 600)];
+  const [card, next] = [inPhone('card', 150, 10), shape(thingId('next'), 600)];
   const wide = inPhone('wide', -50, -50, { box: { x: -50, y: -50, width: 900, height: 900 } });
   const hidden = inPhone('hidden', 20, 900);
   const prototype = of(phone(), wide, card, hidden, next, line('card', 'next'));
-  expect(prototype.inside('phone')).toEqual(['wide', 'card', 'hidden']);
-  expect(prototype.from('phone').map(({ to }) => to)).toEqual(['next']);
+  expect(prototype.inside(thingId('phone'))).toEqual(thingIds('wide', 'card', 'hidden'));
+  expect(prototype.from(thingId('phone')).map(({ to }) => to)).toEqual(thingIds('next'));
   const open = of(phone({ clips: false }), card, next, {
     ...line('card', 'next'),
-    to: endAt('next'),
+    to: endAt(thingId('next')),
   });
-  expect(open.inside('phone')).toEqual([]);
+  expect(open.inside(thingId('phone'))).toEqual([]);
 });
 
 test('files keep it, and the CSS says it', async () => {
@@ -102,7 +116,7 @@ test('files keep it, and the CSS says it', async () => {
   expect(frame(await readDiagram(writeDiagram(read, 'json')))?.clips).toBe(true);
   expect(writeDiagram(read, 'drawio')).toContain('meguriClip=1');
   const scene = drawn(phone());
-  const placed = scene.placed.get('phone');
+  const placed = scene.placed.get(thingId('phone'));
   if (placed === undefined) throw new Error('no frame');
   expect(cssOfShape(placed, { family: scene.family, styles: NO_STYLES })).toContain(
     'overflow: hidden;',

@@ -7,6 +7,7 @@ import { placedAt } from '../src/editor/sizes';
 import { withSizing } from '../src/editor/stacks';
 import { richOf } from '../src/model';
 import type { Sizing } from '../src/stack';
+import { thingId } from './ids';
 import { A, at, B, drawing, editing, frame, get, HUG, laid, made } from './stackSamples';
 
 describe('places', () => {
@@ -69,7 +70,7 @@ describe('sides', () => {
   test('what fills the frame shares the room that the others leave', () => {
     const stack = { ...STACK, way: 'row' } as const;
     const fill: Sizing = { width: 'fill', height: 'fill' };
-    const wide = made('c', [10, 10], { sizing: fill });
+    const wide = made(thingId('c'), [10, 10], { sizing: fill });
     const page = laid([frame({ stack }), A, { ...B, sizing: { width: 'fill' } }, wide]);
     // 300 less the padding, two gaps and 80, for two
     expect(at(page, 'a', 'b', 'c')).toEqual([
@@ -86,8 +87,16 @@ describe('sides', () => {
     ]);
   });
   test('a text is as wide as it says, and a frame in a frame grows with it', () => {
-    const inner = frame({ id: 'inner', parent: 'frame', sizing: HUG });
-    const button = made('a', [10, 10], { parent: 'inner', sizing: HUG, text: richOf('Go') });
+    const inner = frame({
+      id: thingId('inner'),
+      parent: thingId('frame'),
+      sizing: HUG,
+    });
+    const button = made(thingId('a'), [10, 10], {
+      parent: thingId('inner'),
+      sizing: HUG,
+      text: richOf('Go'),
+    });
     const editor = editing([frame({ sizing: HUG }), inner, button, B]);
     editor.edit((page) => withText(page, 'a', richOf('Send the order to the shop')));
     const [text, middle, outer, below] = at(editor.page(), 'a', 'inner', 'frame', 'b');
@@ -101,7 +110,7 @@ describe('sides', () => {
   test('a text that is wrapped is as high as its width asks for', () => {
     const text = richOf('One two three four five six seven eight nine ten');
     const sizing: Sizing = { width: 'fill', height: 'content' };
-    const note = made('a', [500, 20], { text, sizing });
+    const note = made(thingId('a'), [500, 20], { text, sizing });
     const [wide] = at(laid([frame(), note]), 'a');
     const narrow = laid([
       frame({ box: { x: 0, y: 0, width: 132, height: 200 } }),
@@ -131,8 +140,11 @@ describe('sides', () => {
     expect(get(editor.page(), 'a').sizing).toEqual({ height: 'fill' });
   });
   test('only shapes in a stack can fill one, and only a text or a stack has a content', () => {
-    const loose = made('loose', [80, 40], { parent: 'layer' });
-    const round = made('round', [80, 40], { shape: 'ellipse', parent: 'layer' });
+    const loose = made(thingId('loose'), [80, 40], { parent: thingId('layer') });
+    const round = made(thingId('round'), [80, 40], {
+      shape: 'ellipse',
+      parent: thingId('layer'),
+    });
     const { pages } = drawing([loose, round]);
     const [page] = pages;
     if (page === undefined) throw new Error('no page');

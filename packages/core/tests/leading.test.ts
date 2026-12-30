@@ -6,6 +6,7 @@ import type { Shape, Thing } from '../src/model';
 import type { Passage } from '../src/passage';
 import { createPlayer, type Player } from '../src/play/player';
 import { click, hostOf, still, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { all, line, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -23,7 +24,7 @@ afterEach(() => {
 function open(...things: readonly Thing[]): Player {
   player = createPlayer(hostOf(), {
     page: pageOf(...things),
-    start: 'first',
+    start: thingId('first'),
   });
   return player;
 }
@@ -32,14 +33,14 @@ const press = (label: string): void => {
   click(`.meguri-play:not([inert]) button[aria-label="${label}"]`);
 };
 const dialog = (id: string, x: number, more: Partial<Shape> = {}): Shape =>
-  shape(id, x, { box: { x, y: 0, width: 100, height: 60 }, ...more });
+  shape(thingId(id), x, { box: { x, y: 0, width: 100, height: 60 }, ...more });
 const over = (more: Partial<Passage> = {}): Passage => ({ as: 'over', time: 0, ...more });
 const front = (): string | undefined => all('.meguri-play').at(-1)?.style.transform;
 
 describe('what lies on a screen', () => {
   const asked = (passage: Passage): Player =>
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
       dialog('ask', 400),
       line('button', 'ask', { passage }),
@@ -62,7 +63,7 @@ describe('what lies on a screen', () => {
   });
   test('under what was pressed, it stays on the screen, and stands above where there is no room', () => {
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('low', 115, 360),
       dialog('ask', 400),
       line('low', 'ask', { passage: over({ side: 'under' }) }),
@@ -96,10 +97,10 @@ describe('what lies on a screen', () => {
   });
   test('another one takes its place, and the way back leads to the screen behind both', async () => {
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
       dialog('ask', 400, { text: [] }),
-      shape('more', 420, { box: { x: 420, y: 10, width: 40, height: 20 } }),
+      shape(thingId('more'), 420, { box: { x: 420, y: 10, width: 40, height: 20 } }),
       dialog('tell', 800),
       line('button', 'ask', { passage: over({ side: 'top' }) }),
       line('more', 'tell', { passage: { as: 'swap', time: 0 } }),
@@ -120,9 +121,9 @@ describe('what lies on a screen', () => {
   });
   test('without one on top, it is a screen as any other', () => {
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('last', 400),
+      shape(thingId('last'), 400),
       line('button', 'last', { passage: { as: 'swap', time: 0 } }),
     );
     press('button');
@@ -133,15 +134,19 @@ describe('what lies on a screen', () => {
 describe('a line to a place on the same screen', () => {
   const long = (passage: Passage | undefined, more: Partial<Shape> = {}): Player =>
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 10),
-      shape('page', 0, {
+      shape(thingId('page'), 0, {
         box: { x: 0, y: 50, width: 200, height: 300 },
         container: true,
         clips: true,
         scrolls: 'down',
       }),
-      shape('far', 0, { parent: 'page', box: { x: 10, y: 900, width: 100, height: 50 }, ...more }),
+      shape(thingId('far'), 0, {
+        parent: thingId('page'),
+        box: { x: 10, y: 900, width: 100, height: 50 },
+        ...more,
+      }),
       line('button', 'far', { passage }),
     );
   const scrolled = (): unknown[] => {
@@ -177,11 +182,11 @@ describe('a line to a place on the same screen', () => {
   });
   test('to another screen it leads as a plain line does', () => {
     const { moves } = open(
-      shape('first', 0),
-      shape('last', 400),
+      shape(thingId('first'), 0),
+      shape(thingId('last'), 400),
       line('first', 'last', { passage: { as: 'scroll', time: 0 } }),
     );
     const [plain] = moves();
-    expect([plain?.to, plain?.passage]).toEqual(['last', undefined]);
+    expect([plain?.to, plain?.passage]).toEqual([thingId('last'), undefined]);
   });
 });

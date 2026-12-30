@@ -19,6 +19,7 @@ import {
   writeDrawio,
 } from '../src/index';
 import { stepStamp } from '../src/internal';
+import { thingId, thingIds } from './ids';
 
 const size = { width: 100, height: 60 };
 const steps: StepKind[] = [
@@ -73,7 +74,7 @@ test('a new field comes behind the chosen one, or last', () => {
   expect(commands.addStep('text')).toBe(true);
   const [last = ''] = editor.selection();
   expect(ids()).toEqual(['a', 'b', 'c', last]);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.addStep('long');
   const [second = ''] = editor.selection();
   expect(ids()).toEqual(['a', second, 'b', 'c', last]);
@@ -100,17 +101,17 @@ test('a field gets wider with its span', () => {
 test('the paper of a form is not chosen, so it is not deleted with its fields', () => {
   const { editor, commands, ids } = open(made);
   const paper = formIn(editor.page())?.id ?? '';
-  expect(meant(editor.scene(), paper, [])).toBeUndefined();
+  expect(meant(editor.scene(), thingId(paper), [])).toBeUndefined();
   commands.selectAll();
-  expect(editor.selection()).toEqual(['a', 'b', 'c']);
+  expect(editor.selection()).toEqual(thingIds('a', 'b', 'c'));
   commands.remove();
   expect(ids()).toEqual([]);
-  expect(formIn(editor.page())?.id).toBe(paper);
+  expect(formIn(editor.page())?.id).toBe(thingId(paper));
 });
 
 test('a field beside the paper is still one of the form, as the last', () => {
   const { editor, ids } = open(made);
-  editor.edit((page) => rehomed(page, ['a'], undefined));
+  editor.edit((page) => rehomed(page, thingIds('a'), undefined));
   expect(ids()).toEqual(['b', 'c', 'a']);
 });
 
@@ -127,7 +128,7 @@ test('a field goes before or behind one that is as wide as the form, by the half
 
 test('the arrow keys move a field on in the order, down and up too', () => {
   const { editor, commands, ids } = open(made);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.nudge({ x: 0, y: 10 });
   expect(ids()).toEqual(['b', 'a', 'c']);
   commands.nudge({ x: 0, y: -10 });

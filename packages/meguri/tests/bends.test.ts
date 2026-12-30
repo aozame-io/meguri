@@ -7,6 +7,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { bentTo, textPlace } from '../../core/src/lines/bends';
 import type { Diagram, Line } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { canvas, clear, click, drag, key, open, press, thing, thingsOf } from './editorStage';
 
@@ -151,7 +152,7 @@ describe('with the panel', () => {
     const before = spot();
     await choose();
     await click('Turn around');
-    expect(lineOf(editor.now()).from.thing).toBe('b');
+    expect(lineOf(editor.now()).from.thing).toBe(thingId('b'));
     expect(spot()).toBe(before);
     expect(writeDrawio(editor.now())).toContain('<mxGeometry x="-0.5" y="-12" relative="1"');
   });

@@ -1,6 +1,6 @@
 /** The rows of a table in HTML, as lines of a text whose cells are apart by tabs. */
 import type { LineLook } from '../lists';
-import type { RichText } from '../model';
+import type { RichText, Run } from '../model';
 import { CELL_BREAK, joined, sliced, spliced } from '../runs';
 import { colorOf } from './color';
 
@@ -8,22 +8,31 @@ export const CELLS: ReadonlySet<string> = new Set(['td', 'th']);
 /** What browsers draw for a border of which only the width is said. */
 const GRAY = '#808080';
 
+/** A cell can be as wide as several: no table in a text has more columns than that. */
+const MOST_COLUMNS = 50;
+export const spanOf = (value: string | undefined): number =>
+  Math.min(MOST_COLUMNS, Math.max(1, Math.trunc(Number(value ?? 1)) || 1));
+
 const LAST_BREAK = new RegExp(`${CELL_BREAK}(?=\\t|$)`, 'gu');
 
-/** The color of the lines around a cell, by the attribute `border` and by the style. */
-export function cellLineOf(border: string | undefined, css: string): string | undefined {
+/** The attributes of a table that say how its lines look. */
+type LineAttrs = { border: string | undefined; color: string | undefined };
+/** The color of the lines around a cell, by the attributes and by the style. */
+export function cellLineOf({ border, color }: LineAttrs, css: string): string | undefined {
   const said = [...css.matchAll(/(?:^|;)\s*border(?:-color)?\s*:\s*(?<value>[^;]+)/giu)]
     .map((one) => one.groups?.['value']?.trim() ?? '')
     .join(' ');
-  if (said === '') return Number(border) > 0 ? GRAY : undefined;
+  if (said === '') return Number(border) > 0 ? (colorOf(color) ?? GRAY) : undefined;
   if (/\b(?:none|hidden)\b|(?:^|\s)0(?:px)?(?=\s|$)/iu.test(said)) return undefined;
-  const color = said
+  const own = said
     .match(/#[\da-f]{3,8}\b|rgba?\([^)]*\)|[a-z]+/giu)
     ?.filter((word) => !/^(?:px|pt|em|solid|dashed|dotted|double|thin|medium|thick)$/iu.test(word))
     .map((word) => colorOf(word))
     .find((found) => found !== undefined);
-  return color ?? (/solid|dashed|dotted|double/iu.test(said) ? '#000000' : undefined);
+  return own ?? (/solid|dashed|dotted|double/iu.test(said) ? '#000000' : undefined);
 }
+
+const isPlain = ({ cell, cellBack }: Run): boolean => cell === undefined && cellBack === undefined;
 
 /**
  * Line breaks in cells end no row, but a cell that is alone in its row is no cell: its lines are lines of the text. A
@@ -34,8 +43,7 @@ export function asRows(
   looks: readonly LineLook[],
 ): { text: RichText; looks: readonly LineLook[] } {
   const plain = text.map((run) => run.text).join('');
-  if (!plain.includes(CELL_BREAK) && text.every((run) => run.cell === undefined))
-    return { text, looks };
+  if (!plain.includes(CELL_BREAK) && text.every(isPlain)) return { text, looks };
   let [at, line] = [0, 0];
   const rows = plain.split('\n').map((row) => {
     const from = at;
@@ -52,8 +60,8 @@ export function asRows(
       return { text: lined, looks: looks.slice(first, first + 1) };
     }
     return {
-      text: own.flatMap((run) => [
-        { ...run, cell: undefined, text: run.text.replaceAll(CELL_BREAK, '\n') },
+      text: own.flatMap(({ cellBack, back = cellBack, ...run }) => [
+        { ...run, cell: undefined, back, text: run.text.replaceAll(CELL_BREAK, '\n') },
       ]),
       looks: looks.slice(first, line),
     };

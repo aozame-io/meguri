@@ -9,6 +9,7 @@ import { createEditor } from '../src/editor/editor';
 import { comingOn, ENTRANCES, pageAfter, turnsIn, type Entrance } from '../src/entrance';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { endAt, type Diagram, type Page, type Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { box, deck, line } from './pptxDeck';
 
 const enters = (turn: number, as: Entrance['as'] = 'fade'): { enters: Entrance } => ({
@@ -28,10 +29,10 @@ describe('the order', () => {
   test('is counted from 1, whatever the numbers are', () => {
     const page = pageOf(
       deck((layer) => [
-        box('a', layer, enters(7)),
-        box('b', layer),
-        box('c', layer, enters(3)),
-        box('d', layer, enters(7)),
+        box(thingId('a'), layer, enters(7)),
+        box(thingId('b'), layer),
+        box(thingId('c'), layer, enters(3)),
+        box(thingId('d'), layer, enters(7)),
       ]),
     );
     expect(turnsOf(page)).toEqual({ a: 2, c: 1, d: 2 });
@@ -46,24 +47,34 @@ describe('the order', () => {
   test('what lies in something comes with it, or later', () => {
     const page = pageOf(
       deck((layer) => [
-        box('home', layer, { container: true, ...enters(2, 'rise') }),
-        box('plain', 'home'),
-        box('early', 'home', enters(1)),
-        box('late', 'home', enters(3)),
+        box(thingId('home'), layer, { container: true, ...enters(2, 'rise') }),
+        box(thingId('plain'), 'home'),
+        box(thingId('early'), 'home', enters(1)),
+        box(thingId('late'), 'home', enters(3)),
       ]),
     );
     expect(turnsOf(page)).toEqual({ home: 1, plain: 1, early: 1, late: 2 });
-    expect(comingOn(page).get('plain')?.as).toBe('rise');
+    expect(comingOn(page).get(thingId('plain'))?.as).toBe('rise');
   });
   test('a line comes with the last thing it is tied to', () => {
     const page = pageOf(
       deck((layer) => [
-        box('a', layer, enters(1)),
-        box('b', layer, enters(2)),
-        box('c', layer),
-        line('ab', layer, { from: endAt('a'), to: endAt('b') }),
-        line('ca', layer, { from: endAt('c'), to: endAt('a'), ...enters(3) }),
-        line('cc', layer, { from: endAt('c'), to: endAt('c') }),
+        box(thingId('a'), layer, enters(1)),
+        box(thingId('b'), layer, enters(2)),
+        box(thingId('c'), layer),
+        line(thingId('ab'), layer, {
+          from: endAt(thingId('a')),
+          to: endAt(thingId('b')),
+        }),
+        line(thingId('ca'), layer, {
+          from: endAt(thingId('c')),
+          to: endAt(thingId('a')),
+          ...enters(3),
+        }),
+        line(thingId('cc'), layer, {
+          from: endAt(thingId('c')),
+          to: endAt(thingId('c')),
+        }),
       ]),
     );
     expect(turnsOf(page)).toEqual({ a: 1, b: 2, ab: 2, ca: 3 });
@@ -71,29 +82,33 @@ describe('the order', () => {
   test('two lines that are tied to each other are no endless way', () => {
     const page = pageOf(
       deck((layer) => [
-        line('l', layer, { from: endAt('m'), ...enters(1) }),
-        line('m', layer, { from: endAt('l') }),
+        line(thingId('l'), layer, { from: endAt(thingId('m')), ...enters(1) }),
+        line(thingId('m'), layer, { from: endAt(thingId('l')) }),
       ]),
     );
     expect(turnsOf(page)).toEqual({ l: 1 });
   });
   test('a page that is no slide has all of it from the beginning', () => {
-    const page = pageOf(deck((layer) => [box('a', layer, enters(1))], { slide: undefined }));
+    const page = pageOf(
+      deck((layer) => [box(thingId('a'), layer, enters(1))], { slide: undefined }),
+    );
     expect(comingOn(page).size).toBe(0);
     expect(pageAfter(page, 0)).toBe(page);
   });
   test('what was hidden stays so', () => {
-    const page = pageOf(deck((layer) => [box('a', layer, { hidden: true, ...enters(1) })]));
+    const page = pageOf(
+      deck((layer) => [box(thingId('a'), layer, { hidden: true, ...enters(1) })]),
+    );
     expect(seenOn(pageAfter(page, 1))).toEqual([]);
   });
 });
 
 describe('files', () => {
   const diagram = deck((layer) => [
-    box('a', layer, enters(1, 'once')),
-    box('b', layer, enters(2, 'rise')),
-    line('l', layer, enters(3)),
-    box('c', layer),
+    box(thingId('a'), layer, enters(1, 'once')),
+    box(thingId('b'), layer, enters(2, 'rise')),
+    line(thingId('l'), layer, enters(3)),
+    box(thingId('c'), layer),
   ]);
   test.each(['json', 'drawio'] as const)('%s keeps it', async (format) => {
     const again = await readDiagram(writeDiagram(diagram, format));
@@ -137,12 +152,12 @@ describe('commands', () => {
       commands.turns().map((things) => things.map(({ id }) => id).join('+'));
     return { editor, commands, turns };
   };
-  const four = deck((layer) => ['a', 'b', 'c', 'd'].map((id) => box(id, layer)));
+  const four = deck((layer) => ['a', 'b', 'c', 'd'].map((id) => box(thingId(id), layer)));
 
   test('put the chosen things last, and one step goes back', () => {
     const { editor, commands, turns } = open(four);
     expect(commands.entering()).toBeUndefined();
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     expect(commands.entering()).toEqual({
       as: 'none',
       turn: undefined,
@@ -150,7 +165,7 @@ describe('commands', () => {
       together: false,
     });
     commands.enter('fade');
-    editor.select(['a', 'c']);
+    editor.select(thingIds('a', 'c'));
     commands.enter('rise');
     expect(turns()).toEqual(['b', 'a+c']);
     expect(commands.entering()).toEqual({ as: 'rise', turn: 2, turns: 2, together: false });
@@ -160,15 +175,15 @@ describe('commands', () => {
   test('change how something comes, and leave its place', () => {
     const { editor, commands, turns } = open(four);
     ['a', 'b', 'c'].forEach((id) => {
-      editor.select([id]);
+      editor.select(thingIds(id));
       commands.enter('fade');
     });
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.enter('once');
     expect(turns()).toEqual(['a', 'b', 'c']);
-    editor.select(['a', 'b']);
+    editor.select(thingIds('a', 'b'));
     expect(commands.entering()?.as).toBeUndefined();
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.enter(undefined);
     expect(turns()).toEqual(['b', 'c']);
     expect(editor.page().things.find(({ id }) => id === 'b')?.enters?.turn).toBe(1);
@@ -176,7 +191,7 @@ describe('commands', () => {
   test('go earlier and later, and stop at the ends', () => {
     const { editor, commands, turns } = open(four);
     ['a', 'b', 'c'].forEach((id) => {
-      editor.select([id]);
+      editor.select(thingIds(id));
       commands.enter('fade');
     });
     commands.enterEarlier(1);
@@ -190,29 +205,29 @@ describe('commands', () => {
   test('come with those before, and alone again', () => {
     const { editor, commands, turns } = open(four);
     ['a', 'b', 'c'].forEach((id) => {
-      editor.select([id]);
+      editor.select(thingIds(id));
       commands.enter('fade');
     });
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.enterTogether(true);
     expect(turns()).toEqual(['a+b', 'c']);
     expect(commands.entering()).toMatchObject({ turn: 1, turns: 2, together: true });
     commands.enterTogether(false);
     expect(turns()).toEqual(['a', 'b', 'c']);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.enterTogether(true);
     expect(turns()).toEqual(['a', 'b', 'c']);
   });
   test('are not there on a page that is no slide', () => {
     const { editor, commands } = open(
-      deck((layer) => [box('a', layer, enters(1))], { slide: undefined }),
+      deck((layer) => [box(thingId('a'), layer, enters(1))], { slide: undefined }),
     );
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.entering()).toBeUndefined();
     expect(commands.turns()).toEqual([]);
   });
   test('whatever is done, the turns are 1, 2, 3 and so on, and undo leads back', async () => {
-    const ids = ['a', 'b', 'c', 'd'];
+    const ids = thingIds('a', 'b', 'c', 'd');
     const move = constantFrom('enter', 'leave', 'earlier', 'later', 'join', 'part');
     await assert(
       property(

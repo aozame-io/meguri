@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 import type { Size } from '../canvas/view';
 import { actionsOf } from '../file/actions';
 /** Where a click on a thing leads: to another page of the drawing, or out of it. Or what it does on the page. */
@@ -25,7 +26,7 @@ type LinkOptions = {
   visit: (address: string) => void;
   fit: () => void;
   /** What a link has just shown is to be seen. */
-  bring: (ids: readonly string[]) => void;
+  bring: (ids: readonly ThingId[]) => void;
   lead?: Lead | undefined;
 };
 

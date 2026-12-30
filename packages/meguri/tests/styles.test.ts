@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
 
@@ -12,8 +13,11 @@ afterEach(clear);
 test('a style of a text is used by another shape, and changed for both', async () => {
   const editor = await open({
     defaultDiagram: drawing([
-      made('a', [80, 40], { parent: 'layer' }),
-      made('b', [80, 40], { parent: 'layer', box: { x: 200, y: 0, width: 80, height: 40 } }),
+      made(thingId('a'), [80, 40], { parent: thingId('layer') }),
+      made(thingId('b'), [80, 40], {
+        parent: thingId('layer'),
+        box: { x: 200, y: 0, width: 80, height: 40 },
+      }),
     ]),
   });
   await press(thing('a'), 20, 20);

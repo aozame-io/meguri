@@ -125,9 +125,7 @@ export async function giveMeaning({ canvas, userEvent }: Steps): Promise<void> {
   // A line brings the column that it needs
   await waitFor(() => expect(drawing).toHaveTextContent('customer_id'));
   await expect(drawing).toHaveTextContent('Later: coupons?');
-  // The tables bring an auto layout, whose part opens by itself
-  const heading = await canvas.findByRole('heading', { name: 'Auto layout' });
-  const layout = heading.closest('details');
-  await waitFor(() => expect(layout).toHaveAttribute('open'));
-  await opened(layout);
+  // What a table has set opens by itself in the panel, in a slow motion
+  const panel = canvas.getByRole('complementary', { name: 'Format' });
+  await Promise.all([...panel.querySelectorAll('details[open]')].map((part) => opened(part)));
 }

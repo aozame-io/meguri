@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, draw, named, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram, type Line } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { DiagramEditor } from '../src/diagramEditor';
 import {
@@ -218,7 +219,7 @@ describe('the bar', () => {
     await click('Duplicate');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes', 'One']);
     await menu('Order and groups', 'Send to back');
-    expect(thingsOf(editor.now())[1]?.id).toBe('a');
+    expect(thingsOf(editor.now())[1]?.id).toBe(thingId('a'));
     await click('Delete');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes']);
     const scale = (): string => one('[title="Zoom to 100%"]').textContent;

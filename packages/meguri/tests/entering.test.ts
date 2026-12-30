@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { PageId, sure } from '../../core/src/brands';
 import type { Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { box, deck } from '../../core/tests/pptxDeck';
 import { clear, click, key, open, pointer } from './editorStage';
 
@@ -20,13 +21,16 @@ afterEach(clear);
 const WINDOW = 'dialog[aria-label="Present the pages"]';
 const HOST = `${WINDOW} [role="application"]`;
 const first = deck((layer) => [
-  box('a', layer),
-  box('b', layer, { enters: { turn: 1, as: 'fade' }, text: [{ text: 'Bee' }] }),
-  box('c', layer, { enters: { turn: 2, as: 'rise' } }),
-  box('go', layer, { link: 'data:page/id,second' }),
+  box(thingId('a'), layer),
+  box(thingId('b'), layer, { enters: { turn: 1, as: 'fade' }, text: [{ text: 'Bee' }] }),
+  box(thingId('c'), layer, { enters: { turn: 2, as: 'rise' } }),
+  box(thingId('go'), layer, { link: 'data:page/id,second' }),
 ]);
 const second = deck(
-  (layer) => [box('x', layer), box('y', layer, { enters: { turn: 1, as: 'once' } })],
+  (layer) => [
+    box(thingId('x'), layer),
+    box(thingId('y'), layer, { enters: { turn: 1, as: 'once' } }),
+  ],
   { id: sure(PageId, 'second'), name: 'Two' },
 );
 const talk: Diagram = { ...first, pages: [...first.pages, ...second.pages] };

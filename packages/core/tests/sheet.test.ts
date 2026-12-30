@@ -10,6 +10,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Page } from '../src/model';
 import { sheetsUnder, type Backdrop } from '../src/sheet';
+import { thingIds } from './ids';
 import { vertex } from './samples';
 
 const A4 = { width: 827, height: 1169 };
@@ -160,7 +161,9 @@ describe('in pictures', () => {
     expect(svg.indexOf('<image')).toBeGreaterThan(0);
     expect(svg.indexOf('<image')).toBeLessThan(svg.indexOf('One'));
     expect(sizeOf(svg)).toBe('-10 -10 520 420');
-    expect(drawSvg(changed(diagram, { backdrop }), { only: ['a'] })).not.toContain('<image');
+    expect(drawSvg(changed(diagram, { backdrop }), { only: thingIds('a') })).not.toContain(
+      '<image',
+    );
   });
   test('another page lies behind this one, but not what is behind that', async () => {
     const other = vertex('b', 'Frame', '', 'x="0" y="0" width="600" height="300"');

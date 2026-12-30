@@ -14,6 +14,7 @@ import {
   withLetters,
   withoutLetters,
 } from '../src/runs';
+import { thingId } from './ids';
 
 const PLAIN: RichText = [{ text: 'Sign in now' }];
 const MIXED: RichText = [{ text: 'Sign ' }, { text: 'in', bold: true }, { text: ' now' }];
@@ -76,7 +77,10 @@ test('a look for the whole text takes the place of that of its letters', () => {
     { text: 'b' },
   ]);
   expect(withoutLetters(text, { align: 'left' })).toBe(text);
-  const shape = { ...newShape('rounded', 'layer', { x: 0, y: 0, width: 9, height: 9 }), text };
+  const shape = {
+    ...newShape('rounded', thingId('layer'), { x: 0, y: 0, width: 9, height: 9 }),
+    text,
+  };
   const page = { ...newPage('Page'), things: [shape] };
   const [now] = withTableText(page, [shape.id], { bold: true, color: '#000000' }).things;
   expect(now?.text).toEqual([{ text: 'ab' }]);

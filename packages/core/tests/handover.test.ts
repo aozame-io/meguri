@@ -12,17 +12,18 @@ import { writeDrawio } from '../src/file/write';
 import { soundNote } from '../src/handover';
 import type { Diagram } from '../src/model';
 import { all, at, opened, pageOf, parts, wordsIn } from './handingSamples';
+import { thingId, thingIds } from './ids';
 import { drawing } from './stackSamples';
 
 describe('what is ready', () => {
   test('the mark is put on all that is chosen, taken away, and undone in one step', () => {
-    const { editor, hand, shape } = opened([at('a', 0), at('b', 200)], 'a', 'b');
+    const { editor, hand, shape } = opened([at('a', 0), at('b', 200)], thingId('a'), thingId('b'));
     hand.markReady(true);
-    expect(hand.readyShapes().map(({ id }) => id)).toEqual(['a', 'b']);
-    editor.select(['a']);
+    expect(hand.readyShapes().map(({ id }) => id)).toEqual(thingIds('a', 'b'));
+    editor.select(thingIds('a'));
     hand.markReady(false);
     expect(shape('a').ready).toBeUndefined();
-    expect(hand.readyShapes().map(({ id }) => id)).toEqual(['b']);
+    expect(hand.readyShapes().map(({ id }) => id)).toEqual(thingIds('b'));
     editor.undo();
     editor.undo();
     expect(hand.readyShapes()).toEqual([]);
@@ -59,7 +60,7 @@ describe('a note', () => {
     expect(signs()).toEqual([]);
   });
   test('it takes texts and what it shows, and is gone when it says nothing', () => {
-    const { hand, shape } = opened([at('a', 0)], 'a');
+    const { hand, shape } = opened([at('a', 0)], thingId('a'));
     hand.writeNote({ text: 'Opens the menu' });
     hand.writeNote({ tells: ['fill', 'size'] });
     expect(shape('a').note).toEqual({ text: 'Opens the menu', tells: ['size', 'fill'] });
@@ -69,13 +70,13 @@ describe('a note', () => {
     expect(shape('a').note).toBeUndefined();
   });
   test('what is typed one after the other is one step to go back to', () => {
-    const { editor, hand, shape } = opened([at('a', 0)], 'a');
+    const { editor, hand, shape } = opened([at('a', 0)], thingId('a'));
     ['O', 'Op', 'Open'].forEach((text) => hand.writeNote({ text }));
     editor.undo();
     expect(shape('a').note).toBeUndefined();
   });
   test('with two chosen, nothing is written', () => {
-    const { editor, hand } = opened([at('a', 0), at('b', 200)], 'a', 'b');
+    const { editor, hand } = opened([at('a', 0), at('b', 200)], thingId('a'), thingId('b'));
     const before = editor.page();
     hand.writeNote({ text: 'x' });
     expect(editor.page()).toBe(before);
@@ -121,38 +122,46 @@ describe('a note', () => {
 
 describe('a distance that stays', () => {
   test('it is there for two shapes in either order, and once', () => {
-    const { editor, hand } = opened([at('a', 0), at('b', 130), at('c', 300)], 'a', 'b');
+    const { editor, hand } = opened(
+      [at('a', 0), at('b', 130), at('c', 300)],
+      thingId('a'),
+      thingId('b'),
+    );
     expect(hand.isMeasured()).toBeFalse();
     hand.keepMeasure(true);
-    editor.select(['b', 'a']);
+    editor.select(thingIds('b', 'a'));
     expect(hand.isMeasured()).toBeTrue();
     hand.keepMeasure(true);
     expect(editor.page().measures).toHaveLength(1);
     hand.keepMeasure(false);
     expect(editor.page().measures).toBeUndefined();
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(hand.isMeasured()).toBeUndefined();
     hand.keepMeasure(true);
     expect(editor.page().measures).toBeUndefined();
   });
   test('it goes by where the shapes are now, and is not shown when one is gone', () => {
-    const { editor, hand, change } = opened([at('a', 0), at('b', 130), at('c', 400)], 'a', 'b');
+    const { editor, hand, change } = opened(
+      [at('a', 0), at('b', 130), at('c', 400)],
+      thingId('a'),
+      thingId('b'),
+    );
     hand.keepMeasure(true);
     hand.showNotes(true);
     expect(wordsIn(hand.notedMarks(all))).toEqual(['30']);
     change('b', { box: { x: 150, y: 0, width: 100, height: 40 } });
     expect(wordsIn(hand.notedMarks(all))).toEqual(['50']);
-    editor.edit((page) => removed(page, ['b']));
+    editor.edit((page) => removed(page, thingIds('b')));
     expect(wordsIn(hand.notedMarks(all))).toEqual([]);
-    editor.select(['a', 'c']);
+    editor.select(thingIds('a', 'c'));
     hand.keepMeasure(true);
-    expect(editor.page().measures).toEqual([{ from: 'a', to: 'c' }]);
+    expect(editor.page().measures).toEqual([{ from: thingId('a'), to: thingId('c') }]);
   });
   test('a second page, and one with other ids, measure their own shapes', () => {
-    const { editor, hand } = opened([at('a', 0), at('b', 130)], 'a', 'b');
+    const { editor, hand } = opened([at('a', 0), at('b', 130)], thingId('a'), thingId('b'));
     hand.keepMeasure(true);
     const { page, idOf } = renewed(editor.page(), ['a']);
-    expect(page.measures).toEqual([{ from: idOf('a'), to: 'b' }]);
+    expect(page.measures).toEqual([{ from: idOf(thingId('a')), to: thingId('b') }]);
     pageCommands(editor).duplicatePage('Two');
     const next = editor.page();
     const own = next.things.flatMap(({ id, kind }) => (kind === 'shape' ? [id] : []));
@@ -170,14 +179,19 @@ describe('files', () => {
   ];
   const diagram: Diagram = {
     ...drawing(things),
-    pages: [{ ...pageOf(drawing(things)), measures: [{ from: 'a', to: 'b' }] }],
+    pages: [
+      {
+        ...pageOf(drawing(things)),
+        measures: [{ from: thingId('a'), to: thingId('b') }],
+      },
+    ],
   };
   test.each([
     ['our own', (one: Diagram) => Promise.resolve(readOwn(JSON.parse(writeOwn(one))))],
     ['.drawio', (one: Diagram) => readDrawio(writeDrawio(one))],
   ])('%s keeps all of it', async (_, again) => {
     const page = pageOf(await again(diagram));
-    expect(page.measures).toEqual([{ from: 'a', to: 'b' }]);
+    expect(page.measures).toEqual([{ from: thingId('a'), to: thingId('b') }]);
     const found = page.things.filter((thing) => thing.kind === 'shape');
     expect(found.map(({ ready }) => ready)).toEqual([true, undefined, undefined]);
     expect(found.map(({ note }) => note)).toEqual(things.map(({ note }) => note));
@@ -214,7 +228,7 @@ test('a second one of a shape keeps the note, and a copy of a component does not
     page,
     page.things.slice(1),
     { x: 0, y: 90 },
-    'layer',
+    thingId('layer'),
     () => true,
   );
   const [copy, second] = ids.map((id) => next.things.find((thing) => thing.id === id));

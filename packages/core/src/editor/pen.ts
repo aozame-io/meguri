@@ -2,6 +2,7 @@
  * The pen: a press puts a point, a pull from there bends the way through it. A press on the first point closes the form,
  * and one on the last point, Enter, Escape or another tool ends it as it is.
  */
+import { NO_THING } from '../brands';
 import { add, bearing, distance, minus, samePoint, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { onGrid, pointOnGrid } from '../canvas/grid';
@@ -28,7 +29,7 @@ export type Pen = {
 
 export function createPen({ editor, guide }: DragTools): Pen {
   let knots: readonly Knot[] = [];
-  let id = '';
+  let id = NO_THING;
   let page: Page | undefined;
 
   const shapeOf = (way: Way): Shape => {
@@ -50,7 +51,7 @@ export function createPen({ editor, guide }: DragTools): Pen {
     const shape = drawn.length > 1 ? shapeOf({ knots: drawn, closed }) : undefined;
     const isHere = page?.id === editor.page().id;
     knots = [];
-    id = '';
+    id = NO_THING;
     page = undefined;
     guide({});
     editor.draft(undefined);

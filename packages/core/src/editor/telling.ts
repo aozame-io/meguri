@@ -1,4 +1,5 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Only } from '../database/only';
 import { mixedRow, mixedTitle } from '../database/row';
 import type { Measure } from '../draw/text';
@@ -86,7 +87,7 @@ function underIds(things: readonly Thing[], known: Keyed): Thing[] {
   const ids = new Map(
     things.map((thing) => [thing.id, known.get(thing.told?.key ?? '')?.id ?? thing.id]),
   );
-  const idOf = <T extends string | undefined>(id: T): string | T => ids.get(id ?? '') ?? id;
+  const idOf = <T extends ThingId | undefined>(id: T): ThingId | T => ids.get(id ?? NO_THING) ?? id;
   return things.map((thing): Thing => {
     const common = { id: idOf(thing.id), parent: idOf(thing.parent) };
     if (thing.kind !== 'line') return { ...thing, ...common };
@@ -177,8 +178,8 @@ function toldAround(page: Page, ids: readonly string[]): Shape | undefined {
 type TellingOptions = {
   readonly stamp: (things: readonly Thing[]) => void;
   /** Whether all of a thing is on the screen. */
-  readonly isInSight: (id: string) => boolean;
-  readonly bring: (ids: readonly string[]) => void;
+  readonly isInSight: (id: ThingId) => boolean;
+  readonly bring: (ids: readonly ThingId[]) => void;
 };
 export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
@@ -251,7 +252,7 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
      * The text of a group while it is typed. All until `endWriting` is one step, and each time the page is made of the one
      * before it: what a half-typed name took away is there again with its place and look. Throws a `DiagramError`.
      */
-    write(id: string, text: string): void {
+    write(id: ThingId, text: string): void {
       const page = editor.page();
       if (writing?.group !== id || writing.after !== page)
         writing = { group: id, before: page, after: page, step: `write ${newId()}` };

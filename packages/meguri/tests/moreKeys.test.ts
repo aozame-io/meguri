@@ -5,6 +5,7 @@ import { setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
+import { thingIds } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, drag, key, open, press, shape, thing, thingsOf } from './editorStage';
 
@@ -60,7 +61,7 @@ test('Alt and an arrow key go to the shape on that side', async () => {
   await press(thing('a'), 20, 10);
   expect(await key('ArrowDown', { altKey: true })).toBe(true);
   await key('Delete');
-  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['a', 'c', 'over']);
+  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(thingIds('a', 'c', 'over'));
 });
 
 test('Ctrl and an arrow key move an edge: by the grid, and with Shift by one', async () => {
@@ -116,7 +117,7 @@ test('a press with Alt chooses what lies under, and no copy is made', async () =
   await press(thing('over'), 250, 20, { altKey: true });
   expect(editor.edits()).toBe(0);
   await key('Delete');
-  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['a', 'b', 'over', 'l']);
+  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(thingIds('a', 'b', 'over', 'l'));
 });
 
 describe('drags on the empty sheet', () => {
@@ -165,6 +166,6 @@ describe('drags on the empty sheet', () => {
       { altKey: true, shiftKey: true },
     );
     await key('Delete');
-    expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['c', 'over']);
+    expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(thingIds('c', 'over'));
   });
 });

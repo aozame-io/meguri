@@ -6,13 +6,14 @@ import { assert, constantFrom, integer, property, record, string } from 'fast-ch
 import { endAt, endOn, plain, type Line, type Shape } from '../src/model';
 import { familyOf, placeOf } from '../src/shapes/place';
 import { called, named, pageAgain } from './deckAgain';
+import { thingId } from './ids';
 import { box, line, PIXEL } from './pptxDeck';
 
 async function shapeAgain(more: Partial<Shape>): Promise<Shape> {
   const page = await pageAgain((layer) => [called('it', layer, more)]);
   return named(page, 'it', 'shape');
 }
-const { look: LOOK, textLook: TEXT } = box('it', '');
+const { look: LOOK, textLook: TEXT } = box(thingId('it'), '');
 
 describe('shapes', () => {
   test.each(['rectangle', 'ellipse', 'rhombus'])('%s', async (shape) => {
@@ -144,9 +145,9 @@ describe('lines', () => {
     pageAgain((layer) => [
       called('a', layer, { box: { x: 0, y: 0, width: 100, height: 40 } }),
       called('b', layer, { box: { x: 300, y: 100, width: 100, height: 40 } }),
-      line('l', layer, {
-        from: endAt('a', { x: 1, y: 0.5 }),
-        to: endAt('b', { x: 0.5, y: 0 }),
+      line(thingId('l'), layer, {
+        from: endAt(thingId('a'), { x: 1, y: 0.5 }),
+        to: endAt(thingId('b'), { x: 0.5, y: 0 }),
         ...more,
       }),
     ]);
@@ -171,7 +172,10 @@ describe('lines', () => {
   });
   test('that are tied to nothing end where they did', async () => {
     const page = await pageAgain((layer) => [
-      line('l', layer, { from: endOn({ x: 300, y: 10 }), to: endOn({ x: 20, y: 200 }) }),
+      line(thingId('l'), layer, {
+        from: endOn({ x: 300, y: 10 }),
+        to: endOn({ x: 20, y: 200 }),
+      }),
     ]);
     const { from, to } = named(page, 'l', 'line');
     expect([from.point, to.point]).toEqual([

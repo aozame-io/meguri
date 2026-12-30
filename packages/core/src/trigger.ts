@@ -1,4 +1,5 @@
 /** What begins a move or a deed while a drawing is tried as a prototype. Left out, it is a press. */
+import type { ThingId } from './brands';
 export const HAND_CUES = ['hover', 'enter', 'leave', 'hold', 'down', 'up', 'drag'] as const;
 export const CUES = [...HAND_CUES, 'key', 'wait', 'moment', 'end'] as const;
 export type CueName = (typeof CUES)[number];
@@ -97,7 +98,7 @@ export type FilmAct = {
   readonly does: 'film';
   readonly how: (typeof FILM_ACTS)[number];
   /** The id of the shape that has it. Left out, or with one that is not there, it is each video on the screen. */
-  readonly film?: string | undefined;
+  readonly film?: ThingId | undefined;
   /** In milliseconds, for `to` and `by`. */
   readonly time?: number | undefined;
 };

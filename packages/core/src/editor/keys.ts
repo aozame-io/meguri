@@ -209,10 +209,12 @@ const TOOLS: Readonly<Record<string, ToolName>> = {
   t: 'text',
   r: 'rectangle',
   o: 'ellipse',
+  q: 'lasso',
 };
+const WITH_SHIFT: Readonly<Record<string, ToolName>> = { p: 'freehand', e: 'eraser' };
 /** A letter takes a tool while nothing is chosen: else it begins to type. */
 function takeTool({ editor, isLimited }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
-  const tool = shiftKey ? (key === 'P' ? 'freehand' : undefined) : TOOLS[key.toLowerCase()];
+  const tool = (shiftKey ? WITH_SHIFT : TOOLS)[key.toLowerCase()];
   if (tool === undefined || editor.selection().length > 0) return false;
   if (editor.state().fixed || isLimited?.() === true) return false;
   editor.set({ tool });

@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { NO_THING } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
@@ -15,6 +16,7 @@ import { writeDrawio } from '../src/file/write';
 import { filmWith, MOST_FILM, type Film } from '../src/film';
 import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
 import type { Deed } from '../src/trigger';
+import { thingId, thingIds } from './ids';
 import { pageOf, part } from './playSamples';
 
 setupDom();
@@ -103,14 +105,14 @@ describe('in the editor', () => {
       film('b', { once: true }),
       part('c', 0, 0),
     );
-    editor.select(['a', 'b', 'c']);
+    editor.select(thingIds('a', 'b', 'c'));
     commands.playFilm({ waits: true });
     expect(films()).toEqual([
       { src: SRC, waits: true },
       { src: SRC, waits: true, once: true },
       undefined,
     ]);
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.playFilm({ once: false });
     expect(films()[1]).toEqual({ src: SRC, waits: true });
     commands.stillFilm();
@@ -121,7 +123,7 @@ describe('in the editor', () => {
   });
   test('a video is not cropped, as a picture can be', () => {
     const { editor, commands } = opened(film('a'));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.canCrop()).toBe(false);
     commands.stillFilm();
     expect(commands.canCrop()).toBe(true);
@@ -150,10 +152,10 @@ describe('in the editor', () => {
 });
 
 test('the copy of a screen controls its own video', () => {
-  const deeds: Deed[] = [{ does: 'film', how: 'play', film: 'film' }];
+  const deeds: Deed[] = [{ does: 'film', how: 'play', film: thingId('film') }];
   const [copy, button] = renamed(
     [film('film'), withDeeds(part('b', 0, 0), deeds)],
-    '',
+    NO_THING,
     () => false,
   );
   expect(button).toMatchObject({ deeds: [{ film: copy?.id ?? '' }] });

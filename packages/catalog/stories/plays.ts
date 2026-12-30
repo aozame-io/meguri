@@ -53,7 +53,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop, chooseSpring } from './diagramPassages';
-import { drawShapes, formLine, paintWave, ringShape, shapeCup } from './diagramPen';
+import { drawShapes, formLine, paintWave, rubOut, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
 import {
@@ -169,6 +169,7 @@ export const plays = {
   drawShapes,
   ringShape,
   paintWave,
+  rubOut,
   scrollShop,
   settleComment,
   formLine,

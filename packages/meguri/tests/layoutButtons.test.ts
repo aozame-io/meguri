@@ -3,15 +3,17 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import type { ThingId } from '../../core/src/brands';
 import { newLine, newShape } from '../../core/src/file/fresh';
 import { endAt, newDiagram, type Diagram, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { canvas, clear, click, key, open, press, shape, thing } from './editorStage';
 
 setupDom();
 afterEach(clear);
 
-const made = (id: string, x: number, y: number, change: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', '1', { x, y, width: 80, height: 40 }),
+const made = (id: ThingId, x: number, y: number, change: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId('1'), { x, y, width: 80, height: 40 }),
   id,
   ...change,
 });
@@ -20,19 +22,25 @@ function drawing(): Diagram {
   const [first] = diagram.pages;
   if (first === undefined) throw new Error('a new drawing has a page');
   // The layer gets a name that the things can say
-  const layers = first.things.map((layer) => ({ ...layer, id: '1' }));
+  const layers = first.things.map((layer) => ({ ...layer, id: thingId('1') }));
   const things = [
-    made('a', 40, 40),
-    made('b', 60, 60),
-    made('fixed', 700, 40, { locked: true }),
-    made('box', 40, 200, {
+    made(thingId('a'), 40, 40),
+    made(thingId('b'), 60, 60),
+    made(thingId('fixed'), 700, 40, { locked: true }),
+    made(thingId('box'), 40, 200, {
       container: true,
       box: { x: 40, y: 200, width: 400, height: 300 },
     }),
-    made('c', 10, 50, { parent: 'box' }),
-    made('d', 10, 60, { parent: 'box' }),
-    { ...newLine('1', endAt('a'), endAt('b'), 'around'), id: 'ab' },
-    { ...newLine('box', endAt('c'), endAt('d'), 'around'), id: 'cd' },
+    made(thingId('c'), 10, 50, { parent: thingId('box') }),
+    made(thingId('d'), 10, 60, { parent: thingId('box') }),
+    {
+      ...newLine(thingId('1'), endAt(thingId('a')), endAt(thingId('b')), 'around'),
+      id: thingId('ab'),
+    },
+    {
+      ...newLine(thingId('box'), endAt(thingId('c')), endAt(thingId('d')), 'around'),
+      id: thingId('cd'),
+    },
   ];
   return { ...diagram, pages: [{ ...first, things: [...layers, ...things] }] };
 }

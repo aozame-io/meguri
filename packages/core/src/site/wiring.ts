@@ -1,4 +1,5 @@
 /** What the elements of a page are called, what a press on them does, and which lines lie on the screens. */
+import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import type { Prototype } from '../play/moves';
 import { around } from '../shapes/place';
@@ -21,7 +22,7 @@ export const linkOf = (doings: readonly Happening[]): string | undefined => {
 /** The shapes that a press on them is for, or something else that a pointer does. */
 export const pressedIn = (
   happenings: Happenings,
-  screens: readonly string[],
+  screens: readonly ThingId[],
 ): ReadonlySet<string> =>
   new Set(
     screens.flatMap((screen) =>
@@ -37,7 +38,7 @@ export type Wiring = {
   readonly doingsAt: ReadonlyMap<string, readonly Happening[]>;
   readonly wired: readonly Wired[];
   /** The lines that are drawn, by what they lie in. */
-  readonly linesIn: ReadonlyMap<string, readonly string[]>;
+  readonly linesIn: ReadonlyMap<ThingId, readonly ThingId[]>;
 };
 type Known = {
   readonly scene: Scene;
@@ -89,7 +90,7 @@ export function wiringOf({ scene, prototype, happenings, found }: Known): Wiring
   });
 
   /** The lines that are drawn on a screen, by what they lie in. One that leads on is none of the picture. */
-  const linesIn = new Map<string, string[]>();
+  const linesIn = new Map<ThingId, ThingId[]>();
   scene.lines.values().forEach(({ line }) => {
     if (moving.has(line.id)) return;
     const home =

@@ -10,6 +10,7 @@ import { isBareKit, kitFrom, kitOnce } from '../src/editor/kits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Kit } from '../src/kit';
 import { newDiagram, plain, richOf, type Diagram, type Shape, type Thing } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { drawing, get, made } from './stackSamples';
 
 const open = (diagram: Diagram) => {
@@ -29,18 +30,25 @@ const open = (diagram: Diagram) => {
 function source(): Diagram {
   const { editor, commands } = open(
     drawing([
-      made('button', [80, 40], { parent: 'layer', text: richOf('Buy') }),
-      made('card', [200, 120], { parent: 'layer', container: true }),
-      made('inner', [80, 40], { parent: 'card', copyOf: 'button', text: richOf('Buy') }),
-      made('other', [80, 40], { parent: 'layer' }),
+      made(thingId('button'), [80, 40], {
+        parent: thingId('layer'),
+        text: richOf('Buy'),
+      }),
+      made(thingId('card'), [200, 120], { parent: thingId('layer'), container: true }),
+      made(thingId('inner'), [80, 40], {
+        parent: thingId('card'),
+        copyOf: thingId('button'),
+        text: richOf('Buy'),
+      }),
+      made(thingId('other'), [80, 40], { parent: thingId('layer') }),
     ]),
   );
   ['button', 'card'].forEach((id) => {
-    editor.select([id]);
+    editor.select(thingIds(id));
     commands.makeComponent();
   });
   editor.edit((page) => withLook(page, ['button'], { fill: '#ff0000' }));
-  editor.select(['button']);
+  editor.select(thingIds('button'));
   commands.makeStyle('fill', 'Main');
   return editor.diagram();
 }
@@ -62,12 +70,9 @@ const textsOf = (diagram: Diagram): string[] => shapesOf(diagram).map(({ text })
 describe('taking a kit', () => {
   test('it has the components with what lies in them, and nothing else', () => {
     const kit = kitNow(source());
-    expect(kit.page.things.map(({ id }) => id)).toEqual([
-      'shop/',
-      'shop/button',
-      'shop/card',
-      'shop/inner',
-    ]);
+    expect(kit.page.things.map(({ id }) => id)).toEqual(
+      thingIds('shop/', 'shop/button', 'shop/card', 'shop/inner'),
+    );
     expect(get(kit.page, 'shop/inner')).toMatchObject({
       parent: 'shop/card',
       copyOf: 'shop/button',
@@ -93,7 +98,7 @@ describe('taking a kit', () => {
     // Its own list stays empty, and there is no page to show the component on
     expect(componentsOf(editor.diagram())).toEqual([]);
     commands.showComponent();
-    expect(editor.selection()).toEqual([shapesOf(editor.diagram())[0]?.id ?? '']);
+    expect(editor.selection()).toEqual([thingId(shapesOf(editor.diagram())[0]?.id ?? '')]);
     editor.undo();
     expect(editor.diagram().kits).toBeUndefined();
     expect(shapesOf(editor.diagram())).toEqual([]);
@@ -127,10 +132,12 @@ describe('taking a kit', () => {
 describe('a newer one', () => {
   test('copies and styled things follow it, and keep what is their own', () => {
     const before = source();
-    const { editor, commands } = open(drawing([made('a', [80, 40], { parent: 'layer' })]));
+    const { editor, commands } = open(
+      drawing([made(thingId('a'), [80, 40], { parent: thingId('layer') })]),
+    );
     const kit = kitNow(before);
     commands.takeKit(kit);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.applyStyle('fill', kit.styles.colors[0]?.id);
     commands.stamp(thingsOf(kit, 'button'));
     commands.stamp(thingsOf(kit, 'card'));

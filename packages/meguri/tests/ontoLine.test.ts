@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram, Line } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { clear, onScreen, open, pointer, press, textsOf, thing, thingsOf } from './editorStage';
 
@@ -37,8 +38,8 @@ test('a shape on a line is shown between the two before it is let go, and stays 
   await flush();
   expect(editor.edits()).toBe(1);
   const [first, second] = linesOf(editor.now());
-  expect(first?.from.thing).toBe('a');
-  expect(second?.to.thing).toBe('b');
+  expect(first?.from.thing).toBe(thingId('a'));
+  expect(second?.to.thing).toBe(thingId('b'));
   expect(first?.to.thing).toBe(second?.from.thing);
 });
 test('a shape beside the line joins nothing', async () => {

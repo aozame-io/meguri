@@ -2,13 +2,14 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
-import { PageId, sure } from '../src/brands';
+import { PageId, type ThingId, sure } from '../src/brands';
 import { newDiagram, type Shape } from '../src/model';
 import type { Motion } from '../src/motion';
 import { createPlayer, type Player, type PlayerOptions } from '../src/play/player';
 import { createPresenter, type Presenter } from '../src/play/presenter';
 import { framesByHand, type Frames } from './frames';
 import { hostOf, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { all, line, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -38,8 +39,9 @@ const inwards: Motion = {
     ],
   },
 };
-const screen = (id: string, x: number): Shape => shape(id, x, { container: true, clips: true });
-const button = (id: string, parent: string, more: Partial<Shape> = {}): Shape => ({
+const screen = (id: string, x: number): Shape =>
+  shape(thingId(id), x, { container: true, clips: true });
+const button = (id: string, parent: ThingId, more: Partial<Shape> = {}): Shape => ({
   ...part(id, 20, 30),
   parent,
   ...more,
@@ -70,7 +72,7 @@ describe('while the screens are tried', () => {
     });
     return player;
   };
-  const go = button('go', 'home', { motion: inwards });
+  const go = button('go', thingId('home'), { motion: inwards });
   const place = (): HTMLElement => one('button[aria-label="go"]');
 
   test('a shape moves, and the place that is pressed goes with it', () => {
@@ -89,7 +91,7 @@ describe('while the screens are tried', () => {
     expect(frames.waiting()).toBe(0);
   });
   test('each screen begins when it comes, and again when it comes again', () => {
-    open([button('go', 'home'), button('late', 'next', { motion: inwards })]);
+    open([button('go', thingId('home')), button('late', thingId('next'), { motion: inwards })]);
     frames.go(700);
     place().click();
     expect(player?.now()?.id).toBe('next');
@@ -103,7 +105,7 @@ describe('while the screens are tried', () => {
     expect(xOn('late')).toBe(220);
   });
   test('a drawing without motions asks for no pictures', () => {
-    open([button('go', 'home')]);
+    open([button('go', thingId('home'))]);
     expect(frames.waiting()).toBe(0);
   });
   test('one that goes on stops with the player', () => {
@@ -122,7 +124,7 @@ describe('while the screens are tried', () => {
   });
   test('a screen with nothing but a motion on it is one', () => {
     player = createPlayer(hostOf(), {
-      page: pageOf(screen('home', 0), button('a', 'home', { motion: inwards })),
+      page: pageOf(screen('home', 0), button('a', thingId('home'), { motion: inwards })),
     });
     expect(player.now()?.id).toBe('home');
   });
@@ -130,7 +132,7 @@ describe('while the screens are tried', () => {
     player = createPlayer(hostOf(), {
       page: pageOf(
         { ...screen('home', 0), motion: inwards },
-        button('a', 'home', { motion: inwards }),
+        button('a', thingId('home'), { motion: inwards }),
       ),
     });
     expect(one('.meguri-play > svg').getAttribute('viewBox')).toBe('0 0 200 400');
@@ -152,7 +154,7 @@ describe('while pages are shown to others', () => {
     return presenter;
   };
   const xOf = (id: string): number | undefined =>
-    presenter?.stage.editor.scene().placed.get(id)?.box.x;
+    presenter?.stage.editor.scene().placed.get(thingId(id))?.box.x;
   test('each page begins when it is shown', () => {
     const shown = open();
     expect(xOf('a')).toBe(100);

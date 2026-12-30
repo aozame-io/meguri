@@ -2,7 +2,7 @@
  * Kits: components and styles of another drawing that this one uses. The drawing holds a copy of all of them, so that its
  * file needs no other one, and takes a newer copy when it is asked to.
  */
-import { PageId, sure } from './brands';
+import { NO_THING, PageId, ThingId, sure } from './brands';
 import { soundThings } from './file/sound';
 import type { Diagram, Page, Thing } from './model';
 import { inMode } from './modes';
@@ -30,16 +30,18 @@ export type KitParts = {
   readonly things: readonly Thing[];
   readonly styles: Styles;
 };
+/** For the ids of things and of styles. */
 type IdOf = (id: string) => string;
 
-const maybe = (id: string | undefined, idOf: IdOf): string | undefined =>
-  id === undefined ? undefined : idOf(id);
+const maybe = (id: ThingId | undefined, idOf: IdOf): ThingId | undefined =>
+  id === undefined ? undefined : sure(ThingId, idOf(id));
 /** The thing with other ids, for itself and for all that it names. */
 function called(thing: Thing, idOf: IdOf): Thing {
   const { styled } = thing;
-  const looks = styled && styledBy((part) => maybe(styled[part], idOf));
+  const looks =
+    styled && styledBy((part) => (styled[part] === undefined ? undefined : idOf(styled[part])));
   const common = {
-    id: idOf(thing.id),
+    id: sure(ThingId, idOf(thing.id)),
     parent: maybe(thing.parent, idOf),
     copyOf: maybe(thing.copyOf, idOf),
     role: maybe(thing.role, idOf),
@@ -80,17 +82,17 @@ const calledStyles = (styles: Styles, idOf: IdOf): Styles => {
   return eachStyle(now, (those) => those.map((one) => renamed(one, idOf)));
 };
 
-const within = (thing: Thing, parent: string | undefined): Thing => ({ ...thing, parent });
+const within = (thing: Thing, parent: ThingId | undefined): Thing => ({ ...thing, parent });
 
 /** The kit, in which each id begins with that of the kit: nothing else in the drawing has the same one. */
 export function kitOf({ id, name, things, styles }: KitParts): Kit {
-  const own = `${id}/`;
+  const own = sure(ThingId, `${id}/`);
   const idOf: IdOf = (one) => own + one;
   const sound = soundThings(things).filter((thing) => thing.kind !== 'layer');
   const known = new Set(sound.map((thing) => thing.id));
   const inside = sound.map((thing) => {
     const next = called(thing, idOf);
-    return known.has(thing.parent ?? '') ? next : within(next, own);
+    return known.has(thing.parent ?? NO_THING) ? next : within(next, own);
   });
   const layer = {
     kind: 'layer',

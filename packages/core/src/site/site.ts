@@ -2,6 +2,7 @@
  * The screens of a page as a page of the web: HTML, CSS and JavaScript as somebody would write them, to go on from there.
  * Stacks are flexible boxes and grids, the named colors are variables, and what leads on is a button.
  */
+import type { ThingId } from '../brands';
 import { svgText } from '../canvas/marks';
 import type { Formulas } from '../draw/formulas';
 import { sceneOf, type Scene } from '../draw/scene';
@@ -64,7 +65,7 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
   const plain = memoryOf(withStandIns(asked, options.screens), styles).page;
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(plain, withFormulas(letters, options.formulas ?? letters.formulas));
-  const screensOn = (at: Page, living: readonly string[]) => {
+  const screensOn = (at: Page, living: readonly ThingId[]) => {
     const { prototype } = createViews(measure, undefined).viewOf({ page: at, styles, living });
     const scene: Scene = sceneOf(at, { measure, live: false });
     return { page: at, scene, prototype, all: gathered(scene, prototype) };

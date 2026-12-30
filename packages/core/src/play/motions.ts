@@ -1,4 +1,5 @@
 /** Lets the shapes on the screens that are seen move by themselves, each screen from when it came. */
+import type { ThingId } from '../brands';
 import { ticking } from '../canvas/ticks';
 import type { Page, Shape } from '../model';
 import { isOver } from '../motion';
@@ -9,9 +10,9 @@ type MotionTools = {
   /** The page as it is drawn now. */
   readonly page: () => Page;
   /** The screens that are seen, from the back to the front. */
-  readonly screens: () => readonly { readonly id: string }[];
+  readonly screens: () => readonly { readonly id: ThingId }[];
   /** The ids of what stands on a screen. */
-  readonly inside: (screen: string) => readonly string[];
+  readonly inside: (screen: ThingId) => readonly string[];
   /** Something is somewhere else than before. */
   readonly draw: () => void;
 };

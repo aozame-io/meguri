@@ -13,9 +13,17 @@ const SketchingKept = object({
   width: optional(pipe(numberUpTo(WIDEST), minValue(1)), 8),
   /** How much the pressure of the pen changes that. With 0 it does not. */
   pressure: optional(pipe(numberUpTo(HARDEST), minValue(0)), 5),
+  /** How wide the eraser is. */
+  eraser: optional(pipe(numberUpTo(WIDEST), minValue(1)), 20),
 });
 export type Sketching = Readonly<InferOutput<typeof SketchingKept>>;
-export const SKETCHING: Sketching = { onlyPen: false, brush: false, width: 8, pressure: 5 };
+export const SKETCHING: Sketching = {
+  onlyPen: false,
+  brush: false,
+  width: 8,
+  pressure: 5,
+  eraser: 20,
+};
 
 /** What the browser has kept of it. What cannot be read is as at first. */
 export function sketchingFrom(text: string | null): Sketching {

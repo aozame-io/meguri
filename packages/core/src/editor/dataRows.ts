@@ -1,4 +1,5 @@
 /** The rows of a table of a database, one for each column. */
+import { NO_THING, type ThingId } from '../brands';
 import { rowOfColumn, type ColumnKey, type ColumnText } from '../database/row';
 import {
   has,
@@ -25,7 +26,7 @@ const SIGN = 12;
 export const signOf = (key: string) => ({ ...arrowOf(key, NO_ARROW), size: SIGN });
 
 /** A row of a table, in its place once the table is put in order. */
-export function newRow(table: string, text: string, width: number, y = 0): Shape {
+export function newRow(table: ThingId, text: string, width: number, y = 0): Shape {
   const row = newShape('text', table, { x: 0, y, width, height: ROW });
   const inset = { ...row.textLook.inset, left: INSET };
   return {
@@ -87,7 +88,7 @@ export function withSign(page: Page, database: Database, column: Column): Page {
       const of = lines.find(({ id }) => id === thing.id);
       if (thing.kind !== 'line' || of === undefined) return thing;
       const parents = new Set([of.to, ...of.targets]);
-      const [side, other] = parents.has(thing.from.thing ?? '')
+      const [side, other] = parents.has(thing.from.thing ?? NO_THING)
         ? (['start', 'end'] as const)
         : (['end', 'start'] as const);
       const child = database.tables.find(({ id }) => id === of.from);

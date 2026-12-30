@@ -1,4 +1,5 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
@@ -125,7 +126,7 @@ function keysFor(
   toldNames: Names,
 ): Map<string, string> {
   const keys = new Map(told.things.map(({ id, told: own }) => [id, own?.key ?? '']));
-  const flip = (all: ReadonlyMap<string, string>): Map<string, string> =>
+  const flip = (all: ReadonlyMap<ThingId, string>): Map<string, string> =>
     new Map([...all].map(([id, name]) => [name, keys.get(id) ?? '']));
   const [things, lines] = [flip(toldNames.things), flip(told.names.lines)];
   const lineIn = (key: string): string => String(edges.indexOf(key));
@@ -159,14 +160,14 @@ function mended(
   old: readonly Thing[] | undefined,
 ): Scribed | undefined {
   const before = tellingOf(text, home);
-  const ids = new Map(old?.map((thing, i) => [thing.told?.key, before?.things[i]?.id ?? '']));
+  const ids = new Map(old?.map((thing, i) => [thing.told?.key, before?.things[i]?.id ?? NO_THING]));
   const found = new Set<string>();
   /** The names of things on the page that the text knows. A second one with the same key is a copy. */
-  const known = (all: Names[keyof Names] | undefined, kind: Thing['kind']): Map<string, string> =>
+  const known = (all: Names[keyof Names] | undefined, kind: Thing['kind']): Map<ThingId, string> =>
     new Map(
-      things.flatMap((thing): [string, string][] => {
+      things.flatMap((thing): [ThingId, string][] => {
         const key = thing.told?.key;
-        const name = all?.get(ids.get(key) ?? '');
+        const name = all?.get(ids.get(key) ?? NO_THING);
         if (thing.kind !== kind || key === undefined || name === undefined || found.has(key))
           return [];
         found.add(key);

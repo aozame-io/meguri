@@ -1,4 +1,5 @@
 /** Tables as those of PowerPoint: rows can be added there, and the texts of the cells be written on. */
+import { NO_THING } from '../brands';
 import type { XmlElement } from '../file/xml';
 import { plain, type Shape } from '../model';
 import type { Edge, Placed } from '../shapes/place';
@@ -39,7 +40,8 @@ export function tableIn(sheet: Sheet, { shape, rotation }: Placed): Grid | undef
 type Sides = Record<'top' | 'right' | 'bottom' | 'left', Edge | undefined>;
 /** The lines around a cell. In a drawing each is drawn once, by one of the two cells at it, and here both have it. */
 function sidesOf({ scene }: Sheet, grid: Grid, row: number, column: number): Sides {
-  const edges = (r: number, c: number) => scene.placed.get(cellAt(grid, r, c)?.id ?? '')?.edges;
+  const edges = (r: number, c: number) =>
+    scene.placed.get(cellAt(grid, r, c)?.id ?? NO_THING)?.edges;
   const own = edges(row, column);
   const cell = cellAt(grid, row, column);
   const span = cell === undefined ? { rows: 1, columns: 1 } : spanOf(cell);

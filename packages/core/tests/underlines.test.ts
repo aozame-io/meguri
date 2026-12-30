@@ -12,12 +12,13 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { richOf, type Diagram, type Page, type RichText, type TextLook } from '../src/model';
 import { lettersLines, UNDERLINES } from '../src/textFlow';
 import { slideWith, shapeAt, sp } from './deckSamples';
+import { thingId, thingIds } from './ids';
 import { deck, box } from './pptxDeck';
 import { called, only, slideOf } from './pptxFile';
 import { drawing, get, made } from './stackSamples';
 
 const holding = (change: Partial<TextLook>, text: RichText = richOf('hi')): Diagram => {
-  const all = drawing([made('a', [120, 60], { parent: 'layer', text })]);
+  const all = drawing([made(thingId('a'), [120, 60], { parent: thingId('layer'), text })]);
   return { ...all, pages: all.pages.map((page) => withTextLook(page, ['a'], change)) };
 };
 const pageOf = ({ pages: [page] }: Diagram): Page => {
@@ -97,7 +98,7 @@ describe('in other files', () => {
   ] as const)('%s in PowerPoint', async (underlineAs, name) => {
     const slide = await slideOf(
       deck((layer) => {
-        const shape = box('a', layer, { text: [{ text: 'Hi' }] });
+        const shape = box(thingId('a'), layer, { text: [{ text: 'Hi' }] });
         return [{ ...shape, textLook: { ...shape.textLook, underline: true, underlineAs } }];
       }),
     );
@@ -123,7 +124,11 @@ describe('in other files', () => {
 describe('a style of a text', () => {
   const styled = () => {
     const editor = createEditor(
-      drawing(['a', 'b'].map((id) => made(id, [80, 40], { parent: 'layer', text: richOf(id) }))),
+      drawing(
+        ['a', 'b'].map((id) =>
+          made(thingId(id), [80, 40], { parent: thingId('layer'), text: richOf(id) }),
+        ),
+      ),
       { measure: guessed, onChange: () => undefined, onDraw: () => undefined },
     );
     const commands = createCommands(editor, {
@@ -133,7 +138,7 @@ describe('a style of a text', () => {
     });
     const change = { underline: true, underlineAs: 'wavy', letterCase: 'upper', paragraphGap: 9 };
     editor.edit((page) => withTextLook(page, ['a'], change as Partial<TextLook>));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.makeStyle('text', 'Loud');
     const id = commands.styles().texts[0]?.id ?? '';
     const look = (of: string): TextLook => get(editor.page(), of).textLook;
@@ -141,7 +146,7 @@ describe('a style of a text', () => {
   };
   test('gives them to what goes by it, and takes them back', () => {
     const { editor, commands, id, look, change } = styled();
-    editor.select(['b']);
+    editor.select(thingIds('b'));
     commands.applyStyle('text', id);
     expect(look('b')).toMatchObject(change);
     commands.changeTextStyle(id, { underlineAs: undefined, letterCase: undefined });

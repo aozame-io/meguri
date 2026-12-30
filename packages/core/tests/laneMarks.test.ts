@@ -4,11 +4,12 @@ import { expect, test } from 'bun:test';
 import { laneMarks } from '../src/draw/laneMarks';
 import { newShape } from '../src/file/fresh';
 import type { Shape } from '../src/model';
+import { thingId } from './ids';
 
 const pen = { stroke: '#112233' };
 type Change = Partial<Omit<Shape, 'look'>> & { look?: Partial<Shape['look']>; onSide?: boolean };
 const marksOf = ({ look, onSide = false, ...change }: Change, live = false) => {
-  const made = newShape('swimlane', '1', { x: 30, y: 40, width: 200, height: 100 });
+  const made = newShape('swimlane', thingId('1'), { x: 30, y: 40, width: 200, height: 100 });
   const shape: Shape = {
     ...made,
     params: { startSize: 20 },

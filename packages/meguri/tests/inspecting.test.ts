@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { canvas, clear, click, onScreen, open, pointer, press, thing } from './editorStage';
 
@@ -10,8 +11,14 @@ setupDom();
 afterEach(clear);
 
 const pair = drawing([
-  made('a', [100, 40], { parent: 'layer', box: { x: 0, y: 0, width: 100, height: 40 } }),
-  made('b', [100, 40], { parent: 'layer', box: { x: 130, y: 0, width: 100, height: 40 } }),
+  made(thingId('a'), [100, 40], {
+    parent: thingId('layer'),
+    box: { x: 0, y: 0, width: 100, height: 40 },
+  }),
+  made(thingId('b'), [100, 40], {
+    parent: thingId('layer'),
+    box: { x: 130, y: 0, width: 100, height: 40 },
+  }),
 ]);
 const panel = (): string => one('aside[aria-label="Measures and CSS"]').textContent;
 const numbers = (): string[] => all('[data-part="number"]').map((el) => el.textContent);

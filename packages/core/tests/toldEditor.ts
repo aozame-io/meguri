@@ -4,6 +4,7 @@ import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { newDiagram, plain, type Diagram, type Line, type Shape } from '../src/model';
+import { thingIds } from './ids';
 
 export type Told = ReturnType<typeof open>;
 export function open(diagram: Diagram = newDiagram(), only?: Only) {
@@ -47,7 +48,7 @@ export function open(diagram: Diagram = newDiagram(), only?: Only) {
   const text = (): string => {
     const group = things().find((one) => one.told?.text !== undefined);
     const before = editor.selection();
-    editor.select([group?.id ?? '']);
+    editor.select(thingIds(group?.id ?? ''));
     const now = commands.told()?.told?.text ?? '';
     editor.select(before);
     return now;

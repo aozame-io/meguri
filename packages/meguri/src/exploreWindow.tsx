@@ -7,6 +7,7 @@ import {
   type Page,
   type Screens,
   type Stage,
+  type ThingId,
 } from '@meguri-dev/core';
 import { hasJoins, WAYS } from '@meguri-dev/core/internal';
 
@@ -43,7 +44,7 @@ type ExploredProps = {
   id: string;
   began: Began;
   words: DiagramWords;
-  onShow: (id: string) => void;
+  onShow: (id: ThingId) => void;
 };
 
 /** One shape with what the lines join it with. */

@@ -57,6 +57,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
     Painting: '筆で描く',
+    'Rubbing Out': '消しゴム',
     'Drawn By Hand': 'ドラッグで描く図形',
     'Kinds Of Lines': '線の種類',
     'Organization Chart': '組織図',

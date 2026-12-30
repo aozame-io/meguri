@@ -1,12 +1,14 @@
 /** Frames that can be seen through: behind the others, and around what is chosen. */
 import { expect, test } from 'bun:test';
 
+import { NO_THING } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { partThings } from '../src/iconSet';
 import type { Shape } from '../src/model';
 import { familyOf, placeOf } from '../src/shapes/place';
+import { thingId, thingIds } from './ids';
 import { drawing, made } from './stackSamples';
 
 const frame = (): readonly Shape[] =>
@@ -21,7 +23,7 @@ const frame = (): readonly Shape[] =>
       height: 200,
     },
     [],
-    { layer: '', route: 'around' },
+    { layer: NO_THING, route: 'around' },
   ).filter((thing) => thing.kind === 'shape');
 function open(shapes: Shape[]) {
   const editor = createEditor(drawing(shapes), {
@@ -46,7 +48,11 @@ function open(shapes: Shape[]) {
   return { editor, commands, shape, chosen, placeIn, order };
 }
 const at = (id: string, x: number, y: number, more: Partial<Shape> = {}): Shape =>
-  made(id, [60, 60], { parent: 'layer', box: { x, y, width: 60, height: 60 }, ...more });
+  made(thingId(id), [60, 60], {
+    parent: thingId('layer'),
+    box: { x, y, width: 60, height: 60 },
+    ...more,
+  });
 
 test('goes around the chosen shapes, which stay where they are and lie in it', () => {
   const { editor, commands, shape, chosen, placeIn, order } = open([
@@ -54,10 +60,14 @@ test('goes around the chosen shapes, which stay where they are and lie in it', (
     at('b', 500, 200),
     at('c', 900, 100),
   ]);
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   commands.addFrame(frame());
   const { id, box } = chosen();
-  expect([shape('a').parent, shape('b').parent, shape('c').parent]).toEqual([id, id, 'layer']);
+  expect([shape('a').parent, shape('b').parent, shape('c').parent]).toEqual([
+    id,
+    id,
+    thingId('layer'),
+  ]);
   expect(placeIn('a')).toMatchObject({ x: 100, y: 100 });
   expect(placeIn('b')).toMatchObject({ x: 500, y: 200 });
   expect(box.x).toBeLessThan(100);
@@ -71,7 +81,7 @@ test('goes around the chosen shapes, which stay where they are and lie in it', (
 });
 test('around a single one it keeps its usual size', () => {
   const { editor, commands, shape, chosen, placeIn } = open([at('a', 100, 100)]);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.addFrame(frame());
   expect(chosen().box).toMatchObject({ width: 300, height: 200 });
   expect(shape('a').parent).toBe(chosen().id);
@@ -82,13 +92,13 @@ test('stays in the frame that the chosen shapes lie in', () => {
   if (outer === undefined) throw new Error('no frame');
   const box = { x: 50, y: 50, width: 700, height: 500 };
   const { editor, commands, shape, chosen, placeIn } = open([
-    { ...outer, id: 'outer', parent: 'layer', box },
-    at('a', 200, 200, { parent: 'outer' }),
-    at('b', 300, 200, { parent: 'outer' }),
+    { ...outer, id: thingId('outer'), parent: thingId('layer'), box },
+    at('a', 200, 200, { parent: thingId('outer') }),
+    at('b', 300, 200, { parent: thingId('outer') }),
   ]);
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   commands.addFrame(frame());
-  expect(chosen().parent).toBe('outer');
+  expect(chosen().parent).toBe(thingId('outer'));
   expect(shape('a').parent).toBe(chosen().id);
   expect(placeIn('a')).toMatchObject({ x: 250, y: 250 });
 });
@@ -96,15 +106,20 @@ test('goes into a chosen frame instead of around it', () => {
   const [outer] = frame();
   if (outer === undefined) throw new Error('no frame');
   const { editor, commands, chosen } = open([
-    { ...outer, id: 'outer', parent: 'layer', box: { x: 50, y: 50, width: 700, height: 500 } },
+    {
+      ...outer,
+      id: thingId('outer'),
+      parent: thingId('layer'),
+      box: { x: 50, y: 50, width: 700, height: 500 },
+    },
   ]);
-  editor.select(['outer']);
+  editor.select(thingIds('outer'));
   commands.addFrame(frame());
-  expect(chosen().parent).toBe('outer');
+  expect(chosen().parent).toBe(thingId('outer'));
 });
 test.each([
-  ['nothing is chosen', [] as string[]],
-  ['one of them is locked', ['a', 'locked']],
+  ['nothing is chosen', []],
+  ['one of them is locked', [thingId('a'), thingId('locked')]],
 ])('is empty when %s, and lies behind what is there', (_, ids) => {
   const { editor, commands, shape, chosen, order } = open([
     at('a', 100, 100),
@@ -112,7 +127,7 @@ test.each([
   ]);
   editor.select(ids);
   commands.addFrame(frame());
-  expect(shape('a').parent).toBe('layer');
+  expect(shape('a').parent).toBe(thingId('layer'));
   expect(order()[0]).toBe(chosen().id);
 });
 test('a shape with a fill still comes in front', () => {

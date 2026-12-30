@@ -1,4 +1,5 @@
 /** Tables and columns that have another name in the SQL or the ER diagram now: they are the same ones, with their places and looks. */
+import { NO_THING } from '../brands';
 import type { Thing } from '../model';
 
 const keyOf = (thing: Thing | undefined): string => thing?.told?.key ?? '';
@@ -76,7 +77,7 @@ export function renamedKeys(old: readonly Thing[], now: readonly Thing[]): Map<s
   const byId = new Map(now.map((thing) => [thing.id, thing]));
   now.forEach((line) => {
     if (line.kind !== 'line') return;
-    const ends = [line.from, line.to].map(({ thing }) => keyOf(byId.get(thing ?? '')));
+    const ends = [line.from, line.to].map(({ thing }) => keyOf(byId.get(thing ?? NO_THING)));
     const more = keyOf(line).slice(ends.join('>').length);
     keys.set(keyOf(line), `${ends.map((end) => keys.get(end) ?? end).join('>')}${more}`);
   });

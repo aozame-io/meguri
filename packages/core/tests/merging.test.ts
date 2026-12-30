@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { mergedWith, readDiagram, type Diagram } from '../src/index';
+import { thingId, thingIds } from './ids';
 
 type Written = Readonly<Record<string, unknown>>;
 const BOX = [0, 0, 100, 40];
@@ -36,7 +37,7 @@ test('what only the other one changed comes in, also beside a change of mine in 
     changed('a', { box: [40, 0, 100, 40] }),
     changed('a', { text: 'Queue', look: { fill: '#dae8fc' } }),
   );
-  const a = things.get('a');
+  const a = things.get(thingId('a'));
   expect(a?.kind === 'shape' && a.box.x).toBe(40);
   expect(a?.text[0]?.text).toBe('Queue');
   expect(a?.kind === 'shape' && a.look.fill).toBe('#dae8fc');
@@ -49,21 +50,21 @@ test('what both added is there, each in its place in the order', async () => {
     [...first, { id: 'mine', box: BOX }],
     [one, two, { id: 'theirs', box: BOX }, ...rest].filter((it) => it !== undefined),
   );
-  expect([...things.keys()]).toEqual(['layer', 'group', 'a', 'theirs', 'b', 'a-b', 'mine']);
+  expect([...things.keys()]).toEqual(thingIds('layer', 'group', 'a', 'theirs', 'b', 'a-b', 'mine'));
   expect(both).toEqual([]);
 });
 
 test('the same text changed in two ways stays as mine, and is told', async () => {
   const { things, both } = await merged(changed('a', { text: 'X' }), changed('a', { text: 'Y' }));
-  expect(things.get('a')?.text[0]?.text).toBe('X');
+  expect(things.get(thingId('a'))?.text[0]?.text).toBe('X');
   expect(both).toEqual(['a']);
 });
 
 test('what one took away is gone, unless the other one changed it', async () => {
   const gone = await merged(changed('a', { text: 'X' }), without('b', 'a-b'));
-  expect([...gone.things.keys()]).toEqual(['layer', 'group', 'a']);
+  expect([...gone.things.keys()]).toEqual(thingIds('layer', 'group', 'a'));
   const kept = await merged(changed('b', { text: 'X' }), without('b', 'a-b'));
-  expect([...kept.things.keys()]).toEqual(['layer', 'group', 'a', 'b']);
+  expect([...kept.things.keys()]).toEqual(thingIds('layer', 'group', 'a', 'b'));
   expect(kept.both).toEqual(['b']);
 });
 
@@ -72,8 +73,8 @@ test('a frame that somebody has put something into is not gone', async () => {
     [...first, { id: 'in', parent: 'group', box: BOX }],
     without('group'),
   );
-  expect(things.has('group')).toBe(true);
-  expect(things.has('in')).toBe(true);
+  expect(things.has(thingId('group'))).toBe(true);
+  expect(things.has(thingId('in'))).toBe(true);
 });
 
 test('without a change of mine it is what they have', async () => {

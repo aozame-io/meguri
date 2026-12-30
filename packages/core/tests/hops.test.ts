@@ -8,6 +8,7 @@ import { moved } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Line, Page } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf } from './samples';
 
 const line = (id: string, style: string, from: string, to: string): string => {
@@ -29,7 +30,7 @@ const drawn = (page: Page, before?: Scene): Scene =>
   sceneOf(page, { measure: guessed, live: false }, before);
 /** The way of a line as it is seen, the first path of its mark. */
 const wayOf = (scene: Scene, id = 'h'): unknown => {
-  const child = scene.markOf(id)?.children[0];
+  const child = scene.markOf(thingId(id))?.children[0];
   return typeof child === 'object' ? child.attrs['d'] : undefined;
 };
 const jumping = (as: string, size = 9): string => `jumpStyle=${as};jumpSize=${String(size)};`;
@@ -75,7 +76,7 @@ test('a line that ends on another does not cross it', async () => {
 test('the hop follows the line it goes over, and other lines keep their marks', async () => {
   const page = await pageOf(down('a', 100), down('b', 20), across(jumping('gap')));
   const first = drawn(page);
-  expect(drawn({ ...page }, first).markOf('h')).toBe(first.markOf('h'));
+  expect(drawn({ ...page }, first).markOf(thingId('h'))).toBe(first.markOf(thingId('h')));
   const things = page.things.map((thing) => {
     if (thing.id !== 'a' || thing.kind !== 'line') return thing;
     const at = (x: number, y: number): Line['from'] => ({ ...thing.from, point: { x, y } });
@@ -83,7 +84,7 @@ test('the hop follows the line it goes over, and other lines keep their marks', 
   });
   const next = drawn({ ...page, things }, first);
   expect(wayOf(next)).toBe('M0 50L15 50M25 50L55 50M65 50L200 50');
-  expect(next.markOf('b')).toBe(first.markOf('b'));
+  expect(next.markOf(thingId('b'))).toBe(first.markOf(thingId('b')));
   const gone = drawn(
     { ...page, things: page.things.filter(({ id }) => id !== 'a' && id !== 'b') },
     next,
@@ -108,11 +109,11 @@ test('step after step the hops are those of the page as it is, also where a line
   let now = page;
   let scene = drawn(page);
   steps.forEach(([id, x]) => {
-    now = moved(now, [id], { x, y: 3 });
+    now = moved(now, thingIds(id), { x, y: 3 });
     scene = drawn(now, scene);
     const fresh = drawn(now);
-    expect(['h', 'i'].map((one) => scene.lines.get(one)?.hops)).toEqual(
-      ['h', 'i'].map((one) => fresh.lines.get(one)?.hops),
+    expect(['h', 'i'].map((one) => scene.lines.get(thingId(one))?.hops)).toEqual(
+      ['h', 'i'].map((one) => fresh.lines.get(thingId(one))?.hops),
     );
   });
 });

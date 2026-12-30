@@ -13,6 +13,7 @@ import { array, constantFrom, integer, record, string } from 'fast-check';
 
 import { plain, type Shape } from '../../packages/core/src/model';
 import { diagramFromText } from '../../packages/core/src/written/written';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const LAYOUTS = ['auto', 'horizontalflow', 'circle', 'organic'] as const;
@@ -71,7 +72,12 @@ oracle({
     const numbers = new Map(shapes.map(({ id }, i) => [id, i]));
     const joins = things.flatMap((thing) =>
       thing.kind === 'line'
-        ? [[numbers.get(thing.from.thing ?? ''), numbers.get(thing.to.thing ?? '')]]
+        ? [
+            [
+              numbers.get(thingId(thing.from.thing ?? '')),
+              numbers.get(thingId(thing.to.thing ?? '')),
+            ],
+          ]
         : [],
     );
     expect(joins).toEqual(

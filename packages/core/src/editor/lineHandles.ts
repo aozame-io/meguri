@@ -1,4 +1,5 @@
 /** The handles of a line: its ends, its corners and its text. */
+import type { ThingId } from '../brands';
 import { add, distance, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen } from '../canvas/view';
@@ -11,7 +12,7 @@ import type { OverlayOptions } from './overlay';
 const ROOM = 24;
 export function lineHandles(
   { scene, view, touch }: Pick<OverlayOptions, 'scene' | 'view' | 'touch'>,
-  id: string,
+  id: ThingId,
 ): Mark[] {
   const laid = scene.lines.get(id);
   const [first, last] = [laid?.points[0], laid?.points.at(-1)];

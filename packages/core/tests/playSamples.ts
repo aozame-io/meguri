@@ -1,5 +1,5 @@
 /** Small drawings of screens for the tests of playing them. */
-import { PageId, sure } from '../src/brands';
+import { PageId, type ThingId, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { newLine, newShape } from '../src/file/fresh';
@@ -14,6 +14,7 @@ import {
 } from '../src/model';
 import { prototypeOf } from '../src/play/moves';
 import type { Styles } from '../src/style';
+import { thingId } from './ids';
 
 /** One style of each kind, and a mode. */
 export const PLAY_STYLES: Styles = {
@@ -36,8 +37,8 @@ export const one = (selector: string): HTMLElement => {
   return found;
 };
 
-const layer = newLayer('layer');
-export const shape = (id: string, x: number, more: Partial<Shape> = {}): Shape => ({
+const layer = newLayer(thingId('layer'));
+export const shape = (id: ThingId, x: number, more: Partial<Shape> = {}): Shape => ({
   ...newShape('rectangle', layer.id, { x, y: 0, width: 200, height: 400 }),
   id,
   text: richOf(id),
@@ -47,10 +48,10 @@ export const screen = (name: string): Partial<Shape> => ({
   data: [{ name: 'screen', value: name }],
 });
 export const part = (id: string, x: number, y: number): Shape =>
-  shape(id, x, { box: { x, y, width: 80, height: 30 } });
+  shape(thingId(id), x, { box: { x, y, width: 80, height: 30 } });
 export const line = (from: string, to: string, more: Partial<Line> = {}): Line => ({
-  ...newLine(layer.id, endAt(from), endAt(to), 'straight'),
-  id: `${from}-${to}`,
+  ...newLine(layer.id, endAt(thingId(from)), endAt(thingId(to)), 'straight'),
+  id: thingId(`${from}-${to}`),
   ...more,
 });
 export const pageOf = (...things: Thing[]): Page => ({

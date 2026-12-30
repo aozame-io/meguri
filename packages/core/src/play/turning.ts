@@ -2,6 +2,7 @@
  * What happens to components while the screens are tried: a press makes a copy another variant for good, and the pointer
  * over it for as long as it is there. The drawing itself does not change.
  */
+import { NO_THING, type ThingId } from '../brands';
 import type { Measure } from '../draw/text';
 import { nameOf } from '../editor/componentNames';
 import { mainsOf, type Main, type Pages } from '../editor/linking';
@@ -58,7 +59,7 @@ export function turnsIn(diagram: Played) {
     originOf: originIn(diagram),
     targetOf: (main: Main | undefined, by: Turn): Main | undefined => {
       const component = main?.shape.component;
-      const to = mains.get(component?.[by] ?? '');
+      const to = mains.get(component?.[by] ?? NO_THING);
       return component?.set !== undefined && to?.shape.component?.set === component.set
         ? to
         : undefined;
@@ -79,7 +80,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
   /** With what was pressed. */
   let base = first;
   /** What the pointer is over, from the outside in. */
-  let over: readonly string[] = [];
+  let over: readonly ThingId[] = [];
   let shown = base;
 
   const mainIn = (at: Page, id: string): Main | undefined => {
@@ -89,7 +90,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
   const targetOf = (main: Main | undefined, by: Turn): Main | undefined => now.targetOf(main, by);
   /** The same step gives the same page: what is new on it would else have another id each time. */
   const made = new WeakMap<Page, Map<string, Page>>();
-  const turned = (at: Page, id: string, to: Main | undefined): Page => {
+  const turned = (at: Page, id: ThingId, to: Main | undefined): Page => {
     const from = mainIn(at, id);
     if (from === undefined || to === undefined || from === to) return at;
     const known = made.get(at) ?? new Map<string, Page>();
@@ -121,7 +122,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
     /** The same without what only the pointer does. */
     still: (): Page => base,
     /** The ids of all that a press or the pointer changes, from the back to the front. */
-    living: (): string[] =>
+    living: (): ThingId[] =>
       shown === page
         ? []
         : shown.things.flatMap(({ id }) => {
@@ -133,7 +134,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
             return does ? [id] : [];
           }),
     /** What a press on it is called; nothing for what does not change by one. */
-    pressLabel(id: string): string | undefined {
+    pressLabel(id: ThingId): string | undefined {
       if (pressOf(id) === undefined) return undefined;
       const family = familyOf(shown.things);
       const inside = withInner(family, [id]);
@@ -145,7 +146,7 @@ export function turningOf(diagram: Played, page: Page, measure: Measure) {
       const main = mainIn(base, id);
       return [main && nameOf(main), main?.shape.component?.kind].filter(Boolean).join(' ');
     },
-    press(id: string): boolean {
+    press(id: ThingId): boolean {
       const to = pressOf(id);
       if (to === undefined) return false;
       base = turned(base, id, to);

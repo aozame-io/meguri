@@ -1,4 +1,5 @@
 /** What begins something on a screen beside a press: the pointer that comes, goes, holds or drags, a key, and time. */
+import type { ThingId } from '../brands';
 import { distance, holds, type Point } from '../canvas/geometry';
 import { pressOf } from '../trigger';
 import { watchFilms } from './directing';
@@ -9,7 +10,7 @@ import { isOfPad, watchPads } from './pads';
 type Front = {
   readonly doings: readonly Doing[];
   /** What is seen of the shape that it begins at. */
-  readonly elementOf: (id: string) => Element | undefined;
+  readonly elementOf: (id: ThingId) => Element | undefined;
 };
 /** What ends it when it lasts only as long as the pointer is there. */
 export type Lasting = {

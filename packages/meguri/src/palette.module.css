@@ -3,6 +3,12 @@
   padding: var(--najimu-space-s);
 }
 
+/* As the fields of the panel on the right */
+.find input:not(:focus) {
+  background-color: color-mix(in srgb, var(--najimu-text) 6%, transparent);
+  border-color: transparent;
+}
+
 /* The button that empties it is not there yet, and the column has no room to spare for the words */
 .find input:placeholder-shown {
   padding-inline-end: var(--najimu-space-2xs);
@@ -20,6 +26,20 @@
 
 .kinds {
   padding: 0 var(--najimu-space-s);
+}
+
+/* Without lines between them: a long list of names is calmer so */
+.kinds > div {
+  border: 0;
+}
+
+.kinds > div > details {
+  padding: var(--najimu-space-2xs) 0;
+  border: 0;
+}
+
+.kinds > div > details > div {
+  padding-block: var(--najimu-space-2xs) var(--najimu-space-s);
 }
 
 /* From the edge, and not from the words of the title: three beside each other */

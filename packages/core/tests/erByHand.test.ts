@@ -8,6 +8,7 @@ import { blockText, writeMermaid } from '../src/file/mermaid';
 import { richOf } from '../src/model';
 import { familyOf, withInner } from '../src/shapes/place';
 import { diagramFromText } from '../src/written/written';
+import { thingId, thingIds } from './ids';
 import { open } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (id bigint PRIMARY KEY, mail text NOT NULL UNIQUE);
@@ -39,7 +40,10 @@ describe('an ER diagram of Mermaid for tables that were drawn by hand', () => {
     commands.makeTold();
     expect(all.text().trim()).toBe(ER);
     expect(places()).toEqual(before);
-    commands.write(commands.toldHere()?.id ?? '', all.text().replaceAll('users', 'people'));
+    commands.write(
+      thingId(commands.toldHere()?.id ?? ''),
+      all.text().replaceAll('users', 'people'),
+    );
     expect(editor.bounds([shape('people').id])).toEqual(before[0]);
   });
   test('tells the tables alone where there is more on the page', () => {
@@ -51,7 +55,9 @@ describe('an ER diagram of Mermaid for tables that were drawn by hand', () => {
     commands.makeTold('er');
     expect(all.text().trim()).toBe(ER);
     const group = commands.toldHere()?.id ?? '';
-    expect(withInner(familyOf(editor.page().things), [group]).has(other)).toBe(false);
+    expect(withInner(familyOf(editor.page().things), thingIds(group)).has(thingId(other))).toBe(
+      false,
+    );
   });
   test('comes of shapes that were given their meaning later', () => {
     const all = open();
