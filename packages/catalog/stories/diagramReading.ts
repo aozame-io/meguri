@@ -122,9 +122,9 @@ export async function listContents(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
   await drawnThings(14)(steps);
   // On a phone the panel is closed at first
-  if (canvas.queryByRole('tab', { name: 'Contents' }) === null)
+  if (canvas.queryByRole('tab', { name: 'Layers' }) === null)
     await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-  await userEvent.click(await canvas.findByRole('tab', { name: 'Contents' }));
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Layers' }));
   const [last] = await canvas.findAllByRole('treeitem', { name: 'Product' });
   if (last === undefined) throw new Error('the cards are in the list');
   last.focus();

@@ -102,7 +102,7 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       below: 'Below',
       'below-right': 'Below on the right',
     },
-    textRuns: 'Direction',
+    textRuns: 'Text direction',
     textWays: {
       across: 'Left to right',
       up: 'Upwards, on its side',
