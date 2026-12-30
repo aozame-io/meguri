@@ -61,3 +61,22 @@ test('the check names what is wrong by its id', async () => {
   expect(told.some((one) => one.startsWith('error l') && one.includes('“nowhere”'))).toBe(true);
   expect(told.some((one) => one.startsWith('look a+b'))).toBe(true);
 });
+
+test('a new shape goes on in the way of the lines that are there, level with what it is joined with', async () => {
+  const things = [
+    { id: 'frame', box: [0, 0, 400, 300] },
+    { id: 'a', parent: 'frame', box: [20, 20, 60, 60] },
+    { id: 'b', parent: 'frame', box: [200, 20, 60, 60] },
+    { id: 'a-b', from: 'a', to: 'b', leans: 'across' },
+    { id: 'out' },
+    { from: 'b', to: 'out' },
+    { id: 'in', parent: 'frame', box: [100, 500] },
+  ];
+  const shapes = shapesOf(await readDiagram(fileOf(things)));
+  const { x = 0, y = 0, height = 0 } = shapes.get('out')?.box ?? {};
+  expect(x).toBeGreaterThanOrEqual(400);
+  expect(y + height / 2).toBe(50);
+  // The frame makes room for what is put into it
+  const inside = shapes.get('in')?.box;
+  expect(shapes.get('frame')?.box.height).toBeGreaterThanOrEqual((inside?.y ?? 0) + 500);
+});
