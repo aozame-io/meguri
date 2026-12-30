@@ -32,8 +32,6 @@ export type FromTextWords = {
   makeEr: string;
   makeSqlHint: string;
   notInSql: string;
-  /** The button above a drawing of nothing but tables. */
-  asSql: string;
   /** Several diagrams on the page were made of a text, and none is chosen. */
   chooseTold: string;
   /** The window with the drawing as XML, and the item that opens it. */
@@ -83,7 +81,6 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeSqlHint:
       'The tables on this page can have their text here: SQL as PostgreSQL has it, or an ER diagram of Mermaid. The tables go into one group, and you can change the text or the drawing.',
     notInSql: 'There is no table on this page yet, or none with a name.',
-    asSql: 'Edit as SQL',
     chooseTold: 'Choose one of the diagrams that were made from a text.',
     asXml: 'Edit as XML…',
     xmlField: 'The drawing in the form of .drawio files',
@@ -128,7 +125,6 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       'このページのテーブルを、SQL（PostgreSQL の書き方）か Mermaid の ER 図にして、ここに表示できます。テーブルは 1 つのグループに入り、テキストからも図からも直せます。',
     notInSql:
       'このページには、SQL にできるテーブルがまだありません。名前のないテーブルは SQL にできません。',
-    asSql: 'SQL で直す',
     chooseTold: 'テキストから作った図のどれかを選んでください。',
     asXml: 'XML で編集…',
     xmlField: '.drawio 形式の図',
@@ -168,7 +164,6 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeSqlHint:
       '此页面的表可以转为 SQL（PostgreSQL 写法）或 Mermaid 的 ER 图，显示在这里。这些表会放入一个组，之后既可以修改文本，也可以修改图。',
     notInSql: '此页面还没有可以转为 SQL 的表。没有名称的表无法转为 SQL。',
-    asSql: '用 SQL 编辑',
     chooseTold: '请选择一个由文本生成的图。',
     asXml: '以 XML 编辑…',
     xmlField: '.drawio 格式的图表',

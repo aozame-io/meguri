@@ -5,7 +5,6 @@ import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 
 
 import { inEnglish } from '../texts/language';
 import {
-  addTable,
   beginWithSql,
   giveEntities,
   giveMeaning,
@@ -14,6 +13,7 @@ import {
   referToMember,
   relateOnce,
 } from './diagramDatabase';
+import { swapNumbered } from './diagramNumbers';
 import {
   drawOnAws,
   findEntities,
@@ -29,6 +29,7 @@ import { lending } from './sampleDatabase';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
+import { counted } from './sampleNumbers';
 import { sketch } from './sampleSketch';
 
 const LOCKED = { control: false } as const;
@@ -52,15 +53,9 @@ export const DatabaseTables: Story = {
   play: inEnglish(referToMember),
 };
 
-/** With `only="database"` nothing but tables can be drawn, and the editor has only what they need: a button adds one, a double click on a column goes to its fields, and an arrow of a table that is dragged to another one makes that refer to it. */
-export const OnlyTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
-  play: inEnglish(addTable),
-};
-
 /** A line between two tables is about what it means, not how it looks: which column refers to which table, how many can belong to one, and what follows when that one is deleted. The signs at its ends follow. */
 export const RelationOfTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(relateOnce),
 };
 
@@ -70,9 +65,9 @@ export const TablesAndSql: Story = {
   play: inEnglish(readInSql),
 };
 
-/** Tables that were drawn by hand get their SQL too: “Edit as SQL” above them, then “Make SQL of the tables”. Without `only`, that is “Edit as text” in the File menu. A table that is added later comes into the SQL, wherever it stands. */
+/** Tables that were drawn by hand get their SQL too: “Edit as text” in the File menu, then “Make SQL of the tables”. A table that is added later comes into the SQL, wherever it stands. */
 export const SqlOfDrawnTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(giveSql),
 };
 
@@ -122,6 +117,12 @@ export const LogosOfAws: Story = {
 export const AwsInFiles: Story = {
   args: { label: 'An architecture', defaultDiagram: siteOnAws, iconSets: [aws] },
   play: inEnglish(seeLogos),
+};
+
+/** Labels that count the shapes and the lines, for a text that explains them. Two chosen shapes change places by a button. */
+export const NumbersOnShapes: Story = {
+  args: { label: 'An order', defaultDiagram: counted },
+  play: inEnglish(swapNumbered),
 };
 
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */

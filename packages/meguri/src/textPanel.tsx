@@ -168,7 +168,7 @@ const aborting = (): { signal: AbortSignal; abort: () => void } => {
 };
 
 /** The way to a text for a page that was drawn by hand. */
-function NoText({ stage, words, onlyTables, textId }: TextPanelProps & { textId: string }) {
+function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
   const [wrong, setWrong] = useState('');
   const { editor, commands } = stage;
   const page = editor.page();
@@ -190,19 +190,19 @@ function NoText({ stage, words, onlyTables, textId }: TextPanelProps & { textId:
     return (
       <>
         <Muted>{words.startText}</Muted>
-        <Button opens={textId}>{onlyTables ? words.fromSql : words.fromText}</Button>
+        <Button opens={textId}>{words.fromText}</Button>
       </>
     );
   return (
     <>
-      {hasTables || onlyTables ? (
+      {hasTables ? (
         <>
           <Muted>{words.makeSqlHint}</Muted>
           <Button onClick={make('sql')}>{words.makeSql}</Button>
-          {onlyTables ? null : <Button onClick={make('er')}>{words.makeEr}</Button>}
+          <Button onClick={make('er')}>{words.makeEr}</Button>
         </>
       ) : null}
-      {onlyTables || isAllTables ? null : (
+      {isAllTables ? null : (
         <>
           <Muted>{words.makeTextHint}</Muted>
           <Button onClick={make('mermaid')}>{words.makeText}</Button>
@@ -217,8 +217,6 @@ export type TextPanelProps = {
   stage: Stage;
   words: DiagramWords;
   narrow: boolean;
-  /** Whether nothing but the tables of a database can be drawn. */
-  onlyTables: boolean;
 };
 /** The text that a diagram was made of, beside the drawing. Both can be changed. */
 export function TextPanel(props: TextPanelProps) {
