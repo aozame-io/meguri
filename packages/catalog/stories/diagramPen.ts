@@ -93,8 +93,6 @@ export async function paintWave(steps: Steps): Promise<void> {
   await paint(0.3);
   await paint(0.55);
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(2));
-  // The browser keeps it for the next drawing, and the other stories have the usual line
-  localStorage.removeItem('meguri.sketching');
 }
 
 /** A way with a gap starts twice. */
