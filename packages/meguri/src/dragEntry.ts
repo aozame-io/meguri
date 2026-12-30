@@ -8,12 +8,13 @@ import type { PressEvent } from './events';
 function spotAt(
   at: PointerEvent,
   canHold: (id: string) => boolean,
+  isAcross: boolean,
 ): [Spot, HTMLElement] | undefined {
   const line = document.elementFromPoint(at.clientX, at.clientY)?.closest('[data-entry]');
   if (!(line instanceof HTMLElement)) return undefined;
   const id = line.dataset['entry'] ?? '';
-  const { top, height } = line.getBoundingClientRect();
-  const part = (at.clientY - top) / height;
+  const { left, top, width, height } = line.getBoundingClientRect();
+  const part = isAcross ? (at.clientX - left) / width : (at.clientY - top) / height;
   const edge = canHold(id) ? 0.3 : 0.5;
   const where = part < edge ? 'before' : part >= 1 - edge ? 'after' : 'inside';
   return [{ id, where }, line];
@@ -24,11 +25,13 @@ type Dropping = {
   readonly canHold: (id: string) => boolean;
   readonly canDrop: (spot: Spot) => boolean;
   readonly drop: (spot: Spot) => void;
+  /** Its lines stand beside each other. */
+  readonly isAcross?: boolean;
 };
 /** Follows the pointer from a press on a line. A line across the list shows where it would go. */
 export function dragLine(
   { button, pointerType, clientX, clientY }: PressEvent,
-  { canHold, canDrop, drop }: Dropping,
+  { canHold, canDrop, drop, isAcross = false }: Dropping,
 ): void {
   // A finger scrolls the list
   if (button !== 0 || pointerType === 'touch') return;
@@ -52,7 +55,7 @@ export function dragLine(
     (at) => {
       isDragging ||= Math.hypot(at.clientX - clientX, at.clientY - clientY) > 4;
       if (!isDragging) return;
-      const [spot, line] = spotAt(at, canHold) ?? [];
+      const [spot, line] = spotAt(at, canHold, isAcross) ?? [];
       const isPlace = spot !== undefined && line !== undefined && canDrop(spot);
       mark(isPlace ? { spot, line } : undefined);
     },

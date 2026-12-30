@@ -1,5 +1,7 @@
 /** The words of the menu of the right button, and of the one for the page, in each language. */
-export type MenuWords = {
+import { FOLDER_WORDS, type FolderWords } from './folderWords';
+
+export type MenuWords = FolderWords & {
   /** The name of the menu of the right button. */
   drawingMenu: string;
   editTextOf: string;
@@ -45,6 +47,7 @@ export type MenuWords = {
 
 export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
   en: {
+    ...FOLDER_WORDS.en,
     drawingMenu: 'What to do here',
     editTextOf: 'Edit its text',
     openLink: 'Open the link',
@@ -80,6 +83,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     pageOn: 'Move to the right',
   },
   ja: {
+    ...FOLDER_WORDS.ja,
     drawingMenu: 'ここでできること',
     editTextOf: '文字を書く',
     openLink: 'リンクを開く',
@@ -115,6 +119,7 @@ export const MENU_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MenuWords>> = {
     pageOn: '右へ移動',
   },
   zh: {
+    ...FOLDER_WORDS.zh,
     drawingMenu: '可在此处进行的操作',
     editTextOf: '编辑文字',
     openLink: '打开链接',

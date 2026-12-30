@@ -218,6 +218,7 @@ export {
   withChartColor,
 } from './chart';
 export { cellTextsOf } from './editor/cellTexts';
+export type { PageRun, PageSpot } from './editor/pageFolders';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
 export { THEME_NAMES } from './theme';

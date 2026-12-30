@@ -271,6 +271,31 @@
   white-space: nowrap;
 }
 
+.folder {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-2xs);
+  padding-inline-end: var(--najimu-space-2xs);
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.tabs .folder-name {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+  padding-inline-start: var(--najimu-space-xs);
+  color: var(--najimu-text-muted);
+}
+
+/* Where a page that is dragged would go */
+.tabs [data-drop="before"] {
+  box-shadow: -2px 0 0 var(--najimu-accent);
+}
+
+.tabs [data-drop="after"] {
+  box-shadow: 2px 0 0 var(--najimu-accent);
+}
+
 .tabs .page[aria-current] {
   font-weight: var(--najimu-weight-medium);
 }
