@@ -158,6 +158,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Styles: 'スタイル',
     'Line And Letter Spacing': '行間と字間',
     'Pictures In Frames': '画像の収め方と切り抜き',
+    'Picture Of Html': 'HTML を画像にして入れる',
     'Hand Drawn And Flow': '手書き風と流れる線',
     'Links And Data': 'リンクとデータ',
     'Own Shapes': '自分で作った図形',

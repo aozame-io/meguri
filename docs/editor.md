@@ -1647,6 +1647,13 @@ An SVG can become shapes that you change one by one: choose it and press “Turn
 forms, colors, gradients and texts come along. Clip paths, masks, patterns and filters do not, and pictures in it only when they
 are in the file. The button is not there for a picture that is cropped or has a text under it.
 
+HTML comes in as a picture of how it looks: paste its text, let an `.html` file go over the drawing, or press “Picture of HTML” in the list of
+shapes, where you can also say how wide it is laid out. Paste the HTML and CSS of a component to have it in the drawing as it looks.
+The picture keeps its HTML, also in the file, and “Edit the HTML” in the format panel changes it and draws it again. It is drawn
+once, in three times its size, and goes into exports and prints as any other picture. Scripts do not run, and nothing is loaded from other sites: pictures, styles and
+fonts have to be in the HTML itself, and a gray box is where a picture is missing. The editor says what is not in the picture. A page
+longer than 5,000 pixels is cut off there. Text that is copied from a web page still comes in as text.
+
 “Rounded corners” cuts the corners of a picture. For a circle, as for the face of somebody, make the frame a square, choose
 “Fill the frame”, and give it a “Corner radius” of half its width or more.
 

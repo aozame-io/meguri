@@ -7,6 +7,7 @@ import { Button, Choice } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import { Fold } from './fold';
+import { EditHtml } from './htmlPart';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -64,6 +65,7 @@ export function PicturePart({
   return (
     <section className={s['part']} aria-label={words.inShape}>
       <h3 className={s['title']}>{words.inShape}</h3>
+      <EditHtml commands={commands} words={words} image={shape.image} />
       <ChooseRow
         label={words.pictureFit}
         value={fit ?? 'whole'}

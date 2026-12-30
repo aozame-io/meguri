@@ -128,6 +128,7 @@ export const ZH: Readonly<Record<string, string>> = {
   Styles: '样式',
   'Line And Letter Spacing': '行高和字间距',
   'Pictures In Frames': '图片的适应与裁剪',
+  'Picture Of Html': '将 HTML 作为图片插入',
   'Hand Drawn And Flow': '手绘风格与流动的线',
   'Links And Data': '链接和数据',
   'Own Shapes': '自己的图形',
