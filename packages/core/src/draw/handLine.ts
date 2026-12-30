@@ -90,7 +90,7 @@ function dashedRuns({ spots, long, isRing }: Run, dash: readonly number[]): Run[
 }
 
 /** How wide the line is after such a part of it, in parts of its width. */
-export function wideAt(widths: Border['widths'], part: number): number {
+function wideAt(widths: Border['widths'], part: number): number {
   if (widths === undefined) return 1;
   const next = widths.findIndex(([at]) => at >= part);
   const [after, before] = [widths[next], widths[next - 1]];
