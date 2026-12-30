@@ -1,5 +1,5 @@
 /** The words for the tables of a database, in each language. */
-import type { DatabaseProblem, SheetTitles } from '@meguri-dev/core/internal';
+import type { DatabaseProblem } from '@meguri-dev/core/internal';
 
 import { COLUMN_WORDS, type ColumnWords } from './columnWords';
 import { MEANING_WORDS, type MeaningWords } from './meaningWords';
@@ -39,13 +39,11 @@ export type DataTableWords = ColumnWords &
     /** The window with the tables as a text, and the item that opens it. */
     asDatabase: string;
     databaseAs: string;
-    databaseSheet: string;
     databaseText: string;
     databaseHint: string;
     /** Said there of tables that are not yet right. */
     databaseCount: (count: number) => string;
     downloadIt: string;
-    sheetTitles: SheetTitles;
   };
 
 export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWords>> = {
@@ -101,9 +99,8 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
         `“${table}.${column}” is of another type than what it refers to.`,
       crowd: () => 'Many to many: this needs a table in between.',
     },
-    asDatabase: 'Export the tables (SQL, document)…',
+    asDatabase: 'Export the tables as SQL…',
     databaseAs: 'As',
-    databaseSheet: 'Table document (Markdown)',
     databaseText: 'Text',
     databaseHint:
       'The tables on this page, as far as the drawing has them. CHECK, views and other settings are not in it.',
@@ -112,16 +109,6 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
         ? 'One thing in the tables may not be right yet. Close this window and choose nothing: the panel says what.'
         : `${String(count)} things in the tables may not be right yet. Close this window and choose nothing: the panel says what.`,
     downloadIt: 'Download',
-    sheetTitles: {
-      column: 'Column',
-      type: 'Type',
-      key: 'Key',
-      needed: 'Required',
-      standard: 'Default',
-      refersTo: 'Refers to',
-      note: 'Description',
-      yes: 'Yes',
-    },
   },
   ja: {
     ...COLUMN_WORDS.ja,
@@ -170,24 +157,13 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
       otherType: (table, column) => `「${table}.${column}」の型が、参照先の列と違います。`,
       crowd: () => '多対多の線です。間にテーブルが要ります。',
     },
-    asDatabase: 'テーブルを書き出す（SQL、定義書）…',
+    asDatabase: 'テーブルを SQL で書き出す…',
     databaseAs: '形式',
-    databaseSheet: 'テーブル定義書（Markdown）',
     databaseText: '中身',
     databaseHint: 'このページの図にあるテーブルです。CHECK やビューなどは入りません。',
     databaseCount: (count) =>
       `テーブルに、確かめたほうがよい所が ${String(count)} 件あります。この窓を閉じて何も選ばずにいると、パネルに出ます。`,
     downloadIt: 'ダウンロード',
-    sheetTitles: {
-      column: '列',
-      type: '型',
-      key: 'キー',
-      needed: '必須',
-      standard: '初期値',
-      refersTo: '参照先',
-      note: '説明',
-      yes: '○',
-    },
   },
   zh: {
     ...COLUMN_WORDS.zh,
@@ -233,23 +209,12 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
       otherType: (table, column) => `“${table}.${column}”的类型与所引用的列不同。`,
       crowd: () => '这是多对多关系，中间需要一个表。',
     },
-    asDatabase: '导出表（SQL、文档）…',
+    asDatabase: '将表导出为 SQL…',
     databaseAs: '格式',
-    databaseSheet: '表定义文档（Markdown）',
     databaseText: '内容',
     databaseHint: '此页面的图中的表。不包含 CHECK、视图等设置。',
     databaseCount: (count) =>
       `表中有 ${String(count)} 处可能需要确认。关闭此窗口并取消所有选择后，面板中会显示具体内容。`,
     downloadIt: '下载',
-    sheetTitles: {
-      column: '列',
-      type: '类型',
-      key: '键',
-      needed: '必填',
-      standard: '默认值',
-      refersTo: '引用',
-      note: '说明',
-      yes: '是',
-    },
   },
 };

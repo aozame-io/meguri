@@ -626,7 +626,7 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 
 ## diagrams-shapes--database-tables
 
-データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを SQL で書き出す…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
 
 ## diagrams-shapes--relation-of-tables
 
@@ -763,3 +763,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-workflow--filling-in
 
 `FormFields` は、組み立てた入力欄を、入力する画面に並べます。幅が狭いと、列の数が減ります。
+
+## diagrams-reading--document-of-a-drawing
+
+図の中身から、設計書、決めたことの記録、画面の一覧を Markdown で作れます。図を直してからもう一度作っても、書き足した文章は残ります。

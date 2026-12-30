@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { databaseIn, DIALECTS, sheetOf, sqlOf } from '@meguri-dev/core/internal';
+import { databaseIn, DIALECTS, sqlOf } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useRef, useState } from '#jsx';
@@ -19,15 +19,13 @@ export type Databased = {
   readonly problems: number;
   readonly name: string;
 };
-const KINDS = [...DIALECTS, 'sheet'] as const;
-type Kind = (typeof KINDS)[number];
+type Dialect = (typeof DIALECTS)[number];
 type DatabaseProps = { id: string; of: Databased; words: DiagramWords };
 function DatabaseText({ id, of, words }: DatabaseProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [kind, setKind] = useState<Kind>('postgres');
+  const [kind, setKind] = useState<Dialect>('postgres');
   const [copied, setCopied] = useState('');
-  const database = databaseIn(of);
-  const text = kind === 'sheet' ? sheetOf(database, words.sheetTitles) : sqlOf(database, kind);
+  const text = sqlOf(databaseIn(of), kind);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(text);
@@ -38,8 +36,7 @@ function DatabaseText({ id, of, words }: DatabaseProps) {
     }
   };
   const save = (): void => {
-    const [end, type] = kind === 'sheet' ? ['md', 'text/markdown'] : ['sql', 'application/sql'];
-    void saveText(text, `${of.name}.${end}`, type);
+    void saveText(text, `${of.name}.sql`, 'application/sql');
   };
   return (
     <>
@@ -50,14 +47,13 @@ function DatabaseText({ id, of, words }: DatabaseProps) {
               {...control}
               value={kind}
               onChange={(event: FieldEvent) => {
-                const next = KINDS.find((one) => one === valueOf(event));
+                const next = DIALECTS.find((one) => one === valueOf(event));
                 if (next !== undefined) setKind(next);
               }}
             >
               <option value="postgres">SQL (PostgreSQL)</option>
               <option value="mysql">SQL (MySQL)</option>
               <option value="sqlite">SQL (SQLite)</option>
-              <option value="sheet">{words.databaseSheet}</option>
             </Select>
           )}
         </FormField>
@@ -96,7 +92,7 @@ function DatabaseText({ id, of, words }: DatabaseProps) {
 }
 
 type DatabaseWindowProps = Omit<DatabaseProps, 'of'> & { of: Databased | undefined };
-/** The window with the tables of the page as SQL, or as a document that describes them. */
+/** The window with the tables of the page as SQL. */
 export function DatabaseWindow({ id, of, words }: DatabaseWindowProps) {
   return (
     <Dialog id={id} title={words.asDatabase} wide>

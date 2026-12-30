@@ -113,7 +113,7 @@ export const DrawingAScreen: Story = {
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
 export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
 
-/** Tables of a database. The format panel has the columns of the chosen one, with their types and keys, and what they refer to. “Export the tables (SQL, document)…” in the File menu writes them for PostgreSQL, MySQL or SQLite. */
+/** Tables of a database. The format panel has the columns of the chosen one, with their types and keys, and what they refer to. “Export the tables as SQL…” in the File menu writes them for PostgreSQL, MySQL or SQLite. */
 export const DatabaseTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(referToMember),

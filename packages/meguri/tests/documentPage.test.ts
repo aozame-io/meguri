@@ -162,3 +162,18 @@ test('what has changed stands in the text, and one change is put back', async ()
   await waitFor(() => kinds().length === 1);
   expect(writeDiagram(editor.now())).toBe(NOTE.replace('The end', 'More\n\nThe end'));
 });
+test('marks of what was made of a drawing are not seen, and a press on what is asked writes below it', async () => {
+  const text =
+    '# A\n\n<!-- meguri:page a 00000000 -->\n\n## B\n\n<!-- /meguri -->\n\n<!-- ✎ Say why -->\n';
+  const { now } = await begin(text);
+  expect(page().textContent).not.toContain('meguri');
+  const asked = all('article p').find((found) => found.textContent === 'Say why');
+  asked?.click();
+  await flush();
+  await type('Because.');
+  await key('Escape');
+  await waitFor(() => writeDiagram(now()).includes('Because.'));
+  expect(writeDiagram(now())).toBe(`${text}\nBecause.\n`);
+  await waitFor(() => !isWriting());
+  expect(page().textContent).not.toContain('Say why');
+});
