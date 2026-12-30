@@ -269,6 +269,12 @@ export const PaintedLines: Story = {
   play: inEnglish(plays.paintLine),
 };
 
+/** Lines as from a hand: with ink, a pencil, a dry brush, chalk, spray or beads, thinner in some places, or wavering. */
+export const LinesByHand: Story = {
+  args: { label: 'Lines', defaultDiagram: samples.handLines },
+  play: inEnglish(plays.brushLine),
+};
+
 /** Lines inside or outside of the edge, on one side only or with round dashes, and a radius for each corner. */
 export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },

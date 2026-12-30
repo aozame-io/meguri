@@ -20,6 +20,7 @@ import { Choice } from '#najimu-ui';
 import { ChooseRow, NumberRow, TextRow } from './fields';
 import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
+import { HandLineRows } from './handLineRows';
 import { PaintStack } from './paintsPart';
 
 import s from './panel.module.css';
@@ -95,6 +96,9 @@ export function BorderPart({ editor, words, ids, look, shape }: BorderPartProps)
               onChange={(to) => set({ cap: to === 'flat' ? undefined : to })}
             />
           </>
+        )}
+        {stroke === undefined || !canPaint(shape) ? null : (
+          <HandLineRows words={words} border={border} set={set} />
         )}
         {stroke === undefined || dash.length === 0 ? null : (
           <>
