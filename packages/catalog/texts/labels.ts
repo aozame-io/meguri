@@ -75,6 +75,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Page Groups': 'ページのまとまり',
     'Text Beside': '図の横のテキスト',
     'Look As Text': '見た目を文字で編集',
+    'Looks Of Cells': 'セルの書式と色',
     'From Drawio': '.drawio から開いた図',
     'From Plant Uml': 'PlantUML から開いた図',
     'From Gantt': 'ガントチャート',

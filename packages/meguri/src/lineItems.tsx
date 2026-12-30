@@ -43,7 +43,7 @@ export function CellItems({ done, writer, own, readOnly }: CellItemsProps) {
       <MenuItem title={own.copy} {...keysOf('copy')} onClick={() => writer.copy(false)} />
       {readOnly ? null : (
         <>
-          <MenuItem title={own.fill} {...keysOf('duplicate')} onClick={done.fill} />
+          <MenuItem title={own.fill} {...keysOf('duplicate')} onClick={() => done.fill()} />
           <MenuItem title={own.clear} {...keysOf('remove')} onClick={done.clear} />
           <MenuSeparator />
           <LineItems done={done} own={own} />

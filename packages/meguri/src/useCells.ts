@@ -1,14 +1,10 @@
 /** What is done with a page that is a table: what is chosen in it, and every change of it. */
 import { MOST, type Cells, type Page, type Stage } from '@meguri-dev/core';
-import { cellTextsOf } from '@meguri-dev/core/internal';
 import {
-  amountIn,
   bodyOf,
-  carriedIn,
   changesOf,
   copiedTo,
   hasNumbers,
-  harmless,
   leftBy,
   NO_CELLS,
   placeAfterAdding,
@@ -21,7 +17,6 @@ import {
   withoutOldLines,
   withTable,
   withTexts,
-  worthsOf,
   type CellAxis,
   type Changes,
   type Filters,
@@ -31,19 +26,13 @@ import {
 
 import { useMemo, useRef, useState } from '#jsx';
 
-import { isOne, listed, spanOf, type Chosen, type Place } from './cellsPlaces';
+import { copiesOn, entered, type Hands } from './cellsCopies';
+import { asShare, looksOn, withLooksOn } from './cellsLooks';
+import { listed, spanOf, type Chosen, type Place } from './cellsPlaces';
 import type { CellsWords } from './cellsWords';
 
-/** What was typed, as it is kept: the signs of a Japanese keyboard count as those that sums and numbers are written with. */
-function entered(text: string): string {
-  const plain = text.normalize('NFKC');
-  return text.startsWith('＝') || (plain !== text && amountIn(text) !== undefined) ? plain : text;
-}
-const quoted = (text: string): string =>
-  /["\t\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-
 /** The table with what is chosen in it. */
-type Seen = ReturnType<typeof seenOf>;
+export type Seen = ReturnType<typeof seenOf>;
 function seenOf(cells: Cells, chosen: Chosen, left: readonly number[] | undefined) {
   const count = cells.rows.length;
   const lines = left?.length ?? count;
@@ -137,6 +126,7 @@ export function useCells(stage: Stage, page: Page, words: CellsWords, look: Cell
     chosenRef.current = { at, to, isStill };
     setHeld(chosenRef.current);
   };
+  const hands: Hands = { fresh, live, put, choose, fail: () => setFailed(words.tooMany) };
   return {
     ...seenOf(table, held, left),
     fresh,
@@ -153,70 +143,20 @@ export function useCells(stage: Stage, page: Page, words: CellsWords, look: Cell
       const rows = isForAll ? rowsOf(used) : [spot.row];
       const columns = isForAll ? listed(used.left, used.right) : [spot.column];
       const texts = rows.map((row) =>
-        columns.map((column) => copiedTo(said, row - spot.row, column - spot.column)),
+        columns.map((column) =>
+          asShare(live(), row, column, copiedTo(said, row - spot.row, column - spot.column)),
+        ),
       );
-      write(changesOf(rows, columns[0] ?? 0, texts));
+      const next = withTexts(live(), changesOf(rows, columns[0] ?? 0, texts));
+      put(withLooksOn(next, rows, columns));
     },
     clear: (): void => {
       const { used, rowsOf } = fresh();
       const texts = rowsOf(used).map(() => listed(used.left, used.right).map(() => ''));
       write(changesOf(rowsOf(used), used.left, texts));
     },
-    /** The cells as other programs take them, and as we do. */
-    copied(): { text: string; own: string } {
-      const { used, rowsOf, cells } = fresh();
-      const worths = worthsOf(cells);
-      const rows = rowsOf(used);
-      const columns = listed(used.left, used.right);
-      const text = rows
-        .map((row) =>
-          columns.map((column) => quoted(harmless(worths.shown(row, column)))).join('\t'),
-        )
-        .join('\n');
-      const texts = rows.map((row) => columns.map((column) => cells.rows[row]?.[column] ?? ''));
-      return { text, own: JSON.stringify({ row: rows[0] ?? 0, column: used.left, texts }) };
-    },
-    paste(text: string, kept: string): void {
-      const { used, rowAt } = fresh();
-      const own = carriedIn(kept);
-      const plain = text.replaceAll(/\r\n?/gu, '\n').replace(/\n$/u, '');
-      const texts = own?.texts ?? cellTextsOf(plain).map((row) => row.map(entered));
-      const [high, wide] = [texts.length, Math.max(0, ...texts.map(({ length }) => length))];
-      if (high === 0 || wide === 0) return;
-      const [tall, broad] = [used.bottom - used.top + 1, used.right - used.left + 1];
-      // Chosen cells that it fits into several times are all filled
-      const times = isOne(used) || tall % high !== 0 || broad % wide !== 0;
-      const [down, across] = times ? [high, wide] : [tall, broad];
-      if (down * across > MOST.cells || used.left + across > MOST.columns) {
-        setFailed(words.tooMany);
-        return;
-      }
-      const rows = listed(used.top, used.top + down - 1).map(rowAt);
-      const filled = rows.map((row, i) =>
-        listed(0, across - 1).map((j) => {
-          const one = texts[i % high]?.[j % wide] ?? '';
-          if (own === undefined) return one;
-          const from = own.row + (i % high);
-          return copiedTo(one, row - from, used.left + j - own.column - (j % wide));
-        }),
-      );
-      write(changesOf(rows, used.left, filled));
-      choose(
-        { line: used.top, column: used.left },
-        { line: used.top + down - 1, column: used.left + across - 1 },
-      );
-    },
-    /** The first of the chosen rows goes into those below, moved on as it is copied. */
-    fill: (): void => {
-      const { used, rowsOf } = fresh();
-      const rows = rowsOf(used);
-      const [first = 0] = rows;
-      const columns = listed(used.left, used.right);
-      const texts = rows.map((row) =>
-        columns.map((column) => copiedTo(live().rows[first]?.[column] ?? '', row - first, 0)),
-      );
-      write(changesOf(rows, used.left, texts));
-    },
+    ...copiesOn(hands),
+    ...looksOn(hands),
     /** As many empty lines as are chosen, before or after them. */
     addLines(axis: CellAxis, isBefore: boolean): void {
       const { used, span, chosen, rowAt } = fresh();

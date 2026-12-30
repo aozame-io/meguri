@@ -228,29 +228,34 @@ table takes the place of the drawing, and is written in as in a spreadsheet:
 - Type, and Enter goes down, Tab to the right. The arrows go from cell to cell, with Ctrl (⌘) to the end of what is filled, and with
   Shift they choose several. F2 or a double click changes what is there, Escape leaves it as it was.
 - Ctrl+C and Ctrl+V take cells to and from Excel and Google Sheets. Ctrl+D copies the first of the chosen rows down.
+- Pull the small square at the corner of what is chosen, down or to the right, to go on with it. Numbers, days, weekdays and names
+  such as `WBS-009` count on, sums move along, and all else is repeated. One number alone stays the same: choose two for a step. A
+  double click on the square goes as far down as the column beside it.
 - A text that begins with `=` is a sum: `=B2*C2`, `=SUM(B2:B9)`. While you write one, press a cell to put its name in. A copy moves
   the names along, and `$` before a letter or a number holds it. There are `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`,
   `MEDIAN`, `PRODUCT`, `SUMIF`, `COUNTIF`, `AVERAGEIF`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `ABS`, `MOD`, `IF`, `IFERROR`, `AND`,
   `OR`, `NOT`, `CONCATENATE` and `LEN`. In a condition, `*` stands for any letters and `?` for one: `=COUNTIF(A2:A9, "tea*")`. “Add a sum” in the bar writes the most common ones.
 - The bar also adds and deletes rows and columns, puts the rows in order by the column that you are in, and filters them. The row of
   names at the top and the sums at the bottom stay where they are. In a filter, `>10` and `=done` work too.
+- “Number format” shows numbers as money, as percents or in groups of three digits, with as many decimals as you like. Sums too. The
+  number itself stays as it is. “Color and borders of cells” is beside it.
 - “Make a chart” puts a [chart](#charts) of what is chosen, or of the whole table, on a page beside it. It follows the table.
 
 The table is a page like others, so a `.megu` or `.drawio` file can have tables and drawings. A `.csv` file stays one when it is saved:
 
 - Rows that you did not change stay as they were, to the letter: their quotation marks, spaces and line ends.
-- It holds the texts of one table only. Charts, other pages and the widths of columns are not in it. Save as `.megu` to keep them.
+- It holds the texts of one table only. Number formats, colors, borders, charts, other pages and the widths of columns are not in it. Save as `.megu` to keep them.
 - UTF-8 and Shift_JIS are read. A file in Shift_JIS is saved in UTF-8.
 - A text that Excel would run as a command when it opens the file, such as `=HYPERLINK(…)`, gets a `'` before it if you typed or
   pasted it. The sums above stay as they are.
 - A table has at most 500,000 rows and 2,000,000 cells.
 
-“Open” and `readDiagram` also take a workbook of Excel (`.xlsx`, `.xlsm`). Each sheet becomes a table, with its texts, numbers and dates as they are shown, its sums
+“Open” and `readDiagram` also take a workbook of Excel (`.xlsx`, `.xlsm`). Each sheet becomes a table, with its texts, numbers and dates, its number formats, colors and borders, its sums
 and the widths of its columns. It is only read: the file stays as it is, and the drawing is saved as a file of its own. A sum that is not known here keeps its last
-result as a plain value. Results of sums are shown as bare numbers, without marks such as `¥` or `%`. Colors, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
+result as a plain value. Colored and bold letters, conditional formatting, merged cells, pictures, charts and hidden sheets are left out, and the app says so (`unread` of the diagram). Files with a password and
 old ones (`.xls`) cannot be opened.
 
-Colors and borders of cells, merged cells, and saving as `.xlsx` are not there.
+Merged cells and saving as `.xlsx` are not there.
 
 ## Documents of a drawing
 

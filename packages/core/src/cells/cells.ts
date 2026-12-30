@@ -3,6 +3,7 @@
  * (`formula.ts`), and all others say what they say. Rows that nobody touches stay the same objects, so that a file keeps them
  * to the letter (`csv.ts`).
  */
+import type { LookPart } from './look';
 import { columnName } from './rows';
 
 export type Row = readonly string[];
@@ -13,6 +14,8 @@ export type Cells = {
   readonly headless?: boolean | undefined;
   /** In pixels, for the columns that somebody made wider or narrower. */
   readonly widths?: Readonly<Record<string, number>> | undefined;
+  /** The cells whose numbers, colors or lines are not as usual (`looks.ts`). */
+  readonly looks?: readonly LookPart[] | undefined;
 };
 /** Both from 0. */
 export type Spot = { readonly row: number; readonly column: number };

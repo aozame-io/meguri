@@ -105,7 +105,7 @@ A page can be a table instead of a drawing. It has `cells`, and nothing in `thin
 }
 ```
 
-Each cell is a text, also a number. The first row names the columns. A text that begins with `=` is a sum as in a spreadsheet. For a table alone, a `.csv` file is enough: the app opens and saves it.
+Each cell is a text, also a number. The first row names the columns. A text that begins with `=` is a sum as in a spreadsheet. How cells look stands beside the rows: `"looks": [{ "cells": "B2:B3", "number": "$", "digits": 0, "fill": "#d8f0dc", "lines": "b" }]`. `number` is `,`, `%`, `¥`, `$`, `€` or `£`, and `lines` are the sides `t`, `r`, `b` and `l`, in this order. For a table alone, a `.csv` file is enough: the app opens and saves it.
 
 After `tidy` the lines are longer, since all of it is written out. Lines that you add may be short again.
 

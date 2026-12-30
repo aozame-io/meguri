@@ -107,6 +107,86 @@ test('“Open” and “Save as” reach the app around it, with what is typed',
   expect(heard).toEqual(['o']);
   expect(editor.now().pages[0]?.cells?.rows[0]?.[0]).toBe('what');
 });
+const menuItem = async (menu: string, item: string): Promise<void> => {
+  await click(menu);
+  await click(item);
+  await flush();
+};
+/** Pulls the corner by so much. Nothing is laid out here: the table begins at the corner of the window. */
+async function pullCorner(x: number, y: number): Promise<void> {
+  const send = (kind: string, target: EventTarget): boolean =>
+    target.dispatchEvent(
+      new PointerEvent(kind, { clientX: x, clientY: y, pointerId: 1, bubbles: true }),
+    );
+  send('pointerdown', one('[data-grip="corner"]'));
+  send('pointermove', document);
+  await flush();
+  send('pointerup', document);
+  await flush();
+}
+test('what is chosen goes on where its corner is pulled to', async () => {
+  const editor = await begin('id,cost\nA-01,=2*B9\n');
+  await press('ArrowDown', 'Shift+ArrowRight');
+  // The letters and the names of the columns are 50 high, and each row 26
+  await pullCorner(60, 50 + 26 * 2 + 5);
+  expect(editor.now().pages[0]?.cells?.rows).toEqual([
+    ['id', 'cost'],
+    ['A-01', '=2*B9'],
+    ['A-02', '=2*B10'],
+    ['A-03', '=2*B11'],
+  ]);
+  await press('Ctrl+z');
+  expect(editor.now().pages[0]?.cells?.rows).toHaveLength(2);
+  await press('Ctrl+Home');
+  await type('Mon');
+  await press('Enter', 'ArrowUp');
+  await pullCorner(780, 40);
+  expect(editor.now().pages[0]?.cells?.rows[0]?.slice(0, 3)).toEqual(['Mon', 'Tue', 'Wed']);
+});
+test('a double click on the corner goes as far as the column beside it', async () => {
+  const editor = await begin('a,b\n1,=A2\n2,\n3,\n');
+  await press('ArrowDown', 'ArrowRight');
+  one('[data-grip="corner"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  await flush();
+  expect(editor.text()).toBe('a,b\n1,=A2\n2,=A3\n3,=A4\n');
+});
+test('numbers get a look, which a number below takes on, and copies carry', async () => {
+  const editor = await begin();
+  const looks = () => editor.now().pages[0]?.cells?.looks;
+  await press('ArrowDown', 'ArrowRight', 'Shift+ArrowDown');
+  await menuItem('Number format', '$1,234 (dollars)');
+  expect(at()).toBe('B2 $3');
+  await menuItem('Number format', 'More decimals');
+  expect(shown()).toContain('$2.0');
+  await press('ArrowDown', 'ArrowDown');
+  await type('4');
+  await press('Enter', 'ArrowUp');
+  expect(at()).toBe('B4 $4.0');
+  expect(looks()).toEqual([{ cells: 'B2:B4', number: '$', digits: 1 }]);
+  const board = await clip('copy');
+  expect(board.getData('text/plain')).toBe('$4.0');
+  await press('ArrowRight');
+  await clip('paste', board);
+  expect(at()).toBe('C4 $4.0');
+  await menuItem('Number format', '12% (percent)');
+  await type('50');
+  await press('Enter', 'ArrowUp');
+  expect(at()).toBe('C4 50%');
+  await menuItem('Number format', 'As typed');
+  expect(looks()).toEqual([{ cells: 'B2:B4', number: '$', digits: 1 }]);
+});
+test('cells get a color and lines, and undo takes them back', async () => {
+  const editor = await begin();
+  await menuItem('Color and borders of cells', 'Light green');
+  await menuItem('Color and borders of cells', 'Border below');
+  expect(editor.now().pages[0]?.cells?.looks).toEqual([
+    { cells: 'A1', fill: '#d8f0dc', lines: 'b' },
+  ]);
+  expect(all('[data-sides="b"]')).toHaveLength(1);
+  await press('Ctrl+z', 'Ctrl+z');
+  expect(editor.now().pages[0]?.cells?.looks).toBeUndefined();
+  expect(editor.text()).toBe(COSTS);
+});
 test('a sum is worked out, moves with a copy, and goes to other programs as its result', async () => {
   const editor = await begin();
   await press('ArrowRight', 'ArrowRight', 'ArrowDown');

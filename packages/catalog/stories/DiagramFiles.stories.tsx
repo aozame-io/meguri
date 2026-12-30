@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { drawTable, orderRows } from './diagramCells';
+import { drawTable, orderRows, paintCells } from './diagramCells';
 import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
@@ -105,6 +105,12 @@ export const FromMdx: Story = {
 export const FromCsv: Story = {
   args: { label: 'Sales of a week', defaultDiagram: sales },
   play: inEnglish(orderRows),
+};
+
+/** Numbers are seen as money or percents, and cells have colors and borders. A pull at the corner of the chosen cells goes on with them. */
+export const LooksOfCells: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(paintCells),
 };
 
 /** “Make a chart” over a table puts one on a page beside it. It follows the numbers, and leads back to them. */

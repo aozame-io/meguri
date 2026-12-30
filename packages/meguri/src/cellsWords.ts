@@ -1,6 +1,6 @@
 /** The words of a page that is a table, in each language. They come with it, and not with the start of the editor. */
 import type { Language } from '@meguri-dev/core/internal';
-import type { Total } from '@meguri-dev/core/later';
+import type { LineWay, Total } from '@meguri-dev/core/later';
 
 export type CellsWords = {
   table: string;
@@ -38,6 +38,16 @@ export type CellsWords = {
   /** What is wrong with a cell. */
   unread: string;
   wrong: Readonly<Record<'circle' | 'zero' | 'gone' | 'value' | 'many', string>>;
+  /** How numbers are seen. */
+  numbers: string;
+  plainNumber: string;
+  marks: Readonly<Record<',' | '%' | '¥' | '$' | '€', string>>;
+  moreDigits: string;
+  fewerDigits: string;
+  /** The colors and the lines of cells. */
+  look: string;
+  noColor: string;
+  lineWays: Readonly<Record<LineWay, string>>;
   tooMany: string;
   noNumbers: string;
 };
@@ -83,6 +93,25 @@ export const CELLS_WORDS: Readonly<Record<Language, CellsWords>> = {
       value: 'There is no number where one is needed',
       many: 'The number is too large, or it takes too long',
     },
+    numbers: 'Number format',
+    plainNumber: 'As typed',
+    marks: {
+      ',': '1,234 (thousands)',
+      '%': '12% (percent)',
+      '¥': '¥1,234 (yen)',
+      $: '$1,234 (dollars)',
+      '€': '€1,234 (euros)',
+    },
+    moreDigits: 'More decimals',
+    fewerDigits: 'Fewer decimals',
+    look: 'Color and borders of cells',
+    noColor: 'No color',
+    lineWays: {
+      all: 'Borders around each cell',
+      around: 'Border around the selection',
+      below: 'Border below',
+      none: 'No borders',
+    },
     tooMany: 'That is too much for one table.',
     noNumbers: 'There are no numbers here.',
   },
@@ -126,6 +155,25 @@ export const CELLS_WORDS: Readonly<Record<Language, CellsWords>> = {
       value: '数字が要る所に、数字がありません',
       many: '数が大きすぎるか、計算に時間がかかりすぎます',
     },
+    numbers: '数字の書式',
+    plainNumber: '書式なし',
+    marks: {
+      ',': '1,234（桁区切り）',
+      '%': '12%（パーセント）',
+      '¥': '¥1,234（円）',
+      $: '$1,234（ドル）',
+      '€': '€1,234（ユーロ）',
+    },
+    moreDigits: '小数の桁を増やす',
+    fewerDigits: '小数の桁を減らす',
+    look: 'セルの色と罫線',
+    noColor: '色なし',
+    lineWays: {
+      all: '格子の罫線',
+      around: '外枠の罫線',
+      below: '下に罫線',
+      none: '罫線なし',
+    },
     tooMany: '1 つの表には多すぎます。',
     noNumbers: 'ここには数字がありません。',
   },
@@ -168,6 +216,25 @@ export const CELLS_WORDS: Readonly<Record<Language, CellsWords>> = {
       gone: '所用的单元格已被删除',
       value: '需要数字的地方没有数字',
       many: '数字太大，或计算时间太长',
+    },
+    numbers: '数字格式',
+    plainNumber: '无格式',
+    marks: {
+      ',': '1,234（千位分隔）',
+      '%': '12%（百分比）',
+      '¥': '¥1,234（元）',
+      $: '$1,234（美元）',
+      '€': '€1,234（欧元）',
+    },
+    moreDigits: '增加小数位',
+    fewerDigits: '减少小数位',
+    look: '单元格颜色和边框',
+    noColor: '无颜色',
+    lineWays: {
+      all: '所有边框',
+      around: '外边框',
+      below: '下边框',
+      none: '无边框',
     },
     tooMany: '对一个表格来说太多了。',
     noNumbers: '这里没有数字。',

@@ -58,6 +58,18 @@ export {
   type Total,
 } from './cells/arranging';
 export { amountIn, amountText } from './cells/amount';
+export { MOST_DIGITS, NUMBER_MARKS, type CellLook, type NumberMark } from './cells/look';
+export {
+  digitsIn,
+  inkOn,
+  LINE_WAYS,
+  lookAt,
+  seenIn,
+  withLinesDrawn,
+  withLooks,
+  type LineWay,
+} from './cells/looks';
+export { seriesOf } from './cells/series';
 export { CARRIED_KIND, carriedIn } from './cells/carried';
 export { harmless } from './cells/csvFile';
 export {

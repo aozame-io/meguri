@@ -14,6 +14,7 @@ import { amountText } from './amount';
 import { bodyOf } from './arranging';
 import { spotName, widthOf, type Cells, type Span } from './cells';
 import { movedRange, rangeIn, type Range } from './formula';
+import { seenIn } from './looks';
 import { trimmed } from './rows';
 import { worthsOf } from './worth';
 
@@ -64,9 +65,11 @@ function numbersIn(cells: Cells, { top, left, bottom, right }: Span): string[][]
     const worth = worths.at(row, column);
     return typeof worth === 'number' ? amountText(worth) : '';
   };
-  const head = counted.map((column) => (cells.headless === true ? '' : worths.shown(0, column)));
+  const head = counted.map((column) =>
+    cells.headless === true ? '' : seenIn(cells, worths, 0, column),
+  );
   const lineOf = (row: number): string[] => {
-    const name = names === undefined ? String(row + 1) : worths.shown(row, names);
+    const name = names === undefined ? String(row + 1) : seenIn(cells, worths, row, names);
     return [name, ...counted.map((column) => cell(row, column))];
   };
   return [['', ...head], ...body.map(lineOf)];

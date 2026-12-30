@@ -2,21 +2,26 @@
 import { columnAt, type Cells } from '../cells/cells';
 import { isHeadless } from '../cells/csvFile';
 import { copiedTo, treeOf } from '../cells/formula';
+import type { CellLook } from '../cells/look';
+import { withGrid } from '../cells/looks';
 import { worthsOf } from '../cells/worth';
 import { tooLarge } from '../file/error';
 import type { Unread } from '../model';
 import { MOST } from '../outside';
 import { scan, type Tag } from './scan';
-import { numberText, PLAIN, type Style } from './shown';
+import { numberText, PLAIN } from './shown';
+import type { CellStyle } from './styles';
 
 export type Book = {
   readonly shared: readonly string[];
-  readonly styles: readonly Style[];
+  readonly styles: readonly CellStyle[];
   readonly isFrom1904: boolean;
   /** How many cells there may still be in the sheets that follow. */
   left: number;
   /** The same for the letters of the sums: one that many cells share is written out for each. */
   letters: number;
+  /** The same for cells that have a look. An empty one may have one too. */
+  looked: number;
 };
 type Sum = { readonly text: string; readonly row: number; readonly column: number };
 /** A cell with a sum, and what Excel worked out for it. */
@@ -45,6 +50,7 @@ export function sheetIn(xml: string, book: Book): { cells: Cells; unread: Readon
   const cols: { from: number; to: number; width: number }[] = [];
   let at = { row: -1, column: -1 };
   let cell = { type: 'n', style: PLAIN };
+  const grid: (CellLook | undefined)[][] = [];
   let value: string | undefined;
   let sum: string | undefined;
   let isAside = false;
@@ -61,6 +67,18 @@ export function sheetIn(xml: string, book: Book): { cells: Cells; unread: Readon
     // oxlint-disable-next-line no-restricted-syntax -- as above
     while (row.length < at.column) row.push('');
     row[at.column] = text;
+  };
+  const see = (look: CellLook | undefined): void => {
+    const { row, column } = at;
+    if (look === undefined || row >= MOST.rows || column >= MOST.columns) return;
+    // Lines and colors that go on without an end are no reason not to open it
+    book.looked -= 1;
+    if (book.looked < 0) unread.add('look');
+    else {
+      const line = grid[row] ?? [];
+      grid[row] = line;
+      line[column] = look;
+    }
   };
   const finish = (): void => {
     const plain = value ?? '';
@@ -79,16 +97,19 @@ export function sheetIn(xml: string, book: Book): { cells: Cells; unread: Readon
     if (sum === undefined) return;
     // Days are texts here, so what is worked out from them is only kept as it came out
     const isKnown = cell.style.as !== 'time' && treeOf(sum) !== undefined;
-    // The result is a bare number here, without its mark of money or percents
-    if (isKnown && cell.style.as !== 'plain') unread.add('look');
     if (isKnown) worked.push({ ...at, text: sum, value: plain === '' ? undefined : said, number });
     else unread.add('sums');
   };
   const begin = ({ attr }: Tag): void => {
     at = placeOf(attr('r'), { row: Math.max(0, at.row), column: at.column + 1 });
-    cell = { type: attr('t') ?? 'n', style: book.styles[Number(attr('s') ?? 0)] ?? PLAIN };
+    cell = { type: attr('t') ?? 'n', style: PLAIN };
+    const own = book.styles[Number(attr('s') ?? 0)];
     value = undefined;
     sum = undefined;
+    if (own === undefined) return;
+    cell.style = own.style;
+    if (own.hasLetters) unread.add('look');
+    see(own.look);
   };
   const readSum = ({ attr, text, isEmpty }: Tag): void => {
     const [kind, id] = [attr('t'), attr('si') ?? ''];
@@ -149,7 +170,7 @@ export function sheetIn(xml: string, book: Book): { cells: Cells; unread: Readon
     ...(widths.length === 0 ? {} : { widths: Object.fromEntries(widths) }),
   };
   if (!withSums(cells, rows, worked, book)) unread.add('sums');
-  return { cells, unread };
+  return { cells: withGrid(cells, grid), unread };
 }
 
 /** Puts the sums into the rows, but only those that come to the same here as in Excel. Whether all of them do. */

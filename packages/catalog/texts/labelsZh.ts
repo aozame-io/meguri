@@ -37,6 +37,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Page Groups': '页面分组',
   'Text Beside': '图旁边的文本',
   'Look As Text': '以文本编辑外观',
+  'Looks Of Cells': '单元格的格式和颜色',
   'From Drawio': '从 .drawio 打开的图',
   'From Plant Uml': '从 PlantUML 打开的图',
   'From Gantt': '甘特图',

@@ -3,6 +3,7 @@ import { isFormula, spotName, textAt, widthOf, type Cells, type Span, type Spot 
 import { compared, testOf } from './comparing';
 import { rangeIn, sortedTo } from './formula';
 import { partsOf } from './functions';
+import { withMovedLooks } from './looks';
 import { trimmed } from './rows';
 import { isWrong, type Worth } from './values';
 import { worthsOf } from './worth';
@@ -47,7 +48,12 @@ export function sorted(
   const next = order.map(({ row, at }, i) =>
     row.some(isFormula) ? row.map((text) => sortedTo(text, at, from + i)) : row,
   );
-  return { ...cells, rows: cells.rows.toSpliced(from, next.length, ...next) };
+  const rowsNow = cells.rows.toSpliced(from, next.length, ...next);
+  return withMovedLooks(cells, { ...cells, rows: rowsNow }, 'row', (lines) => [
+    ...Array.from({ length: from }, (_, at) => lines[at]),
+    ...order.map(({ at }) => lines[at]),
+    ...lines.slice(from + order.length),
+  ]);
 }
 
 /** What is typed above the columns, by the place of the column. */
