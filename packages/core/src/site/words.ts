@@ -11,7 +11,8 @@ import { linesOf } from './look';
 /** Lines that fill the room up to this part would break in a browser that has the letters a little wider. */
 const TIGHT = 0.96;
 const STANDS = { top: 'start', middle: 'center', bottom: 'end' } as const;
-const NOTHING = {
+/** The look of what is there and not seen. */
+export const NOTHING = {
   fill: undefined,
   gradient: undefined,
   paints: undefined,

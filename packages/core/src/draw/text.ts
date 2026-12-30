@@ -5,8 +5,9 @@
 import { hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
+import { inColumns, rowsApart } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
-import { inColumns, isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
+import { isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
 
 export type Font = {
   size: number;
@@ -130,16 +131,19 @@ type Broken = {
   readonly lines: readonly TextLine[];
   /** How many of them each paragraph has. */
   readonly counts: readonly number[];
+  /** Those that go on in a cell of the row before. */
+  readonly later: ReadonlySet<number>;
 };
 /** `narrowed` is how wide each paragraph may be, where that is less. */
 function brokenAt(
-  text: RichText,
+  written: RichText,
   look: TextLook,
   measure: Measure,
   width?: number,
   narrowed: readonly number[] = [],
 ): Broken {
   const { formulas } = measure;
+  const { text, goingOn } = rowsApart(written);
   const { justified, letterCase, paragraphGap = 0, firstIndent = 0 } = look;
   const lines: TextLine[] = [];
   const counts: number[] = [];
@@ -163,7 +167,10 @@ function brokenAt(
       sign: sign === undefined || inList.isBegun ? undefined : { text: sign, run },
     };
   };
+  /** Of the lines as they are broken. */
+  const later = new Set<number>();
   const finish = (isEnd = true): void => {
+    if (goingOn.has(inList.line) && !inList.isBegun) later.add(lines.length);
     const isSpread =
       justified === true && !isEnd && width !== undefined && pieces[0]?.run.align === undefined;
     lines.push(
@@ -186,6 +193,8 @@ function brokenAt(
     const isOver =
       width !== undefined &&
       !isSpace &&
+      // The rows of a table with lines are as wide as their cells
+      piece.run.cell === undefined &&
       long + piece.width >
         Math.max(look.size, (narrowed[inList.line] ?? width) - indentNow()) * GIVE;
     if (isFull || (isOver && pieces.length > 0)) finish(false);
@@ -222,7 +231,7 @@ function brokenAt(
     }
   }
   if (text.length > 0) finish();
-  return { lines, counts };
+  return { lines, counts, later };
 }
 
 /** So often the room is halved, until it is as narrow as it can be. */
@@ -250,10 +259,10 @@ export function broken(
   width?: number,
 ): TextLine[] {
   const first = brokenAt(text, look, measure, width);
-  const { lines } =
+  const { lines, later } =
     look.evened === true && width !== undefined
       ? evened(first, width, (narrowed) => brokenAt(text, look, measure, width, narrowed))
       : first;
   const all = look.trimmed === true ? trimmed(lines, look) : lines;
-  return all.some(({ pieces }) => pieces.some(isTab)) ? inColumns(all, look) : [...all];
+  return all.some(({ pieces }) => pieces.some(isTab)) ? inColumns(all, look, later) : [...all];
 }

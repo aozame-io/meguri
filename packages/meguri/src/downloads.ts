@@ -1,6 +1,7 @@
 /** What the File menu makes of the drawing, and what it opens. */
 import {
   archiveOf,
+  buildSite,
   type Diagram,
   DIAGRAM_FILES,
   DiagramError,
@@ -15,6 +16,7 @@ import {
   OPENED_FILES,
   type PictureOptions,
   readDiagram,
+  siteFiles,
   type Stage,
   writeDiagram,
   writeMermaid,
@@ -34,6 +36,7 @@ type DownloadKind =
   | 'webp'
   | 'gif'
   | 'html'
+  | 'site'
   | 'drawio.svg'
   | 'drawio.png';
 /** What went wrong with a file, by the name of the words that say so. */
@@ -157,6 +160,10 @@ export async function download(
       `${name}.html`,
       'text/html',
     );
+  } else if (kind === 'site') {
+    const site = buildSite(diagram, { ...shown, title: name });
+    if (site === undefined) return 'notMade';
+    await saveFile(await archiveOf(siteFiles(site)), `${name}.zip`);
   } else if (kind === 'pptx') {
     try {
       const names = { layouts: words.slideLayouts, prompts: words.slidePrompts };

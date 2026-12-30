@@ -63,6 +63,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),
   spread: ({ commands }, { pick }) => commands.spread(pick(['x', 'y'] as const) ?? 'x'),
   sameSize: ({ commands }, { pick }) => commands.sameSize(pick(['x', 'y'] as const) ?? 'x'),
+  swapPlaces: ({ commands }) => commands.swapPlaces(),
+  putNumbers: ({ commands }, chance) => commands.putNumbers(isYes(chance)),
   group: ({ commands }) => commands.group(),
   ungroup: ({ commands }) => commands.ungroup(),
   lock: ({ commands }) => commands.lock(),

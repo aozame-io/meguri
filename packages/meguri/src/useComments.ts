@@ -4,6 +4,7 @@ import { DRAFT_PIN } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
 
+import { toggled, type Panels } from './panels';
 import type { DiagramWords } from './words';
 
 type Shown = {
@@ -32,6 +33,8 @@ export type Commenting = {
   readonly setDraft: (place: CommentPlace | undefined) => void;
   /** Begins one at the chosen shape, or else asks for its place. */
   readonly begin: () => void;
+  /** The same from anywhere, with the panel open. Missing where comments are only read. */
+  readonly write: (() => void) | undefined;
   readonly sieve: Sieve;
   readonly setSieve: (change: Partial<Sieve>) => void;
 };
@@ -50,12 +53,13 @@ export type CommentingOptions = {
   readonly words: DiagramWords;
   /** Whether the panel is there. Without it the drawing is seen without signs. */
   readonly on: boolean;
-  /** Without one, the signs stay where they are. */
-  readonly author: string | undefined;
+  readonly setPanels: (change: (before: Panels) => Panels) => void;
 };
 export function useComments(
   stage: Stage | undefined,
-  { words, on, author }: CommentingOptions,
+  /** Without one, the signs stay where they are. */
+  { author }: { readonly author?: string },
+  { words, on, setPanels }: CommentingOptions,
 ): Commenting {
   const [open, setOpen] = useState<string | undefined>(undefined);
   const [draft, setDraft] = useState<CommentPlace | undefined>(undefined);
@@ -117,6 +121,14 @@ export function useComments(
   useEffect(() => {
     stage?.editor.set({});
   }, [stage, open, draft, sieve]);
+  const begin = (): void => {
+    if (stage === undefined) return;
+    const { editor } = stage;
+    const [only, second] = editor.chosen();
+    if (only?.kind === 'shape' && second === undefined)
+      setDraft({ on: only.id, place: { x: 1, y: 0 } });
+    else editor.set({ tool: editor.state().tool === 'comment' ? 'select' : 'comment' });
+  };
   return {
     shown: sieve.everywhere ? (stage?.editor.diagram().pages ?? []).flatMap(listed) : shownNow(),
     open,
@@ -126,14 +138,13 @@ export function useComments(
     },
     draft,
     setDraft,
-    begin() {
-      if (stage === undefined) return;
-      const { editor } = stage;
-      const [only, second] = editor.chosen();
-      if (only?.kind === 'shape' && second === undefined)
-        setDraft({ on: only.id, place: { x: 1, y: 0 } });
-      else editor.set({ tool: editor.state().tool === 'comment' ? 'select' : 'comment' });
-    },
+    begin,
+    write: canMove
+      ? () => {
+          if (!on) setPanels((before) => toggled(before, 'comments'));
+          begin();
+        }
+      : undefined,
     sieve,
     setSieve: (change) => setSieve((before: Sieve) => ({ ...before, ...change })),
   };

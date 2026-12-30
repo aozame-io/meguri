@@ -8,9 +8,17 @@ export type Failure =
   | 'gone'
   | 'newer'
   | 'notSaved'
+  | 'notTold'
   | 'elsewhere'
   | 'noFolder'
   | 'badLink';
+
+export const isNamed = (error: unknown, ...names: readonly string[]): boolean =>
+  error instanceof DOMException && names.includes(error.name);
+
+/** Why it could not be saved: a text such as SQL has no words for some changes. */
+export const unsavedFor = (error: unknown): Failure =>
+  error instanceof DiagramError ? 'notTold' : 'notSaved';
 
 /** Why a drawing could not be opened. */
 export function failureOf(error: unknown): Failure {

@@ -1,5 +1,5 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
-import type { Box } from '../canvas/geometry';
+import { middle, type Box } from '../canvas/geometry';
 import type { Page, Thing } from '../model';
 import { around, familyOf, isLocked } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
@@ -10,6 +10,7 @@ import { patched } from './edits';
 import { grouped, isGroup, ungrouped } from './groups';
 import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
 import { aligned, gapsIn, sameSize, spaced, spreadOut, type AlignTo, type Axis } from './lineUp';
+import { placedAt } from './sizes';
 
 const MOST_MEASURED = 500;
 
@@ -18,6 +19,12 @@ const withLock = (page: Page, ids: Iterable<string>, locked: boolean): Page =>
 /** Layers are locked and opened in their own list. */
 const lockedIn = (page: Page): string[] =>
   page.things.flatMap((thing) => (thing.locked && thing.kind !== 'layer' ? [thing.id] : []));
+
+/** With its middle where the other one has it. */
+const inPlaceOf = (box: Box, other: Box): Box => {
+  const { x, y } = middle(other);
+  return { ...box, x: x - box.width / 2, y: y - box.height / 2 };
+};
 
 export function arranging(editor: Editor) {
   const shapes = (): string[] => {
@@ -119,6 +126,16 @@ export function arranging(editor: Editor) {
     },
     sameSize(axis: Axis): void {
       editor.edit((page) => sameSize(page, boxes(false), axis));
+    },
+    /** Two shapes change places by their middles; each keeps its size. */
+    swapPlaces(): void {
+      const [first, second, more] = boxes(false);
+      if (first === undefined || second === undefined || more !== undefined) return;
+      const swapped = new Map([
+        [first[0], inPlaceOf(first[1], second[1])],
+        [second[0], inPlaceOf(second[1], first[1])],
+      ]);
+      editor.edit((page) => placedAt(page, swapped));
     },
     group(): void {
       const made = grouped(editor.page(), editor.selection(), editor.layer());

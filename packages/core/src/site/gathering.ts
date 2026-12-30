@@ -1,5 +1,5 @@
 /** The screens of a page, each with all that is seen on it lying in it, as the elements of a page do. */
-import { minus, type Box } from '../canvas/geometry';
+import { holdsBox, minus, type Box } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import { isFrame } from '../editor/frames';
 import type { Shape, Thing } from '../model';
@@ -70,4 +70,31 @@ export function gathered(scene: Scene, prototype: Prototype): Gathered | undefin
     return put(id, isKept ? parent : home);
   });
   return { screens, first, family: familyOf(things) };
+}
+
+/** What stands on a place to press lies in it, as in the button of a page, where a press on it is one on the button. */
+export function inButtons(found: Gathered, pressed: ReadonlySet<string>): Gathered {
+  const { family, screens } = found;
+  const things = [...family.byId.values()];
+  const isBusy = (id: string): boolean =>
+    pressed.has(id) || (family.within.get(id) ?? []).some((inner) => isBusy(inner.id));
+  const moved = things.flatMap((thing, at): Thing[] => {
+    if (thing.kind !== 'shape' || screens.includes(thing.id) || isBusy(thing.id)) return [thing];
+    const { box, rotation } = thing;
+    const under = things
+      .slice(0, at)
+      .findLast(
+        (one) =>
+          one.kind === 'shape' &&
+          pressed.has(one.id) &&
+          one.parent === thing.parent &&
+          one.rotation === 0 &&
+          rotation === 0 &&
+          holdsBox(one.box, box),
+      );
+    if (under?.kind !== 'shape') return [thing];
+    const inside = { ...box, ...minus(box, under.box) };
+    return [{ ...thing, parent: under.id, box: inside, anchors: undefined, floats: true }];
+  });
+  return { ...found, family: familyOf(moved) };
 }

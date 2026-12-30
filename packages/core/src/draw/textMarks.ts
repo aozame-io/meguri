@@ -5,7 +5,7 @@ import { SIGN_GAP } from '../lists';
 import type { RichText, Run, TextLook } from '../model';
 import { fontStyle, isOwnUnderline, lettersLines } from '../textFlow';
 import { broken, dropOf, familyOf, sizeOf, type Measure } from './text';
-import { heightOf, type TextLine } from './textLines';
+import { heightOf, isTab, type TextLine } from './textLines';
 import { linesInRoom, roomIn } from './textRoom';
 import { underline } from './underlines';
 
@@ -130,6 +130,19 @@ function signMarks({ sign }: TextLine, look: TextLook, left: number, base: numbe
   const plain = { ...look, underline: false, strike: false };
   return [mark('text', { ...at, ...lettersOf(look) }, [pieceMark(run, sign.text, plain)])];
 }
+/** The lines around the cells of a line. */
+function gridMarks({ grid, height }: TextLine, left: number, top: number): Mark[] {
+  if (grid === undefined) return [];
+  const at = grid.at.map((x) => String(tidy(left + x)));
+  const [first = '', last = ''] = [at[0], at.at(-1)];
+  const [y, end] = [String(tidy(top)), String(tidy(top + height))];
+  const d = [
+    ...at.map((x) => `M${x} ${y}V${end}`),
+    ...(grid.isFirst ? [`M${first} ${y}H${last}`] : []),
+    ...(grid.isLast ? [`M${first} ${end}H${last}`] : []),
+  ].join('');
+  return [mark('path', { d, fill: 'none', stroke: grid.color, 'stroke-width': 1 })];
+}
 /** `room` is from where to where the lines go: those of a text that runs over it stay beside each other. */
 function linesMarks(
   lines: readonly TextLine[],
@@ -146,11 +159,13 @@ function linesMarks(
       const stroke = line.pieces[0]?.run.color ?? look.color;
       return [mark('path', { d, fill: 'none', stroke, 'stroke-width': 1 })];
     }
-    const align = line.pieces[0]?.run.align ?? look.align;
+    // In a table it is said of each cell
+    const align = line.pieces.some(isTab) ? look.align : (line.pieces[0]?.run.align ?? look.align);
     const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const left = x - before + line.indent;
     const backs = [
+      ...gridMarks(line, left - line.indent, from),
       ...backsOf(line, look, left, base),
       ...undersOf(line, look, left, base),
       ...signMarks(line, look, left, base),
@@ -244,6 +259,8 @@ const backMark = ({ x, y, width, height }: Box, fill: string): Mark =>
   mark('rect', { x, y, width, height, fill });
 
 /** The text of a line, around a point on it. */
+export const widthOf = (text: RichText, look: TextLook, measure: Measure): number =>
+  Math.max(0, ...broken(text, look, measure).map((line) => line.width));
 export function lineText(text: RichText, look: TextLook, at: Point, measure: Measure): Mark[] {
   if (text.length === 0 || look.unseen === true) return [];
   const lines = broken(text, look, measure);

@@ -1,10 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Comment, Editor, Remark } from '@meguri-dev/core';
+import { openComments, type Comment, type Editor, type Remark } from '@meguri-dev/core';
 import { newId } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef } from '#jsx';
-import { Button, Choice, Muted, TextField } from '#najimu-ui';
+import { Button, Choice, CopyButton, Muted, TextField } from '#najimu-ui';
 
 import { CommentCard } from './commentCard';
 import { Write } from './commentWrite';
@@ -29,10 +29,13 @@ export type CommentsPanelProps = {
   /** Who writes. Without one, the comments are only read. */
   author: string | undefined;
   commenting: Commenting;
+  /** Where the drawing is, for an AI that is given the comments. */
+  file: string | undefined;
 };
 
 /** What people say about the drawing: one entry for each sign on it, with the replies to it. */
-export function CommentsPanel({ editor, words, locale, author, commenting }: CommentsPanelProps) {
+export function CommentsPanel(props: CommentsPanelProps) {
+  const { editor, words, locale, author, commenting, file } = props;
   const { shown, open, setOpen, draft, setDraft, begin, sieve } = commenting;
   const change = (id: string, to: (comment: Comment) => Comment | undefined): void => {
     editor.comment((all) => all.flatMap((one) => (one.id === id ? (to(one) ?? []) : one)));
@@ -74,6 +77,12 @@ export function CommentsPanel({ editor, words, locale, author, commenting }: Com
               written();
               setOpen(comment.id);
             }}
+          />
+        )}
+        {openComments(editor.diagram()) === '' ? null : (
+          <CopyButton
+            text={() => openComments(editor.diagram(), { file })}
+            label={words.copyComments}
           />
         )}
         {hasSome ? <SieveRows editor={editor} words={words} commenting={commenting} /> : null}

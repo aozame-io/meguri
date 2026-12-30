@@ -4,6 +4,8 @@ export type PictureLookWords = {
   exportWith: string;
   /** What is in a file of that kind. */
   htmlHolds: string;
+  /** The same for the screens as a page of the web. */
+  siteHolds: string;
   fileKind: string;
   pictureOf: string;
   wholePage: string;
@@ -31,6 +33,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   en: {
     exportWith: 'Export (PNG, SVG, HTML)…',
     htmlHolds: 'All pages in one file, which opens in any browser. The links work in it.',
+    siteHolds:
+      'The screens of this page as a ZIP: open index.html, and they go on when you press them. The code is there to be read and built on.',
     fileKind: 'File',
     pictureOf: 'Shows',
     wholePage: 'The whole page',
@@ -54,6 +58,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
     exportWith: '書き出す（PNG、SVG、HTML など）…',
     htmlHolds:
       'すべてのページが 1 つのファイルに入り、どのブラウザーでも開けます。リンクも使えます。',
+    siteHolds:
+      'このページの画面が ZIP に入ります。index.html を開くと、押して画面を進められます。そのまま続きを書けるコードです。',
     fileKind: 'ファイル',
     pictureOf: '写すもの',
     wholePage: 'ページ全体',
@@ -76,6 +82,8 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   zh: {
     exportWith: '导出（PNG、SVG、HTML 等）…',
     htmlHolds: '所有页面都在一个文件中，可用任何浏览器打开，链接也有效。',
+    siteHolds:
+      '本页的界面会打包成 ZIP。打开 index.html，点按即可切换界面。代码清晰易读，可以在此基础上继续开发。',
     fileKind: '文件',
     pictureOf: '内容',
     wholePage: '整个页面',

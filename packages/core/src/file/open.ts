@@ -8,6 +8,7 @@ import { DiagramError } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
 import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
+import { withMeanings } from './meant';
 import { readMermaid } from './mermaid';
 import { isOwn, parseJson, readOwn } from './ownRead';
 import { writeOwn } from './ownWrite';
@@ -117,14 +118,14 @@ export async function readDiagram(
     // A shape of a `.drawio` file can have SQL as its text
     return !text.trimStart().startsWith('<') && tellsTables(text)
       ? readMermaid(text)
-      : readDrawio(text);
+      : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);
   }
-  return isFlow(file) ? readFlow(file) : readOwn(file);
+  return isFlow(file) ? readFlow(file) : withMeanings(readOwn(file));
 }
 
 const nameOf = (source: string | Blob): string =>

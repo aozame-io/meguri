@@ -56,12 +56,30 @@ export async function readInSql({ canvas, userEvent }: Steps): Promise<void> {
 export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]').length).toBeGreaterThan(12));
-  await userEvent.click(await canvas.findByRole('button', { name: 'Edit as SQL' }));
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
   const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
   await userEvent.click(beside.getByRole('button', { name: 'Make SQL of the tables' }));
   const sql = await beside.findByRole('textbox', { name: 'Text' });
   await userEvent.type(sql, '\nCREATE TABLE authors (id bigint PRIMARY KEY);');
   await waitFor(() => expect(drawing).toHaveTextContent('authors'));
+}
+
+/** Gives tables that came of a sketch their ER diagram as Mermaid, and adds one by that. */
+export async function giveEntities(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await giveMeaning(steps);
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
+  await userEvent.click(
+    beside.getByRole('button', { name: 'Make a Mermaid ER diagram of the tables' }),
+  );
+  const text = await beside.findByRole('textbox', { name: 'Text' });
+  await expect(text).toHaveTextContent('erDiagram');
+  await userEvent.type(text, '\ncoupons {{\n  bigint id PK\n}');
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveTextContent('coupons'));
 }
 
 /** Begins a page with a text, and types half of another table. */
@@ -82,19 +100,6 @@ export async function beginWithSql({ canvas, userEvent }: Steps): Promise<void> 
   await beside.findByText(/^Line 2 is not finished yet/u);
 }
 
-/** Adds a table with the only button of the list, and types its name. */
-export async function addTable({ canvas, userEvent }: Steps): Promise<void> {
-  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]').length).toBeGreaterThan(12));
-  await userEvent.click(await canvas.findByRole('button', { name: 'Add a table' }));
-  // The simulated keyboard does not write into a field that is no `input`
-  const field = await canvas.findByRole('textbox', { name: 'Text' });
-  field.textContent = 'authors';
-  field.dispatchEvent(new InputEvent('input', { bubbles: true }));
-  await userEvent.keyboard('{Escape}');
-  await waitFor(() => expect(drawing).toHaveTextContent('authors'));
-}
-
 /** Chooses the line between two tables, and lets each book be lent only once. */
 export async function relateOnce({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -107,4 +112,17 @@ export async function relateOnce({ canvas, userEvent }: Steps): Promise<void> {
   const relation = within(await canvas.findByRole('region', { name: 'Relation' }));
   await userEvent.selectOptions(relation.getByRole('combobox', { name: 'How many' }), 'one');
   await waitFor(() => expect(drawing).toHaveTextContent('FK, UK, NN'));
+}
+
+/** Makes tables of the boxes that somebody drew, and relations of the lines between them. */
+export async function giveMeaning({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveTextContent('customers'));
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{/Control}');
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Make a database table' }));
+  // A line brings the column that it needs
+  await waitFor(() => expect(drawing).toHaveTextContent('customer_id'));
+  await expect(drawing).toHaveTextContent('Later: coupons?');
 }

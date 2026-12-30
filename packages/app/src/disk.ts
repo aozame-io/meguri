@@ -37,6 +37,10 @@ export async function readHandle(handle: FileHandle): Promise<OpenedFile> {
   };
 }
 
+/** A window that chooses a file only opens right after a press. Saving may have taken too long, or a window of its own. */
+export const mayAsk = (): boolean =>
+  !('userActivation' in navigator) || navigator.userActivation.isActive;
+
 /** Where there is no window that gives the file itself, a field gives a copy of it. */
 function pickCopy(): Promise<OpenedFile | undefined> {
   const { promise, resolve } = Promise.withResolvers<OpenedFile | undefined>();
