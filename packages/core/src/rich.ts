@@ -30,6 +30,8 @@ export type Run = {
   readonly cellBack?: Color | undefined;
   /** The cell that begins with this tab is one with that before it. */
   readonly merged?: boolean | undefined;
+  /** The cell of this letter or tab is one with that in the row above. */
+  readonly upward?: boolean | undefined;
 };
 /** A text with its line breaks (`\n`) in it. */
 export type RichText = readonly Run[];

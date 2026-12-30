@@ -34,6 +34,7 @@ const KEYS = [
   'cell',
   'cellBack',
   'merged',
+  'upward',
 ] as const;
 const alike = (a: Letters, b: Letters): boolean => KEYS.every((key) => a[key] === b[key]);
 export const sameLetters = (a: RichText, b: RichText): boolean =>
@@ -83,6 +84,14 @@ export const cellsBegun = (row: RichText): readonly Letters[] => [
   row[0]?.text.startsWith('\t') === false ? row[0] : {},
   ...row.flatMap((run) => [...run.text.matchAll(/\t/gu)].map(() => run)),
 ];
+/** Which cells of a row belong to one above. One that somebody has written into is a cell of its own again. */
+export const coveredIn = (row: RichText): readonly boolean[] => {
+  const cells = row
+    .map(({ text }) => text)
+    .join('')
+    .split('\t');
+  return cellsBegun(row).map(({ upward }, i) => upward === true && cells[i]?.trim() === '');
+};
 /** The look of the letter before a place, which what is typed there has too. */
 function lettersBefore(text: RichText, at: number): Letters {
   const [run] = sliced(text, Math.max(0, at - 1), Math.max(1, at));

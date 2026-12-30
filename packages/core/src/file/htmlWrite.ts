@@ -1,7 +1,7 @@
 /** Writes the text of a cell as the piece of HTML that a `.drawio` file keeps. */
 import { hasLineLooks, isInList, lineLooks, type LineLook } from '../lists';
 import { plain, type RichText, type Run } from '../model';
-import { CELL_BREAK, cellsBegun, RULE, ruleLines, sliced, spliced } from '../runs';
+import { CELL_BREAK, cellsBegun, coveredIn, RULE, ruleLines, sliced, spliced } from '../runs';
 
 /** Stands for a rule while a text becomes HTML, where no other character can be mistaken for it. */
 const MARK = '\u{FFFF}';
@@ -87,25 +87,31 @@ function listsHtml(lines: readonly Written[], around = 0): string {
 function linesHtml(text: RichText): string {
   let at = 0;
   const looks = lineLooks(text);
-  const lines = plain(text)
-    .split('\n')
-    .map((line, i): Written => {
-      const look = looks[i] ?? {};
-      const inside = sliced(text, at, at + line.length);
-      at += line.length + 1;
-      const align = inside[0]?.align;
-      const says = [
-        align === undefined ? '' : `text-align: ${align};`,
-        look.above === undefined && look.below === undefined
-          ? ''
-          : `margin: ${String(look.above ?? 0)}px 0px ${String(look.below ?? 0)}px;`,
-      ].filter((part) => part !== '');
-      const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
-      if (line.includes('\t')) return { look, html: `<tr>${cellsHtml(inside)}</tr>` };
-      const html = runsHtml(marked(inside));
-      if (look.list !== undefined) return { look, html, style };
-      return { look, html: `<div${style}>${line === '' ? '<br>' : html}</div>` };
-    });
+  const written = plain(text).split('\n');
+  let next = 0;
+  const covered = written.map((line) => {
+    const from = next;
+    next += line.length + 1;
+    return line.includes('\t') ? coveredIn(sliced(text, from, from + line.length)) : [];
+  });
+  const below = (i: number) => covered.slice(i + 1);
+  const lines = written.map((line, i): Written => {
+    const look = looks[i] ?? {};
+    const inside = sliced(text, at, at + line.length);
+    at += line.length + 1;
+    const align = inside[0]?.align;
+    const says = [
+      align === undefined ? '' : `text-align: ${align};`,
+      look.above === undefined && look.below === undefined
+        ? ''
+        : `margin: ${String(look.above ?? 0)}px 0px ${String(look.below ?? 0)}px;`,
+    ].filter((part) => part !== '');
+    const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
+    if (line.includes('\t')) return { look, html: `<tr>${cellsHtml(inside, below(i))}</tr>` };
+    const html = runsHtml(marked(inside));
+    if (look.list !== undefined) return { look, html, style };
+    return { look, html: `<div${style}>${line === '' ? '<br>' : html}</div>` };
+  });
   return listsHtml(lines).replaceAll(/(?:<tr>.*?<\/tr>)+/gsu, (rows) =>
     rows.includes(LINED)
       ? `<table style="border-collapse: collapse;">${rows}</table>`
@@ -113,9 +119,11 @@ function linesHtml(text: RichText): string {
   );
 }
 const LINED = 'border: 1px solid ';
-function cellsHtml(line: RichText): string {
+/** `below` is which cells of the rows after it belong to one above. */
+function cellsHtml(line: RichText, below: readonly (readonly boolean[])[]): string {
   let at = 0;
   const begun = cellsBegun(line);
+  const covered = coveredIn(line);
   const { cell: color } = line.find(({ cell }) => cell !== undefined) ?? {};
   return plain(line)
     .split('\t')
@@ -123,7 +131,7 @@ function cellsHtml(line: RichText): string {
       const inside = sliced(line, at, at + cell.length);
       const { cellBack: back, merged } = begun[i] ?? {};
       at += cell.length + 1;
-      if (merged === true) return '';
+      if (merged === true || covered[i] === true) return '';
       const next = begun.findIndex((one, k) => k > i && one.merged !== true);
       const span = (next === -1 ? begun.length : next) - i;
       const align = inside[0]?.align;
@@ -134,7 +142,10 @@ function cellsHtml(line: RichText): string {
       ];
       const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
       const wide = span === 1 ? '' : ` colspan="${String(span)}"`;
-      return `<td${wide}${style}>${runsHtml(inside)}</td>`;
+      const end = below.findIndex((row) => row[i] !== true);
+      const down = (end === -1 ? below.length : end) + 1;
+      const high = down === 1 ? '' : ` rowspan="${String(down)}"`;
+      return `<td${wide}${high}${style}>${runsHtml(inside)}</td>`;
     })
     .join('');
 }

@@ -91,10 +91,47 @@ test('a cell with nothing in it at the start of a row moves none of the others',
 test('a cell that is as high as several rows keeps the others in their columns', () => {
   const rows =
     '<table><tr><td rowspan="2">a</td><td>b</td><td rowspan="2">c</td></tr><tr><td>d</td></tr><tr><td>e</td><td>f</td><td>g</td></tr></table>';
-  expect(plain(readHtml(rows))).toBe('a\tb\tc\n\td\t\ne\tf\tg');
+  expect(plain(readHtml(rows))).toBe('a\tb\tc\n\u{A0}\td\t\ne\tf\tg');
 });
 
 test('a table of one cell has its color behind its letters', () => {
   const [run] = readHtml('<table><tr><td bgcolor="#ffeecc">a</td></tr></table>');
   expect(run).toEqual({ text: 'a', back: '#ffeecc' });
+});
+
+const TALL =
+  '<table border="1"><tr><td rowspan="2" colspan="2">a<br>b</td><td>c</td></tr><tr><td>d</td></tr><tr><td>e</td><td>f</td><td>g</td></tr></table>';
+test('a cell that is as high as several rows is written as one again', () => {
+  const text = readHtml(TALL);
+  expect(readHtml(writeHtml(text))).toEqual(text);
+  expect(writeHtml(text).match(/<td/gu)).toHaveLength(6);
+  expect(writeHtml(text)).toContain('<td colspan="2" rowspan="2"');
+});
+
+test('its lines share the rows, and no line is drawn through it', () => {
+  expect(broken(readHtml(TALL), TEXT_LOOK, guessed)).toHaveLength(3);
+  const ways = marksOf(TALL).flatMap(({ tag, attrs }) =>
+    tag === 'path' ? [String(attrs['d'])] : [],
+  );
+  // Over the second row, only above its last cell
+  expect(ways.map((d) => d.match(/H/gu)?.length)).toEqual([1, 1, 2]);
+  const [first = '', second = ''] = ways.map(
+    (d) => /M(?<x>[\d.]+) [\d.]+H/u.exec(d)?.groups?.['x'],
+  );
+  expect(Number(second)).toBeGreaterThan(Number(first));
+});
+
+test('one line in it stands in the middle of the rows', () => {
+  const rows =
+    '<table border="1"><tr><td rowspan="2">a</td><td>b</td></tr><tr><td>c</td></tr></table>';
+  const heights = marksOf(rows).flatMap(({ tag, attrs }) => (tag === 'text' ? [attrs['y']] : []));
+  const [a = 0, b = 0, c = 0] = heights.map(Number);
+  expect(a).toBeCloseTo((b + c) / 2, 0);
+});
+
+test('what is written into a covered cell is not lost', () => {
+  const text = readHtml(
+    '<table><tr><td rowspan="2">a</td><td>b</td></tr><tr><td>c</td></tr></table>',
+  ).flatMap((run) => [{ ...run, text: run.text.replace('\u{A0}', 'new') }]);
+  expect(writeHtml(text)).toContain('new');
 });

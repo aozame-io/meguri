@@ -10,7 +10,7 @@ import { CELL_BREAK, joined, RULE, type Letters } from '../runs';
 import { colorOf as colorIn } from './color';
 import { ENTITIES } from './entities';
 import { roomAround } from './htmlRoom';
-import { asRows, cellLineOf, CELLS, spanOf } from './htmlTables';
+import { asRows, cellLineOf, CELLS, spanOf, type Held } from './htmlTables';
 import { decoded } from './xml';
 
 /** `count` is how many cells a row has so far, and `held` for how many more rows cells reach down into each column. */
@@ -20,7 +20,7 @@ type Open = {
   below: number;
   count: number;
   span: number;
-  held: Map<number, number>;
+  held: Map<number, Held>;
 };
 
 const TOKEN =
@@ -35,7 +35,7 @@ const SILENT = new Set(['script', 'style', 'title', 'template', 'noscript']);
 /** Among letters, `inherit` only says what is so anyway. */
 const colorOf = (value: string | undefined) => (value === 'inherit' ? undefined : colorIn(value));
 
-/** `<font size="4">` in pixels. */
+/** `<font size="4">`. */
 const FONT_SIZES = [10, 13, 16, 18, 24, 32, 48];
 /** From `h1` on, by how much their letters are larger than those around them. */
 const HEADINGS = [2, 1.5, 1.17, 1, 0.83, 0.67];
@@ -175,13 +175,22 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
     if (!isLineEmpty) isOwed = true;
     isLineEmpty = true;
   };
+  const backIn = ({ cellBack }: Letters): Letters['cellBack'] =>
+    cellBack ?? open.findLast(({ style }) => style.cellBack !== undefined)?.style.cellBack;
   /** Empty cells where one from a row above reaches down, so that the others stay in their columns. */
   const passHeld = (row: Open): void => {
     const held = open.findLast(({ tag }) => tag === 'table')?.held;
-    const left = held?.get(row.count) ?? 0;
-    if (held === undefined || left === 0) return;
-    held.set(row.count, left - 1);
-    write(row.count > 0 ? '\t' : '');
+    const from = held?.get(row.count);
+    if (held === undefined || from === undefined || from.left === 0) return;
+    const { left, cellBack, merged } = from;
+    held.set(row.count, { ...from, left: left - 1 });
+    // No tab begins the first one, so it needs a letter
+    write(row.count > 0 ? '\t' : '\u{A0}', {
+      cellBack,
+      upward: true,
+      ...(merged ? { merged } : {}),
+    });
+    isLineEmpty = false;
     row.count += 1;
     passHeld(row);
   };
@@ -189,8 +198,7 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
   const endCell = ({ style, span }: Open, isEmpty: boolean): void => {
     const row = open.at(-1);
     if (row?.tag !== 'tr') return;
-    const cellBack =
-      style.cellBack ?? open.findLast((one) => one.style.cellBack !== undefined)?.style.cellBack;
+    const cellBack = backIn(style);
     // No tab begins the first one, so its color needs a letter
     if (isEmpty && row.count === 1 && cellBack !== undefined) write('\u{A0}', { cellBack });
     Array.from({ length: span - 1 }).forEach(() => {
@@ -259,7 +267,11 @@ export function readHtml(html: string, size = TEXT_LOOK.size): RichText {
       const held = open.findLast((one) => one.tag === 'table')?.held;
       if (row !== undefined && down > 0)
         Array.from({ length: span }).forEach((_, i) => {
-          held?.set(row.count - 1 + i, down);
+          held?.set(row.count - 1 + i, {
+            left: down,
+            merged: i > 0,
+            cellBack: backIn(style),
+          });
         });
       open.push({ tag, style, below, count: 0, span, held: new Map() });
       if (tag === 'li') beginPoint();

@@ -8,6 +8,9 @@ export const CELLS: ReadonlySet<string> = new Set(['td', 'th']);
 /** What browsers draw for a border of which only the width is said. */
 const GRAY = '#808080';
 
+/** A cell that reaches down: for how many more rows, whether it is one with that before it, and what is behind it. */
+export type Held = { left: number; merged: boolean; cellBack: Run['cellBack'] };
+
 /** A cell can be as wide as several: no table in a text has more columns than that. */
 const MOST_COLUMNS = 50;
 export const spanOf = (value: string | undefined): number =>
@@ -61,7 +64,13 @@ export function asRows(
     }
     return {
       text: own.flatMap(({ cellBack, back = cellBack, ...run }) => [
-        { ...run, cell: undefined, back, text: run.text.replaceAll(CELL_BREAK, '\n') },
+        {
+          ...run,
+          cell: undefined,
+          upward: undefined,
+          back,
+          text: run.text.replaceAll(CELL_BREAK, '\n'),
+        },
       ]),
       looks: looks.slice(first, line),
     };

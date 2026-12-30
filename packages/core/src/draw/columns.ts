@@ -1,55 +1,12 @@
 /** Lines of a text with tabs below each other: a table, whose cells begin below each other. */
 import { mark, tidy, type Mark } from '../canvas/marks';
-import type { RichText, TextLook } from '../model';
-import { CELL_BREAK, cellsBegun, joined, sliced, type Letters } from '../runs';
+import type { TextLook } from '../model';
+import { cellsBegun, type Letters } from '../runs';
 import { isInCell, isTab, type Piece, type TextLine } from './textLines';
 
 /** Between two columns of a text, and above and below cells with lines around them, in font sizes. */
 const COLUMN_GAP = 1;
 const CELL_AIR = 0.15;
-
-/** The parts of a text between a sign. */
-function parted(text: RichText, sign: string): RichText[] {
-  let at = 0;
-  return text
-    .map((run) => run.text)
-    .join('')
-    .split(sign)
-    .map((part) => {
-      const from = at;
-      at += part.length + sign.length;
-      return sliced(text, from, from + part.length);
-    });
-}
-type Begun = { cell: string | undefined; begun: Letters | undefined };
-const tabbed = (text: RichText, { cell, begun }: Begun): RichText => [
-  { text: '\t', cell, cellBack: begun?.cellBack, merged: begun?.merged },
-  ...text,
-];
-/** Each line of a cell in a line of the text, and which of those go on with the row before them. */
-export function rowsApart(text: RichText): { text: RichText; goingOn: ReadonlySet<number> } {
-  if (!text.some((run) => run.text.includes(CELL_BREAK))) return { text, goingOn: new Set() };
-  const lines = parted(text, '\n').flatMap((line) => {
-    const cells = parted(line, '\t').map((cell) => parted(cell, CELL_BREAK));
-    const begun = cellsBegun(line);
-    const { cell: color } = line.find(({ cell }) => cell !== undefined) ?? {};
-    return Array.from({ length: Math.max(...cells.map((cell) => cell.length)) }, (_, i) => ({
-      isGoingOn: i > 0,
-      runs: cells.flatMap((cell, column): RichText => {
-        // A cell stands on one side with all of its lines
-        const align = cell[0]?.[0]?.align;
-        const own = (cell[i] ?? []).flatMap((run) => [
-          align === undefined ? run : { ...run, align },
-        ]);
-        return column === 0 ? own : tabbed(own, { cell: color, begun: begun[column] });
-      }),
-    }));
-  });
-  return {
-    text: joined(lines.flatMap(({ runs }, i) => (i === 0 ? runs : [{ text: '\n' }, ...runs]))),
-    goingOn: new Set(lines.flatMap(({ isGoingOn }, i) => (isGoingOn ? [i] : []))),
-  };
-}
 
 const gridColor = (line: TextLine | undefined): string | undefined =>
   line?.pieces.find(({ run }) => run.cell !== undefined)?.run.cell;
@@ -102,11 +59,16 @@ function tableOf(
   isGoingOn: (at: number) => boolean,
 ): TextLine[] {
   const all = table.map(cellsOf);
+  /** The line that a row begins with. */
+  const first = (at: number): number => (at > 0 && isGoingOn(at) ? first(at - 1) : at);
   const count = Math.max(0, ...all.map((cells) => cells.length));
   const gap = COLUMN_GAP * look.size;
   const begun = table.map(({ pieces }) =>
     cellsBegun(pieces.map(({ run, text }) => ({ ...run, text }))),
   );
+  /** Whether the cell of a line goes on from the row above. */
+  const isUnder = (row: number, column: number): boolean =>
+    row > 0 && begun[first(row)]?.[column]?.upward === true;
   const isJoined = (row: number, column: number): boolean => begun[row]?.[column]?.merged === true;
   /** The columns of the cell that begins there. */
   const spanAt = (row: number, column: number): number[] => {
@@ -121,9 +83,7 @@ function tableOf(
   const side = isRuled ? gap / 2 : 0;
   const width = wide.reduce((sum, one) => sum + one, 0) + gap * (count - 1) + 2 * side;
   const starts = wide.map((_, i) => wide.slice(0, i).reduce((sum, one) => sum + one + gap, 0));
-  /** The line that a row begins with. */
-  const first = (at: number): number => (at > 0 && isGoingOn(at) ? first(at - 1) : at);
-  return table.map((line, i) => {
+  const placed = table.map((line, i) => {
     const tabs = line.pieces.filter(isTab);
     // What is left over of the cell before goes into the tab, together with the way to these letters
     let left = side;
@@ -158,6 +118,43 @@ function tableOf(
       },
     };
   });
+  return midway(placed, isUnder, isGoingOn);
+}
+const place = (at: number, column: number): string => `${String(at)} ${String(column)}`;
+/** With what stands in a cell of several rows in the middle of them. */
+function midway(
+  lines: readonly TextLine[],
+  isUnder: (row: number, column: number) => boolean,
+  isGoingOn: (at: number) => boolean,
+): TextLine[] {
+  const goesOn = (at: number, column: number): boolean =>
+    at < lines.length && (isGoingOn(at) || isUnder(at, column));
+  const drops = new Map<string, number>();
+  lines.forEach((line, i) => {
+    cellsOf(line).forEach((_, column) => {
+      if (isGoingOn(i) || isUnder(i, column)) return;
+      const end = lines.findIndex((__, k) => k > i && !goesOn(k, column));
+      const own = lines.slice(i, end === -1 ? undefined : end);
+      if (!own.some((__, k) => isUnder(i + k, column))) return;
+      const isSaid = (one: TextLine): boolean =>
+        cellsOf(one)[column]?.some(({ text }) => text.trim() !== '') === true;
+      const left = own.slice(own.findLastIndex(isSaid) + 1);
+      const drop = left.reduce((sum, { height }) => sum + height, 0) / 2;
+      own.forEach((__, k) => {
+        drops.set(place(i + k, column), drop);
+      });
+    });
+  });
+  if (drops.size === 0) return [...lines];
+  return lines.map((line, i) => {
+    let column = 0;
+    const pieces = line.pieces.map((piece) => {
+      if (isTab(piece)) column += 1;
+      const drop = drops.get(place(i, column)) ?? 0;
+      return drop === 0 || piece.text.trim() === '' ? piece : { ...piece, drop };
+    });
+    return { ...line, pieces };
+  });
 }
 
 /** Lines with tabs below each other are a table: their tabs reach to where the next column begins. */
@@ -187,6 +184,14 @@ export function inColumns(
   return out;
 }
 
+/** The line above a row, but not through cells that come from there. */
+function topsOf(cells: readonly Letters[], at: readonly string[], y: string): string[] {
+  if (!cells.some(({ upward }) => upward === true))
+    return [`M${at[0] ?? ''} ${y}H${at.at(-1) ?? ''}`];
+  return at
+    .slice(0, -1)
+    .flatMap((x, i) => (cells[i]?.upward === true ? [] : [`M${x} ${y}H${at[i + 1] ?? x}`]));
+}
 /** The lines around the cells of a line. */
 export function gridMarks({ grid, height }: TextLine, left: number, top: number): Mark[] {
   if (grid === undefined) return [];
@@ -207,7 +212,7 @@ export function gridMarks({ grid, height }: TextLine, left: number, top: number)
   const [y, end] = [String(tidy(top)), String(tidy(top + height))];
   const d = [
     ...at.flatMap((x, i) => (grid.cells[i]?.merged === true ? [] : [`M${x} ${y}V${end}`])),
-    ...(grid.isFirst ? [`M${first} ${y}H${last}`] : []),
+    ...(grid.isFirst ? topsOf(grid.cells, at, y) : []),
     ...(grid.isLast ? [`M${first} ${end}H${last}`] : []),
   ].join('');
   return [...backs, mark('path', { d, fill: 'none', stroke: grid.color, 'stroke-width': 1 })];
