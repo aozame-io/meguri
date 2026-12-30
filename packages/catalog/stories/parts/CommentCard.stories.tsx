@@ -72,6 +72,33 @@ export const OnesOwn: Story = { args: { author: 'Mika', isOpen: true } };
 /** What it asked for is done. While all pages are listed, it says which one it is on. */
 export const Settled: Story = { args: { comment: { ...answered, done: true }, page: 'Sign in' } };
 
+const decided: Comment = {
+  ...comment,
+  text: 'Should orders go straight into the database?',
+  done: true,
+  replies: [
+    {
+      id: 'r1',
+      by: 'Ren',
+      at: '2026-04-01T10:05:00.000Z',
+      as: 'objection',
+      text: 'A queue is one more thing to run.',
+    },
+    {
+      id: 'r2',
+      by: 'Claude',
+      at: '2026-04-01T10:20:00.000Z',
+      as: 'decision',
+      text: 'Through a queue, because orders come in bursts.',
+    },
+  ],
+};
+/** What was decided stands below the question, also while it is closed. */
+export const Decided: Story = { args: { comment: decided } };
+
+/** Open, it has the reasons and what was said against it. */
+export const DecidedOpen: Story = { args: { comment: decided, isOpen: true } };
+
 /** Without the name of an author it is only read. */
 export const ToRead: Story = {
   args: { comment: answered, author: undefined, isOpen: true },

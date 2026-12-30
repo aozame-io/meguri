@@ -1,23 +1,45 @@
 /** Answers what people wrote on the drawing, and says that it is settled. */
-import type { Comment, Diagram } from '@meguri-dev/core';
+import type { Comment, Diagram, Remark, Standing, ThingId } from '@meguri-dev/core';
 
 import { ToldError } from './files';
 
-export type Answer = { readonly text: string; readonly by: string; readonly isDone: boolean };
-export function answered(diagram: Diagram, id: string, { text, by, isDone }: Answer): Diagram {
+type Said = { readonly text: string; readonly by: string; readonly as?: Standing | undefined };
+export type Answer = Said & { readonly isDone: boolean };
+const remarkOf = ({ text, by, as }: Said): Remark => ({
+  id: crypto.randomUUID(),
+  by,
+  at: new Date().toISOString(),
+  text,
+  ...(as === undefined ? {} : { as }),
+});
+export function answered(diagram: Diagram, id: string, { isDone, ...said }: Answer): Diagram {
   if (!diagram.pages.some(({ comments = [] }) => comments.some((one) => one.id === id)))
     throw new ToldError(`there is no comment ${id}`);
-  const reply = { id: crypto.randomUUID(), by, at: new Date().toISOString(), text };
+  const reply = remarkOf(said);
   const change = (comment: Comment): Comment =>
     comment.id === id
       ? {
           ...comment,
           done: isDone || comment.done,
-          replies: text === '' ? comment.replies : [...comment.replies, reply],
+          replies: said.text === '' ? comment.replies : [...comment.replies, reply],
         }
       : comment;
   return {
     ...diagram,
     pages: diagram.pages.map((page) => ({ ...page, comments: page.comments?.map(change) })),
+  };
+}
+
+/** Writes one on a shape. */
+export function commentedOn(diagram: Diagram, page: number, on: ThingId, said: Said): Diagram {
+  const isThere = diagram.pages[page]?.things.some(({ id, kind }) => id === on && kind === 'shape');
+  if (isThere !== true) throw new ToldError(`there is no shape ${on} on this page`);
+  if (said.text === '') throw new ToldError('say something');
+  const comment = { ...remarkOf(said), on, place: { x: 1, y: 0 }, replies: [] };
+  return {
+    ...diagram,
+    pages: diagram.pages.map((one, at) =>
+      at === page ? { ...one, comments: [...(one.comments ?? []), comment] } : one,
+    ),
   };
 }

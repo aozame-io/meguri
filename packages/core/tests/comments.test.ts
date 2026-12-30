@@ -24,9 +24,9 @@ const COMMENTS = [
   said('one', {
     on: thingId('a'),
     place: { x: 1, y: 0.25 },
-    replies: [said('reply')].map(({ id, by, at, text }) => ({ id, by, at, text })),
+    replies: [said('reply')].map(({ id, by, at, text }) => ({ id, by, at, text, as: 'objection' })),
   }),
-  said('two', { done: true }),
+  said('two', { done: true, as: 'decision' }),
 ];
 const commented = (diagram: Diagram, comments?: readonly Comment[]): Diagram => ({
   ...diagram,

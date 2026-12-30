@@ -2202,6 +2202,9 @@ does not put them together.
 “Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
 chat of Claude Code or Codex to have them worked off.
 
+Once you have written something, the arrow beside “Send” can send it as the decision or as an objection. A decision settles the
+comment, and with “Show settled ones” it stands right below the question, so that the reasons are still there later.
+
 Without `author`, the comments of a file can be read.
 
 ## Measures and CSS

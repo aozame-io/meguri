@@ -142,6 +142,7 @@ export {
 export { FILMS, PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
+export { decisionOf } from './comment';
 export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
 export type { Readable } from './contrast';

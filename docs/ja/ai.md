@@ -17,19 +17,21 @@ Node.js か Bun で動く 1 つのファイルです。何も入れる必要は�
 
 ## AI が使うコマンド
 
-| コマンド                               | すること                                                       |
-| -------------------------------------- | -------------------------------------------------------------- |
-| `guide`                                | 図の書き方と、作業の進め方を出す                               |
-| `tidy plan.megu`                       | 場所の決まっていないものを並べ、点検して、ファイルに書く       |
-| `check plan.megu`                      | 間違い、重なり、はみ出しを知らせる                             |
-| `draw plan.megu -o plan.png`           | 画像にする（PNG か SVG）                                       |
-| `changes plan.megu --since main`       | 前のコミットから変わった所を出す                               |
-| `comments plan.megu`                   | 人が図に書いたコメントのうち、解決していないものを並べる       |
-| `answer plan.megu <コメント> "直した"` | コメントに返事をする。`--done` を付けると解決にする            |
-| `page plan.megu -o plan.html`          | Claude や Codex のアプリの中で図を見られる、1 つの HTML にする |
-| `link plan.megu`                       | 図の写しを[アプリ](./app.md)で開くリンクを作る                 |
-| `take <リンク> -o plan.megu`           | アプリで直してリンクで返した図を、ファイルに書く               |
-| `shapes`、`icons lambda`               | 図形の名前を並べる。AWS のロゴを探す                           |
+| コマンド                                   | すること                                                       |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `guide`                                    | 図の書き方と、作業の進め方を出す                               |
+| `tidy plan.megu`                           | 場所の決まっていないものを並べ、点検して、ファイルに書く       |
+| `check plan.megu`                          | 間違い、重なり、はみ出しを知らせる                             |
+| `draw plan.megu -o plan.png`               | 画像にする（PNG か SVG）                                       |
+| `changes plan.megu --since main`           | 前のコミットから変わった所を出す                               |
+| `comments plan.megu`                       | 人が図に書いたコメントのうち、解決していないものを並べる       |
+| `answer plan.megu <コメント> "直した"`     | コメントに返事をする。`--done` を付けると解決にする            |
+| `decisions plan.megu`                      | 決めたことを、理由と反対意見と一緒に並べる                     |
+| `comment plan.megu <id> "…" --as decision` | 図形にコメントを書く。この例は決定として                       |
+| `page plan.megu -o plan.html`              | Claude や Codex のアプリの中で図を見られる、1 つの HTML にする |
+| `link plan.megu`                           | 図の写しを[アプリ](./app.md)で開くリンクを作る                 |
+| `take <リンク> -o plan.megu`               | アプリで直してリンクで返した図を、ファイルに書く               |
+| `shapes`、`icons lambda`                   | 図形の名前を並べる。AWS のロゴを探す                           |
 
 道具はどこにも何も送りません。図は、まるごとリンクの中に入っています。
 
