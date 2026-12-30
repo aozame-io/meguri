@@ -128,10 +128,21 @@ export const titleOf = (el: Element): string =>
     .join('')
     .trim();
 
-export async function click(name: string): Promise<void> {
-  const buttons = all('button, summary').filter(
+const buttonsOf = (name: string): HTMLElement[] =>
+  all('button, summary').filter(
     (one_) => one_.getAttribute('aria-label') === name || titleOf(one_) === name,
   );
+/** What is in a kind of shapes is only made when that is opened. */
+async function openKinds(): Promise<void> {
+  all('aside[aria-label="Shapes"] details:not([open])').forEach((kind) => {
+    kind.toggleAttribute('open', true);
+    kind.dispatchEvent(new Event('toggle'));
+  });
+  await flush();
+}
+export async function click(name: string): Promise<void> {
+  if (buttonsOf(name).length === 0) await openKinds();
+  const buttons = buttonsOf(name);
   // A thing on the page can have the name of a button: that is in the list of what is there
   const button = buttons.find((one_) => one_.closest('[role="treeitem"]') === null) ?? buttons[0];
   if (button === undefined) throw new Error(`no button ${name}`);
