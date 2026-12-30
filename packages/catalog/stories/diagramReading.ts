@@ -145,6 +145,18 @@ export async function listContents(steps: Steps): Promise<void> {
   );
 }
 
+/** Leaves only the prices in the list. */
+export async function findEntry(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(14)(steps);
+  if (canvas.queryByRole('tab', { name: 'Layers' }) === null)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await userEvent.click(await canvas.findByRole('tab', { name: 'Layers' }));
+  await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find by name' }), 'yen');
+  await expect(await canvas.findByRole('button', { name: '3,600 yen' })).toBeVisible();
+  await expect(canvas.queryByRole('button', { name: 'Tray' })).toBeNull();
+}
+
 /** Opens the panel with the measures by a part of its name. */
 export async function findAction(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;

@@ -159,3 +159,30 @@ test('a line far away is made with what it lies in, and the rest is counted', ()
   expect([...near.ids]).toEqual(['back', 'in', 'frame']);
   expect(nearIn(lines, { from: 2, to: 3 }, [])).toMatchObject({ above: 2, below: 0 });
 });
+
+test('a long list is narrowed down by name, with what the found ones lie in, and is as before after that', async () => {
+  const many = Array.from({ length: 12 }, (_, i) =>
+    made(thingId(`more${String(i)}`), [80, 40], {
+      parent: LAYER,
+      text: richOf(`More ${String(i)}`),
+    }),
+  );
+  const [first] = page().pages;
+  await open({ defaultDiagram: drawing([...(first?.things.slice(1) ?? []), ...many]) });
+  await contents();
+  const before = names();
+  const field = one('input[aria-label="Find by name"]');
+  if (!(field instanceof HTMLInputElement)) throw new Error('no field');
+  const find = async (words: string): Promise<void> => {
+    field.value = words;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+  };
+  await find('INSIDE');
+  expect(names()).toEqual(['Rectangle', 'Inside']);
+  await find('nothing like it');
+  expect(names()).toEqual([]);
+  expect(one('[role="tabpanel"]:not([hidden])').textContent).toContain('Nothing has such a name.');
+  await find('');
+  expect(names()).toEqual(before);
+});
