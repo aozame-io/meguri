@@ -23,7 +23,7 @@ export async function maskPicture(steps: Steps): Promise<void> {
   await give(/^Inner radius/u, '80');
   drawing.focus();
   await userEvent.keyboard('{Control>}a{/Control}');
-  await userEvent.click(canvas.getByLabelText('Order and groups', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByLabelText('Order and groups', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Mask with the back one' }));
   await waitFor(() => expect(drawing.querySelectorAll('[id^="meguri-cut-"]')).toHaveLength(1));
 }

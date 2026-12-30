@@ -143,7 +143,7 @@ function OneChange({ change, editor, commands, words, isPicked, onPick }: OneCha
   const said = (
     <>
       {reference === undefined ? calledOf(thing, words) : <Row row={reference} />}{' '}
-      <Muted>{about}</Muted>
+      <span className={s['about']}>{about}</span>
     </>
   );
   const details =

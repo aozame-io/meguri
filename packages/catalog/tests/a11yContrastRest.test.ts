@@ -1,4 +1,4 @@
-/** The second of every two stories in high contrast. */
+/** The second of every three stories in high contrast. */
 import { contrastTest } from './highContrast';
 
-contrastTest(1);
+contrastTest([1, 3]);
