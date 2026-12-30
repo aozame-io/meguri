@@ -28,6 +28,20 @@ export type SlideWords = {
   slideLayouts: Readonly<Record<SlideLayout, string>>;
   /** What an empty place on a slide says while it is edited. */
   slidePrompts: Readonly<Record<Slot, string>>;
+  /** Puts a page of the drawing on the slide, as a picture that stays like it. */
+  showDiagram: string;
+  /** Above what is said of such a picture. */
+  shownPage: string;
+  shownPageHint: string;
+  openShownPage: string;
+  /** The window for the text of a whole talk. */
+  slidesFrom: string;
+  slidesText: string;
+  slidesTextHint: string;
+  unreadSlides: string;
+  /** A picture or a page that the text names is not in the drawing. */
+  noSuchPage: (address: string) => string;
+  blankSlide: string;
   theme: string;
   /** All that are offered, for screen readers. */
   themes: string;
@@ -70,6 +84,17 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: 'Blank',
     },
     slidePrompts: { title: 'Add a title', subtitle: 'Add a subtitle', body: 'Add text' },
+    showDiagram: 'Show a page of this drawing',
+    shownPage: 'A page of this drawing',
+    shownPageHint: 'It is drawn anew when that page is changed.',
+    openShownPage: 'Open the page',
+    slidesFrom: 'Write a talk',
+    slidesText: 'The talk in Markdown',
+    slidesTextHint:
+      'Three dashes begin the next slide. Lists, tables and diagrams of Mermaid are drawn, ![](#Page) shows a page of this drawing, and <!-- --> is a note for the speaker.',
+    unreadSlides: 'No slides can be made of this text.',
+    noSuchPage: (address) => `This drawing has no page “${address}”.`,
+    blankSlide: 'Begin with an empty slide',
     theme: 'Theme',
     themes: 'Colors and fonts',
     themeNames: {
@@ -121,6 +146,17 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '白紙',
     },
     slidePrompts: { title: '見出しを入力', subtitle: '小見出しを入力', body: '本文を入力' },
+    showDiagram: 'この図のページを載せる',
+    shownPage: 'この図のページ',
+    shownPageHint: '元のページを直すと、ここも変わります。',
+    openShownPage: '元のページを開く',
+    slidesFrom: '発表を書く',
+    slidesText: '発表の下書き（Markdown）',
+    slidesTextHint:
+      '--- で次のスライドへ進みます。箇条書き、表、Mermaid の図はそのまま描きます。![](#ページ名) でこの図のページを載せ、<!-- --> は発表者のメモになります。',
+    unreadSlides: 'この文章からはスライドを作れません。',
+    noSuchPage: (address) => `「${address}」というページは、この図にありません。`,
+    blankSlide: '白紙のスライドから始める',
     theme: 'テーマ',
     themes: '色とフォント',
     themeNames: {
@@ -177,6 +213,17 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '空白',
     },
     slidePrompts: { title: '输入标题', subtitle: '输入副标题', body: '输入正文' },
+    showDiagram: '显示此图的页面',
+    shownPage: '此图的页面',
+    shownPageHint: '修改原页面后，这里也会随之更新。',
+    openShownPage: '打开原页面',
+    slidesFrom: '撰写演示',
+    slidesText: '演示草稿（Markdown）',
+    slidesTextHint:
+      '用 --- 开始下一张幻灯片。列表、表格和 Mermaid 图会直接绘制，![](#页面名) 显示此图的页面，<!-- --> 是演讲者备注。',
+    unreadSlides: '无法用这段文字制作幻灯片。',
+    noSuchPage: (address) => `此图中没有名为“${address}”的页面。`,
+    blankSlide: '从空白幻灯片开始',
     theme: '主题',
     themes: '颜色和字体',
     themeNames: {

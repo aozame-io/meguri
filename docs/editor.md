@@ -2107,8 +2107,9 @@ chart too, whose numbers can be edited there.
 
 ## Slides
 
-“Make slides” in the File menu makes the page a slide of 16 to 9, and the panel on the left gets a list of all slides. An
-empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slide comes after it.
+“Make slides” in the File menu, or “Write a talk” on an empty drawing, opens a window for [the text of the talk](#a-talk-as-a-text).
+“Begin with an empty slide” there makes the page a slide of 16 to 9. The panel on the left gets a list of all slides. An
+empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slides come after it.
 
 - The plus button above the list asks for a layout: a title slide, a section, title and text, two columns, only a title,
   one sentence, or a blank slide. The new slide comes after the one that is shown, with its size and background.
@@ -2126,6 +2127,32 @@ empty drawing becomes the first slide. A drawing with something on it keeps its 
 
 A picture, a printed page and a PDF have exactly the size of the slide, and slides stay white in the dark theme. In a
 `.drawio` file a slide is a page with paper of its size, and other editors show it like that.
+
+### A talk as a text
+
+The window begins with a talk that asks others to decide something: what is wrong, what could be done, how that would look,
+and what is to be decided. Write yours over it, in Markdown.
+
+- Three dashes on a line of their own begin the next slide. In a text without them, each heading does.
+- A slide is laid out by what is on it. A heading `#` with a line or two is a title slide, `###` headings stand beside each other
+  as columns, and one sentence alone is written large. Letters are as large as there is room.
+- Tables become tables, and blocks of `mermaid`, `plantuml` and `sql` become shapes, all of which can be edited.
+- `![](#Page-1)` shows [a page of the drawing](#a-diagram-on-a-slide). `<!-- … -->` is a note for the speaker.
+- `theme: night` and `size: 4:3` between two lines of dashes at the very top choose the theme and the size.
+
+An AI makes slides of the same text in [a file](./ai.md#slides), and there they follow the text.
+
+### A diagram on a slide
+
+A slide can show a page of the same drawing: with nothing chosen, press the plus button at “Show a page of this
+drawing” in the panel on the right, and choose the page. It is drawn anew when that page is changed, so the plan in the talk is the plan as it is now. With it chosen, “Open
+the page” in the panel leads there.
+
+- While you present, only the slides follow each other, and the pages with the diagrams are left out.
+- If the page is deleted, the last picture of it stays on the slide.
+
+Tables, charts and diagrams that you add to a slide with only a title or an empty text take the free place on it, with letters
+that can be read from the last row.
 
 ### Things that come up
 
@@ -2155,7 +2182,8 @@ texts sit in the layouts of the file, and its colors and fonts are those of the 
 - Things that [come up](#things-that-come-up) do so there too. A part of a group that would come by itself is there at once.
 - What flows along a line stands still, and PowerPoint takes its own fonts for those that a computer does not have, so a line of text can
   break at another word.
-- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be.
+- A page of the drawing that is no slide comes as a slide too, made smaller where it has to be. One that [a slide
+  shows](#a-diagram-on-a-slide) is only there, as a picture.
 
 An app gets the same file from [`drawPptx`](#a-picture-without-the-editor).
 

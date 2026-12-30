@@ -93,6 +93,28 @@ function strangeIds(file: unknown): Finding[] {
   });
 }
 
+/** Pages that a shape shows and the file does not have. */
+function strangePages(file: unknown): Finding[] {
+  const list: readonly unknown[] =
+    isParts(file) && Array.isArray(file['pages']) ? file['pages'] : [];
+  const pages = list.filter((page) => isParts(page));
+  const known = new Set(pages.map(({ id }) => id));
+  return pages.flatMap(({ name, things }) => {
+    const all: readonly unknown[] = Array.isArray(things) ? things : [];
+    return all.flatMap((one): Finding[] => {
+      if (!isParts(one) || typeof one['shows'] !== 'string' || known.has(one['shows'])) return [];
+      return [
+        {
+          level: 'error',
+          page: typeof name === 'string' ? name : undefined,
+          ids: typeof one['id'] === 'string' ? [one['id']] : [],
+          text: `it shows the page “${one['shows']}”, which is not in the file. “shows” is the id of a page`,
+        },
+      ];
+    });
+  });
+}
+
 type Say = (level: Finding['level'], ids: readonly string[], text: string) => void;
 const quoted = (id: string): string => `“${id}”`;
 
@@ -209,7 +231,8 @@ export async function checkFile(text: string, name = ''): Promise<Checked> {
   try {
     const diagram = await readDiagram(text, { name });
     const file = isOwn(text) && diagram.format === 'json' ? parseJson(text) : undefined;
-    const strange = file === undefined ? [] : [...strangeNames(file), ...strangeIds(file)];
+    const strange =
+      file === undefined ? [] : [...strangeNames(file), ...strangeIds(file), ...strangePages(file)];
     return { diagram, findings: [...strange, ...findingsIn(diagram)] };
   } catch (error) {
     if (!(error instanceof DiagramError)) throw error;

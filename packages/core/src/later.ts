@@ -17,3 +17,6 @@ export { withColumns, withSquares } from './editor/frameColumns';
 export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { legendOf } from './editor/legend';
 export { valuedIn, worthOf } from './play/values';
+export { pageNamed, readDeck, type DeckOptions } from './deck/deck';
+export type { Found } from './deck/letters';
+export { asNew, broughtId, withDeck } from './deck/merging';

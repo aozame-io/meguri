@@ -2,6 +2,7 @@
 import {
   CommentId,
   freshId,
+  STANDINGS,
   type Comment,
   type Diagram,
   type Remark,
@@ -53,4 +54,12 @@ export function commentedOn(
     at === page ? { ...one, comments: [...(one.comments ?? []), comment] } : one,
   );
   return { diagram: { ...diagram, pages }, id: comment.id };
+}
+
+/** What `--as` says that a remark is. */
+export function standingOf(as: string | undefined): Standing | undefined {
+  const found = STANDINGS.find((one) => one === as);
+  if (as !== undefined && found === undefined)
+    throw new ToldError(`--as is one of ${STANDINGS.join(', ')}`);
+  return found;
 }

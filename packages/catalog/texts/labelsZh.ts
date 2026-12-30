@@ -14,6 +14,8 @@ export const ZH: Readonly<Record<string, string>> = {
   'Finding Actions': '查找操作',
   Exploring: '沿连线浏览',
   'First Slides': '第一份幻灯片',
+  'Write A Talk': '撰写演示',
+  'Shown Page': '显示图的页面',
   'Coming Up': '依次出现',
   Charts: '图表',
   Themes: '主题',

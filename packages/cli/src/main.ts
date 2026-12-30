@@ -13,16 +13,14 @@ import {
   openComments,
   cutFonts,
   writeDiagram,
-  STANDINGS,
   type Checked,
   type Diagram,
-  type Standing,
   ThingId,
   sure,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
-import { answered, commentedOn } from './comments';
+import { answered, commentedOn, standingOf } from './comments';
 import {
   changesSince,
   checked,
@@ -38,6 +36,7 @@ import guide from './guide.md' with { type: 'text' };
 import { tellIcons } from './icons';
 import { emptyPage } from './packed';
 import { painterWith } from './painter';
+import { talkIn } from './talk';
 import { tellChanges, tellFindings } from './telling';
 
 const APP = 'https://aozame-io.github.io/meguri/app/';
@@ -71,36 +70,37 @@ function pageIn({ pages }: Diagram, wanted: string | undefined): number {
   return at;
 }
 
-async function draw(name: string, { out, page, only, dark }: Given): Promise<void> {
+async function draw(name: string, options: Given): Promise<void> {
+  const { out, page, only, dark } = options;
   const found = await checked(name);
   const { diagram } = found;
   if (diagram === undefined) throw new ToldError(tellFindings(name, found));
   const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
-  const options = {
+  if (page === 'all') {
+    const [, start = file, end = ''] = /^(?<start>.*)(?<end>\.\w+)$/u.exec(file) ?? [];
+    await inTurn(
+      diagram.pages.map((_, i) => String(i + 1)),
+      (at) => draw(name, { ...options, page: at, out: `${start}-${at}${end}` }),
+    );
+    return;
+  }
+  const shown = {
     page: pageIn(diagram, page),
     ...(only === undefined ? {} : { only: only.split(',').map((id) => sure(ThingId, id)) }),
     theme: dark === true ? ('dark' as const) : ('light' as const),
   };
-  if (file.toLowerCase().endsWith('.svg')) await put(file, drawSvg(diagram, options));
+  if (file.toLowerCase().endsWith('.svg')) await put(file, drawSvg(diagram, shown));
   else {
     const painter = painterWith((letters) => {
       say(
         `This computer has no font for ${letters.slice(0, 10).join(' ')}: the picture shows boxes for them, and the drawing itself is fine. To see them, install a font such as fonts-noto-cjk`,
       );
     });
-    const picture = await drawPng(diagram, { ...options, painter });
+    const picture = await drawPng(diagram, { ...shown, painter });
     await put(file, new Uint8Array(await picture.arrayBuffer()));
   }
   if (found.findings.length > 0) say(tellFindings(name, found));
-  say(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
-}
-
-/** What `--as` says that a remark is. */
-function standingOf(as: string | undefined): Standing | undefined {
-  const found = STANDINGS.find((one) => one === as);
-  if (as !== undefined && found === undefined)
-    throw new ToldError(`--as is one of ${STANDINGS.join(', ')}`);
-  return found;
+  say(`${file} (page ${String(shown.page + 1)} of ${String(diagram.pages.length)})`);
 }
 
 /** Says what is wrong, and whether that is only how it looks. */
@@ -158,9 +158,18 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       await inTurn(names, async (name) => told(name, await checked(name)));
     },
   },
+  slides: {
+    takes:
+      '<talk.md> -o <talk.megu>: slides of a text in Markdown. Again after a change, what was done by hand stays',
+    run: async (names, { out }) => {
+      if (out === undefined) throw new ToldError('name the drawing with -o');
+      await save(out, await talkIn(one(names), out));
+      told(out, await checked(out));
+    },
+  },
   draw: {
     takes:
-      '<file> [-o picture.png|.svg] [--page name] [--only id,id] [--dark]: a picture to look at',
+      '<file> [-o picture.png|.svg] [--page name|all] [--only id,id] [--dark]: a picture to look at',
     run: (names, options) => draw(one(names), options),
   },
   changes: {

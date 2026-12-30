@@ -50,6 +50,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'On Its Side': '横向きのスマホ',
     Exploring: 'つながりをたどる',
     'First Slides': 'はじめてのスライド',
+    'Write A Talk': '発表を書く',
+    'Shown Page': '図のページを載せる',
     'Coming Up': '順番に出す',
     Charts: 'グラフ',
     Themes: 'テーマ',

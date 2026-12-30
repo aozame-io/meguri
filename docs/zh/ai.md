@@ -23,6 +23,7 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 | `tidy plan.megu`                           | 为没有位置的内容安排位置，检查后写入文件                                                |
 | `check plan.megu`                          | 指出错误、重叠和放不下的文字                                                            |
 | `draw plan.megu -o plan.png`               | 生成图片（PNG 或 SVG）                                                                  |
+| `slides talk.md -o talk.megu`              | 用文字制作幻灯片。文字或其中的图修改后，再执行一次                                      |
 | `changes plan.megu --since main`           | 列出与某次提交相比改动的地方                                                            |
 | `comments plan.megu`                       | 列出人在图上写的、尚未解决的评论                                                        |
 | `answer plan.megu <评论> "已修改"`         | 回复评论，加上 `--done` 则标记为已解决                                                  |
@@ -65,3 +66,25 @@ AI 只需写出有什么、什么与什么相连，位置会自动决定：
 ```
 
 已有位置的内容不会移动。AI 往你排好的图里添加图形时，只会安排新的图形。文件中每个内容占一行，在拉取请求里也容易看清改动。
+
+## 幻灯片
+
+需要演示时，AI 用 Markdown 写文字，再用 `slides` 变成幻灯片。可以这样说：“做 5 张幻灯片，让团队决定是否拆分订单 API，并放上 `docs/order.megu` 的结构图”。
+
+```md
+# Shall we split the order API?
+
+To be decided on Friday
+
+---
+
+## How it would look
+
+- Orders go on when the stock is slow
+
+![](order.megu)
+
+<!-- What only the speaker sees -->
+```
+
+写法[与应用中相同](./editor.md#用文字写演示)。放在文字旁边的图片和图可以用名称引用：`![](order.megu#第-1-页)`、`![](plan.mmd)`、`![](screen.png)`。修改文字或图之后，再执行同一条命令，幻灯片就会更新。手动移动的位置、更改的颜色、添加的内容和评论都会保留。`draw talk.megu --page all -o talk.png` 可以把每张幻灯片变成图片。

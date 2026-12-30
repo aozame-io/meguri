@@ -62,7 +62,7 @@ async function handed(): Promise<string> {
   }
   return Buffer.concat(parts).toString();
 }
-async function textOf(name: string): Promise<string> {
+export async function textOf(name: string): Promise<string> {
   try {
     if (name === '-') return await handed();
     const { size } = await stat(name);
@@ -105,6 +105,15 @@ export async function opened(name: string): Promise<Diagram> {
   return diagram;
 }
 
+export async function isThere(name: string): Promise<boolean> {
+  try {
+    await stat(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql)$/iu.test(name);
 /**
  * The drawing in `out` that was made from the text in `name` before, with what the text says now: places, looks and comments stay.
@@ -112,11 +121,7 @@ const isText = (name: string): boolean => /\.(?:mmd|mermaid|sql)$/iu.test(name);
  */
 export async function followed(name: string, out: string): Promise<Diagram | undefined> {
   if (name === out || !isText(name) || isText(out)) return undefined;
-  try {
-    await stat(out);
-  } catch {
-    return undefined;
-  }
+  if (!(await isThere(out))) return undefined;
   const before = await opened(out);
   return isTold(before) ? withTold(before, await textOf(name)) : undefined;
 }

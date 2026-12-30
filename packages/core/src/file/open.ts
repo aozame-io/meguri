@@ -1,3 +1,4 @@
+import { withShown } from '../draw/shown';
 import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat, Thing } from '../model';
@@ -92,7 +93,7 @@ export async function readDiagram(
   { name = nameOf(source) }: { name?: string | undefined } = {},
 ): Promise<Diagram> {
   refuseTooLarge(source);
-  const diagram = await readAny(source, name);
+  const diagram = withShown(await readAny(source, name));
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there

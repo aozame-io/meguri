@@ -64,6 +64,34 @@ A line: `from` and `to` are ids, or `{ "point": [x, y] }`. It has an arrow at it
 
 After `tidy` the lines are longer, since all of it is written out. Lines that you add may be short again.
 
+## Slides
+
+For a talk, write Markdown and `meguri slides talk.md -o talk.megu`, then `meguri draw talk.megu --page all -o /tmp/talk.png` and look at each picture. To change the talk, change the text and run both again: what people moved, colored or added stays. Do not edit in the drawing what the text says.
+
+```md
+# Shall we split the order API?
+
+To be decided on Friday, by the team
+
+---
+
+## How it would look
+
+- Orders go on when the stock is slow
+
+![](order.megu#Order)
+
+<!-- What only the speaker sees -->
+```
+
+- `---` alone on a line begins the next slide. Each has a `##` title; `#` with a line or two is a title slide or a section, and a sentence without a heading is written large.
+- `###` headings stand beside each other as columns. Tables, lists and blocks of `mermaid`, `plantuml` and `sql` are drawn.
+- `![](order.megu#Order)` shows a page of a drawing, `![](plan.mmd)` a text, `![](#Order)` a page that is in `talk.megu` already, `![](screen.png)` a picture. Show the drawing that the project has instead of drawing it once more, and run `slides` again after it changes.
+- At the very top, `theme: sea` between two lines of `---` chooses the theme: `plain`, `night`, `forest`, `sea`, `dusk`, `graphite`. `size: 4:3` is for old projectors.
+- One thought for each slide, up to five points, and a table of up to four columns. To let people decide: what is wrong today, with numbers; what could be done, and what each costs; how the one you would take looks; and at the end the questions to be answered.
+
+In a file by hand, a page with `"slide": { "width": 1280, "height": 720 }` is a slide, its `notes` are for the speaker, and a shape `image` with `"shows": "order"` is a picture of the page with that id.
+
 ## So that it can be read
 
 - At most about 15 shapes on a page. More go on another page, or into another file.
