@@ -183,6 +183,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              tableRow={state.row}
               earlier={state.reviews ? state.before : undefined}
               follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}

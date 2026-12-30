@@ -190,3 +190,11 @@ test('keys that come faster than the table is drawn are all taken', async () => 
   await flush();
   expect(editor.text()).toBe('name,cost\r\ntea,\r\nbread,7\r\nmilk,\r\n');
 });
+
+test('begins at the row that was asked for, or at the last one that there is', async () => {
+  await begin(COSTS, { tableRow: 2 });
+  expect(at()).toContain('A3');
+  clear();
+  await begin(COSTS, { tableRow: 50 });
+  expect(at()).toContain('A4');
+});

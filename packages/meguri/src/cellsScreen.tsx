@@ -77,7 +77,7 @@ export function CellsScreen({ page, ...files }: CellsScreenProps) {
   const { stage, words, readOnly, onSave } = files;
   const { editor } = stage;
   const own = CELLS_WORDS[languageOf(words.offers?.locale ?? '')];
-  const done = useCells(stage, page, own, readOnly);
+  const done = useCells(stage, page, own, { readOnly, row: files.tableRow });
   const wholeRef = useRef<HTMLDivElement>(null);
   const writer = useWriter(wholeRef, done, { editor, readOnly, onSave });
   /** Whatever a button did, the next key is for the table. */

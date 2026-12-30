@@ -8,6 +8,8 @@ export const PROPS_JA: Words = {
     '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
   'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
     'いま渡した `diagram` が、前の図をほかの誰かが変えたものであることを伝えます。AI がファイルを書き換えたときなどに使います。ページ、拡大率、選択はそのままで、変更は元に戻せます。',
+  'The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too.':
+    'ページが表のときに、最初に選ぶ行。探した行を開くときなどに使います。0 から数え、列の名前の行も 1 行に数えます。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
@@ -85,6 +87,8 @@ export const PROPS_ZH: Words = {
     '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
   'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
     '表示当前传入的 `diagram` 是前一张图被他人更改后的结果，例如 AI 改写了文件。页面、缩放和选择保持不变，更改可以撤销。',
+  'The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too.':
+    '页面是表格时最先选中的行，例如要打开查找到的那一行。从 0 开始数，列名所在的行也算一行。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
