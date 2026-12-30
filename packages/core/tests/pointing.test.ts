@@ -1,6 +1,7 @@
 /** The words that tell an AI which part of a drawing is meant. */
 import { expect, test } from 'bun:test';
 
+import { PageId, sure } from '../src/brands';
 import { readDrawio } from '../src/file/read';
 import type { Page } from '../src/model';
 import { openComments, pointTo } from '../src/pointing';
@@ -10,7 +11,7 @@ const pageNow = async (): Promise<Page> => {
   const { pages } = await readDrawio(fileOf(cells(PAIR)));
   const [page] = pages;
   if (page === undefined) throw new Error('No page');
-  return { ...page, id: 'p1', name: 'Login' };
+  return { ...page, id: sure(PageId, 'p1'), name: 'Login' };
 };
 const said = { by: 'Mika', at: '2026-12-24T09:30:00.000Z', text: 'Larger\nplease' };
 

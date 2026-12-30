@@ -7,6 +7,7 @@ export type Failure =
   | 'notOpened'
   | 'gone'
   | 'newer'
+  | 'tooLarge'
   | 'notSaved'
   | 'notTold'
   | 'elsewhere'
@@ -24,5 +25,6 @@ export const unsavedFor = (error: unknown): Failure =>
 export function failureOf(error: unknown): Failure {
   const isLink = error instanceof LinkError;
   if ((isLink || error instanceof DiagramError) && error.isNewer) return 'newer';
+  if (error instanceof DiagramError && error.isTooLarge) return 'tooLarge';
   return isLink ? 'badLink' : 'notOpened';
 }

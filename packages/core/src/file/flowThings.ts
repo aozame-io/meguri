@@ -3,6 +3,7 @@
  * for them. The form is that of @zigbang/storybook-addon-story-flow and of the flow pages of Soroe. What such a file has
  * no place for is kept beside, under `x-meguri` (`flowRead.ts` and `flowWrite.ts`).
  */
+import { PageId, sure } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { flowRight } from '../layout/layered';
 import {
@@ -159,7 +160,7 @@ export function flowThings(file: Entry): FlowThings {
 
 /** The page that a file shows which has nothing under `x-meguri`. */
 export const flowPage = ({ layer, shapes, lines, name }: FlowThings): Page => ({
-  id: 'flow',
+  id: sure(PageId, 'flow'),
   name,
   things: [layer, ...shapes, ...lines],
   grid: true,

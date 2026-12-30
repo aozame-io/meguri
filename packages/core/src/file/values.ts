@@ -2,11 +2,23 @@
  * Reads values out of JSON that anybody may have written: what is not as it has to be is refused, with the place it
  * stands at, and nothing is guessed.
  */
+import {
+  type GenericSchema,
+  type InferOutput,
+  boolean as aFlag,
+  is,
+  safeParse,
+  finite,
+  number as aNumber,
+  pipe,
+  strictTuple,
+} from 'valibot';
+
+import { Color, Coordinate, Length, PageId, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
+import { isTooMuch, MOST, numberUpTo, textUpTo } from '../outside';
 import type { Sides } from '../stack';
-import { colorOf } from './color';
 import { DiagramError } from './error';
-import { FAR } from './find';
 
 /** `at` is the place in the file, such as `pages[0].things[3].box`. */
 export type Read<T> = (value: unknown, at: string) => T;
@@ -15,29 +27,31 @@ export type Entry = Readonly<Record<string, unknown>>;
 export const wrong = (at: string, wanted: string): DiagramError =>
   new DiagramError(`${at === '' ? 'the file' : at} has to be ${wanted}`);
 
+/** Reads by a schema of Valibot. `wanted` says in words what has to be there. */
+function by<S extends GenericSchema>(schema: S, wanted: string): Read<InferOutput<S>> {
+  return (value, at) => {
+    const found = safeParse(schema, value, { abortEarly: true });
+    if (found.success) return found.output;
+    const [issue] = found.issues;
+    if (!isTooMuch(issue)) throw wrong(at, wanted);
+    throw new DiagramError(`${at} is too large: ${issue.message}`, { isTooLarge: true });
+  };
+}
+
 const isEntry = (value: unknown): value is Entry =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 export const entry: Read<Entry> = (value, at) => {
   if (!isEntry(value)) throw wrong(at, 'an object');
   return value;
 };
-export const string: Read<string> = (value, at) => {
-  if (typeof value !== 'string') throw wrong(at, 'a text');
-  return value;
-};
-export const number: Read<number> = (value, at) => {
-  if (typeof value !== 'number' || !Number.isFinite(value)) throw wrong(at, 'a number');
-  return value;
-};
-export const flag: Read<boolean> = (value, at) => {
-  if (typeof value !== 'boolean') throw wrong(at, 'true or false');
-  return value;
-};
-export const color: Read<string> = (value, at) => {
-  const found = colorOf(string(value, at));
-  if (found === undefined) throw wrong(at, 'a color');
-  return found;
-};
+export const string = by(textUpTo(MOST.text), 'a text');
+/** One that may hold a picture, or a part of another file. */
+export const longString = by(textUpTo(MOST.file), 'a text');
+export const number = by(numberUpTo(MOST.number), 'a number');
+export const flag = by(aFlag(), 'true or false');
+export const color = by(Color, 'a color');
+export const thingId = by(ThingId, 'a text');
+export const pageId = by(PageId, 'a text');
 export const oneOf =
   <T extends string>(...names: readonly T[]): Read<T> =>
   (value, at) => {
@@ -54,6 +68,8 @@ export const list =
   <T>(read: Read<T>): Read<T[]> =>
   (value, at) => {
     if (!Array.isArray(value)) throw wrong(at, 'a list');
+    if (value.length > MOST.list)
+      throw new DiagramError(`${at} is too large`, { isTooLarge: true });
     return value.map((one: unknown, i) => read(one, `${at}[${String(i)}]`));
   };
 export const record =
@@ -64,19 +80,24 @@ export const record =
     );
 
 /** For places and sizes. The way of a line that ends as far out as a number can say would be looked for without an end. */
-const numbers = (value: unknown, at: string, count: number): number[] => {
-  const found = list(number)(value, at);
-  if (found.length !== count) throw wrong(at, `${String(count)} numbers`);
-  if (found.some((one) => Math.abs(one) > FAR)) throw wrong(at, `numbers up to ${String(FAR)}`);
-  return found;
+const PLACE = strictTuple([Coordinate, Coordinate]);
+const BOX = strictTuple([Coordinate, Coordinate, Length, Length]);
+/** What is wrong with them: the check above only says that something is. */
+const finiteNumber = by(pipe(aNumber(), finite()), 'a number');
+const oddNumbers = (value: unknown, at: string, count: number): DiagramError => {
+  const found = list(finiteNumber)(value, at);
+  if (found.length !== count) return wrong(at, `${String(count)} numbers`);
+  const isFar = found.some((one) => Math.abs(one) > MOST.far);
+  return wrong(at, isFar ? `numbers up to ${String(MOST.far)}` : 'a box with a size');
 };
 export const point: Read<Point> = (value, at) => {
-  const [x = 0, y = 0] = numbers(value, at, 2);
+  if (!is(PLACE, value)) throw oddNumbers(value, at, 2);
+  const [x, y] = value;
   return { x, y };
 };
 export const box: Read<Box> = (value, at) => {
-  const [x = 0, y = 0, width = 0, height = 0] = numbers(value, at, 4);
-  if (width < 0 || height < 0) throw wrong(at, 'a box with a size');
+  if (!is(BOX, value)) throw oddNumbers(value, at, 4);
+  const [x, y, width, height] = value;
   return { x, y, width, height };
 };
 

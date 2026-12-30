@@ -48,10 +48,13 @@ import {
   maybe,
   number,
   oneOf,
+  pageId,
   partsOf,
   point,
   record,
+  longString,
   string,
+  thingId,
   wrong,
 } from './values';
 import { readWay } from './ways';
@@ -94,7 +97,7 @@ const data: Read<Datum[]> = (value, at) => {
 type Pictures = Readonly<Record<string, string>>;
 /** Only a picture that is in the file: an address would be fetched by whoever opens it. */
 const picture: Read<string> = (value, at) => {
-  const found = string(value, at);
+  const found = longString(value, at);
   if (!isPicture(found) && !FILM_ADDRESS.test(found))
     throw wrong(at, 'a picture as a data: address');
   return found;
@@ -121,7 +124,7 @@ const thing =
     const { need, get } = partsOf(value, at);
     const kind = need('kind', oneOf('layer', 'shape', 'line'));
     const common = {
-      id: need('id', string),
+      id: need('id', thingId),
       parent: get('parent', string, undefined),
       text: get('text', richText, []),
       hidden: get('hidden', flag, false),
@@ -205,7 +208,7 @@ const page =
   (value, at) => {
     const { need, get } = partsOf(value, at);
     return {
-      id: need('id', string),
+      id: need('id', pageId),
       name: need('name', string),
       folder: get('folder', readFolder, undefined),
       things: need('things', list(thing(image))),

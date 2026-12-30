@@ -270,6 +270,7 @@ export const en: DiagramWords = {
     red: 'Red',
   },
   arrowNames: ARROW_NAMES.en,
+  tooLarge: 'This file is too large. It can have 500 MB, and 2 million shapes and lines.',
   tooOld:
     'This file is of an old form (.vsd, .ppt), or has a password. Save it as .vsdx in Visio or as .pptx in PowerPoint, and open that.',
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
