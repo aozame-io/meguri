@@ -27,6 +27,7 @@ const KEYS = {
   selectAll: 'Ctrl+A',
   selectOthers: 'Ctrl+Shift+A',
   rulers: 'Shift+R',
+  outlines: 'Shift+O',
   bare: 'Ctrl+\\',
   fit: 'Shift+1',
   findAction: 'Ctrl+K',

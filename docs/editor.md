@@ -1203,6 +1203,15 @@ Under “Text”, the format panel shows how well the chosen text stands out fro
 darker as it needs. With nothing chosen, “Hard to read” lists all such texts of the page, and fixes them at once. What lies
 on a picture or a gradient is not judged.
 
+### Other ways to see the drawing
+
+- Shift+O shows only the outlines of the shapes, without their colors, pictures and effects. What lies behind something
+  else is easy to find and to take hold of there. Shift+O leads back.
+- “Show the pixels” shows the dots that a picture of the drawing has at its own size. Zoom in to see whether an edge is sharp.
+- Ctrl+\ hides the bar and the panels.
+
+The menu of the right button on an empty place has all three. They change only what you see, and not the drawing.
+
 ### Rulers and guide lines
 
 Shift+R shows a ruler at the upper and the left edge of the drawing, and so do the menu of the right button on an empty place
@@ -2062,6 +2071,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Shift+2                    | Shows what is chosen                                                                                                                       |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                                     |
 | Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
+| Shift+O                    | With nothing chosen: shows only the outlines, or everything again                                                                          |
 | V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                                 |
 | R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 

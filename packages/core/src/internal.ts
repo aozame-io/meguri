@@ -28,6 +28,7 @@ export type { TraitState } from './editor/traits';
 export { WAITING } from './editor/waiting';
 export { isComposing } from './editor/composing';
 export { type EditorState, type ToolName } from './editor/editor';
+export type { SeenAs } from './editor/editorState';
 export { screenOf, withScreen } from './editor/screens';
 export { partThings } from './iconSet';
 export { isByRule, isNamed, knowLogos, logosNow } from './logos';

@@ -296,6 +296,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 隐藏面板，只显示图。
 
+## diagrams-design--only-outlines
+
+去掉颜色和效果，只显示图形的轮廓。
+
+## diagrams-design--in-pixels
+
+把导出为图片时的像素放大显示。
+
 ## diagrams-design--rulers-and-guides
 
 两条边上的标尺、从标尺中拖出的参考线，以及带有行和方格的框架。移动的图形会与它们对齐。

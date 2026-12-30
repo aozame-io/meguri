@@ -41,6 +41,18 @@ export const OnlyTheDrawing: Story = {
   play: inEnglish(plays.hidePanels),
 };
 
+/** Only the outlines of the shapes, without their colors and effects. */
+export const OnlyOutlines: Story = {
+  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
+  play: inEnglish(plays.seeOutlines),
+};
+
+/** The drawing in the dots that a picture of it would have. */
+export const InPixels: Story = {
+  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
+  play: inEnglish(plays.seeDots),
+};
+
 /** Several cards at once: one gap between them, one text for all, and names that are counted. */
 export const SeveralAtOnce: Story = {
   args: { label: 'Cards', defaultDiagram: samples.cards },
