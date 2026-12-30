@@ -1065,6 +1065,9 @@ it, unless something in it is set.
 - With dashes, you choose their length and the gap between them, or write a row of both, such as `18 8 2 8`. Round ends with a
   length of 0 give a row of dots.
 - Pointed corners are cut off when they are sharper than “Pointed from”.
+- “Drawn with” draws the line with ink, a pencil, a dry brush, chalk, spray or beads.
+- “Width along the line” makes it thinner or wider on its way, from one place to the next. Each place has a position and a width in percent.
+- “Wavering” lets the line go a little to both sides, as from a hand that trembles.
 - “Paints over the line” puts gradients, patterns and pictures over its color, as over the fill.
 - A rectangle can have a width for each side. A width of 0 leaves that side without a line.
 - With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend

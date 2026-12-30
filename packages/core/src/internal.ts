@@ -228,7 +228,16 @@ export {
 export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
-export { soundBorder, TIP, type Border } from './border';
+export {
+  BRUSHES,
+  FARTHEST,
+  MOST_WIDTHS,
+  soundBorder,
+  TIP,
+  WIDEST_PART,
+  type Border,
+  type Brush,
+} from './border';
 export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';

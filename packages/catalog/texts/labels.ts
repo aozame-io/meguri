@@ -100,6 +100,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Gradients And Patterns': 'グラデーションと模様',
     'Pictures As Paints': '画像の塗り',
     'Painted Lines': '線の塗り',
+    'Lines By Hand': '手描きのような線',
     'Hard To Read': '読みにくい文字を直す',
     'Only Outlines': '輪郭の線だけを表示',
     'In Pixels': 'ピクセルで表示',
