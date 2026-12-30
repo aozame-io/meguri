@@ -19,9 +19,13 @@
   padding: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
+.head {
+  flex-wrap: wrap;
+}
+
 .name {
   flex: 1;
-  min-width: 0;
+  min-width: 6em;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
