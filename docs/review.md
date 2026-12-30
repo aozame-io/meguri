@@ -4,34 +4,43 @@ Say what you think of a place in the drawing, keep what was decided, and see wha
 
 ## Comments
 
-People can say what they think of a place in the drawing. “Comments” in the bar
-shows what was said about the page, with a numbered sign for each on the drawing. Press one in the list, and the drawing moves
-to where its sign is seen. “Add a comment” puts one on the chosen
-shape, or on the place that is pressed next; one on a shape moves with it. Where nothing was said yet, “Comments” begins one
-at once. A comment can be answered, settled and opened
-again, and who wrote it can edit and delete it, a reply too. Ctrl+Enter sends what was written.
+### Writing a comment
 
-A sign can be dragged to another place or another shape, or moved with the arrow keys once it has the focus. “Find in the
-comments” looks in the texts, the replies and the names; “By” lists those that one person wrote or answered, and “On all pages”
-also those of the other pages, where a press goes to the page. The signs on the drawing go with the list.
+Choose a shape, press “Comments” in the bar, and write. When the shape has comments already, a list opens: press “Add a comment” there. With nothing chosen, the comment goes to the place that you press next.
 
-Comments are saved in the file, in each of its forms. A picture or a print does not have them, and undo leaves them alone.
+A numbered sign shows it on the drawing. A comment on a shape moves with it. Drag the sign to put it on another place or another shape.
 
-Once you have written something, the arrow beside “Send” can send it as the decision or as an objection. A decision settles the
-comment, and with “Show settled ones” it stands right below the question, so that the reasons are still there later.
+### Answering and settling
 
-“Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
-chat of Claude Code or Codex to have them worked off.
+Press a comment in the list to see its place. Write an answer, and settle the comment when all is said. It can be opened again. Only the one who wrote a comment can edit or delete it.
+
+### Keeping what was decided
+
+Once you have written something, there is an arrow beside “Send”. It sends what you wrote as the decision or as an objection. A decision settles the comment.
+
+With “Show settled ones”, the decision stands right below the question, so that the reasons are still there later.
+
+### Finding a comment
+
+Type a word into “Find in the comments”, or choose a person under “By”. “On all pages” also lists those of the other pages.
+
+### Having an AI work them off
+
+Press “Copy the open ones for the AI”, and paste them into the chat of Claude Code or Codex. They say which shape each comment is on, so the AI can go through them one by one.
 
 ## What has changed
 
-“Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
-A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
-drawing. The file is only read, and the drawing stays as it is.
-Press “Put back” at a change in the list to make that one thing what it was before, with the lines and the things in it that it cannot be without.
+“Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages. The drawing stays as it is.
 
-A [table of a database](database.md#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
-tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
+- **See the place**: press a line of the list to go to the shape. What is new and what has changed stands out on the drawing too.
+- **Take one change back**: press “Put back”. The lines and the things in it that it cannot be without come back too.
 
-In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
-that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
+A [table of a database](database.md#tables-of-a-database) is one item, with each column as it was and as it is. In a file of Markdown or MDX, “Text” shows the words as they were and as they are, right in their place.
+
+## Fine points
+
+- Comments are saved in the file, in each of its forms. A picture or a print does not have them.
+- Undo leaves comments alone.
+- Ctrl+Enter sends what was written. The arrow keys move a sign that has the focus.
+- Where the look of a shape has changed, the lines of its CSS that are not the same are shown.
+- A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
