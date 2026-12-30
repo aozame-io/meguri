@@ -86,6 +86,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From Rules': '決まりとデータの図',
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
+    'Unread In Markdown': 'Markdown の中の読み取れない図',
     'From Mdx': 'MDX の文章',
     'From Csv': 'CSV の表',
     'Chart Of Table': '表のグラフ',

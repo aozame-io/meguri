@@ -204,7 +204,9 @@ export function DocumentPage(props: DocumentPageProps) {
             if (i !== at && (isMark(block.text) || (isAnswered && askIn(block.text) !== undefined)))
               return null;
             const tokens = tokensOf(block);
-            const picture = pictures.get(pictured(tokens));
+            const said = pictured(tokens);
+            const picture = pictures.get(said);
+            const unread = diagram.markdown?.unread?.find(({ text }) => text === said);
             return i === at ? (
               // oxlint-disable-next-line react/forbid-elements -- it looks like the text of the page, not like a field of a form
               <textarea
@@ -218,6 +220,9 @@ export function DocumentPage(props: DocumentPageProps) {
             ) : (
               <div key={key} className={s['block']} data-block={i}>
                 <MarkdownView tokens={tokens} pictures={pictures} />
+                {unread === undefined ? null : (
+                  <p className={s['unread']}>{words.documentUnread(unread.line)}</p>
+                )}
                 {readOnly ? null : (
                   <span className={s['hand']}>
                     <ToolButton

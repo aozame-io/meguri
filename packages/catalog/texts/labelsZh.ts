@@ -48,6 +48,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Rules': '规则与数据的图',
   'From Markdown': 'Markdown 文档',
   'Diagram In Markdown': 'Markdown 中的图',
+  'Unread In Markdown': 'Markdown 中无法读取的图',
   'From Mdx': 'MDX 文档',
   'From Csv': 'CSV 表格',
   'Chart Of Table': '表格的图表',

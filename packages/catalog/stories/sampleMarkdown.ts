@@ -59,3 +59,21 @@ flowchart LR
 `,
   { name: 'refunds.mdx' },
 );
+
+/** With a diagram that has a line which cannot be read. */
+export const markdownUnread = await readDiagram(
+  `# How we ship
+
+\`\`\`mermaid
+flowchart LR
+  idea[Idea] --> try{Does it work?}
+\`\`\`
+
+\`\`\`mermaid
+pie
+  "Works" : 7
+  "Does not" 3
+\`\`\`
+`,
+  { name: 'ship.md' },
+);

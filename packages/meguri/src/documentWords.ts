@@ -30,6 +30,8 @@ export type DocumentWords = {
   /** Opens the diagram of a block, to draw on it or, where nothing can be changed, to look at it. */
   documentDraw: string;
   documentLook: string;
+  /** Below a diagram that no picture can be made of, with the line in it that is the first one not understood. */
+  documentUnread: (line: number | undefined) => string;
   documentKind: string;
   documentKinds: Readonly<Record<BlockKind, string>>;
   documentCode: string;
@@ -82,6 +84,8 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentNext: 'Next change',
     documentDraw: 'Edit the diagram',
     documentLook: 'Open the diagram',
+    documentUnread: (line) =>
+      `${line === undefined ? 'This kind of diagram cannot be read here.' : `Line ${String(line)} of this diagram could not be read.`} Its text stays as it is.`,
     documentKind: 'Kind of paragraph',
     documentKinds: {
       text: 'Text',
@@ -151,6 +155,8 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentNext: '次の変わった所',
     documentDraw: '図を編集',
     documentLook: '図を開く',
+    documentUnread: (line) =>
+      `${line === undefined ? 'この種類の図は読み取れません。' : `この図の ${String(line)} 行目を読み取れませんでした。`}テキストは元のまま残っています。`,
     documentKind: '段落の種類',
     documentKinds: {
       text: '本文',
@@ -221,6 +227,8 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentNext: '下一处更改',
     documentDraw: '编辑图',
     documentLook: '打开图',
+    documentUnread: (line) =>
+      `${line === undefined ? '无法读取这种图。' : `无法读取此图的第 ${String(line)} 行。`}文字保持原样。`,
     documentKind: '段落类型',
     documentKinds: {
       text: '正文',

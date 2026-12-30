@@ -149,7 +149,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           ) : null}
           {failed === undefined ? null : (
             <Notice tone="danger" alert onClose={() => session.dismiss()}>
-              {words[failed]}
+              {typeof failed === 'string' ? words[failed] : words.unreadLine(failed.line)}
             </Notice>
           )}
           {state.outside === 'both' && opened !== noted ? (
@@ -165,6 +165,11 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           (opened.markdown?.blocks.length ?? 0) === 0 ||
           formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
+          )}
+          {opened === noted || opened.markdown?.unread === undefined ? null : (
+            <Notice onClose={() => setNoted(opened)}>
+              {words.unreadBlocks(opened.markdown.unread.map(({ lineInFile }) => lineInFile))}
+            </Notice>
           )}
           {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
             <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
