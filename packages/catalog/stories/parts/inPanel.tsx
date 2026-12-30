@@ -40,7 +40,7 @@ export function BesideDrawing({ label, diagram, chosen, children }: BesideProps)
     if (chosen !== undefined) stage?.editor.select(chosen.map((id) => sure(ThingId, id)));
   }, [stage, chosen]);
   return (
-    <div className={s['beside']}>
+    <div className={s['beside']} data-part>
       <div className={s['drawing']}>
         <DiagramCanvas label={label} canvas={canvas} defaultDiagram={diagram} />
       </div>

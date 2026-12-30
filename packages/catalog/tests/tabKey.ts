@@ -57,6 +57,8 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
 const LEAST_STOPS = `(() => {
   const drawing = document.querySelector('.meguri-canvas');
   if (drawing === null) return 0;
+  // Beside one part of the editor (stories/parts) there may be only a button
+  if (document.querySelector('[data-part]') !== null) return 2;
   if (document.querySelector('.meguri-room') === null && drawing.closest('[inert]') === null) return 10;
   return drawing.querySelector('[data-thing]') === null ? 2 : 5;
 })()`;

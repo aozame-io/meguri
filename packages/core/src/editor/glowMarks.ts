@@ -1,12 +1,12 @@
 /** What a link makes stand out for a moment. */
 import { NO_THING, type ThingId } from '../brands';
-import { grow, type Point } from '../canvas/geometry';
+import { grow, type Box, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 import { sceneOf, type Scene } from '../draw/scene';
 import { guessed } from '../draw/text';
 import type { Page, Thing } from '../model';
-import { cornersOn } from '../shapes/place';
+import { cornersOn, type Placed } from '../shapes/place';
 
 export type Glow = {
   readonly ids: readonly ThingId[];
@@ -27,10 +27,16 @@ export function foreseenMarks({ ids, page }: Foreseen, view: View): Mark[] {
     all.has(thing.to.thing ?? NO_THING);
   const lines = page.things.flatMap((thing) => (isBetween(thing) ? [thing.id] : []));
   const glow = { ids: [...ids, ...lines], color: 'var(--guide)', opacity: 1 };
-  return [mark('g', { 'data-part': 'foreseen' }, glowMarks(scene, view, [glow], 0))];
+  return [mark('g', { 'data-part': 'foreseen' }, glowMarks(scene, view, [glow], { off: 0 }))];
 }
 
-export const glowMarks = (scene: Scene, view: View, glows: readonly Glow[], off = OFF): Mark[] =>
+/** `boxOf` says what of a shape it goes around. */
+export const glowMarks = (
+  scene: Scene,
+  view: View,
+  glows: readonly Glow[],
+  { off = OFF, boxOf = ({ box }) => box }: { off?: number; boxOf?: (placed: Placed) => Box } = {},
+): Mark[] =>
   glows.flatMap(({ ids, color, opacity }) => {
     const around = (name: 'polygon' | 'polyline', points: readonly Point[]): Mark =>
       mark(name, {
@@ -46,7 +52,7 @@ export const glowMarks = (scene: Scene, view: View, glows: readonly Glow[], off 
       const [placed, line] = [scene.placed.get(id), scene.lines.get(id)];
       if (placed !== undefined)
         return [
-          around('polygon', cornersOn({ ...placed, box: grow(placed.box, off / view.scale) })),
+          around('polygon', cornersOn({ ...placed, box: grow(boxOf(placed), off / view.scale) })),
         ];
       return line === undefined ? [] : [around('polyline', line.points)];
     });

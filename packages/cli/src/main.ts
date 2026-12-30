@@ -72,7 +72,9 @@ function pageIn({ pages }: Diagram, wanted: string | undefined): number {
 }
 
 async function draw(name: string, { out, page, only, dark }: Given): Promise<void> {
-  const diagram = await opened(name);
+  const found = await checked(name);
+  const { diagram } = found;
+  if (diagram === undefined) throw new ToldError(tellFindings(name, found));
   const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
   const options = {
     page: pageIn(diagram, page),
@@ -89,6 +91,7 @@ async function draw(name: string, { out, page, only, dark }: Given): Promise<voi
     const picture = await drawPng(diagram, { ...options, painter });
     await put(file, new Uint8Array(await picture.arrayBuffer()));
   }
+  if (found.findings.length > 0) say(tellFindings(name, found));
   say(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
 }
 

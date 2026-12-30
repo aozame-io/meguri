@@ -3,6 +3,7 @@
 exports[`a cache before an API the check sees what cannot be read 1`] = `
 [
   "out in: the text of the first line lies on the other line",
+  "in out: the second line begins where the first ends",
 ]
 `;
 
