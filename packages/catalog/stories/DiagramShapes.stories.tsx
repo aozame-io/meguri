@@ -25,6 +25,7 @@ import {
   pullTail,
   seeLogos,
 } from './diagramShapes';
+import { coverWithCherries } from './diagramTiles';
 import { allForms } from './sampleAllForms';
 import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
@@ -37,6 +38,7 @@ import { unordered } from './sampleOrdered';
 import { repeats } from './sampleRepeats';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
+import { tiles } from './sampleTiles';
 
 const LOCKED = { control: false } as const;
 /** The shapes that `DiagramEditor` has in its list, on a page. */
@@ -49,6 +51,12 @@ const meta: Meta<DiagramEditorProps> = {
 export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
+
+/** A paint of the kind “Another shape” covers a shape with another one of the page, again and again. “Choose on the drawing” waits for a press on it. */
+export const ShapeAsPattern: Story = {
+  args: { label: 'Cloth', defaultDiagram: tiles },
+  play: inEnglish(coverWithCherries),
+};
 
 /** “Repeat” in the format panel draws a shape again and again, in rows or around a ring. Only the first one is there, and changing it changes them all. */
 export const Repeating: Story = {

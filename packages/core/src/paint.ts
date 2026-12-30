@@ -1,6 +1,7 @@
 /** Paints of a shape over its fill: colors that turn into others, and patterns. The first lies at the bottom. */
-import type { Color } from './brands';
+import type { Color, ThingId } from './brands';
 import type { Hideable } from './layered';
+import type { Look } from './look';
 import type { Shape } from './model';
 import { isBare } from './shapes/forms';
 import { isLane } from './shapes/lanes';
@@ -8,7 +9,9 @@ import { CELL, TABLE } from './shapes/tables';
 
 const BLENDS = ['linear', 'radial', 'conic', 'diamond'] as const;
 const PATTERNS = ['dots', 'lines', 'grid', 'checks', 'grain'] as const;
-export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'picture', 'color'] as const;
+export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'picture', 'shape', 'color'] as const;
+/** Which of them stand half a step further: every other row, or every other column. */
+export const TILE_OFFSETS = ['rows', 'columns'] as const;
 export const PAINT_FITS = ['whole', 'stretch', 'tile'] as const;
 export type PaintKind = (typeof PAINT_KINDS)[number];
 /** A color, and where it is on the way from 0 to 1. */
@@ -42,12 +45,18 @@ export type Paint = Hideable & {
   readonly high?: number | undefined;
   /** How it lies in the shape. Left out, it fills the shape, and what does not fit is cut off. */
   readonly fit?: (typeof PAINT_FITS)[number] | undefined;
-  /** For `tile`: how many times as large as by itself each one is. */
+  /** Of a `shape`: the thing in the page that is the pattern, with all that lies in it. */
+  readonly from?: ThingId | undefined;
+  /** For that, `gap` is the room beside each one, and this the room below it. Left out, there is none. */
+  readonly gapDown?: number | undefined;
+  readonly offset?: (typeof TILE_OFFSETS)[number] | undefined;
+  /** For `tile` and `shape`: how many times as large as by itself each one is. */
   readonly scale?: number | undefined;
 };
 export const isBlend = ({ as }: Paint): boolean => BLENDS.some((one) => one === as);
-/** Its colors that are seen: a picture keeps those of the kind that it was before. */
-export const stopsSeen = ({ as, stops }: Paint): readonly Stop[] => (as === 'picture' ? [] : stops);
+/** Its colors that are seen: a picture and a shape keep those of the kind that it was before. */
+export const stopsSeen = ({ as, stops }: Paint): readonly Stop[] =>
+  as === 'picture' || as === 'shape' ? [] : stops;
 export const isPattern = ({ as }: Paint): boolean => PATTERNS.some((one) => one === as);
 /** What is left out, as it is then. */
 export const GAP = 12;
@@ -74,7 +83,10 @@ function soundPaint({ as, stops, off, angle, gap, size, opacity, ...round }: Pai
   });
   const made = {
     angle: angle === undefined ? undefined : ((angle % 360) + 360) % 360,
-    gap: known(gap, 1, 1000),
+    gap: known(gap, as === 'shape' ? 0 : 1, 1000),
+    gapDown: known(round.gapDown, 0, 1000),
+    offset: round.offset,
+    from: round.from,
     size: known(size, 0.1, 1000),
     opacity: part(opacity),
     across: placed(round.across),
@@ -100,6 +112,24 @@ export function soundPaints(paints: readonly Paint[] = []): readonly Paint[] | u
     .slice(0, MOST_PAINTS)
     .map(soundPaint);
   return all.length === 0 ? undefined : all;
+}
+const hasSource = (all?: readonly Paint[]): boolean =>
+  all?.some(({ from }) => from !== undefined) === true;
+const madeOf = (paint: Paint, idOf: (id: ThingId) => ThingId): Paint =>
+  paint.from === undefined ? paint : { ...paint, from: idOf(paint.from) };
+/** The same look with another name for the things that its patterns are made of. */
+export function sourcesRenamed(look: Look, idOf: (id: ThingId) => ThingId): Look {
+  const renamed = (all: readonly Paint[]): readonly Paint[] =>
+    all.map((paint) => madeOf(paint, idOf));
+  const { paints, border } = look;
+  if (!hasSource(paints) && !hasSource(border?.paints)) return look;
+  return {
+    ...look,
+    ...(paints === undefined ? {} : { paints: renamed(paints) }),
+    ...(border?.paints === undefined
+      ? {}
+      : { border: { ...border, paints: renamed(border.paints) } }),
+  };
 }
 /** The stops in their order: they may be written in another one. */
 export const inOrder = ({ stops }: Paint): Stop[] => stops.toSorted((a, b) => a.at - b.at);

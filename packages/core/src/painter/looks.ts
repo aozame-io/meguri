@@ -29,7 +29,7 @@ const isHeired = (name: string): name is keyof Look => name in HEIRED;
 const KNOWN = new Set(
   (
     'transform opacity clip-path filter id d x y width height rx ry cx cy r x1 y1 x2 y2 points href preserveAspectRatio pathLength dy ' +
-    'text-decoration xml:space pointer-events role aria-label data-thing data-flow style'
+    'text-decoration xml:space pointer-events role aria-label data-thing data-flow data-tiles style'
   ).split(' '),
 );
 
