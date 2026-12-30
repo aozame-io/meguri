@@ -36,6 +36,7 @@ import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
+import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
@@ -94,6 +95,7 @@ export function FormatPanel({
         <PagePart editor={editor} words={words} math={math} />
         <FaintPart editor={editor} commands={commands} words={words} />
         <SheetPart editor={editor} words={words} />
+        <OpeningPart editor={editor} commands={commands} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
         <StrayPart commands={commands} words={words} />

@@ -95,10 +95,19 @@ function DetailRows({ step, words, set }: StepProps) {
 type ActionRowsProps = PanelProps & {
   commands: Commands;
   link: string;
+  /** What the list is called. Left out, it is one of a link. */
+  label?: string;
   set: (link: string | undefined, group?: string) => void;
 };
 /** The steps of a link that does something in the drawing. What is not known here stays as it is. */
-export function ActionRows({ editor, commands, words, link, set }: ActionRowsProps) {
+export function ActionRows({
+  editor,
+  commands,
+  words,
+  link,
+  label = words.linkSteps,
+  set,
+}: ActionRowsProps) {
   const steps = stepsOf(link) ?? [];
   const setAll = (next: readonly Step[], group?: string): void =>
     set(next.length === 0 ? undefined : withSteps(link, next), group);
@@ -113,7 +122,7 @@ export function ActionRows({ editor, commands, words, link, set }: ActionRowsPro
   ];
   return (
     <>
-      <ol className={s['steps']} aria-label={words.linkSteps}>
+      <ol className={s['steps']} aria-label={label}>
         {steps.map((step, i) => {
           const kind = kindOf(step);
           const aim = aimOf(step) ?? '';
