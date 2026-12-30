@@ -62,6 +62,15 @@ describe('what a file says of its boxes and lines', () => {
     });
     expect(page.things.map(({ id }) => id)).toContainValues(['users', 'orders', 'has']);
   });
+  test('gives a table the height of all its rows, with those that a relation adds', async () => {
+    const page = await pageOf(fileOf(...SHOP, line('has', 'users', 'orders', RELATION)));
+    const heightOf = (id: string) => {
+      const shape = page.things.find((one) => one.id === id);
+      return shape?.kind === 'shape' ? shape.box.height : 0;
+    };
+    const rows = page.things.filter(({ parent }) => parent === 'orders');
+    expect(heightOf('orders')).toBe(heightOf(rows[0]?.id ?? '') * (rows.length + 1));
+  });
   test('can be taken away again', async () => {
     const diagram = await readDiagram(fileOf(...SHOP, line('has', 'users', 'orders', RELATION)));
     const { editor, commands } = open(diagram);
