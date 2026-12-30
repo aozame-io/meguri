@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { inserted, removed, withLook, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { newShape } from '../src/file/fresh';
+import { rewrittenMarkdown } from '../src/file/markdown';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, richOf } from '../src/model';
 import { open, type Told } from './toldEditor';
@@ -162,4 +163,14 @@ test('a file in another writing is not opened: it could not be written back', as
   const wrong = new Blob([new Uint8Array([0x23, 0x20, 0x83, 0x81, 0x83, 0x82])]);
   const failed = await readDiagram(wrong, { name: 'a.md' }).catch((error: unknown) => error);
   expect(failed).toBeInstanceOf(DiagramError);
+});
+
+test('a file of MDX is known by its name, and stays one', async () => {
+  const text = "import A from './a'\n\n<A>\n```mermaid\ngraph TD\n  a --> b\n```\n</A>\n";
+  const diagram = await readDiagram(text, { name: 'a.mdx' });
+  expect(diagram.markdown?.isMdx).toBe(true);
+  expect(diagram.pages).toHaveLength(1);
+  const next = rewrittenMarkdown(diagram, `${text}\nMore\n`);
+  expect(next.markdown?.isMdx).toBe(true);
+  expect(writeDiagram(next)).toBe(`${text}\nMore\n`);
 });

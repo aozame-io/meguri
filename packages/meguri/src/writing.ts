@@ -15,9 +15,9 @@ function lineAt({ text, start }: Field): { from: number; to: number; line: strin
 }
 
 const FENCE = /^ {0,3}(?<fence>`{3,}|~{3,})[^`\n]*$/u;
-/** Where a line is only a line: code, a table, HTML, and what stands at the head of the file. */
+/** Where a line is only a line: code, a table, HTML, components, and what stands at the head of the file. */
 const isLiteral = (text: string): boolean =>
-  /^(?: {0,3}(?:`{3}|~{3}|\||<|\$\$)| {4}|---\n)/u.test(text);
+  /^(?: {0,3}(?:`{3}|~{3}|[<{|]|\$\$)| {4}|---\n|(?:import|export)[ \t].*["'(={])/u.test(text);
 /** How large the letters of a block are: those of a heading, or of code. */
 export const levelOf = (text: string): string =>
   isLiteral(text) ? 'code' : String(/^ {0,3}(?<signs>#{1,3})[ \t]/u.exec(text)?.[1]?.length ?? '');
