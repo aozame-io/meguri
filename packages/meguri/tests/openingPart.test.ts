@@ -22,7 +22,7 @@ test('the steps are tried in the window for presenting, and the drawing stays as
     ),
   );
   const opening: Opening = { link: HIDES, once: true };
-  const pages = drawn.pages.map((page) => ({ ...page, opening}));
+  const pages = drawn.pages.map((page) => ({ ...page, opening }));
   const editor = await open({ defaultDiagram: { ...drawn, pages } });
   const was = editor.now();
   await click('Try it');
