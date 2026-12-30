@@ -1,5 +1,6 @@
 /** Components that say what may be different in their copies, and the answers that a copy gives. */
 import { ASKS, asksNothing, type AskKind, type Asks } from '../asks';
+import { NO_THING, type ThingId } from '../brands';
 import { plain, type Shape, type Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { componentsOf } from './components';
@@ -21,7 +22,7 @@ export type AskState = {
 export type Question = {
   readonly name: string;
   /** The things in the copy that it is about. */
-  readonly ids: readonly string[];
+  readonly ids: readonly ThingId[];
 } & (
   | { readonly kind: 'words'; readonly now: string }
   | { readonly kind: 'shown'; readonly now: boolean }
@@ -140,7 +141,7 @@ export function askCommands(editor: Editor) {
       editor.edit((page) => patched(page, ids, (thing) => ({ ...thing, hidden: !on })));
     },
     /** Makes copies in the chosen copy ones of another component. What was changed in them stays where that has the same. */
-    swapInCopy(ids: readonly string[], component: string): void {
+    swapInCopy(ids: readonly ThingId[], component: string): void {
       const at = copyNow();
       const diagram = editor.diagram();
       const to = mainsOf(diagram).find(({ shape }) => shape.id === component);
@@ -153,7 +154,7 @@ export function askCommands(editor: Editor) {
           const from = piece && originOf(piece);
           if (piece === undefined || from === undefined || from.shape.id === to.shape.id)
             return next;
-          const role = roles.get(piece.copyOf ?? '') ?? piece.role;
+          const role = roles.get(piece.copyOf ?? NO_THING) ?? piece.role;
           return patched(switched(next, id, { diagram, from, to }), [id], (thing) => ({
             ...thing,
             role,

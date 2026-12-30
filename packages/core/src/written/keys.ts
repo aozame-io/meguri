@@ -1,4 +1,5 @@
 /** Names for what a text became, which stay the same when another part of the text changes. */
+import { NO_THING, type ThingId } from '../brands';
 import { plain, type Thing } from '../model';
 import type { Names } from './drawn';
 import type { Home } from './things';
@@ -10,7 +11,7 @@ export type Keyed = {
   readonly things: readonly Thing[];
   readonly names: Names;
   /** What the things of a sequence diagram are in the text, by their ids. */
-  readonly marks: ReadonlyMap<string, string>;
+  readonly marks: ReadonlyMap<ThingId, string>;
 };
 export const keyedThings = (text: string, home: Home): readonly Thing[] => keyed(text, home).things;
 /**
@@ -18,21 +19,21 @@ export const keyedThings = (text: string, home: Home): readonly Thing[] => keyed
  * between, and what it says.
  */
 export function keyed(text: string, home: Home): Keyed {
-  const names = new Map<string, string>();
-  const lines = new Map<string, string>();
-  const marks = new Map<string, string>();
-  const mark = (id: string, what: string): void => {
+  const names = new Map<ThingId, string>();
+  const lines = new Map<ThingId, string>();
+  const marks = new Map<ThingId, string>();
+  const mark = (id: ThingId, what: string): void => {
     marks.set(id, what);
   };
-  const name = (id: string, key: string): void => {
+  const name = (id: ThingId, key: string): void => {
     names.set(id, key);
   };
-  const nameLine = (id: string, number: number): void => {
+  const nameLine = (id: ThingId, number: number): void => {
     lines.set(id, String(number));
   };
   const things = toldBy(text, { ...home, name, nameLine, mark });
   const byId = new Map(things.map((thing) => [thing.id, thing]));
-  const keys = new Map<string, string>();
+  const keys = new Map<ThingId, string>();
   const counts = new Map<string, number>();
   const baseOf = (thing: Thing): string => {
     const own = names.get(thing.id);
@@ -41,8 +42,8 @@ export function keyed(text: string, home: Home): Keyed {
     const form = thing.kind === 'shape' ? thing.shape : '';
     return `${keyOf(thing.parent)}/${form}:${plain(thing.text).slice(0, LONGEST)}`;
   };
-  const keyOf = (id: string | undefined): string => {
-    const thing = byId.get(id ?? '');
+  const keyOf = (id: ThingId | undefined): string => {
+    const thing = byId.get(id ?? NO_THING);
     if (thing === undefined) return '';
     const known = keys.get(thing.id);
     if (known !== undefined) return known;

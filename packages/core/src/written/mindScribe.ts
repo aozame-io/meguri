@@ -1,4 +1,5 @@
 /** The text of a mind map with all that was changed on the page. */
+import { NO_THING, type ThingId } from '../brands';
 import { plain, type Line, type Shape, type Thing } from '../model';
 import { around } from '../shapes/place';
 import type { Keyed } from './keys';
@@ -46,8 +47,8 @@ function treeIn(
     (thing): thing is Shape => thing.kind === 'shape' && !isGroup(thing) && !isPart(thing),
   );
   const own = new Set(shapes.map(({ id }) => id));
-  const endOf = (id: string | undefined): string | undefined => {
-    const thing = family.byId.get(id ?? '');
+  const endOf = (id: ThingId | undefined): ThingId | undefined => {
+    const thing = family.byId.get(id ?? NO_THING);
     return thing && [thing, ...around(family, thing)].find((one) => own.has(one.id))?.id;
   };
   const lines = things.flatMap((thing) => {
@@ -56,19 +57,19 @@ function treeIn(
     return from === undefined || to === undefined || from === to ? [] : [{ line: thing, from, to }];
   });
   /** Whether the text says the same of the two. */
-  const isKnown = ({ from, to }: { from: string; to: string }): boolean => {
+  const isKnown = ({ from, to }: { from: ThingId; to: ThingId }): boolean => {
     const [a, b] = [places.get(from), places.get(to)];
     if (a === undefined || b === undefined) return false;
     return ideas[a]?.parent === b || ideas[b]?.parent === a;
   };
   // The ways that the text knows go before a second one between the same
   const heads = new Map(shapes.map(({ id }) => [id, id]));
-  const headOf = (id: string): string => {
+  const headOf = (id: ThingId): ThingId => {
     const head = heads.get(id) ?? id;
     return head === id ? id : headOf(head);
   };
-  const joined = new Map(shapes.map(({ id }) => [id, [] as { id: string; line: Line }[]]));
-  const ends = new Set<string>();
+  const joined = new Map(shapes.map(({ id }) => [id, [] as { id: ThingId; line: Line }[]]));
+  const ends = new Set<ThingId>();
   [...lines.filter(isKnown), ...lines.filter((one) => !isKnown(one))].forEach(
     ({ line, from, to }) => {
       const [a, b] = [headOf(from), headOf(to)];

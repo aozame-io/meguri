@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { drawnShape } from '../../core/src/editor/ways';
 import type { Diagram, Shape } from '../../core/src/model';
 import type { Way } from '../../core/src/shapes/knots';
+import { thingId } from '../../core/tests/ids';
 import { drawing } from '../../core/tests/stackSamples';
 import { canvas, clear, click, drag, key, open, press, thing, thingsOf } from './editorStage';
 
@@ -30,7 +31,7 @@ const shapes = (diagram: Diagram): Shape[] =>
   thingsOf(diagram).flatMap((found) => (found.kind === 'shape' ? [found] : []));
 const shaping = async (way: Way = SQUARE) => {
   const editor = await open({
-    defaultDiagram: drawing([{ ...drawnShape(way, 'layer'), id: 'form' }]),
+    defaultDiagram: drawing([{ ...drawnShape(way, thingId('layer')), id: thingId('form') }]),
   });
   await press(thing('form'), 150, 150);
   await click('Edit points');

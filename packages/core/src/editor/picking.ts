@@ -1,4 +1,5 @@
 /** Which thing a pointer means. */
+import { NO_THING, ThingId, sure } from '../brands';
 import type { Point } from '../canvas/geometry';
 import { picked, type Selection } from '../canvas/selection';
 import { toSheet } from '../canvas/view';
@@ -13,10 +14,11 @@ import { cellsIn, partOf } from './tableEdits';
 import { wholePart } from './tableMerge';
 
 /** The id that the drawn element under the pointer belongs to; the name over a screen belongs to that. */
-export function thingAt(target: EventTarget | null): string | undefined {
+export function thingAt(target: EventTarget | null): ThingId | undefined {
   if (!(target instanceof Element)) return undefined;
   const { thing, name } = target.closest<SVGElement>('[data-thing],[data-name]')?.dataset ?? {};
-  return thing ?? name;
+  const id = thing ?? name;
+  return id === undefined ? undefined : sure(ThingId, id);
 }
 
 /** So near a line a press is meant for it, in pixels. At its own size the drawn element is as wide. */
@@ -26,7 +28,7 @@ export function thingNear(
   editor: Editor,
   target: EventTarget | null,
   at: Point,
-): string | undefined {
+): ThingId | undefined {
   const id = thingAt(target);
   const { view } = editor.state();
   if (id !== undefined || view.scale >= 1 || isGrip(target)) return id;
@@ -45,7 +47,11 @@ export function thingNear(
  * then it is the thing itself, and so it is with the cells of a table. What is locked cannot be chosen, nor the paper
  * that the fields of a form lie on: it would be moved or deleted with all of them by mistake.
  */
-export function meant(scene: Scene, id: string, selection: Selection): string | undefined {
+export function meant(
+  scene: Scene,
+  id: ThingId,
+  selection: Selection<ThingId>,
+): ThingId | undefined {
   const { family } = scene;
   const thing = family.byId.get(id);
   if (thing === undefined || isLocked(family, thing) || isForm(thing)) return undefined;
@@ -72,10 +78,10 @@ export function meant(scene: Scene, id: string, selection: Selection): string | 
 /** What is chosen after a press. With Shift that adds to the others, and in a table all cells in between. */
 export function chosenBy(
   scene: Scene,
-  before: Selection,
-  id: string,
+  before: Selection<ThingId>,
+  id: ThingId,
   { adds }: { adds: boolean },
-): Selection {
+): Selection<ThingId> {
   const isCell = (one: string): boolean =>
     spotOf(scene.family, scene.family.byId.get(one)) !== undefined;
   const part =
@@ -97,7 +103,7 @@ export function shapeAt(scene: Scene, point: Point, without?: string): Placed | 
     const spot = spotOf(scene.family, placed.shape);
     if (spot?.column !== undefined && isOn(placed, point))
       // A line ends at the row: that has its places on both sides of the table
-      return scene.placed.get(spot.grid.rows[spot.row]?.id ?? '');
+      return scene.placed.get(spot.grid.rows[spot.row]?.id ?? NO_THING);
     const isLabel = around(scene.family, placed.shape).some((outer) => outer.kind === 'line');
     if (!isLabel && isHit(placed, point)) return placed;
   }

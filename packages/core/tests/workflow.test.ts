@@ -10,6 +10,7 @@ import {
   type StepKind,
   type Thing,
 } from '../src/index';
+import { thingId } from './ids';
 
 const STEPS: StepKind[] = [
   { name: 'request', title: 'Request', shape: 'terminator', look: { fill: '#dae8fc' } },
@@ -26,11 +27,17 @@ const EXPENSE = {
     { id: '4', kind: 'end' },
   ],
   lines: [
-    { from: '0', to: '1' },
-    { from: '1', to: '2' },
-    { id: 'yes', from: '2', to: '3', text: 'Yes', data: { when: 'amount > 1000' } },
-    { id: 'no', from: '2', to: '4', text: 'No' },
-    { from: '3', to: '4' },
+    { from: thingId('0'), to: thingId('1') },
+    { from: thingId('1'), to: thingId('2') },
+    {
+      id: 'yes',
+      from: thingId('2'),
+      to: thingId('3'),
+      text: 'Yes',
+      data: { when: 'amount > 1000' },
+    },
+    { id: 'no', from: thingId('2'), to: thingId('4'), text: 'No' },
+    { from: thingId('3'), to: thingId('4') },
   ],
 };
 const expense = diagramFromWorkflow(EXPENSE, { steps: STEPS });

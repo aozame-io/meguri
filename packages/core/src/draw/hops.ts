@@ -1,4 +1,5 @@
 /** Where a line hops over those drawn before it, and its way with the hops. */
+import type { ThingId } from '../brands';
 import { between, boxAround, distance, overlaps, type Box, type Point } from '../canvas/geometry';
 import type { Jump } from '../jump';
 import type { Line, Thing } from '../model';
@@ -81,7 +82,7 @@ const sameHops = (a: readonly Point[] = [], b: readonly Point[] = []): boolean =
  */
 export function addHops(
   order: readonly Thing[],
-  lines: Overlaid<string, Laid>,
+  lines: Overlaid<ThingId, Laid>,
   last?: { readonly lines: ReadonlyMap<string, Laid>; readonly again: readonly Line[] },
 ): void {
   const before: Way[] = [];

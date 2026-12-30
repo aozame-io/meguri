@@ -6,6 +6,7 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, Shape, Thing } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const TWO =
@@ -40,23 +41,33 @@ const picture = (text: string, style = '', place = WIDE, title = ''): string =>
 describe('a picture', () => {
   test('becomes its forms, as large as it was drawn, and keeps its id', async () => {
     const { editor, commands, shapes } = await editing(picture(svg(TWO)));
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     expect(commands.canUnpack()).toBe(true);
     expect(await commands.unpack()).toBe(true);
     const [group, rect, circle] = shapes();
     expect(shapes()).toHaveLength(3);
-    expect(group?.id).toBe('p');
-    expect([rect?.parent, circle?.parent]).toEqual(['p', 'p']);
+    expect(group?.id).toBe(thingId('p'));
+    expect([rect?.parent, circle?.parent]).toEqual(thingIds('p', 'p'));
     const { placed } = editor.scene();
     // Twice as large as in the file, and where the picture was
-    expect(placed.get(rect?.id ?? '')?.box).toEqual({ x: 100, y: 100, width: 80, height: 40 });
-    expect(placed.get(circle?.id ?? '')?.box).toEqual({ x: 260, y: 160, width: 40, height: 40 });
+    expect(placed.get(thingId(rect?.id ?? ''))?.box).toEqual({
+      x: 100,
+      y: 100,
+      width: 80,
+      height: 40,
+    });
+    expect(placed.get(thingId(circle?.id ?? ''))?.box).toEqual({
+      x: 260,
+      y: 160,
+      width: 40,
+      height: 40,
+    });
     expect(rect?.look).toMatchObject({ fill: '#ff0000', strokeWidth: 4 });
   });
   test('one form alone takes its place without a group', async () => {
     const one = '<rect x="10" y="10" width="20" height="20" fill="#00ff00"/>';
     const { editor, commands, shapes } = await editing(picture(svg(one)));
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     await commands.unpack();
     expect(shapes()).toHaveLength(1);
     expect(shapes()[0]).toMatchObject({
@@ -67,9 +78,9 @@ describe('a picture', () => {
   test('in a frame of another form it stays in the middle, where it was drawn', async () => {
     const tall = 'x="0" y="0" width="100" height="250"';
     const { editor, commands, shapes } = await editing(picture(svg(TWO), '', tall));
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     await commands.unpack();
-    expect(editor.scene().placed.get(shapes()[1]?.id ?? '')?.box).toEqual({
+    expect(editor.scene().placed.get(thingId(shapes()[1]?.id ?? ''))?.box).toEqual({
       x: 0,
       y: 100,
       width: 40,
@@ -79,7 +90,7 @@ describe('a picture', () => {
   test('one that is turned stays turned about its own middle', async () => {
     const one = '<rect x="0" y="0" width="20" height="10" fill="#00ff00"/>';
     const { editor, commands, shapes } = await editing(picture(svg(one), 'rotation=90;'));
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     await commands.unpack();
     const [shape] = shapes();
     expect(shape?.rotation).toBe(90);
@@ -91,7 +102,7 @@ describe('a picture', () => {
   test('one step back is the picture again', async () => {
     const { editor, commands, shapes, seen } = await editing(picture(svg(TWO)));
     const [before] = shapes();
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     await commands.unpack();
     expect(seen).toHaveLength(1);
     editor.undo();
@@ -105,14 +116,14 @@ describe('a picture', () => {
         '<mxCell id="l" edge="1" parent="1" source="q" target="p"><mxGeometry relative="1" as="geometry"/></mxCell>',
       ].join(''),
     );
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     await commands.unpack();
     const line = things().find(({ id }) => id === 'l');
     expect(line).toMatchObject({ to: { thing: 'p' } });
   });
   test('changed while it was read, it stays as it is', async () => {
     const { editor, commands, shapes } = await editing(picture(svg(TWO)));
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     const reading = commands.unpack();
     commands.remove();
     await reading;
@@ -131,7 +142,7 @@ describe('is not offered for', () => {
     ['a shape', vertex('p', '', '', WIDE)],
   ])('%s', async (_, cell) => {
     const { editor, commands, shapes } = await editing(cell);
-    editor.select(['p']);
+    editor.select(thingIds('p'));
     expect(commands.canUnpack()).toBe(false);
     expect(await commands.unpack()).toBe(false);
     expect(shapes()).toHaveLength(1);
@@ -141,7 +152,7 @@ describe('is not offered for', () => {
       picture(svg(TWO)) + vertex('q', '', '', 'x="0" y="0" width="50" height="50"'),
     );
     expect(commands.canUnpack()).toBe(false);
-    editor.select(['p', 'q']);
+    editor.select(thingIds('p', 'q'));
     expect(commands.canUnpack()).toBe(false);
   });
 });
@@ -151,7 +162,7 @@ test.each([
   ['empty', svg('')],
 ])('one that is %s stays a picture', async (_, text) => {
   const { editor, commands, shapes, seen } = await editing(picture(text));
-  editor.select(['p']);
+  editor.select(thingIds('p'));
   expect(await commands.unpack()).toBe(false);
   expect(shapes()[0]?.image).toStartWith('data:image/svg+xml');
   expect(seen).toHaveLength(0);

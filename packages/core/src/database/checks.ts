@@ -1,3 +1,4 @@
+import { NO_THING, type ThingId } from '../brands';
 import { has, mainKeyOf, type Database } from './tables';
 /** What is not yet right in the tables of a database. */
 import { typeWord } from './types';
@@ -14,7 +15,7 @@ export type DatabaseProblem = {
     | 'otherType'
     | 'crowd';
   /** The table, the column or the line that it is about. */
-  readonly id: string;
+  readonly id: ThingId;
   /** Its names: that of the table, and that of the column when it is about one. */
   readonly names: readonly string[];
 };
@@ -63,7 +64,7 @@ export function problemsIn({ tables, references, crowds }: Database): DatabasePr
     const names = [nameOf.get(one.from) ?? '', nameOf.get(one.to) ?? ''];
     if (one.columns.length === 0) return [{ kind: 'noColumns', id: one.id, names }];
     return one.columns.flatMap((id, i) => {
-      const [own, target] = [columns.get(id), columns.get(one.targets[i] ?? '')];
+      const [own, target] = [columns.get(id), columns.get(one.targets[i] ?? NO_THING)];
       if (own === undefined || target === undefined || own.type === '' || target.type === '')
         return [];
       return typeWord(own.type) === typeWord(target.type)

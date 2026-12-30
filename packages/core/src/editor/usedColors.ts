@@ -1,4 +1,5 @@
 /** The colors of what is chosen, with all that lies in it: each is changed at once wherever it is. */
+import type { ThingId } from '../brands';
 import type { Line, Look, Page, Shape } from '../model';
 import { stopsSeen, type Paint, type Stop } from '../paint';
 import { familyOf, withInner } from '../shapes/place';
@@ -41,7 +42,7 @@ function placesOn({ id, look, textLook, text }: Drawn): Place[] {
     color === undefined ? [] : [{ id, part, color: color.toLowerCase() }],
   );
 }
-function placesIn(page: Page, ids: readonly string[]): Place[] {
+function placesIn(page: Page, ids: readonly ThingId[]): Place[] {
   const all = withInner(familyOf(page.things), ids);
   if (all.size > MOST_THINGS) return [];
   return page.things.flatMap((thing) =>

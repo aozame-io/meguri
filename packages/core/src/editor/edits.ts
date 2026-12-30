@@ -1,5 +1,5 @@
 /** The edits of a page. Each takes a page and gives a new one, and knows nothing of the screen. */
-import { sure, ThingId } from '../brands';
+import { NO_THING, ThingId, sure } from '../brands';
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
 import { forCopies } from '../file/actions';
@@ -38,10 +38,10 @@ const withPointsMoved = (line: Line, by: Point): Line => ({
 });
 
 /** Moves the things, with what lies in them, and the corners of the lines between them. */
-export const moved = (page: Page, ids: readonly string[], by: Point): Page =>
+export const moved = (page: Page, ids: readonly ThingId[], by: Point): Page =>
   by.x === 0 && by.y === 0 ? page : movedApart(page, new Map(ids.map((id) => [id, by])));
 /** Moves each of the things its own way. A line goes along where both of its ends go the very same one. */
-export function movedApart(page: Page, ways: ReadonlyMap<string, Point>): Page {
+export function movedApart(page: Page, ways: ReadonlyMap<ThingId, Point>): Page {
   const chosen = new Map([...ways].filter(([, by]) => by.x !== 0 || by.y !== 0));
   // What stands in line already is no step to go back to
   if (chosen.size === 0) return page;
@@ -72,7 +72,7 @@ export function movedApart(page: Page, ways: ReadonlyMap<string, Point>): Page {
 }
 
 /** The things with what lies in them, and the lines that end at any of those. */
-function withLines(page: Page, ids: Iterable<string>): Set<string> {
+function withLines(page: Page, ids: Iterable<ThingId>): Set<string> {
   const found = withInner(familyOf(page.things), ids);
   const ends = page.things.filter(
     (thing) =>
@@ -85,7 +85,7 @@ function withLines(page: Page, ids: Iterable<string>): Set<string> {
 }
 
 /** Takes the things away, with what lies in them and the lines that end at them. */
-export function removed(page: Page, ids: readonly string[]): Page {
+export function removed(page: Page, ids: readonly ThingId[]): Page {
   if (ids.length === 0) return page;
   const gone = withLines(page, ids);
   const things = page.things.filter((thing) => !gone.has(thing.id));
@@ -132,7 +132,7 @@ function arranged(now: readonly Thing[], chosen: ReadonlySet<string>, to: Place)
 }
 
 /** What is copied: the things, all that lies in them, and the lines between them. */
-export function copied(page: Page, ids: readonly string[]): Thing[] {
+export function copied(page: Page, ids: readonly ThingId[]): Thing[] {
   const family = familyOf(page.things);
   const inside = withInner(family, ids);
   page.things.forEach((thing) => {
@@ -151,12 +151,12 @@ export function copied(page: Page, ids: readonly string[]): Thing[] {
 }
 
 /** Whether the drawing that copies come into has a component of that id. */
-export type IsMain = (id: string) => boolean;
+export type IsMain = (id: ThingId) => boolean;
 /**
  * The things under new ids, in `parent` where they lay in something that did not come along. A second one of a component
  * is a copy of it; in a drawing that does not have the component, it is the component.
  */
-export function renamed(things: readonly Thing[], parent: string, isMain: IsMain): Thing[] {
+export function renamed(things: readonly Thing[], parent: ThingId, isMain: IsMain): Thing[] {
   const ids = new Map(things.map((thing) => [thing.id, newId()]));
   const mains = things.filter(
     (thing) => thing.kind === 'shape' && thing.component !== undefined && isMain(thing.id),
@@ -173,22 +173,26 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
         : [],
     ),
   );
-  const roleOf = ({ id, role, copyOf }: Thing): string | undefined => {
+  const roleOf = ({ id, role, copyOf }: Thing): ThingId | undefined => {
     if (varied.has(id)) return role ?? id;
     // In a copy it says what it stands for there, though it is a copy of something else
     return copyOf === undefined || linked.has(id) ? undefined : role;
   };
-  const originalOf = ({ id, copyOf }: Thing): string | undefined => {
+  const originalOf = ({ id, copyOf }: Thing): ThingId | undefined => {
     if (linked.has(id)) return id;
     return copyOf === undefined || linked.has(copyOf) ? copyOf : (ids.get(copyOf) ?? copyOf);
   };
-  const idOf = (id: string | undefined): string | undefined =>
+  const idOf = (id: ThingId | undefined): ThingId | undefined =>
     id === undefined ? undefined : ids.get(id);
   const made = ({ component }: Shape): Component | undefined => {
     if (component?.press === undefined && component?.hover === undefined) return component;
-    const { press = '', hover = '' } = component;
+    const { press = NO_THING, hover = NO_THING } = component;
     const [pressed, hovered] = [ids.get(press) ?? press, ids.get(hover) ?? hover];
-    return { ...component, press: pressed || undefined, hover: hovered || undefined };
+    return {
+      ...component,
+      press: pressed === NO_THING ? undefined : pressed,
+      hover: hovered === NO_THING ? undefined : hovered,
+    };
   };
   /** A video that came along is meant by its new id. */
   const directing = (deed: Deed): Deed =>
@@ -228,11 +232,11 @@ export function renamed(things: readonly Thing[], parent: string, isMain: IsMain
 export function renewed(
   page: Page,
   taken: readonly string[],
-): { page: Page; idOf: (id: string) => string } {
+): { page: Page; idOf: (id: ThingId) => ThingId } {
   const fresh = new Map(taken.map((id) => [id, newId()]));
-  const idOf = (id: string): string => fresh.get(id) ?? id;
+  const idOf = (id: ThingId): ThingId => fresh.get(id) ?? id;
   if (fresh.size === 0) return { page, idOf };
-  const maybe = (id: string | undefined): string | undefined =>
+  const maybe = (id: ThingId | undefined): ThingId | undefined =>
     id === undefined ? undefined : idOf(id);
   const things = page.things.map((thing): Thing => {
     const link = thing.link === undefined ? undefined : forCopies(thing.link, idOf);
@@ -274,7 +278,7 @@ export const named = (page: Page, id: string, name: string): Page =>
   page.id === id ? { ...page, name } : page;
 
 /** The lines of some shapes, given to another one. One from it to itself would say nothing, and goes with them. */
-export function retied(page: Page, from: readonly string[], to: string): Page {
+export function retied(page: Page, from: readonly string[], to: ThingId): Page {
   const old = new Set(from);
   const end = (one: End): End =>
     one.thing !== undefined && old.has(one.thing) ? { ...one, thing: to, at: undefined } : one;

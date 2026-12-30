@@ -15,6 +15,7 @@ import {
   type Trigger,
   type Worth,
 } from '../src/trigger';
+import { thingId } from './ids';
 import { line, of, pageOf, shape } from './playSamples';
 
 const OWN_EASES: readonly Ease[] = ['curve_0.36_-0.5_0.66_1.5', 'bounce_0.4'];
@@ -49,7 +50,11 @@ describe.each(FORMS)('%s', (form) => {
   test('what begins a move', async () => {
     const found = await Promise.all(
       TRIGGERS.map(async (trigger) => {
-        const page = pageOf(shape('a', 0), shape('b', 400), line('a', 'b', { trigger }));
+        const page = pageOf(
+          shape(thingId('a'), 0),
+          shape(thingId('b'), 400),
+          line('a', 'b', { trigger }),
+        );
         return lineIn(await again(page, form))?.trigger;
       }),
     );
@@ -71,9 +76,11 @@ describe.each(FORMS)('%s', (form) => {
       { does: 'mode', mode: 'night' },
       { does: 'mode', mode: undefined },
       { does: 'film', how: 'playOrPause' },
-      { does: 'film', how: 'by', time: -10_000, film: 'a b' },
+      { does: 'film', how: 'by', time: -10_000, film: thingId('a b') },
     ];
-    expect(shapeIn(await again(pageOf(shape('a', 0, { deeds })), form))?.deeds).toEqual(deeds);
+    expect(shapeIn(await again(pageOf(shape(thingId('a'), 0, { deeds })), form))?.deeds).toEqual(
+      deeds,
+    );
   });
   test('when a line is one to go on', async () => {
     const checks: readonly Check[] = [
@@ -82,14 +89,18 @@ describe.each(FORMS)('%s', (form) => {
     ];
     const found = await Promise.all(
       checks.map(async (when) => {
-        const page = pageOf(shape('a', 0), shape('b', 400), line('a', 'b', { when }));
+        const page = pageOf(
+          shape(thingId('a'), 0),
+          shape(thingId('b'), 400),
+          line('a', 'b', { when }),
+        );
         return lineIn(await again(page, form))?.when;
       }),
     );
     expect(found).toEqual([...checks]);
   });
   test('a shape that does nothing says nothing', async () => {
-    const page = pageOf(shape('a', 0, { deeds: [] }));
+    const page = pageOf(shape(thingId('a'), 0, { deeds: [] }));
     expect(writeDiagram({ pages: [page], kept: undefined }, form)).not.toMatch(/deeds/iu);
     expect(shapeIn(await again(page, form))?.deeds).toBeUndefined();
   });
@@ -108,7 +119,11 @@ describe.each(FORMS)('%s', (form) => {
     ];
     const found = await Promise.all(
       passages.map(async (passage) => {
-        const page = pageOf(shape('a', 0), shape('b', 400), line('a', 'b', { passage }));
+        const page = pageOf(
+          shape(thingId('a'), 0),
+          shape(thingId('b'), 400),
+          line('a', 'b', { passage }),
+        );
         return lineIn(await again(page, form))?.passage;
       }),
     );
@@ -165,8 +180,8 @@ describe('a file that someone else wrote', () => {
   });
   test('JSON with something else is refused, with its place', async () => {
     const page = pageOf(
-      shape('a', 0),
-      shape('b', 400),
+      shape(thingId('a'), 0),
+      shape(thingId('b'), 400),
       line('a', 'b', { trigger: { on: 'drag' } }),
     );
     const text = writeDiagram({ pages: [page], kept: undefined }, 'json');
@@ -180,8 +195,8 @@ test('a line with a head at both ends begins in the same way from both', () => {
   const trigger = { on: 'drag' } as const;
   const head = { head: 'classic', size: 6, filled: true };
   const { from } = of(
-    shape('a', 0),
-    shape('b', 400),
+    shape(thingId('a'), 0),
+    shape(thingId('b'), 400),
     line('a', 'b', {
       trigger,
       start: head,
@@ -189,6 +204,6 @@ test('a line with a head at both ends begins in the same way from both', () => {
       passage: { as: 'push', side: 'left', time: 1 },
     }),
   );
-  expect(from('a')[0]).toMatchObject({ trigger, passage: { side: 'left' } });
-  expect(from('b')[0]).toMatchObject({ trigger, passage: { side: 'right' } });
+  expect(from(thingId('a'))[0]).toMatchObject({ trigger, passage: { side: 'left' } });
+  expect(from(thingId('b'))[0]).toMatchObject({ trigger, passage: { side: 'right' } });
 });

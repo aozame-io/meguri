@@ -1,4 +1,5 @@
 /** Where the screens stand while a drawing is tried, and how large they are seen. */
+import type { ThingId } from '../brands';
 import { minus, type Box } from '../canvas/geometry';
 import { boundsOf, type Scene } from '../draw/scene';
 import type { Passage } from '../passage';
@@ -9,10 +10,10 @@ import { px } from './sizes';
 
 /** A screen on the way, and how it came. */
 export type Step = {
-  readonly id: string;
+  readonly id: ThingId;
   readonly by: Passage | undefined;
   /** The id of the shape on the last screen that it began at. */
-  readonly at: string | undefined;
+  readonly at: ThingId | undefined;
 };
 /** A screen that is seen, with what darkens the one behind it when it is laid over that. */
 export type Shown = Layer & { readonly step: Step; readonly shade?: HTMLElement };
@@ -66,12 +67,12 @@ export function placeAll(
   const [back] = layers;
   if (back === undefined) return;
   const all: Placed = { x: 0, y: 0, width: host.clientWidth, height: host.clientHeight, scale: 1 };
-  const sizeIn = (id: string, most: number) => {
+  const sizeIn = (id: ThingId, most: number) => {
     const box = boundsOf(scene, id) ?? { width: 1, height: 1 };
     const scale = Math.min(most, all.width / box.width, all.height / box.height);
     return { width: box.width * scale, height: box.height * scale, scale };
   };
-  const placeOf = (id: string, around: Placed, side = ''): Placed => {
+  const placeOf = (id: ThingId, around: Placed, side = ''): Placed => {
     const size = sizeIn(id, around.scale);
     return {
       ...size,
@@ -82,7 +83,7 @@ export function placeAll(
   // Else never larger than it is: a real screen would look like another one
   const base = placeOf(back.id, fills ? { ...all, scale: Infinity } : all);
   /** Below what was pressed on the screen behind it, or above that where there is no room. */
-  const under = (id: string, at: string, behind: Shown, place: Placed): Placed | undefined => {
+  const under = (id: ThingId, at: ThingId, behind: Shown, place: Placed): Placed | undefined => {
     const [corner, box] = [boundsOf(scene, behind.id), behind.boxIn(scene, at)];
     if (corner === undefined || box === undefined) return undefined;
     const size = sizeIn(id, base.scale);

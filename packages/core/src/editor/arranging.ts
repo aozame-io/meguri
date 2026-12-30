@@ -1,4 +1,5 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
+import { NO_THING, type ThingId } from '../brands';
 import { middle, type Box } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import type { Page, Shape, Thing } from '../model';
@@ -30,17 +31,17 @@ const inPlaceOf = (box: Box, other: Box): Box => {
 };
 
 export function arranging(editor: Editor) {
-  const shapes = (): string[] => {
+  const shapes = (): ThingId[] => {
     const { placed } = editor.scene();
     return topmost(editor.page(), editor.selection()).filter((id) => placed.has(id));
   };
   /** Stays for the next layout, and is no part of the drawing. */
   let space = LAYOUT_SPACE;
   /** The chosen shapes with their boxes: as they are seen, or before their turn. */
-  const boxes = (turned: boolean): Map<string, Box> => {
+  const boxes = (turned: boolean): Map<ThingId, Box> => {
     const { placed } = editor.scene();
     return new Map(
-      shapes().flatMap((id): [string, Box][] => {
+      shapes().flatMap((id): [ThingId, Box][] => {
         const box = turned ? editor.bounds([id]) : placed.get(id)?.box;
         return box === undefined ? [] : [[id, box]];
       }),
@@ -54,14 +55,14 @@ export function arranging(editor: Editor) {
     if (thing?.kind !== 'shape' || thing.placed !== undefined) return undefined;
     const outer = family.byId.get(thing.parent ?? '');
     if (outer?.kind === 'layer') return slideBox(editor.page());
-    const home = placed.get(outer?.id ?? '');
+    const home = placed.get(outer?.id ?? NO_THING);
     // A group is only as large as what is in it, and in auto layout the frame finds the places
     if (home === undefined || home.shape.shape === 'group' || home.shape.stack !== undefined)
       return undefined;
     return home.rotation === 0 ? home.box : undefined;
   };
   /** What a layout finds places for: the chosen ones, what lies in one chosen container, or all of the layer. */
-  const forLayout = (): string[] => {
+  const forLayout = (): ThingId[] => {
     const page = editor.page();
     const { byId, within } = familyOf(page.things);
     const chosen = topmost(page, editor.selection()).filter((id) => canBeLaidOut(byId.get(id)));
@@ -76,7 +77,9 @@ export function arranging(editor: Editor) {
       // A frame of a screen has places of its own, or goes by its auto layout: only what is joined is laid out
       const isJoined = page.things.some(
         (one) =>
-          one.kind === 'line' && ids.has(one.from.thing ?? '') && ids.has(one.to.thing ?? ''),
+          one.kind === 'line' &&
+          ids.has(one.from.thing ?? NO_THING) &&
+          ids.has(one.to.thing ?? NO_THING),
       );
       if (!isJoined || (thing?.kind === 'shape' && thing.stack !== undefined)) return [];
     }
@@ -101,7 +104,7 @@ export function arranging(editor: Editor) {
           : [],
       );
   /** The container or the group that the chosen thing lies in. */
-  const home = (): string | undefined => {
+  const home = (): ThingId | undefined => {
     const { family } = editor.scene();
     const [thing] = editor.chosen();
     if (thing === undefined) return undefined;

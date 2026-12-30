@@ -1,4 +1,5 @@
 /** Makes a table of a database of a shape that was drawn freely, and of the texts that lie on it. */
+import { NO_THING } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { fromCatalog } from '../catalog/placed';
 import { rowsFrom } from '../database/freeText';
@@ -134,11 +135,11 @@ const lying = ({ shape, box, isInside }: Inner): Shape => ({
 
 /** The look of a table that is made of something with this look: what was changed by hand stays. */
 export const tableLook = ({ shape, box, look }: Shape): Look => ({
-  ...followed(look, newShape(shape, '', box).look, newShape('swimlane', '', box).look),
+  ...followed(look, newShape(shape, NO_THING, box).look, newShape('swimlane', NO_THING, box).look),
   rounded: false,
 });
 export function tableTextLook({ box, textLook: { family, color } }: Shape): TextLook {
-  return { ...newShape('swimlane', '', box).textLook, family, color };
+  return { ...newShape('swimlane', NO_THING, box).textLook, family, color };
 }
 
 /** The page with the shape as a table. `name` is what it is called when nothing is written there. */
@@ -166,7 +167,7 @@ export function withTable(
       means: meansOf('column', { thing: lying(from), said: text }),
     };
   });
-  const lane = newShape('swimlane', '', shape.box);
+  const lane = newShape('swimlane', NO_THING, shape.box);
   const table: Shape = {
     ...shape,
     shape: 'swimlane',

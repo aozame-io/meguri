@@ -6,6 +6,7 @@ import { guessed } from '../src/draw/text';
 import { textAround } from '../src/draw/textMarks';
 import { readDrawio } from '../src/file/read';
 import type { Shape } from '../src/model';
+import { thingIds } from './ids';
 import { cells } from './samples';
 import { open } from './toldEditor';
 
@@ -67,9 +68,9 @@ describe('a press in the list', () => {
       editor
         .page()
         .things.filter((one): one is Shape => one.kind === 'shape' && one.parent === 'box');
-    editor.select(['box']);
+    editor.select(thingIds('box'));
     commands.addToMiddle('rectangle');
-    editor.select(['box']);
+    editor.select(thingIds('box'));
     commands.addToMiddle('ellipse');
     expect(inside()).toHaveLength(2);
     expect(apart(inside().map(({ box }) => box))).toBe(true);

@@ -1,4 +1,5 @@
 /** How the statements of a state diagram of Mermaid are written. */
+import { NO_THING } from '../brands';
 import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import { lookOf, type Tongue } from './drawn';
@@ -18,7 +19,7 @@ import {
 } from './states';
 
 const BOX = { x: 0, y: 0, width: 100, height: 30 };
-const standardOf = (shape: string): SaidLook => lookOf(newShape(shape, '', BOX));
+const standardOf = (shape: string): SaidLook => lookOf(newShape(shape, NO_THING, BOX));
 const LOOKS = new Map(
   ['roundedRectangle', 'rhombus', 'rectangle'].map((shape) => [
     shape,

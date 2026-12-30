@@ -1,6 +1,7 @@
 /** Whole slides, tables and charts that come back from a PowerPoint file that was written here. */
 import { describe, expect, test } from 'bun:test';
 
+import { NO_THING } from '../src/brands';
 import { SAMPLE_CHART, type Chart } from '../src/chart';
 import { tableWith } from '../src/editor/cellTexts';
 import { freshShape } from '../src/editor/newShapes';
@@ -13,6 +14,7 @@ import { gridOf, spanOf } from '../src/shapes/tables';
 import { SLIDE_SIZES } from '../src/slide';
 import { themeOf } from '../src/theme';
 import { again, called, named, pageAgain } from './deckAgain';
+import { thingId } from './ids';
 import { deck, forest, line } from './pptxDeck';
 
 const NOWHERE = { x: 0, y: 0, width: 1, height: 1 };
@@ -43,7 +45,10 @@ test('tables keep their rows, columns and texts', async () => {
 test.each(['column', 'bar', 'line', 'pie'] as const)('a chart of the kind %s', async (as) => {
   const chart = { ...SAMPLE_CHART, as, numbers: true };
   const page = await pageAgain((layer) => [
-    { ...freshShape('chart', layer, { x: 10, y: 20, width: 400, height: 300 }), chart },
+    {
+      ...freshShape('chart', thingId(layer), { x: 10, y: 20, width: 400, height: 300 }),
+      chart,
+    },
   ]);
   const back = page.things.find((thing) => thing.kind === 'shape');
   expect(back).toMatchObject({
@@ -83,7 +88,7 @@ describe('slides', () => {
     const before = deck((layer) => [
       called('it', layer, {
         styled,
-        look: { ...newShape('rectangle', '', NOWHERE).look, fill: color },
+        look: { ...newShape('rectangle', NO_THING, NOWHERE).look, fill: color },
       }),
     ]);
     const after = await again({ ...before, styles: forest });
@@ -125,7 +130,10 @@ test('written and opened again a second time nothing changes any more', async ()
     ...deck((layer) => [
       called('a', layer, { text: [{ text: 'Hello' }], rotation: 15 }),
       called('b', layer, { shape: 'hexagon', box: { x: 400, y: 300, width: 90, height: 80 } }),
-      line('l', layer, { from: endAt('a'), to: endAt('b') }),
+      line(thingId('l'), layer, {
+        from: endAt(thingId('a')),
+        to: endAt(thingId('b')),
+      }),
     ]),
     styles: forest,
   });

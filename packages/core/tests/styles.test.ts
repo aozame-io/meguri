@@ -7,6 +7,7 @@ import { createEditor } from '../src/editor/editor';
 import { withLook, withTextLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { richOf, type Diagram } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { drawing, frame, get, HUG, made } from './stackSamples';
 
 const open = (diagram: Diagram) => {
@@ -23,7 +24,7 @@ const open = (diagram: Diagram) => {
   const shape = (id: string) => get(editor.page(), id);
   return { editor, commands, shape };
 };
-const [A, B] = ['a', 'b'].map((id) => made(id, [80, 40], { parent: 'layer' }));
+const [A, B] = ['a', 'b'].map((id) => made(thingId(id), [80, 40], { parent: thingId('layer') }));
 const two = (): Diagram => {
   if (A === undefined || B === undefined) throw new Error('two shapes');
   return drawing([A, B]);
@@ -33,10 +34,10 @@ function filled() {
   const all = open(two());
   const { editor, commands } = all;
   editor.edit((page) => withLook(page, ['a'], { fill: '#ff0000' }));
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeStyle('fill', 'Main');
   const id = commands.styles().colors[0]?.id ?? '';
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.applyStyle('fill', id);
   return { ...all, id };
 }
@@ -65,10 +66,10 @@ test('one with another color goes by the style no longer, and a deleted style le
   expect(shape('a')).toMatchObject({ styled: undefined, look: { fill: '#00ff00' } });
 });
 test('a text style changes the size of what fits its text', () => {
-  const text = made('t', [40, 20], { sizing: HUG, text: richOf('Buy') });
+  const text = made(thingId('t'), [40, 20], { sizing: HUG, text: richOf('Buy') });
   const { editor, commands, shape } = open(drawing([frame({ sizing: HUG }), text]));
   editor.edit((page) => withTextLook(page, ['t'], { italic: true }));
-  editor.select(['t']);
+  editor.select(thingIds('t'));
   commands.makeStyle('text', 'Title');
   const before = shape('frame').box.width;
   commands.changeTextStyle(commands.styles().texts[0]?.id ?? '', { size: 40, bold: true });
@@ -82,7 +83,7 @@ test('a text style changes the size of what fits its text', () => {
 });
 test('copies take the style of their component, unless they have a color of their own', () => {
   const { editor, commands, shape, id } = filled();
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.applyStyle('fill', undefined);
   commands.makeComponent();
   commands.duplicate();
@@ -92,7 +93,7 @@ test('copies take the style of their component, unless they have a color of thei
   editor.edit((page) => withLook(page, [own], { fill: '#0000ff' }));
   commands.addColorStyle('Other', '#123456');
   const other = commands.styles().colors[1]?.id ?? '';
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.applyStyle('fill', other);
   expect(shape(plain)).toMatchObject({ styled: { fill: other }, look: { fill: '#123456' } });
   expect(shape(own)).toMatchObject({ styled: undefined, look: { fill: '#0000ff' } });
@@ -102,7 +103,7 @@ test('copies take the style of their component, unless they have a color of thei
 });
 test('files of both kinds keep styles, and a drawing without any says nothing of them', async () => {
   const { editor, commands, id } = filled();
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeStyle('text', 'Body & “more”');
   const read = async (format: 'json' | 'drawio'): Promise<Diagram> =>
     readDiagram(writeDiagram(editor.diagram(), format));

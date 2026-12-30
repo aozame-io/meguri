@@ -2,6 +2,7 @@
  * What is seen through a shape that blurs or bends what lies behind it. A drawing has no way to ask what is there already,
  * so all of it is drawn once more within the form of the shape, over paper of its own: the same in a file and on the card.
  */
+import type { ThingId } from '../brands';
 import { add, boxAround, grow, minus, overlaps, type Box, type Point } from '../canvas/geometry';
 import { mark, tidy, tidyPart, type Mark } from '../canvas/marks';
 import { effectOf, strongest, type Effect } from '../effects';
@@ -91,16 +92,16 @@ const madeBefore = new WeakMap<Placed, Made>();
 
 type Frosting = Pick<Scene, 'family' | 'placed' | 'order' | 'page'> & {
   readonly colors: Colors;
-  readonly boundsOf: (id: string) => Box | undefined;
+  readonly boundsOf: (id: ThingId) => Box | undefined;
   /** What is seen of the things below. Another shape of this kind among them is as it is without that. */
-  readonly seenOf: (id: string) => Mark | undefined;
+  readonly seenOf: (id: ThingId) => Mark | undefined;
 };
 /** Gives each mark what is seen through it. */
 export function frosting(
   scene: Frosting,
-  wholeOf: (id: string) => Mark | undefined,
+  wholeOf: (id: ThingId) => Mark | undefined,
   how: Cutting = {},
-): (id: string) => Mark | undefined {
+): (id: ThingId) => Mark | undefined {
   const { order, placed, page, colors } = scene;
   return (id) => {
     const [whole, now] = [wholeOf(id), placed.get(id)];

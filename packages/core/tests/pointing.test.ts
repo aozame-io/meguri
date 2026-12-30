@@ -6,6 +6,7 @@ import { readDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Page } from '../src/model';
 import { openComments, pointTo } from '../src/pointing';
+import { thingId } from './ids';
 import { cells, fileOf, PAIR } from './samples';
 
 const pageNow = async (): Promise<Page> => {
@@ -35,7 +36,7 @@ test('lists the comments that are open, with what they are on and the replies', 
     {
       id: 'one',
       ...said,
-      on: 'a',
+      on: thingId('a'),
       place,
       replies: [{ id: 'r', ...said, by: 'Claude', text: 'OK' }],
     },

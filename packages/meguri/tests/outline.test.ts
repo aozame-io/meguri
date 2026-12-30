@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
+import { thingId, thingIds } from '../../core/tests/ids';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
@@ -13,9 +14,9 @@ afterEach(clear);
 
 const page = () =>
   drawing([
-    made('back', [80, 40], { parent: 'layer', text: richOf('Back') }),
+    made(thingId('back'), [80, 40], { parent: thingId('layer'), text: richOf('Back') }),
     frame({ stack: undefined }),
-    made('in', [80, 40], { text: richOf('Inside\nmore') }),
+    made(thingId('in'), [80, 40], { text: richOf('Inside\nmore') }),
   ]);
 const names = (): string[] =>
   all('[role="treeitem"] [data-entry]').map((line) => line.textContent.trim());
@@ -85,7 +86,7 @@ test('the keys go through the list, choose, and change the order', async () => {
   await keyOn('in', 'Enter');
   expect(lineOf('in').getAttribute('aria-selected')).toBe('true');
   await keyOn('frame', 'ArrowDown', true);
-  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(['frame', 'back', 'in']);
+  expect(thingsOf(editor.now()).map(({ id }) => id)).toEqual(thingIds('frame', 'back', 'in'));
   await keyOn('frame', 'ArrowDown', true);
   expect(editor.edits()).toBe(1);
 });

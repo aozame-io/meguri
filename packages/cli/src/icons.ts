@@ -1,6 +1,6 @@
 /** The logos that come with the editor, by their names: `"icon": "aws:lambda"` in the file. */
 import { aws } from '@meguri-dev/aws-icons';
-import { newDiagram, partThings, writeDiagram, type SetPart } from '@meguri-dev/core';
+import { newDiagram, partThings, writeDiagram, type SetPart, NO_THING } from '@meguri-dev/core';
 
 const START = 'aws:';
 type Parts = Readonly<Record<string, unknown>>;
@@ -41,7 +41,7 @@ async function writtenAs(wanted: string) {
   const empty = newDiagram();
   const pages = empty.pages.map((page) => ({
     ...page,
-    things: partThings(part, all, { layer: '', route: 'around' }),
+    things: partThings(part, all, { layer: NO_THING, route: 'around' }),
   }));
   const file: unknown = JSON.parse(writeDiagram({ ...empty, pages }, 'json'));
   if (!isParts(file) || !Array.isArray(file['pages'])) return undefined;

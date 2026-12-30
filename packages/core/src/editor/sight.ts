@@ -2,6 +2,7 @@
  * What of a large drawing is put on the screen: the things around the part in sight. The others are left out until the
  * view comes near them, so that what a move or a zoom costs goes by what is seen and not by how much there is.
  */
+import type { ThingId } from '../brands';
 import { boxAround, grow, holdsBox, type Box } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
@@ -61,7 +62,7 @@ function lineReach(laid: Laid): Box | undefined {
 
 const known = new WeakMap<Placed | Laid, Box>();
 /** A box that a thing is drawn within. Larger than needed, which costs less than to miss a part of it. */
-export function reachOf(scene: Scene, id: string): Box | undefined {
+export function reachOf(scene: Scene, id: ThingId): Box | undefined {
   const placed = scene.placed.get(id);
   const drawn = placed ?? scene.lines.get(id);
   if (drawn === undefined) return undefined;
@@ -75,15 +76,15 @@ export function reachOf(scene: Scene, id: string): Box | undefined {
 export type Seen = {
   /** The marks to draw: the same array as last time while nothing in it is another. */
   readonly marks: readonly Mark[];
-  readonly has: (id: string) => boolean;
+  readonly has: (id: ThingId) => boolean;
   /** Those that are drawn, from the back to the front. */
-  readonly ids: ReadonlySet<string>;
+  readonly ids: ReadonlySet<ThingId>;
 };
 
 export function createSight(): (scene: Scene, view: View, screen: Size) => Seen {
   /** The part that is drawn, and the scale it was chosen at. */
   let part: { area: Box; scale: number } | undefined;
-  let last: { scene: Scene; part: typeof part; seen: Seen; ids: ReadonlySet<string> } | undefined;
+  let last: { scene: Scene; part: typeof part; seen: Seen; ids: ReadonlySet<ThingId> } | undefined;
   /** It is larger than what is in sight, so that a small move of the view draws nothing anew. */
   const partFor = (view: View, screen: Size): typeof part => {
     const sight = sightOf(view, screen);
@@ -97,7 +98,7 @@ export function createSight(): (scene: Scene, view: View, screen: Size) => Seen 
     part = isWhole ? undefined : partFor(view, screen);
     if (last?.scene === scene && last.part === part) return last.seen;
     const area = part?.area;
-    const has = (id: string): boolean => {
+    const has = (id: ThingId): boolean => {
       if (area === undefined) return true;
       const reach = reachOf(scene, id);
       return reach === undefined || meets(reach, area);

@@ -1,4 +1,5 @@
 /** The next shape: what a press on an arrow beside a shape puts there, joined with a line. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, overlaps, type Box, type Point } from '../canvas/geometry';
 import { newLine, routeFor } from '../file/fresh';
 import { newId } from '../id';
@@ -63,16 +64,16 @@ const leaves = (box: Box, lane: Shape): boolean =>
   box.x + box.width > lane.box.width ||
   box.y + box.height > lane.box.height;
 
-const layerOver = (family: Family, shape: Shape): string | undefined =>
+const layerOver = (family: Family, shape: Shape): ThingId | undefined =>
   around(family, shape).find(({ kind }) => kind === 'layer')?.id;
 
 /** A table with the same rows and columns, and nothing written in it. */
-function emptied(family: Family, table: Shape, id: string): Shape[] {
+function emptied(family: Family, table: Shape, id: ThingId): Shape[] {
   const { rows, cells } = gridOf(family, table);
   const parts = [...rows, ...cells.flat()];
   const ids = new Map([[table.id, id], ...parts.map((part) => [part.id, newId()] as const)]);
   return parts.map((part) =>
-    fresh(part, { id: ids.get(part.id) ?? newId(), parent: ids.get(part.parent ?? '') }),
+    fresh(part, { id: ids.get(part.id) ?? newId(), parent: ids.get(part.parent ?? NO_THING) }),
   );
 }
 /** Such a shape again, with nothing that only the first one is. */
@@ -92,12 +93,12 @@ export const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
 /** A shape on one side of another, with a line from the one to the other. Out of a lane it comes into the next one. */
 function continuedTo(
   page: Page,
-  id: string,
+  id: ThingId,
   side: Side,
-  lineOf: (parent: string, from: End, to: End) => Line,
+  lineOf: (parent: ThingId, from: End, to: End) => Line,
   /** What comes next, when somebody else has said so. */
   next?: Shape,
-): { page: Page; id: string } | undefined {
+): { page: Page; id: ThingId } | undefined {
   const family = familyOf(page.things);
   const from = family.byId.get(id);
   if (spotOf(family, from) !== undefined) return undefined;
@@ -154,9 +155,9 @@ export type ContinuingOptions = {
 export const continuing = (editor: Editor, { show, workflow, onSide }: ContinuingOptions) => ({
   /** A copy of the chosen shape beside it, with a line to it; after a step of a workflow, the next one. Or the other one that is given. */
   continue(side: Side, id = editor.selection()[0], other?: Shape): void {
-    const from = editor.scene().placed.get(id ?? '')?.shape;
+    const from = editor.scene().placed.get(id ?? NO_THING)?.shape;
     if (from === undefined || onSide?.(side, from.id) === true) return;
-    const lineOf = (parent: string, start: End, end: End): Line =>
+    const lineOf = (parent: ThingId, start: End, end: End): Line =>
       likeStandardLine(editor, newLine(parent, start, end, routeFor(editor.diagram())));
     const rules = workflow?.();
     const isStep =

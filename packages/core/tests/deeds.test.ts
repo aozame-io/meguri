@@ -5,6 +5,7 @@ import { setupDom } from '../../../tests/dom';
 import type { Shape, Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
 import { click, down, hostOf, key, move, still, up, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { all, line, one, pageOf, part, screen, shape } from './playSamples';
 
 setupDom();
@@ -24,7 +25,7 @@ afterEach(() => {
 function open(...things: readonly Thing[]): Player {
   player = createPlayer(hostOf(), {
     page: pageOf(...things),
-    start: 'first',
+    start: thingId('first'),
     visit(address) {
       visited.push(address);
     },
@@ -39,9 +40,9 @@ const press = (label: string): void => {
 describe('what a shape does by itself', () => {
   const flow = (more: Partial<Shape>, whole: Partial<Shape> = {}): Player =>
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('last', 400, whole),
+      shape(thingId('last'), 400, whole),
       { ...part('return', 420, 300), ...more },
       line('button', 'last'),
     );
@@ -52,7 +53,10 @@ describe('what a shape does by itself', () => {
     expect([now(), player?.canGoBack()]).toEqual(['first', false]);
   });
   test('on the first screen there is nothing to go back to', () => {
-    open(shape('first', 0), { ...part('return', 20, 300), deeds: [{ does: 'back' }] });
+    open(shape(thingId('first'), 0), {
+      ...part('return', 20, 300),
+      deeds: [{ does: 'back' }],
+    });
     // A page with nothing else is no prototype by itself, but one that was asked for
     if (now() !== undefined) press('return');
     expect(player?.canGoBack()).toBe(false);
@@ -92,10 +96,10 @@ describe('what a shape does by itself', () => {
 describe('links', () => {
   const linked = (link: string, more: readonly Thing[] = []): Player =>
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       { ...part('site', 20, 300), link },
       part('button', 20, 200),
-      shape('last', 400),
+      shape(thingId('last'), 400),
       line('button', 'last'),
       ...more,
     );
@@ -118,9 +122,9 @@ describe('links', () => {
 test('a real screen keeps its places: a shape without a text that the pointer does something to is not drawn', () => {
   player = createPlayer(hostOf(), {
     page: pageOf(
-      shape('first', 0, screen('first')),
+      shape(thingId('first'), 0, screen('first')),
       { ...part('place', 20, 300), text: [] },
-      shape('last', 400, screen('last')),
+      shape(thingId('last'), 400, screen('last')),
       line('place', 'last', { trigger: { on: 'hold' } }),
     ),
     screens: () => document.createElement('p'),

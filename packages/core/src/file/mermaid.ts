@@ -1,4 +1,5 @@
 /** Files of Mermaid (`.mmd`), and those of SQL: opened as a drawing that keeps their text, and written of any drawing. */
+import { NO_THING } from '../brands';
 import { lettersHere, type Measure } from '../draw/text';
 import { areAllTables } from '../editor/tablesOn';
 import { scopeOf } from '../editor/tellingScope';
@@ -13,7 +14,7 @@ import { DiagramError } from './error';
 /** The page that a text of Mermaid or SQL tells, which keeps the text. */
 export function readMermaid(text: string, name = 'Page-1'): Diagram {
   const page = newPage(name);
-  const layer = page.things[0]?.id ?? '';
+  const layer = page.things[0]?.id ?? NO_THING;
   const things = toldGroup(text, page, { layer, route: 'around', measure: lettersHere() });
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
@@ -40,7 +41,7 @@ function ownText(page: Page, { family, things }: Scope, home: Home): string | un
  */
 export function blockText(page: Page): string | undefined {
   const { scope, header } = drawnOn(page);
-  const home = { layer: '', route: 'around', measure: lettersHere() } as const;
+  const home = { layer: NO_THING, route: 'around', measure: lettersHere() } as const;
   const own = ownText(page, scope, home);
   if (own !== undefined) return own;
   const [group] = tellersIn(scope);
@@ -98,7 +99,11 @@ export function writeMermaid(diagram: Diagram, options: MermaidOptions = {}): st
   const page = diagram.pages[options.page ?? 0];
   if (page === undefined) throw new RangeError('the drawing has no such page');
   const { scope, header } = drawnOn(page);
-  const home = { layer: '', route: 'around', measure: options.measure ?? lettersHere() } as const;
+  const home = {
+    layer: NO_THING,
+    route: 'around',
+    measure: options.measure ?? lettersHere(),
+  } as const;
   const text = ownText(page, scope, home) ?? scribed(header, scope, home)?.text;
   if (text === undefined || text.trim() === header)
     throw new DiagramError('nothing on the page can be told in Mermaid');

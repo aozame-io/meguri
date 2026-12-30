@@ -2,7 +2,7 @@
  * Opens the files of Visio (`.vsdx` and the like). They are only read: the drawing is then one of our own form, with shapes
  * and lines that can be changed like all others.
  */
-import type { PageId } from '../brands';
+import { type PageId, ThingId, sure } from '../brands';
 import { DiagramError } from '../file/error';
 import { pageId } from '../file/values';
 import { elementsOf, XmlError, type XmlElement } from '../file/xml';
@@ -94,7 +94,7 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
     pages: new Map(fronts.map((page) => [page.entry.attrs['Name'] ?? '', idOf(page)])),
   };
 
-  const thingsIn = ({ entry, inside }: Listed, layer: string, prefix: string): Page['things'] => {
+  const thingsIn = ({ entry, inside }: Listed, layer: ThingId, prefix: string): Page['things'] => {
     if (inside === undefined) return [];
     const own = elementsOf(entry, 'PageSheet').slice(0, 1);
     const sheet = sheetOf(own, []);
@@ -150,10 +150,10 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
   const pageOf = (page: Listed, at: number): Page => {
     const things: Thing[] = [];
     behind(page).forEach((back) => {
-      const layer = newLayer(`back-${back.entry.attrs['ID'] ?? ''}`);
+      const layer = newLayer(sure(ThingId, `back-${back.entry.attrs['ID'] ?? ''}`));
       things.push({ ...layer, locked: true }, ...thingsIn(back, layer.id, `${layer.id}-`));
     });
-    const layer = newLayer('layer');
+    const layer = newLayer(sure(ThingId, 'layer'));
     things.push(layer, ...thingsIn(page, layer.id, 'v'));
     const name = page.entry.attrs['Name'] ?? `Page-${String(at + 1)}`;
     return { ...newPage(name), id: idOf(page), things };
@@ -164,7 +164,7 @@ async function read(file: Uint8Array<ArrayBuffer>): Promise<Inside> {
     stencils: () =>
       masters.flatMap((master, i) => {
         const { Name: own, NameU: common, Hidden: hidden } = master.entry.attrs;
-        const layer = newLayer('layer');
+        const layer = newLayer(sure(ThingId, 'layer'));
         const things = thingsIn(master, layer.id, 'm');
         const name = own ?? common ?? String(i + 1);
         return things.length === 0 || hidden === '1'

@@ -1,11 +1,13 @@
 /** What edits, drags and files do with stacks. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { folded, rehomed } from '../src/editor/containers';
 import { patched, removed, withText, withTextLook } from '../src/editor/edits';
 import { slotted, steppedInStack, withStack, withWay } from '../src/editor/stacks';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { richOf, type Page, type Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { A, at, B, drawing, editing, frame, get, HUG, made } from './stackSamples';
 
 describe('edits', () => {
@@ -16,19 +18,22 @@ describe('edits', () => {
       [16, 16, 120, 60],
       [16, 86, 80, 40],
     ]);
-    editor.edit((page) => removed(page, ['b']));
+    editor.edit((page) => removed(page, thingIds('b')));
     expect(at(editor.page(), 'a', 'frame')).toEqual([
       [16, 16, 80, 40],
       [100, 50, 112, 72],
     ]);
-    editor.edit((page) => removed(page, ['a']));
+    editor.edit((page) => removed(page, thingIds('a')));
     // An empty one stays as it was
     expect(at(editor.page(), 'frame')).toEqual([[100, 50, 112, 72]]);
   });
   test('an edit that a stack takes back is none, and one elsewhere changes no text in it', () => {
     let edits = 0;
-    const text = made('t', [33, 11], { sizing: HUG, text: richOf('From another device') });
-    const other = made('other', [10, 10], { parent: 'layer' });
+    const text = made(thingId('t'), [33, 11], {
+      sizing: HUG,
+      text: richOf('From another device'),
+    });
+    const other = made(thingId('other'), [10, 10], { parent: thingId('layer') });
     const editor = editing([frame(), A, text, other], () => {
       edits += 1;
     });
@@ -46,19 +51,19 @@ describe('edits', () => {
     expect(edits).toBe(2);
   });
   test('arrow keys change the order along the way, and stop at the ends', () => {
-    const [page] = drawing([frame(), A, B, made('c', [10, 10])]).pages;
+    const [page] = drawing([frame(), A, B, made(thingId('c'), [10, 10])]).pages;
     if (page === undefined) throw new Error('no page');
-    const order = (ids: string[], y: number): string[] | undefined =>
+    const order = (ids: ThingId[], y: number): string[] | undefined =>
       steppedInStack(page, ids, { x: 0, y })
         ?.things.slice(2)
         .map(({ id }) => id);
-    expect(order(['b'], -10)).toEqual(['b', 'a', 'c']);
-    expect(order(['a'], 10)).toEqual(['b', 'a', 'c']);
-    expect(order(['b'], 10)).toEqual(['a', 'c', 'b']);
-    expect(order(['a', 'b'], 10)).toEqual(['c', 'a', 'b']);
-    expect(steppedInStack(page, ['a'], { x: 0, y: -10 })).toBe(page);
-    expect(steppedInStack(page, ['a'], { x: 10, y: 0 })).toBe(page);
-    expect(steppedInStack(page, ['frame'], { x: 0, y: 10 })).toBeUndefined();
+    expect(order(thingIds('b'), -10)).toEqual(['b', 'a', 'c']);
+    expect(order(thingIds('a'), 10)).toEqual(['b', 'a', 'c']);
+    expect(order(thingIds('b'), 10)).toEqual(['a', 'c', 'b']);
+    expect(order(thingIds('a', 'b'), 10)).toEqual(['c', 'a', 'b']);
+    expect(steppedInStack(page, thingIds('a'), { x: 0, y: -10 })).toBe(page);
+    expect(steppedInStack(page, thingIds('a'), { x: 10, y: 0 })).toBe(page);
+    expect(steppedInStack(page, thingIds('frame'), { x: 0, y: 10 })).toBeUndefined();
   });
   test('what is dragged stays at the pointer while its place is kept free', () => {
     const editor = editing([frame({ sizing: HUG }), A, B]);
@@ -119,7 +124,7 @@ describe('edits', () => {
   });
   test('one that goes elsewhere takes no room any more', () => {
     const editor = editing([frame({ sizing: HUG }), A, B]);
-    editor.edit((page) => rehomed(page, ['b'], undefined));
+    editor.edit((page) => rehomed(page, thingIds('b'), undefined));
     expect(at(editor.page(), 'frame')).toEqual([[100, 50, 112, 72]]);
   });
 });

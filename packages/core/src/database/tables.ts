@@ -1,12 +1,13 @@
 /** The tables of a database that are drawn on a page, and what they refer to. */
 import { datumOf } from '../about';
+import type { ThingId } from '../brands';
 import { plain, type Diagram, type Line, type Page, type Shape, type Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { columnOf, noteOf, ON_DELETE, ON_UPDATE, type ColumnKey, type ColumnText } from './row';
 
-export type Column = ColumnText & { readonly id: string };
+export type Column = ColumnText & { readonly id: ThingId };
 export type DataTable = {
-  readonly id: string;
+  readonly id: ThingId;
   readonly name: string;
   readonly note?: string | undefined;
   readonly columns: readonly Column[];
@@ -14,12 +15,12 @@ export type DataTable = {
 /** A foreign key: columns of a table that hold those of another one, or of the same. */
 export type Reference = {
   /** The line that stands for it. */
-  readonly id: string;
-  readonly from: string;
-  readonly to: string;
+  readonly id: ThingId;
+  readonly from: ThingId;
+  readonly to: ThingId;
   /** The ids of the columns, and of those that they refer to, in the same order. Empty where they cannot be told. */
-  readonly columns: readonly string[];
-  readonly targets: readonly string[];
+  readonly columns: readonly ThingId[];
+  readonly targets: readonly ThingId[];
   readonly onDelete?: string | undefined;
   readonly onUpdate?: string | undefined;
 };
@@ -27,7 +28,7 @@ export type Database = {
   readonly tables: readonly DataTable[];
   readonly references: readonly Reference[];
   /** Lines on which each side can have many of the other: that takes a table in between. */
-  readonly crowds: readonly string[];
+  readonly crowds: readonly ThingId[];
 };
 
 const labelOf = (thing: Thing): string =>
@@ -174,7 +175,7 @@ export function databaseIn(
       .find((one) => one !== undefined);
     return table && { table, column: table.columns.find((one) => one.id === thing.id) };
   };
-  const crowds: string[] = [];
+  const crowds: ThingId[] = [];
   const loose = seen.flatMap((thing): Loose[] => {
     if (thing.kind !== 'line') return [];
     const [from, to] = [sideOf(thing.from.thing), sideOf(thing.to.thing)];

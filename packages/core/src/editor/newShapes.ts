@@ -1,4 +1,5 @@
 /** The shapes that are offered: how large a new one is, and what it is made from. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
 import { CHART, SAMPLE_CHART } from '../chart';
@@ -159,7 +160,7 @@ export function pastedText(thing: Shape, text: string): Shape {
   };
 }
 
-export function freshShape(shape: string, layer: string, box: Box): Shape {
+export function freshShape(shape: string, layer: ThingId, box: Box): Shape {
   const thing = newShape(formNameOf(shape), layer, box);
   const bpmn = BPMN_SHAPES[shape];
   if (bpmn !== undefined) return { ...thing, params: { ...thing.params, ...bpmn.params } };

@@ -1,4 +1,5 @@
 /** Sections: what goes around screens that belong together, as those of one part of an app. */
+import type { ThingId } from '../brands';
 import { boxAround, type Box } from '../canvas/geometry';
 import { richOf, type Page, type Shape } from '../model';
 import { around, familyOf, placeOf } from '../shapes/place';
@@ -49,7 +50,7 @@ export function withRoom(page: Page, section: string, ids: readonly string[]): P
 
 export function sectionCommands(editor: Editor) {
   /** The chosen things that stand on the sheet or in one section. */
-  const loose = (): string[] => {
+  const loose = (): ThingId[] => {
     const { family, placed } = editor.scene();
     const ids = topmost(editor.page(), editor.selection()).filter((id) => {
       const shape = placed.get(id)?.shape;

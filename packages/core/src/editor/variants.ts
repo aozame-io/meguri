@@ -2,6 +2,7 @@
  * Variants: components that belong together, like a button and the same one that cannot be pressed. Each is a component of
  * its own, and a copy goes from one to another without losing what was changed in it.
  */
+import type { ThingId } from '../brands';
 import type { Component } from '../component';
 import { newId } from '../id';
 import type { Diagram, Shape } from '../model';
@@ -40,7 +41,7 @@ export type VariantState = {
   readonly turns: Readonly<Record<Turn, string | undefined>>;
 };
 
-const setOf = (main: Main | undefined): string | undefined => main?.shape.component?.set;
+const setOf = (main: Main | undefined): ThingId | undefined => main?.shape.component?.set;
 /** The components of a set, from the first page on; one without a set is alone. */
 const siblings = (diagram: Diagram, main: Main): Main[] => {
   const set = setOf(main);

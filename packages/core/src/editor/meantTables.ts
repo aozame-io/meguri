@@ -1,4 +1,5 @@
 /** Finds what can become tables and relations among what was drawn freely, and makes them of it. */
+import type { ThingId } from '../brands';
 import { databaseIn } from '../database/tables';
 import type { Measure } from '../draw/text';
 import type { Line, Page, Shape } from '../model';
@@ -19,7 +20,7 @@ export const NONE: Drawn = { shapes: new Map(), lines: [] };
  * What of the chosen things can get a meaning: their boxes, and the lines between those and other tables. `isSaid` tells
  * that each one was named by itself.
  */
-export function drawnAmong(page: Page, ids: readonly string[], isSaid = false): Drawn {
+export function drawnAmong(page: Page, ids: readonly ThingId[], isSaid = false): Drawn {
   const family = familyOf(page.things);
   const groups = ids.filter((id) => isGroup(family.byId.get(id)));
   const chosen = new Set([...ids, ...withInner(family, groups)]);
@@ -42,7 +43,7 @@ export function drawnAmong(page: Page, ids: readonly string[], isSaid = false): 
       });
     });
   const found = new Map(
-    page.things.flatMap((thing): [string, Plan][] => {
+    page.things.flatMap((thing): [ThingId, Plan][] => {
       // A note beside the others stays one
       const isMeant =
         thing.kind === 'shape' &&

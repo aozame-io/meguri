@@ -1,4 +1,5 @@
 /** The tables of a database as a document to read, in Markdown. */
+import { NO_THING } from '../brands';
 import { has, type Column, type Database } from './tables';
 
 /** What the columns of the document are called, and what stands in them. */
@@ -21,7 +22,7 @@ export function sheetOf({ tables, references }: Database, titles: SheetTitles): 
   const targetsOf = ({ id }: Column): string =>
     references
       .flatMap(({ columns, targets }) =>
-        columns.flatMap((own, i) => (own === id ? [names.get(targets[i] ?? '') ?? ''] : [])),
+        columns.flatMap((own, i) => (own === id ? [names.get(targets[i] ?? NO_THING) ?? ''] : [])),
       )
       .join(', ');
   const line = (column: Column): string =>

@@ -1,4 +1,5 @@
 /** A text that tells a diagram, made into one that can be edited. */
+import { NO_THING } from '../brands';
 import type { Measure } from '../draw/text';
 import { DiagramError } from '../file/error';
 import { newPage, type Diagram, type Thing } from '../model';
@@ -107,7 +108,7 @@ export type FromTextOptions = {
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
   const page = newPage(options.name ?? 'Page-1');
   const things = writtenThings(text, {
-    layer: page.things[0]?.id ?? '',
+    layer: page.things[0]?.id ?? NO_THING,
     route: 'around',
     measure: options.measure,
   });

@@ -5,6 +5,7 @@ import { sceneOf } from '../src/draw/scene';
 import { measureOn } from '../src/draw/text';
 import { readDiagram } from '../src/file/open';
 import { fainter } from '../src/shapes/passing';
+import { thingId } from './ids';
 
 const node = (id: string, scenarios?: string[]) => ({
   id,
@@ -70,7 +71,7 @@ test('only the picture on the screen is another one', async () => {
   const [page] = pages;
   if (page === undefined) throw new Error('no page');
   const scene = sceneOf(page, { measure: measureOn(page, () => 10), live: true, scenario: 'buy' });
-  expect(scene.placed.get('help')).toMatchObject({
+  expect(scene.placed.get(thingId('help'))).toMatchObject({
     shape: { look: { opacity: 1 } },
     ruled: { look: { opacity: 0.2 } },
   });

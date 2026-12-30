@@ -19,6 +19,7 @@ import { grouped, ungrouped } from '../../packages/core/src/editor/groups';
 import { layerOf } from '../../packages/core/src/editor/layers';
 import { newShape } from '../../packages/core/src/file/fresh';
 import { newDiagram, type Page } from '../../packages/core/src/model';
+import { thingIds } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 type Step = {
@@ -50,9 +51,9 @@ const inputs = array(
 const EDITS: Partial<Record<Step['does'], (page: Page, id: string, by: number) => Page>> = {
   add: (page, _, by) =>
     inserted(page, [newShape('ellipse', layerOf(page), { x: by, y: by, width: 40, height: 40 })]),
-  move: (page, id, by) => moved(page, [id], { x: by, y: 0 }),
-  copy: (page, id, by) => copyOf(page, [id], { x: by, y: by }, layerOf(page)).page,
-  delete: (page, id) => removed(page, [id]),
+  move: (page, id, by) => moved(page, thingIds(id), { x: by, y: 0 }),
+  copy: (page, id, by) => copyOf(page, thingIds(id), { x: by, y: by }, layerOf(page)).page,
+  delete: (page, id) => removed(page, thingIds(id)),
   front: (page, id) => ordered(page, [id], 'front'),
   group: (page) =>
     grouped(
@@ -60,7 +61,7 @@ const EDITS: Partial<Record<Step['does'], (page: Page, id: string, by: number) =
       page.things.map(({ id }) => id),
       layerOf(page),
     )?.page ?? page,
-  apart: (page, id) => ungrouped(page, [id])?.page ?? page,
+  apart: (page, id) => ungrouped(page, thingIds(id))?.page ?? page,
 };
 
 oracle<Step[]>({
@@ -90,7 +91,7 @@ oracle<Step[]>({
     steps.forEach(({ does, at, by }) => {
       const shapes = editor.page().things.filter((thing) => thing.kind === 'shape');
       const id = shapes[at % Math.max(1, shapes.length)]?.id ?? 'nobody';
-      if (does === 'choose') editor.select([id]);
+      if (does === 'choose') editor.select(thingIds(id));
       else if (does === 'page') editor.addPage('Next');
       else editor.edit((page) => EDITS[does]?.(page, id, by) ?? page);
     });

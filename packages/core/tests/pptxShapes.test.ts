@@ -3,12 +3,13 @@ import { describe, expect, test } from 'bun:test';
 
 import { newShape } from '../src/file/fresh';
 import type { Diagram, Shape } from '../src/model';
+import { thingId } from './ids';
 import { box, deck, painter, PIXEL, px } from './pptxDeck';
 import { called, every, expectSound, linesIn, only, opened, slideOf } from './pptxFile';
 
 describe('shapes', () => {
   test('stand where they are, turned as they are', async () => {
-    const slide = await slideOf(deck((layer) => [box('a', layer, { rotation: 30 })]));
+    const slide = await slideOf(deck((layer) => [box(thingId('a'), layer, { rotation: 30 })]));
     const place = only(called(slide, 'a'), 'a:xfrm');
     expect(place.attrs['rot']).toBe(String(30 * 60_000));
     const [off, ext] = [only(place, 'a:off').attrs, only(place, 'a:ext').attrs];
@@ -19,13 +20,13 @@ describe('shapes', () => {
     ['ellipse', 'ellipse'],
     ['rhombus', 'diamond'],
   ])('%s is one that PowerPoint knows', async (shape, preset) => {
-    const slide = await slideOf(deck((layer) => [box('a', layer, { shape })]));
+    const slide = await slideOf(deck((layer) => [box(thingId('a'), layer, { shape })]));
     expect(only(called(slide, 'a'), 'a:prstGeom').attrs['prst']).toBe(preset);
   });
   test('a round corner is as round as it was', async () => {
     const slide = await slideOf(
       deck((layer) => {
-        const shape = box('a', layer, { params: { arcSize: 20 } });
+        const shape = box(thingId('a'), layer, { params: { arcSize: 20 } });
         return [{ ...shape, look: { ...shape.look, rounded: true } }];
       }),
     );
@@ -33,7 +34,7 @@ describe('shapes', () => {
   });
   test('any other form is a path that can be bent, with the text in it', async () => {
     const slide = await slideOf(
-      deck((layer) => [box('a', layer, { shape: 'hexagon', text: [{ text: 'Six' }] })]),
+      deck((layer) => [box(thingId('a'), layer, { shape: 'hexagon', text: [{ text: 'Six' }] })]),
     );
     const shape = called(slide, 'a');
     expect(shape.name).toBe('p:sp');
@@ -42,7 +43,7 @@ describe('shapes', () => {
   });
   test('one of several parts is a group with its text on top', async () => {
     const slide = await slideOf(
-      deck((layer) => [box('a', layer, { shape: 'cylinder', text: [{ text: 'Stock' }] })]),
+      deck((layer) => [box(thingId('a'), layer, { shape: 'cylinder', text: [{ text: 'Stock' }] })]),
     );
     const group = only(slide, 'p:grpSp');
     const parts = every(group, 'p:sp');
@@ -53,7 +54,7 @@ describe('shapes', () => {
     const forms = await Promise.all(
       ['Hi', 'Rather a long text for that'].map(async (text) => {
         const slide = await slideOf(
-          deck((layer) => [box('a', layer, { shape: 'ellipse', text: [{ text }] })]),
+          deck((layer) => [box(thingId('a'), layer, { shape: 'ellipse', text: [{ text }] })]),
         );
         return every(slide, 'a:prstGeom').length;
       }),
@@ -63,7 +64,7 @@ describe('shapes', () => {
   test('colors, gradients, dashes, shadows and what is seen through', async () => {
     const slide = await slideOf(
       deck((layer) => {
-        const shape = box('a', layer);
+        const shape = box(thingId('a'), layer);
         const look = {
           ...shape.look,
           fill: '#ff000080',
@@ -91,8 +92,11 @@ describe('shapes', () => {
   test('an empty shape without a look is left out, and a hidden one too', async () => {
     const slide = await slideOf(
       deck((layer) => [
-        { ...newShape('text', layer, { x: 0, y: 0, width: 50, height: 20 }), id: 'empty' },
-        box('hidden', layer, { hidden: true }),
+        {
+          ...newShape('text', thingId(layer), { x: 0, y: 0, width: 50, height: 20 }),
+          id: thingId('empty'),
+        },
+        box(thingId('hidden'), layer, { hidden: true }),
       ]),
     );
     expect(every(slide, 'p:sp')).toEqual([]);
@@ -100,9 +104,9 @@ describe('shapes', () => {
   test('a group stays one', async () => {
     const slide = await slideOf(
       deck((layer) => [
-        box('g', layer, { shape: 'group' }),
-        box('a', 'g', { box: { x: 0, y: 0, width: 50, height: 50 } }),
-        box('b', 'g', { box: { x: 60, y: 0, width: 50, height: 50 } }),
+        box(thingId('g'), layer, { shape: 'group' }),
+        box(thingId('a'), 'g', { box: { x: 0, y: 0, width: 50, height: 50 } }),
+        box(thingId('b'), 'g', { box: { x: 60, y: 0, width: 50, height: 50 } }),
       ]),
     );
     const group = called(slide, 'g');
@@ -115,7 +119,7 @@ describe('shapes', () => {
 
 describe('texts', () => {
   const written = async (more: Partial<Shape>) =>
-    called(await slideOf(deck((layer) => [box('a', layer, more)])), 'a');
+    called(await slideOf(deck((layer) => [box(thingId('a'), layer, more)])), 'a');
   test('pieces keep their looks', async () => {
     const shape = await written({
       text: [
@@ -148,7 +152,7 @@ describe('texts', () => {
     expect(Number(lines[1]?.attrs['marL'])).toBeGreaterThan(Number(lines[0]?.attrs['marL']));
   });
   test('the free room and the sides are kept', async () => {
-    const { textLook } = box('a', '');
+    const { textLook } = box(thingId('a'), '');
     const shape = await written({
       text: [{ text: 'Hi' }],
       textLook: {
@@ -164,7 +168,7 @@ describe('texts', () => {
     expect(only(shape, 'a:pPr').attrs['algn']).toBe('r');
   });
   test('one that is made smaller to have room is so there too', async () => {
-    const { textLook } = box('a', '');
+    const { textLook } = box(thingId('a'), '');
     const text = [{ text: 'word '.repeat(100) }];
     const shape = await written({ text, textLook: { ...textLook, size: 40, long: 'shrink' } });
     expect(Number(only(shape, 'a:normAutofit').attrs['fontScale'])).toBeLessThan(60_000);
@@ -174,7 +178,7 @@ describe('texts', () => {
     expect(linesIn(cut)).toEqual(['word '.repeat(100)]);
   });
   test('a line that only just has room gets some more', async () => {
-    const { textLook } = box('a', '');
+    const { textLook } = box(thingId('a'), '');
     const text = [{ text: 'mmmmmmmmmm' }];
     const inset = { top: 0, right: 20, bottom: 0, left: 20 };
     const wide = 10 * 0.72 * 20;
@@ -192,7 +196,11 @@ describe('texts', () => {
 describe('pictures', () => {
   const pictured = (more: Partial<Shape>): Diagram =>
     deck((layer) => {
-      const shape = box('a', layer, { shape: 'image', image: PIXEL(100, 100), ...more });
+      const shape = box(thingId('a'), layer, {
+        shape: 'image',
+        image: PIXEL(100, 100),
+        ...more,
+      });
       return [{ ...shape, look: { ...shape.look, fill: undefined, stroke: undefined } }];
     });
   const place = async (diagram: Diagram) => {
@@ -218,7 +226,7 @@ describe('pictures', () => {
   test('the same picture is in the file once', async () => {
     const image = PIXEL(10, 10);
     const file = await opened(
-      deck((layer) => ['a', 'b'].map((id) => box(id, layer, { shape: 'image', image }))),
+      deck((layer) => ['a', 'b'].map((id) => box(thingId(id), layer, { shape: 'image', image }))),
     );
     expect(await file.zip.read('ppt/media/image1.png')).toBeDefined();
     expect(await file.zip.read('ppt/media/image2.png')).toBeUndefined();

@@ -1,4 +1,5 @@
 /** Makes things larger or smaller with all that is in them and on them: lines, letters, corners and the room between. */
+import type { ThingId } from '../brands';
 import { add, middle, type Box, type Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import type { Page, Thing } from '../model';
@@ -18,7 +19,7 @@ const growthOf = ({ from, to }: Growing): number =>
 export function scaledWhole(
   page: Page,
   { family, placed, lines }: Scene,
-  ids: readonly string[],
+  ids: readonly ThingId[],
   growing: Growing,
 ): Page {
   const by = growthOf(growing);

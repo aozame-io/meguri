@@ -1,4 +1,5 @@
 /** Reads what shapes and lines say, in the words that a text has for it. */
+import { NO_THING, type ThingId } from '../brands';
 import { keyOfArrow } from '../looks';
 import { plain, type Line, type Shape, type Thing } from '../model';
 import { around, type Family } from '../shapes/place';
@@ -41,9 +42,9 @@ export type Tongue = {
 };
 /** The names that things have in the text, by their ids on the page. */
 export type Names = {
-  readonly things: ReadonlyMap<string, string>;
+  readonly things: ReadonlyMap<ThingId, string>;
   /** Of lines, by the number that each has in the text. */
-  readonly lines: ReadonlyMap<string, string>;
+  readonly lines: ReadonlyMap<ThingId, string>;
 };
 export type Drawn = { readonly saying: Saying; readonly names: Names };
 
@@ -103,11 +104,11 @@ export function drawnBy(
 ): Drawn {
   const labelOf = (thing: Thing): string =>
     tongue.isTight === true ? labelIn(thing).replaceAll(/[^\S\n]+/gu, ' ') : labelIn(thing);
-  const names = new Map<string, string>();
+  const names = new Map<ThingId, string>();
   const titleOf = (shape: Shape) =>
     tongue.titled?.(labelOf(shape)) ?? { kind: undefined, label: labelOf(shape) };
   /** Rows, and texts at the ends of lines: nothing in the text has their names, but both sides count them the same. */
-  const parts = new Map<string, string>();
+  const parts = new Map<ThingId, string>();
   const used = new Set([...taken, ...known.things.values()]);
   const shapes = things.filter(
     (thing): thing is Shape => thing.kind === 'shape' && !isPart(family, thing, tongue),
@@ -136,7 +137,7 @@ export function drawnBy(
   const groups = new Map<string, SaidGroup>();
   const boxes = new Set(shapes.filter((shape) => isBox(family, shape, tongue)).map(({ id }) => id));
   const groupOf = (shape: Shape): string | undefined =>
-    names.get(around(family, shape).find(({ id }) => boxes.has(id))?.id ?? '');
+    names.get(around(family, shape).find(({ id }) => boxes.has(id))?.id ?? NO_THING);
   const rowsIn = (shape: Shape, name: string): { rows?: string } => {
     if (tongue.rows === undefined || !isLane(shape)) return {};
     const inner = (family.within.get(shape.id) ?? [])
@@ -217,7 +218,7 @@ export function drawnBy(
     );
   };
   const edges = new Map<string, SaidEdge>();
-  const lineNames = new Map<string, string>();
+  const lineNames = new Map<ThingId, string>();
   lines.forEach((line) => {
     const heads = [line.start, line.end].map((arrow) => tongue.headOf(keyOfArrow(arrow)));
     const [start = 'none', end = 'none'] = heads;
@@ -228,7 +229,7 @@ export function drawnBy(
       : [line.from.thing, line.to.thing];
     const [from, to] = [endName(first, 'start'), endName(last, 'end')];
     if (from === undefined || to === undefined || isApart(from, to)) return;
-    [[from, first] as const, [to, last] as const].forEach(([name, id = '']) => {
+    [[from, first] as const, [to, last] as const].forEach(([name, id = NO_THING]) => {
       const dot = dots.get(name);
       if (dot === undefined) return;
       names.set(id, name);

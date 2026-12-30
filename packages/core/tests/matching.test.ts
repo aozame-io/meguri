@@ -1,4 +1,3 @@
-/** The same part of other frames and variants, and colors that are nearly those of a style. */
 import { expect, test } from 'bun:test';
 
 import { guessed } from '../src/draw/text';
@@ -6,6 +5,8 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { withLook } from '../src/editor/edits';
 import type { Diagram, Shape } from '../src/model';
+/** The same part of other frames and variants, and colors that are nearly those of a style. */
+import { thingId } from './ids';
 import { drawing, get, made } from './stackSamples';
 
 const open = (diagram: Diagram) => {
@@ -22,10 +23,10 @@ const open = (diagram: Diagram) => {
   return { editor, commands };
 };
 const card = (id: string, inside: readonly string[]): Shape[] => [
-  made(id, [100, 100], { parent: 'layer', container: true }),
+  made(thingId(id), [100, 100], { parent: thingId('layer'), container: true }),
   ...inside.map((name, i) =>
-    made(`${id}-${name}`, [40, 20], {
-      parent: id,
+    made(thingId(`${id}-${name}`), [40, 20], {
+      parent: thingId(id),
       name: name.startsWith('x') ? undefined : name,
       box: { x: 0, y: i * 20, width: 40, height: 20 },
     }),
@@ -40,26 +41,26 @@ test('goes by the name, or by the place among its form', () => {
       ...card('c', ['x1']),
     ]),
   );
-  editor.select(['a-title']);
+  editor.select([thingId('a-title')]);
   expect(commands.hasMatching()).toBe(true);
   commands.selectMatching();
-  expect(editor.selection()).toEqual(['a-title', 'b-title']);
-  editor.select(['b-x1']);
+  expect(editor.selection()).toEqual([thingId('a-title'), thingId('b-title')]);
+  editor.select([thingId('b-x1')]);
   commands.selectMatching();
-  expect(editor.selection()).toEqual(['b-x1', 'a-x1', 'c-x1']);
-  editor.select(['a-x2']);
+  expect(editor.selection()).toEqual([thingId('b-x1'), thingId('a-x1'), thingId('c-x1')]);
+  editor.select([thingId('a-x2')]);
   commands.selectMatching();
-  expect(editor.selection()).toEqual(['a-x2', 'b-x2']);
-  editor.select(['a']);
+  expect(editor.selection()).toEqual([thingId('a-x2'), thingId('b-x2')]);
+  editor.select([thingId('a')]);
   expect(commands.hasMatching()).toBe(false);
 });
 
 test('a color that is nearly one of a style gets it', () => {
   const { editor, commands } = open(
     drawing([
-      made('near', [40, 20], { parent: 'layer' }),
-      made('far', [40, 20], { parent: 'layer' }),
-      made('clear', [40, 20], { parent: 'layer' }),
+      made(thingId('near'), [40, 20], { parent: thingId('layer') }),
+      made(thingId('far'), [40, 20], { parent: thingId('layer') }),
+      made(thingId('clear'), [40, 20], { parent: thingId('layer') }),
     ]),
   );
   commands.addColorStyle('Main', '#1f5fbf');
@@ -68,7 +69,7 @@ test('a color that is nearly one of a style gets it', () => {
   editor.edit((page) => withLook(page, ['clear'], { fill: '#2060c080', stroke: undefined }));
   const [stray, ...others] = commands.strayColors();
   expect(others).toEqual([]);
-  expect(stray?.at).toEqual([{ id: 'near', part: 'fill' }]);
+  expect(stray?.at).toEqual([{ id: thingId('near'), part: 'fill' }]);
   commands.styleStrays();
   expect(commands.strayColors()).toEqual([]);
   const near = get(editor.page(), 'near');

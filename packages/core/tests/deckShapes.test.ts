@@ -12,6 +12,7 @@ import {
   words,
   type ShapeParts,
 } from './deckSamples';
+import { thingIds } from './ids';
 import { PIXEL } from './pptxDeck';
 
 const BOX = [10, 20, 200, 100] as const;
@@ -251,7 +252,9 @@ test('of two ways to say a thing the one that everybody knows is taken', async (
   const page = await slideWith(
     `<mc:AlternateContent><mc:Choice Requires="p99">${sp(2, { box: BOX, text: words('new') })}</mc:Choice><mc:Fallback>${sp(3, { box: BOX, text: words('old') })}</mc:Fallback></mc:AlternateContent>`,
   );
-  expect(page.things.filter(({ kind }) => kind === 'shape').map(({ id }) => id)).toEqual(['s3']);
+  expect(page.things.filter(({ kind }) => kind === 'shape').map(({ id }) => id)).toEqual(
+    thingIds('s3'),
+  );
 });
 test('a list that PowerPoint drew as shapes comes as those shapes', async () => {
   const drawing = `<dsp:drawing xmlns:dsp="d" xmlns:a="a"><dsp:spTree><dsp:sp><dsp:nvSpPr><dsp:cNvPr id="0" name=""/></dsp:nvSpPr><dsp:spPr><a:xfrm><a:off x="95250" y="0"/><a:ext cx="952500" cy="476250"/></a:xfrm>${preset(

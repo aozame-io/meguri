@@ -8,6 +8,7 @@ import { dressed } from '../src/editor/theming';
 import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
 import { SLIDE_SIZES, type Slide } from '../src/slide';
 import { THEMES } from '../src/theme';
+import { thingId } from './ids';
 import { box, deck, forest, painter, px } from './pptxDeck';
 import { called, every, expectSound, linesIn, only, opened, slideOf } from './pptxFile';
 
@@ -39,7 +40,7 @@ describe('the file', () => {
     expect(size.attrs).toEqual({ cx: String(cx), cy: String(cy) });
   });
   test('the same drawing makes the same file', async () => {
-    const diagram = deck((layer) => [box('a', layer, { text: [{ text: 'One' }] })]);
+    const diagram = deck((layer) => [box(thingId('a'), layer, { text: [{ text: 'One' }] })]);
     const [one, two] = await Promise.all(
       [1, 2].map(async () => {
         const { zip } = await opened(diagram);
@@ -60,7 +61,7 @@ describe('the file', () => {
         async (text, x, y, width, rotation) => {
           const place = { x, y, width, height: 40 };
           const slide = await slideOf(
-            deck((layer) => [box('a', layer, { box: place, rotation, text: [{ text }] })]),
+            deck((layer) => [box(thingId('a'), layer, { box: place, rotation, text: [{ text }] })]),
           );
           // A text of blanks only is one too
           const written = text.replaceAll(/[^\P{Cc}\t\n\r]/gu, '');
@@ -119,7 +120,12 @@ describe('layouts', () => {
     const page = newSlide('One', SLIDE_SIZES.wide, 'title');
     const title = page.things.find((thing) => thing.kind === 'shape');
     if (title === undefined) throw new Error('no title');
-    const more: Thing = { ...title, id: 'more', name: 'more', text: [{ text: 'More' }] };
+    const more: Thing = {
+      ...title,
+      id: thingId('more'),
+      name: 'more',
+      text: [{ text: 'More' }],
+    };
     const things = [...page.things, more];
     const slide = await slideOf({ ...newDiagram(), pages: [{ ...page, things }] });
     expect(every(slide, 'p:sp')).toHaveLength(2);
@@ -142,7 +148,7 @@ describe('the theme', () => {
     const { accent1, paper } = THEMES.forest.colors;
     const layer = page.things[0]?.id ?? '';
     const filled = (id: string, fill: string): Shape => {
-      const shape = box(id, layer, { styled: { fill: 'theme-accent1' } });
+      const shape = box(thingId(id), layer, { styled: { fill: 'theme-accent1' } });
       return { ...shape, look: { ...shape.look, fill } };
     };
     const things = [...page.things, filled('own', accent1), filled('other', '#123456')];
@@ -166,7 +172,7 @@ describe('what only a picture can show', () => {
   test('a formula is one, and its shape stays a shape', async () => {
     const { drawn, paint } = painter();
     const text = [{ text: String.raw`\(x\)` }];
-    const diagram = deck((layer) => [box('a', layer, { text })], { math: true });
+    const diagram = deck((layer) => [box(thingId('a'), layer, { text })], { math: true });
     const slide = await slideOf(diagram, 1, { formulas, painter: paint });
     expect(drawn).toHaveLength(1);
     expect(every(slide, 'p:pic')).toHaveLength(1);
@@ -175,7 +181,7 @@ describe('what only a picture can show', () => {
   test('without formulas on the page, the signs are only a text', async () => {
     const text = [{ text: String.raw`\(x\)` }];
     const slide = await slideOf(
-      deck((layer) => [box('a', layer, { text })]),
+      deck((layer) => [box(thingId('a'), layer, { text })]),
       1,
       { formulas },
     );
@@ -184,8 +190,8 @@ describe('what only a picture can show', () => {
   test('a frame is one only while it cuts something off', async () => {
     const framed = (x: number): Diagram =>
       deck((layer) => [
-        box('f', layer, { clips: true, container: true }),
-        box('a', 'f', { box: { x, y: 10, width: 50, height: 50 } }),
+        box(thingId('f'), layer, { clips: true, container: true }),
+        box(thingId('a'), 'f', { box: { x, y: 10, width: 50, height: 50 } }),
       ]);
     const { drawn, paint } = painter();
     const inside = await slideOf(framed(10), 1, { painter: paint });
@@ -199,12 +205,12 @@ describe('what only a picture can show', () => {
 
 describe('a page that is no slide', () => {
   const page = (width: number): Diagram => {
-    const large = box('a', '', {
+    const large = box(thingId('a'), '', {
       box: { x: 1000, y: 1000, width, height: 100 },
       text: [{ text: 'One' }],
-      textLook: { ...box('a', '').textLook, size: 40 },
+      textLook: { ...box(thingId('a'), '').textLook, size: 40 },
     });
-    return deck((layer) => [{ ...large, parent: layer }], { slide: undefined });
+    return deck((layer) => [{ ...large, parent: thingId(layer) }], { slide: undefined });
   };
   test('is put in the middle of one', async () => {
     const at = only(called(await slideOf(page(300)), 'a'), 'a:xfrm');

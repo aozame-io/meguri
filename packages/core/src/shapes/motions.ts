@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 /** The page as it is a while after its motions began, and back from there to how it is drawn. */
 import { tidy } from '../canvas/marks';
@@ -47,7 +48,7 @@ type TimeOf = (shape: Shape) => number | undefined;
 
 function changesOf(page: Page, timeOf: TimeOf): ReadonlyMap<string, Change> {
   const moves = new Map(
-    movingOn(page).flatMap((shape): [string, Moved][] => {
+    movingOn(page).flatMap((shape): [ThingId, Moved][] => {
       const time = timeOf(shape);
       if (time === undefined || shape.motion === undefined) return [];
       const moved = movedAt(shape.motion, time);

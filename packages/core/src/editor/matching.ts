@@ -1,3 +1,4 @@
+import type { ThingId } from '../brands';
 /** The same part of other frames: the title of each card, or the icon of every variant of a button. */
 import type { Shape, Thing } from '../model';
 import { around, familyOf, isLocked, isShown, type Family } from '../shapes/place';
@@ -34,7 +35,7 @@ function at(family: Family, root: Thing, keys: readonly string[]): Thing | undef
 }
 
 export function matchingCommands(editor: Editor) {
-  const matching = (): string[] => {
+  const matching = (): ThingId[] => {
     const family = familyOf(editor.page().things);
     const found = editor.chosen().flatMap((thing) => {
       const way = wayTo(family, thing);

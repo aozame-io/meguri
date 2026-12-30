@@ -1,4 +1,5 @@
 /** The shapes and lines of a mind map: the first thing in the middle, and what comes from it on both sides or below it. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { guessed } from '../draw/text';
 import { treeEnds } from '../editor/treeEnds';
@@ -74,7 +75,7 @@ export function ideaThings(
     const node = { id: key, label, shape, group: undefined, look: { ...looks[i], ...look } };
     return shapesOf(node, layer, box);
   });
-  const idOf = (i: number): string => shapes[i]?.[0]?.id ?? '';
+  const idOf = (i: number): ThingId => shapes[i]?.[0]?.id ?? NO_THING;
   ideas.forEach(({ key }, i) => {
     home.name?.(idOf(i), key);
   });
@@ -86,7 +87,7 @@ export function ideaThings(
     const ends = [endAt(idOf(from), out), endAt(idOf(to), into)] as const;
     const straight = linesOf(edge, { ...home, route: 'orthogonal' }, ends);
     const made = layout === 'mind' ? straight.map(curved) : straight;
-    home.nameLine?.(made[0]?.id ?? '', i);
+    home.nameLine?.(made[0]?.id ?? NO_THING, i);
     return made;
   });
   return [...shapes.flat(), ...lines];

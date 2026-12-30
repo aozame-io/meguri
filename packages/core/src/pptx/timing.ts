@@ -1,4 +1,5 @@
 /** When the things of a slide come up, as PowerPoint has it: presses, each with what comes with it. */
+import type { ThingId } from '../brands';
 import { comingOn, ENTRANCE_TIME, RISE, turnsIn, type Entrance } from '../entrance';
 import { elementsOf, type XmlElement } from '../file/xml';
 import type { Page } from '../model';
@@ -22,7 +23,7 @@ type Comer = { readonly id: string; readonly as: Entrance['as']; readonly turn: 
 function comersIn(
   page: Page,
   tree: readonly XmlElement[],
-  thingOf: ReadonlyMap<string, string>,
+  thingOf: ReadonlyMap<string, ThingId>,
 ): Comer[] {
   const coming = comingOn(page);
   if (coming.size === 0) return [];
@@ -50,7 +51,7 @@ const at = (time: number, val: string): XmlElement =>
 export function timingOf(
   page: Page,
   tree: readonly XmlElement[],
-  { thingOf, height }: { readonly thingOf: ReadonlyMap<string, string>; readonly height: number },
+  { thingOf, height }: { readonly thingOf: ReadonlyMap<string, ThingId>; readonly height: number },
 ): XmlElement | undefined {
   const comers = comersIn(page, tree, thingOf);
   if (comers.length === 0) return undefined;

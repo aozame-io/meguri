@@ -15,6 +15,7 @@ import type { Box } from '../../packages/core/src/canvas/geometry';
 import { laidOut, LAYOUTS, type LayoutName } from '../../packages/core/src/editor/layouts';
 import { newLine, newShape } from '../../packages/core/src/file/fresh';
 import { endAt, newDiagram, type Page } from '../../packages/core/src/model';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 type Drawing = { name: LayoutName; boxes: Box[]; lines: { from: number; to: number }[] };
@@ -40,10 +41,15 @@ const nameOf = (i: number): string => `s${String(i)}`;
 function pageOf({ boxes, lines }: Drawing): Page {
   const [page] = newDiagram('One').pages;
   if (page === undefined) throw new Error('a new drawing has a page');
-  const shapes = boxes.map((box, i) => ({ ...newShape('rectangle', '1', box), id: nameOf(i) }));
+  const shapes = boxes.map((box, i) => ({
+    ...newShape('rectangle', thingId('1'), box),
+    id: thingId(nameOf(i)),
+  }));
   const joins = lines
     .filter(({ from, to }) => from < boxes.length && to < boxes.length)
-    .map(({ from, to }) => newLine('1', endAt(nameOf(from)), endAt(nameOf(to)), 'around'));
+    .map(({ from, to }) =>
+      newLine(thingId('1'), endAt(thingId(nameOf(from))), endAt(thingId(nameOf(to))), 'around'),
+    );
   return { ...page, things: [...page.things, ...shapes, ...joins] };
 }
 const boxesIn = (page: Page): Map<string, Box> =>

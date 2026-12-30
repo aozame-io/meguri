@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { assert, double, integer, property } from 'fast-check';
 
+import { NO_THING } from '../src/brands';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
@@ -13,7 +14,7 @@ import { raysOf, withRays } from '../src/shapes/rays';
 import { cells, fileOf, vertex } from './samples';
 
 const BOX = { x: 0, y: 0, width: 100, height: 80 };
-const star = newShape('star', '', BOX);
+const star = newShape('star', NO_THING, BOX);
 const spotsOf = ({ shape, params }: Shape) => flattened(formOf(shape).outline(100, 80, params));
 const shapeIn = ({ pages: [page] }: Diagram): Shape => {
   const found = page?.things.find(({ id }) => id === 's');
@@ -36,7 +37,7 @@ describe('the numbers', () => {
     });
   });
   test('other forms have none, and stay as they are', () => {
-    const box = newShape('rectangle', '', BOX);
+    const box = newShape('rectangle', NO_THING, BOX);
     expect(raysOf(box)).toBeUndefined();
     expect(withRays(box, { corners: 8 })).toBe(box);
   });

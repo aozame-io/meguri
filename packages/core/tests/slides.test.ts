@@ -12,6 +12,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, plain, type Diagram, type Page, type Shape } from '../src/model';
 import { SLIDE_SIZES } from '../src/slide';
 import { THEMES } from '../src/theme';
+import { thingIds } from './ids';
 
 function started(diagram: Diagram = newDiagram()) {
   const editor = createEditor(diagram, {
@@ -223,7 +224,7 @@ describe('a theme', () => {
     const { editor, commands } = begun('content');
     editor.edit((page) => ({ ...page, background: '#123456' }));
     const [title] = places(editor.page());
-    editor.edit((page) => withTableText(page, [title?.id ?? ''], { color: '#abcdef' }));
+    editor.edit((page) => withTableText(page, thingIds(title?.id ?? ''), { color: '#abcdef' }));
     commands.setTheme(forest, NAMES);
     expect(editor.page().background).toBe('#123456');
     expect(colorOf(editor.page())).toEqual(['#abcdef', forest.colors.ink]);

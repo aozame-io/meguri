@@ -1,4 +1,5 @@
 /** Frames without a fill, such as those of a network in a cloud: they go behind what is there, and around what is chosen. */
+import type { ThingId } from '../brands';
 import { boxAround, type Box } from '../canvas/geometry';
 import type { Page, Shape, Thing } from '../model';
 import { placeOf } from '../shapes/place';
@@ -11,7 +12,7 @@ const isHollow = (thing: Thing | undefined): boolean =>
   thing?.kind === 'shape' && thing.container && thing.look.fill === undefined;
 
 /** The page with a new frame behind the others: in front of them, it would take every press that is meant for what is in it. */
-export function hollowBehind(page: Page, ids: readonly string[]): Page {
+export function hollowBehind(page: Page, ids: readonly ThingId[]): Page {
   const known = new Map(page.things.map((thing) => [thing.id, thing]));
   return ordered(
     page,

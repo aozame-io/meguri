@@ -1,4 +1,5 @@
 /** Connectors, and other shapes that go from one point to another. */
+import type { ThingId } from '../brands';
 import { add, distance, minus, type Point } from '../canvas/geometry';
 import { newLine } from '../file/fresh';
 import { withoutStraight } from '../lines/orthogonal';
@@ -74,8 +75,8 @@ function wayOf(path: Path, isDirect: boolean): Way {
 }
 
 export type LineParts = {
-  readonly id: string;
-  readonly parent: string;
+  readonly id: ThingId;
+  readonly parent: ThingId;
   readonly sheet: Sheet;
   readonly outer: Frame;
   readonly outline: Outline;
@@ -85,7 +86,7 @@ export type LineParts = {
   readonly scale: number;
 };
 /** The shapes a line can be fastened to, by their numbers in the file. */
-export type Targets = ReadonlyMap<string, { readonly id: string; readonly frame: Frame }>;
+export type Targets = ReadonlyMap<string, { readonly id: ThingId; readonly frame: Frame }>;
 
 const isMiddle = ({ x, y }: Point): boolean => {
   const [across, down] = [Math.abs(x - 0.5), Math.abs(y - 0.5)];

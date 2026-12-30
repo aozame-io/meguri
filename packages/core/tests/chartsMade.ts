@@ -4,11 +4,12 @@ import { array, constantFrom, double, option, record, string } from 'fast-check'
 import { CHART_KINDS, soundChart, type Chart } from '../src/chart';
 import { freshShape } from '../src/editor/newShapes';
 import type { Diagram, Shape } from '../src/model';
+import { thingId } from './ids';
 import { deck } from './pptxDeck';
 
 export const chartOn = (layer: string, chart: Chart, more: Partial<Shape> = {}): Shape => ({
-  ...freshShape('chart', layer, { x: 100, y: 100, width: 400, height: 300 }),
-  id: 'c',
+  ...freshShape('chart', thingId(layer), { x: 100, y: 100, width: 400, height: 300 }),
+  id: thingId('c'),
   chart,
   ...more,
 });

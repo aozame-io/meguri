@@ -20,6 +20,7 @@ import { drawnAlone } from '../../packages/core/src/templates/drawnAlone';
 import { TEMPLATES } from '../../packages/core/src/templates/templates';
 import { DOINGS, type Chance } from '../../packages/core/tests/anyCommand';
 import { askAll } from '../../packages/core/tests/anyQuestion';
+import { thingId } from '../../packages/core/tests/ids';
 import { open, type Told } from '../../packages/core/tests/toldEditor';
 import { oracle } from './oracle';
 
@@ -57,7 +58,7 @@ function wrongIn({ things }: Page): string[] {
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const isHeld = (thing: Thing, left = things.length): boolean => {
     if (thing.kind === 'layer') return true;
-    const outer = byId.get(thing.parent ?? '');
+    const outer = byId.get(thingId(thing.parent ?? ''));
     return outer !== undefined && left > 0 && isHeld(outer, left - 1);
   };
   return [

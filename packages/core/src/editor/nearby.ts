@@ -1,4 +1,5 @@
 /** Which thing the keyboard and the pointer come to from the chosen one: the next on a side, or the one under it. */
+import type { ThingId } from '../brands';
 import { awayFrom, boxAround, middle, type Point } from '../canvas/geometry';
 import { boundsOf, type Scene } from '../draw/scene';
 import { around, isHit, isOnLine } from '../shapes/place';
@@ -13,9 +14,9 @@ const ASIDE = 2;
 /** The nearest shape on one side of what is chosen: of the shapes that a press would choose now. */
 export function nearestTo(
   scene: Scene,
-  selection: readonly string[],
+  selection: readonly ThingId[],
   side: Side,
-): string | undefined {
+): ThingId | undefined {
   const { family } = scene;
   const way = WAYS[side];
   const from = boxAround(
@@ -59,9 +60,9 @@ export function nearestTo(
 function thingsAt(
   scene: Scene,
   point: Point,
-  selection: readonly string[],
+  selection: readonly ThingId[],
   reach: number,
-): string[] {
+): ThingId[] {
   const hit = scene.order.toReversed().flatMap(({ id }) => {
     const placed = scene.placed.get(id);
     const points = scene.lines.get(id)?.points ?? [];
@@ -78,9 +79,9 @@ function thingsAt(
 export function beneath(
   scene: Scene,
   point: Point,
-  selection: readonly string[],
+  selection: readonly ThingId[],
   reach: number,
-): string | undefined {
+): ThingId | undefined {
   const there = thingsAt(scene, point, selection, reach);
   const at = there.findIndex((id) => selection.includes(id));
   return there[(at + 1) % there.length];

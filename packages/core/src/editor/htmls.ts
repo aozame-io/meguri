@@ -1,4 +1,5 @@
 /** HTML on the page: a picture of it, which can be drawn again from other HTML. */
+import { NO_THING } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Only } from '../database/only';
 import { htmlIn, isHtml, isOfHtml, type HtmlSource } from '../draw/htmlKept';
@@ -40,7 +41,7 @@ export function htmlCommands(editor: Editor, { only, onHtml, bring }: HtmlOption
     // Drawing takes a moment, in which the page may have been closed for changes
     if (picture === undefined || isClosed()) return false;
     const box = { x: 0, y: 0, ...picture.size };
-    bring([{ ...newShape('image', '', box), image: picture.image }], point);
+    bring([{ ...newShape('image', NO_THING, box), image: picture.image }], point);
     onHtml?.(picture.left);
     return true;
   };

@@ -1,4 +1,5 @@
 /** Copies of things: in the page, and through the clipboard as a `.drawio` text, which other programs read too. */
+import { NO_THING, type ThingId } from '../brands';
 import { middle, minus, type Box, type Point } from '../canvas/geometry';
 import { sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
@@ -14,10 +15,10 @@ import { wholeTables } from './tableEdits';
 /** By the chosen ones: every part of the panels asks for them again. */
 const topmosts = new WeakMap<
   readonly string[],
-  { readonly things: Page['things']; readonly top: readonly string[] }
+  { readonly things: Page['things']; readonly top: readonly ThingId[] }
 >();
 /** The things that were chosen themselves, and not something they lie in. For a cell that is its table. */
-export function topmost(page: Page, ids: readonly string[]): readonly string[] {
+export function topmost(page: Page, ids: readonly ThingId[]): readonly ThingId[] {
   const before = topmosts.get(ids);
   if (before?.things === page.things) return before.top;
   const family = familyOf(page.things);
@@ -38,17 +39,17 @@ const standing = (shape: Shape, box: Box, rotation: number): Shape => ({
   placed: undefined,
 });
 /** A line with its ends where they are on the sheet, for those whose shapes do not come along. */
-function untied(line: Line, points: readonly Point[], comes: (id: string) => boolean): Line {
+function untied(line: Line, points: readonly Point[], comes: (id: ThingId) => boolean): Line {
   const free = (end: End, point: Point | undefined): End =>
     end.thing === undefined || point === undefined || comes(end.thing)
       ? end
       : { thing: undefined, at: undefined, point };
   return { ...line, from: free(line.from, points[0]), to: free(line.to, points.at(-1)) };
 }
-const within = (thing: Thing, parent: string): Thing => ({ ...thing, parent });
+const within = (thing: Thing, parent: ThingId): Thing => ({ ...thing, parent });
 
 /** What is copied, with the chosen ones where they stand on the sheet and not in what they lay in. */
-export function loose(page: Page, ids: readonly string[]): Thing[] {
+export function loose(page: Page, ids: readonly ThingId[]): Thing[] {
   const family = familyOf(page.things);
   const top = new Set(topmost(page, ids));
   const things = copied(page, [...top]);
@@ -76,12 +77,16 @@ export function loose(page: Page, ids: readonly string[]): Thing[] {
 }
 
 /** The last copies that were made in each drawing, with what they were made from. */
-const lastCopies = new WeakMap<object, { from: readonly string[]; ids: readonly string[] }>();
-export function noteCopies(editor: object, from: readonly string[], ids: readonly string[]): void {
+const lastCopies = new WeakMap<object, { from: readonly ThingId[]; ids: readonly ThingId[] }>();
+export function noteCopies(
+  editor: object,
+  from: readonly ThingId[],
+  ids: readonly ThingId[],
+): void {
   lastCopies.set(editor, { from, ids });
 }
 /** How far the chosen copies were put from what they were made from: the next ones go on by as much. */
-export function stepOfCopies(editor: Editor, chosen: readonly string[]): Point | undefined {
+export function stepOfCopies(editor: Editor, chosen: readonly ThingId[]): Point | undefined {
   const { from, ids } = lastCopies.get(editor) ?? { from: [], ids: [] };
   if (ids.length === 0 || ids.length !== chosen.length) return undefined;
   if (!chosen.every((id) => ids.includes(id))) return undefined;
@@ -95,10 +100,10 @@ export function stepOfCopies(editor: Editor, chosen: readonly string[]): Point |
 /** The page with a second one of each chosen thing in front, moved by `by`. */
 export function copyOf(
   page: Page,
-  ids: readonly string[],
+  ids: readonly ThingId[],
   by: Point,
-  layer: string,
-): { page: Page; ids: string[] } {
+  layer: ThingId,
+): { page: Page; ids: ThingId[] } {
   // What is on the page is in the drawing
   return copiedInto(page, loose(page, ids), by, layer, () => true);
 }
@@ -108,24 +113,24 @@ export function copiedInto(
   page: Page,
   things: readonly Thing[],
   by: Point,
-  layer: string,
+  layer: ThingId,
   isMain: IsMain,
-): { page: Page; ids: string[] } {
+): { page: Page; ids: ThingId[] } {
   const inside = new Set(things.map((thing) => thing.id));
   const fresh = renamed(things, layer, isMain);
   const tops = fresh
-    .filter((_, i) => !inside.has(things[i]?.parent ?? ''))
+    .filter((_, i) => !inside.has(things[i]?.parent ?? NO_THING))
     .map((thing) => thing.id);
   return { page: moved(inserted(page, fresh), tops, by), ids: tops };
 }
 
 /** The chosen things as a file of their own. */
-export function toClipboard(page: Page, ids: readonly string[], layer: string): string {
+export function toClipboard(page: Page, ids: readonly ThingId[], layer: ThingId): string {
   const layers = page.things.filter((thing) => thing.kind === 'layer');
   const inside = loose(page, ids);
   const known = new Set(inside.map((thing) => thing.id));
   const things = inside.map((thing) =>
-    known.has(thing.parent ?? '') ? thing : within(thing, layer),
+    known.has(thing.parent ?? NO_THING) ? thing : within(thing, layer),
   );
   return writeDrawio({
     pages: [{ ...page, kept: undefined, things: [...layers, ...things] }],
