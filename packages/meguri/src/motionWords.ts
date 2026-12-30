@@ -27,6 +27,8 @@ export type MotionWords = {
   motionKey: (what: string, seconds: string) => string;
   keyEase: string;
   removeKey: string;
+  /** While a video is made of them. */
+  makingVideo: (percent: number) => string;
 };
 
 export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
@@ -59,6 +61,7 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${what} at ${seconds}`,
     keyEase: 'Speed',
     removeKey: 'Remove this key',
+    makingVideo: (percent) => `Making the video… ${String(percent)}%`,
   },
   ja: {
     motion: '動き',
@@ -89,6 +92,7 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${seconds}に ${what}`,
     keyEase: '速さ',
     removeKey: 'この時刻の値を削除',
+    makingVideo: (percent) => `動画を作っています… ${String(percent)}%`,
   },
   zh: {
     motion: '动画',
@@ -119,5 +123,6 @@ export const MOTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', MotionWords>> = {
     motionKey: (what, seconds) => `${seconds}时 ${what}`,
     keyEase: '速度',
     removeKey: '删除这个时刻的值',
+    makingVideo: (percent) => `正在生成视频… ${String(percent)}%`,
   },
 };

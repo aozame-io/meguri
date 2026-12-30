@@ -32,6 +32,7 @@ beforeAll(async () => {
     `import { drawPng } from ${from('core/src/draw/png.ts')};
     import { drawPicture } from ${from('core/src/draw/picture.ts')};
     import { drawGif } from ${from('core/src/draw/moving.ts')};
+    import { drawVideo, videoKinds } from ${from('core/src/draw/video.ts')};
     import { mathjax } from ${from('core/src/math/mathjax.ts')};
     import { readDiagram } from ${from('core/src/file/open.ts')};
     import { printDiagram } from ${from('meguri/src/printing.ts')};
@@ -61,6 +62,30 @@ beforeAll(async () => {
         seen.push({ time: image.duration, color: [...context.getImageData(x, y, 1, 1).data] });
       }
       return { endless: repetitionCount === Infinity, seen };
+    };
+    window.video = async (file, kind, options, x, y, times) => {
+      if (!(await videoKinds()).includes(kind)) return undefined;
+      const steps = [];
+      const blob = await drawVideo(await readDiagram(file), kind, { ...options, onStep: (done) => steps.push(done) });
+      const video = document.createElement('video');
+      video.muted = true;
+      video.src = URL.createObjectURL(blob);
+      await new Promise((done, failed) => {
+        video.onloadeddata = done;
+        video.onerror = () => failed(new Error(video.error.message));
+      });
+      const { videoWidth: width, videoHeight: height, duration } = video;
+      const context = new OffscreenCanvas(width, height).getContext('2d');
+      const seen = [];
+      for (const time of times) {
+        await new Promise((done) => {
+          video.onseeked = done;
+          video.currentTime = time;
+        });
+        context.drawImage(video, 0, 0);
+        seen.push([...context.getImageData(x, y, 1, 1).data]);
+      }
+      return { type: blob.type, sides: [width, height], duration, steps, seen };
     };
     window.formula = async (file, x, y) => pixel(await drawPng(await readDiagram(file), { formulas: await mathjax() }), x, y);
     window.bytes = async (file) => [...new Uint8Array(await (await drawPng(await readDiagram(file), { embed: true })).arrayBuffer())];
@@ -189,6 +214,38 @@ test('a GIF moves in Chrome as the lines in the editor do', async () => {
   const still = await of(box('#ff0000'));
   expect(still.seen).toHaveLength(1);
 }, 30_000);
+test.each(['webm', 'mp4'])(
+  'a %s shows the lines as they flow, in Chrome',
+  async (kind) => {
+    const line = `<mxCell id="l" style="flowAnimation=1;strokeColor=#ff0000;strokeWidth=10;endArrow=none;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="0" as="sourcePoint"/><mxPoint x="161" y="0" as="targetPoint"/></mxGeometry></mxCell>`;
+    const times = Array.from({ length: 10 }, (_, i) => 1 + i * 0.05 + 0.01);
+    type Shown = {
+      type: string;
+      sides: number[];
+      duration: number;
+      steps: number[];
+      seen: number[][];
+    };
+    const shown = await view.evaluate<Shown | undefined>(
+      `window.video(${JSON.stringify(fileOf(cells(line)))}, '${kind}', { margin: 20 }, 60, 20, ${JSON.stringify(times)})`,
+    );
+    // Chromium itself has no rights to H.264, and Chrome has
+    if (shown === undefined) {
+      expect(kind).toBe('mp4');
+      return;
+    }
+    expect(shown.type).toBe(`video/${kind}`);
+    // Both sides are even
+    expect(shown.sides).toEqual([200, 40]);
+    // Half a second, again and again
+    expect(shown.duration).toBeCloseTo(4, 1);
+    expect(shown.steps).toHaveLength(120);
+    expect(shown.steps.at(-1)).toBe(1);
+    const isRed = shown.seen.map(([, green = 0]) => green < 128);
+    expect(isRed.filter(Boolean).length).toBeWithin(3, 8);
+  },
+  60_000,
+);
 test('a formula is in the picture', async () => {
   const square = String.raw`$$\blacksquare$$`;
   const file = JSON.stringify(
