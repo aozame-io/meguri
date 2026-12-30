@@ -72,7 +72,7 @@ describe('the search', () => {
     expect(count()).toBe('2 of 3');
     expect(onScreen(2050, 20)[0]).toBeLessThan(canvas().clientWidth);
     await key('Enter');
-    expect(one('[aria-current="page"]').textContent).toBe('Page 2');
+    expect(one('nav [aria-current]').textContent).toBe('Page 2');
     await key('Enter');
     expect(count()).toBe('1 of 3');
     await key('Enter', { shiftKey: true });
@@ -96,7 +96,7 @@ describe('the search', () => {
     await typeIn('mail arrives');
     await key('Enter');
     expect(count()).toBe('1 of 1');
-    expect(one('[aria-current="page"]').textContent).toBe('Page 1');
+    expect(one('nav [aria-current]').textContent).toBe('Page 1');
   });
   test('says when there is none, and its buttons go both ways', async () => {
     await open({ diagram: two });

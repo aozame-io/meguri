@@ -4,7 +4,7 @@ import type { Commands, Editor, Shape } from '@meguri-dev/core';
 import { TELLS } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef } from '#jsx';
-import { Choice, Choices, Heading, Muted, TextArea, Tool } from '#najimu-ui';
+import { Choice, Choices, Heading, Muted, RowButton, TextArea } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { valueOf, type FieldEvent } from './events';
@@ -89,15 +89,14 @@ export function ReadyList({ editor, commands, words }: HandProps) {
       <ul className={s['problems']}>
         {ready.map((shape) => (
           <li key={shape.id}>
-            <Tool
-              className={s['problem']}
+            <RowButton
+              size="s"
+              title={calledOf(shape, words)}
               onClick={() => {
                 editor.select([shape.id]);
                 commands.show();
               }}
-            >
-              {calledOf(shape, words)}
-            </Tool>
+            />
           </li>
         ))}
       </ul>

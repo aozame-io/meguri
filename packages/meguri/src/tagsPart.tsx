@@ -5,7 +5,7 @@ import { tagsIn } from '@meguri-dev/core/internal';
 
 import { EyeIcon, EyeOffIcon, PlusIcon } from '#icons';
 import { useRef, useState } from '#jsx';
-import { Choice, Heading, Muted, TextField, Tool, ToolButton } from '#najimu-ui';
+import { Choice, Heading, Muted, RowButton, TextField, ToolButton } from '#najimu-ui';
 
 import type { KeyEvent } from './events';
 import { Fold } from './fold';
@@ -26,20 +26,23 @@ export function TagsPart({ commands, words }: TagProps) {
       </Heading>
       <ul className={s['layers']}>
         {tags.map(({ name, count, hidden }) => (
-          <li key={name} className={s['layer']}>
-            <Tool
-              className={s['layer-name']}
-              title={words.chooseTag(name, count)}
+          <li key={name}>
+            <RowButton
+              size="s"
+              truncate
+              title={<span title={words.chooseTag(name, count)}>{name}</span>}
+
               disabled={hidden}
               onClick={() => commands.chooseTag(name)}
-            >
-              {name}
-            </Tool>
-            <ToolButton
-              icon={hidden ? <EyeOffIcon /> : <EyeIcon />}
-              label={words.hideTag(name)}
-              pressed={hidden}
-              onClick={() => commands.hideTag(name, !hidden)}
+              actions={
+                <ToolButton
+                  size="s"
+                  icon={hidden ? <EyeOffIcon /> : <EyeIcon />}
+                  label={words.hideTag(name)}
+                  pressed={hidden}
+                  onClick={() => commands.hideTag(name, !hidden)}
+                />
+              }
             />
           </li>
         ))}

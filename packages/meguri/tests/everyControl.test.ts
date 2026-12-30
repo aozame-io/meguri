@@ -98,8 +98,13 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
 };
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLButtonElement;
+/** Without “More settings”, which has another name once it is pressed: what it shows is in the document before that too. */
 const controls = (): Control[] =>
-  [...one('aside[aria-label="Format"]').querySelectorAll<Control>('input, select, button')].filter(
+  [
+    ...one('aside[aria-label="Format"]').querySelectorAll<Control>(
+      'input, select, button:not([data-more])',
+    ),
+  ].filter(
     (found) =>
       !found.disabled && !found.hasAttribute('hidden') && found.closest('[popover]') === null,
   );

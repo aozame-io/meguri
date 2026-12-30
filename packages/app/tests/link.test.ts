@@ -165,7 +165,7 @@ describe('the window that makes one', () => {
   });
 
   test('has the drawing as it is now, and says who can see it', async () => {
-    expect(await shown('Now')).toContain('everyone who has the link can see it');
+    expect(await shown('Now')).toContain('Everyone who has the link can see');
     const { name, file } = await readLink(new URL(link()).hash);
     expect(name).toBe('Plan');
     expect(await file.text()).toContain('Now');

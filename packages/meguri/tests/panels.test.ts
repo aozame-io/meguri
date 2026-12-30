@@ -247,7 +247,7 @@ test('pages are added, named, shown and taken away', async () => {
   await flush();
   expect(editor.now().pages.map((page) => page.name)).toEqual(['Page 1', 'Later']);
   await click('Page 1');
-  expect(one('[aria-current="page"]').textContent).toBe('Page 1');
+  expect(one('nav [aria-current]').textContent).toBe('Page 1');
   expect(all('[data-thing]')).toHaveLength(3);
   await click('Delete this page');
   expect(editor.now().pages).toHaveLength(1);
