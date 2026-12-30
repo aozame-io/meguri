@@ -151,22 +151,25 @@ export function Bar({
       </label>
       <label>
         Grid size
-        <input
-          type="number"
-          min={5}
-          defaultValue={grid.size}
-          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
-        />
+        <select
+          value={grid.size}
+          onChange={(event) => changeGrid({ size: Number(event.currentTarget.value) })}
+        >
+          {[5, 10, 20, 40].map((size) => (
+            <option key={size}>{size}</option>
+          ))}
+        </select>
       </label>
       <label>
         Columns
-        <input
-          type="number"
-          min={1}
-          max={4}
-          defaultValue={columns}
-          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
-        />
+        <select
+          value={columns}
+          onChange={(event) => changeColumns(Number(event.currentTarget.value))}
+        >
+          {[1, 2, 3, 4].map((count) => (
+            <option key={count}>{count}</option>
+          ))}
+        </select>
       </label>
     </>
   );
@@ -301,7 +304,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `words`          | `{ help?: string; typing?: string; back?: string }` | What screen readers are told, and with `back` what the button says that leads back to a drawing out of sight. In the language of your app; left out, it is English |
 | `className`      | `string`                                            | For its place on the page. It is as high as the element around it                                                                                                  |
 
-What `useCanvas` gives:
+### What `useCanvas` gives
 
 | Part                                     | What it is                                                                                                                                                             |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -318,4 +321,12 @@ What `useCanvas` gives:
 | `diagram()`                              | The drawing as it is now                                                                                                                                               |
 | `stage`                                  | All else that the editor can do, as in [`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core). `undefined` until the drawing is on the page |
 
-`StepButton` takes the `canvas`, the name of the `kind`, a `className`, and what is on the button. A press puts the step on the page. With `onPress` it does what you say instead, such as showing first what the step is, and `add(kind)` puts it there; dragging works as before.
+### What `StepButton` takes
+
+| Prop        | What it does                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `canvas`    | From `useCanvas`                                                                                                                                       |
+| `kind`      | The name of the kind of step                                                                                                                           |
+| `children`  | What is on the button                                                                                                                                  |
+| `className` | For its look and its place                                                                                                                             |
+| `onPress`   | What a press does in place of putting the step on the page, such as showing first what it is. `add(kind)` puts it there then. Dragging works as before |

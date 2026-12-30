@@ -95,9 +95,13 @@ export const first = diagramFromWorkflow(
 );
 ```
 
-`direction: 'down'` lets it go down the page. It throws a `DiagramError` when two things have the same id, when a line ends at a
-step that is not there, and when the name of a piece of data has a space in it, which no file could hold. Steps and lines share their ids:
-when both are numbered in your database, put something before one of them, such as `line-1`.
+With `direction: 'down'` the flow goes down the page.
+
+It throws a `DiagramError` in these cases:
+
+- **Two things have the same id**: steps and lines share their ids. When both are numbered in your database, put something before one of them, such as `line-1`.
+- **A line ends at a step that is not there**.
+- **The name of a piece of data has a space in it**: no file could hold it.
 
 ## Only your steps in the editor
 
@@ -218,8 +222,8 @@ export function Progress({ drawing, states }: Props) {
 - A state has a `fill`, `stroke`, `strokeWidth`, `dash` and `opacity`, as far as you give them, and `says`: a word or two that stand
   below the text of the step. Not everybody tells the colors apart, and a screen reader says none of them, so do not leave it out.
   Lines have an id and take a state too.
-- The view is a picture in the page. A page that shows only this does not load the editor: its script is about 100 KB when
-  compressed, or 120 KB with `readDiagram`. The editor has 330 KB, and styles beside it. The view needs neither styles nor a
+- The view is a picture in the page. A page that shows only this does not load the editor: beside React, its script is about 190 KB when
+  compressed, or 270 KB with `readDiagram`. The editor has about 600 KB, and styles beside it. The view needs neither styles nor a
   `UiProvider`.
 - It is in the first HTML of a server as well. The widths of texts are estimated there, and measured in the browser before
   the page is seen.
@@ -268,9 +272,7 @@ export function Pressed({ diagram }: { diagram: Diagram }) {
 
 ## A chart of your own numbers
 
-`diagramFromChart` makes a drawing of one chart from the numbers of your app, such as for a dashboard. `as` is `column`, `bar`, `line` or
-`pie`. It is drawn for the size that you give, so give the one that there is on the page: made smaller, its letters would be hard to read. A
-number that is missing is `undefined`, which is not 0.
+`diagramFromChart` makes a drawing of one chart from the numbers of your app, such as for a dashboard.
 
 ```tsx file=chart.tsx
 import { diagramFromChart, DiagramView } from 'meguri/react';
@@ -291,6 +293,10 @@ export const Expenses = () => (
   <DiagramView label="Expenses: travel 440, books 120" diagram={chart} />
 );
 ```
+
+- **The kind of chart**: `as` is `column`, `bar`, `line` or `pie`.
+- **The size**: give the one that there is on the page. Made smaller, the letters would be hard to read.
+- **A missing number**: is `undefined`, which is not 0.
 
 ## All of it in an app
 

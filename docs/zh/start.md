@@ -76,6 +76,10 @@ export default function App() {
 
 运行 `bun run dev` 就能看到编辑器。移动一个图形，按 Ctrl+S（Mac 上是 ⌘S），再重新加载页面：图形仍在移动后的位置。
 
+::: tip 编辑器比较窄时
+用 Vite 新建的应用，宽度最多为 1126 像素。删除 `src/index.css` 中的 `#root` 规则，编辑器就会占满整个页面。
+:::
+
 ## 5. 保存到服务器
 
 `writeDiagram` 把图变成文本，`readDiagram` 再把它读回来。放在哪里由你决定。如果有一个能响应 `GET` 和 `PUT` 的地址，这两个函数就变成：
@@ -99,5 +103,5 @@ async function save(diagram: Diagram): Promise<void> {
 - **由用户自己制作的表单，或在自己的页面中只放入图：** [应用中的表单与审批](forms.md)。
 - **Preact：** 从 `meguri/preact` 导入，props 相同。
 - **改变高度：** 在用 `className` 指定之前，编辑器高 640 像素。
-- **在服务器上绘制：** 需要做的事见[在服务器上](editor.md#在服务器上)。
+- **在服务器上生成首个 HTML 的应用：** 在浏览器中读取图，说明见[在服务器上](editor.md#在服务器上)。
 - **完整的小应用：** [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react)

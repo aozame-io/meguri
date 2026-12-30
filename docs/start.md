@@ -78,6 +78,10 @@ export default function App() {
 
 `bun run dev` shows the editor. Move a shape, press Ctrl+S (⌘S on a Mac), and load the page again: the shape is where you left it.
 
+::: tip The editor is narrow
+The app that Vite makes is at most 1126 pixels wide. Delete the rule `#root` in `src/index.css`, and the editor has the whole page.
+:::
+
 ## 5. Keep it on your server
 
 `writeDiagram` gives a text, and `readDiagram` takes it back. Where it is kept is up to you. With an address that answers
@@ -102,5 +106,5 @@ async function save(diagram: Diagram): Promise<void> {
 - **Forms that people make themselves**, and only the drawing inside your own page: [Forms and approvals in your app](forms.md).
 - **Preact:** import from `meguri/preact`. The props are the same.
 - **Another height:** the editor is 640 pixels high until `className` says something else.
-- **Drawn on a server:** [On a server](editor.md#on-a-server) says what is needed there.
+- **HTML that a server makes first:** read the drawing in the browser, as [On a server](editor.md#on-a-server) says.
 - **All of it as a small app:** [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react).

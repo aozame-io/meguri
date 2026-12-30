@@ -146,22 +146,25 @@ export function Bar({
       </label>
       <label>
         Grid size
-        <input
-          type="number"
-          min={5}
-          defaultValue={grid.size}
-          onChange={(event) => changeGrid({ size: event.currentTarget.valueAsNumber })}
-        />
+        <select
+          value={grid.size}
+          onChange={(event) => changeGrid({ size: Number(event.currentTarget.value) })}
+        >
+          {[5, 10, 20, 40].map((size) => (
+            <option key={size}>{size}</option>
+          ))}
+        </select>
       </label>
       <label>
         Columns
-        <input
-          type="number"
-          min={1}
-          max={4}
-          defaultValue={columns}
-          onChange={(event) => changeColumns(event.currentTarget.valueAsNumber)}
-        />
+        <select
+          value={columns}
+          onChange={(event) => changeColumns(Number(event.currentTarget.value))}
+        >
+          {[1, 2, 3, 4].map((count) => (
+            <option key={count}>{count}</option>
+          ))}
+        </select>
       </label>
     </>
   );
@@ -291,7 +294,7 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `words`          | `{ help?: string; typing?: string; back?: string }` | 読み上げソフトに伝える文と、`back` は図が画面の外に出たときに戻るボタンの文字。アプリの言語で渡す。省くと英語              |
 | `className`      | `string`                                            | ページの中での配置に使う。高さは、囲んでいる要素と同じになる                                                               |
 
-`useCanvas` が返すもの:
+### `useCanvas` が返すもの
 
 | 項目                                     | 説明                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -308,4 +311,12 @@ export function FlowBuilder({ form, flow, onChange }: Props) {
 | `diagram()`                              | いまの図                                                                                                                                                           |
 | `stage`                                  | エディターでできる、ほかのすべて。[`@meguri-dev/core`](https://github.com/aozame-io/meguri/tree/main/packages/core) と同じもの。図がページに出るまでは `undefined` |
 
-`StepButton` には、`canvas`、種類の名前 `kind`、`className` と、ボタンの中身を渡します。押すと手順が入ります。`onPress` を渡すと、代わりにその動きになります（先にどんな手順かを見せるなど）。そのときは `add(kind)` で入れます。ドラッグで置くのは変わりません。
+### `StepButton` に渡すもの
+
+| prop        | 説明                                                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `canvas`    | `useCanvas` の返す値                                                                                                                   |
+| `kind`      | 手順の種類の名前                                                                                                                       |
+| `children`  | ボタンの中身                                                                                                                           |
+| `className` | 見た目と配置に使う                                                                                                                     |
+| `onPress`   | 押したときに、手順を入れる代わりにすること。先にどんな手順かを見せるときなどに使い、`add(kind)` で入れる。ドラッグで置くのは変わらない |
