@@ -172,6 +172,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Paper and background / Choose a picture…',
   'Style rules / Edit the rules…',
   'Style rules / Close',
+  'When the page opens / Try it',
   'Layers / Layer 1',
   'Chart / Edit the numbers…',
   'Chart / Close',
