@@ -228,7 +228,7 @@ describe('the scene', () => {
   test('a text on a line stands beside it, and a shape in a turned one turns with it', async () => {
     const label = `<mxCell id="t" value="1" style="edgeLabel;html=1;" vertex="1" connectable="0" parent="l"><mxGeometry x="-1" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell>`;
     const group = vertex('g', '', 'group;rotation=90;', 'x="0" y="200" width="100" height="100"');
-    const inner = vertex('i', '', '', 'x="0" y="0" width="20" height="20"').replace(
+    const inner = vertex('i', '', 'rotation=90;', 'x="80" y="0" width="20" height="20"').replace(
       'parent="1"',
       'parent="g"',
     );

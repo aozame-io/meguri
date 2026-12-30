@@ -117,13 +117,17 @@ export function createRecorder(
   first?: { read: () => Told; count: number; time: number },
 ): Recorder {
   let last: { text: string; time: number } | undefined;
+  /** The time that the last one was given. */
+  let given = 0;
   /** The state with the most in it since the last one that was kept. */
   let full: { told: Told; count: number } | undefined;
   let work: Promise<void> | undefined;
   const add = async (told: Told, time: number, reason?: Reason): Promise<void> => {
     if (told.text === last?.text) return;
+    // Two of the same millisecond would have no order: then the state of now is not seen to be the last one
+    given = Math.max(time, given + 1);
     last = { text: told.text, time: Date.now() };
-    await history.add(id, told, time, reason);
+    await history.add(id, told, given, reason);
   };
   const begin = async (): Promise<void> => {
     const [newest] = await history.list(id);

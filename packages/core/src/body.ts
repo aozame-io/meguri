@@ -15,14 +15,19 @@ export type Body =
   | { readonly as: 'pipe'; readonly width: number }
   /** One stroke with dashes of another color on it, or with that color inside. */
   | { readonly as: 'wire' }
-  | { readonly as: 'lined' };
+  | { readonly as: 'lined' }
+  /** Lightning from one end to the other, and a line with a jolt in its middle and a head at its end. */
+  | { readonly as: 'bolt' }
+  | { readonly as: 'zigzag' };
 /** Whether the color of a shape inside is one of the line as well. */
 export const isFilled = (body: Body | undefined): boolean =>
-  body !== undefined && body.as !== 'double';
+  body !== undefined && body.as !== 'double' && body.as !== 'zigzag';
 
 /** How far the line reaches to the side of its way. */
 export const reachOf = (body: Body | undefined): number => {
   if (body?.as === 'taper') return Math.max(body.start, body.end) / 2;
+  // The longer it is, the further it reaches: this is enough for most
+  if (body?.as === 'bolt' || body?.as === 'zigzag') return 30;
   if (body === undefined || !('width' in body)) return 0;
   return (body.width + (body.as === 'arrow' ? Math.max(body.start, body.end) : 0)) / 2;
 };

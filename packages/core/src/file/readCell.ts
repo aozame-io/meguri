@@ -5,9 +5,7 @@ import type { Box, Point } from '../canvas/geometry';
 import { SQUARELY } from '../lines/levels';
 import {
   LOOK,
-  NO_ARROW,
   TEXT_LOOK,
-  type Arrow,
   type End,
   type Kept,
   type Layer,
@@ -23,7 +21,7 @@ import { canFitText } from '../shapes/fitting';
 import { CELL_LINES } from '../shapes/tables';
 import { TAB_ON_RIGHT } from '../shapes/umlForms';
 import { aboutOf } from './about';
-import { bodyOf } from './bodies';
+import { bodyOf, headsOf } from './bodies';
 import { borderOf } from './borders';
 import { chartOf } from './charts';
 import { colorOf } from './color';
@@ -41,6 +39,8 @@ import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
 import { asRead } from './kept';
+import { alongOf, broken } from './labels';
+import { listsOf } from './listed';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { labelNumberOf } from './numbers';
@@ -148,12 +148,6 @@ function sizeOf(element: XmlElement | undefined): Shape['otherSize'] {
   return { width, height };
 }
 
-const arrowOf = (find: Find, side: 'start' | 'end'): Arrow => ({
-  head: find(`${side}Arrow`) ?? (side === 'end' ? 'classic' : NO_ARROW.head),
-  size: Math.min(200, Math.max(0, numberOf(find(`${side}Size`), 6))),
-  filled: flag(find(`${side}Fill`), true),
-});
-
 function endOf(find: Find, cell: XmlElement, side: 'source' | 'target'): End {
   const name = side === 'source' ? 'exit' : 'entry';
   const [x, y] = [find(`${name}X`), find(`${name}Y`)];
@@ -189,13 +183,12 @@ function lineOf(common: Common, cell: XmlElement, find: Find): Line {
     via: points === undefined ? [] : elementsOf(points).flatMap((one) => pointOf(one) ?? []),
     ...routeIn(find),
     curved: flag(find('curved')),
-    start: arrowOf(find, 'start'),
-    end: arrowOf(find, 'end'),
+    ...headsOf(find),
     flow: flowOf(find),
     jump: jumpOf(find),
     ...leadingOf(find),
     body,
-    textAt: { x: numberOf(geometry?.attrs['x'], 0), y: numberOf(geometry?.attrs['y'], 0) },
+    textAt: alongOf(geometry),
     textBy: pointOf(childAs(geometry, 'offset')) ?? { x: 0, y: 0 },
     look: {
       ...lookOf(find, true),
@@ -220,6 +213,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
     return Number.isNaN(value) ? [] : [[name, value]];
   });
   if (hasWords(shape)) params.push(...numbersOf(find));
+  params.push(...listsOf(find, shape));
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
@@ -279,7 +273,7 @@ function thingFrom(kept: Kept): Thing {
     parent: idIn(cell.attrs['parent']),
     text:
       find('html') === '1'
-        ? readHtml(value, numberOf(find('fontSize'), TEXT_LOOK.size))
+        ? readHtml(broken(value), numberOf(find('fontSize'), TEXT_LOOK.size))
         : value === ''
           ? []
           : [{ text: value }],

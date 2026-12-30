@@ -21,7 +21,7 @@ const ball = (x: number): string => {
 };
 const TOES = 'M0 -5L-10 0L0 5L-10 0L0 -5';
 /** Each sign on a line from the left to 0, with a length of 10: its form, whether it has an inside, and where the line stops. */
-const SIGNS: Readonly<Record<string, readonly [string, boolean, number]>> = {
+const SIGNS: Readonly<Record<string, readonly [string, boolean | 'always' | 'never', number]>> = {
   classic: ['M0 0L-10 -5L-7.5 0L-10 5Z', true, -7.5],
   classicThin: ['M0 0L-10 -3.3L-7.5 0L-10 3.3Z', true, -7.5],
   open: ['M-10 -5L0 0L-10 5', false, 0],
@@ -31,22 +31,33 @@ const SIGNS: Readonly<Record<string, readonly [string, boolean, number]>> = {
   doubleBlock: ['M-10 0L-20 -5L-20 0L-20 5ZM0 0L-10 -5L-10 0L-10 5Z', true, -20],
   async: ['M0 0L-10 -5L-10 0Z', true, -10],
   openAsync: ['M-10 -5L0 0', false, 0],
-  oval: [ball(0), true, -10],
-  diamond: ['M0 0L-10 -6L-20 0L-10 6Z', true, -20],
-  diamondThin: ['M0 0L-10 -3.5L-20 0L-10 3.5Z', true, -20],
+  oval: [
+    'M0 -5C2.76 -5 5 -2.76 5 0C5 2.76 2.76 5 0 5C-2.76 5 -5 2.76 -5 0C-5 -2.76 -2.76 -5 0 -5Z',
+    true,
+    -5,
+  ],
+  diamond: ['M0 0L-5 -5L-10 0L-5 5Z', true, -10],
+  diamondThin: ['M0 0L-5 -2.9L-10 0L-5 2.9Z', true, -10],
   box: ['M0 -5L-10 -5L-10 5L0 5Z', true, -10],
-  circlePlus: [`${ball(0)}M-10 0L0 0M-5 -5L-5 5`, true, -10],
+  circlePlus: [
+    'M-10 -10C-4.48 -10 0 -5.52 0 0C0 5.52 -4.48 10 -10 10C-15.52 10 -20 5.52 -20 0C-20 -5.52 -15.52 -10 -10 -10ZM-20 0L0 0M-10 -10L-10 10',
+    true,
+    -20,
+  ],
   // The line ends at its back
-  halfCircle: ['M0 -5C-6.67 -5 -6.67 5 0 5', false, -4.97],
-  cross: ['M-10 -5L0 5M-10 5L0 -5', false, 0],
-  dash: ['M0 -5L0 5', false, 0],
-  ERone: ['M-10 -5L-10 5', false, 0],
-  ERmandOne: ['M-10 -5L-10 5M-16 -5L-16 5', false, 0],
+  halfCircle: ['M0 -10C-13.3 -10 -13.3 10 0 10', false, -10],
+  cross: ['M-15 -5L-5 5M-15 5L-5 -5', false, 0],
+  dash: ['M-15 -5L-5 5', false, 0],
+  ERone: ['M-5 -5L-5 5', false, 0],
+  ERmandOne: ['M-5 -5L-5 5M-10 -5L-10 5', false, 0],
   ERmany: [TOES, false, 0],
   ERoneToMany: [`${TOES}M-10 -5L-10 5`, false, 0],
   // The ball lies on the line, so it has an inside
-  ERzeroToOne: [`M-6 -5L-6 5${ball(-10)}`, true, 0],
-  ERzeroToMany: [`${TOES}${ball(-10)}`, true, 0],
+  ERzeroToOne: [`M-5 -5L-5 5${ball(-10)}`, 'never', 0],
+  ERzeroToMany: [`M0 -5L-10 0L0 5L-10 0L0 -5${ball(-10)}`, 'never', 0],
+  sysMLPackCont: [`${ball(0)}M-10 0L0 0M-5 -5L-5 5`, 'never', -10],
+  sysMLFound: [ball(0), 'always', -10],
+  sysMLLost: [`${ball(0)}M-15.5 -5L-10 0L-15.5 5L-10 0`, 'always', 0],
 };
 const offered = ARROW_KEYS.filter((name) => name !== 'none' && !name.endsWith('Hollow'));
 

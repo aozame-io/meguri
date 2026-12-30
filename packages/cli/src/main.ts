@@ -104,9 +104,10 @@ async function tidy(name: string, out = name): Promise<void> {
   // A drawing that follows a text is looked over as it is now, and not as the text alone would be drawn
   const next = isSound ? await followed(name, out) : undefined;
   const last = next === undefined ? found : { diagram: next, findings: findingsIn(next) };
-  if (told(next === undefined ? name : out, last) && last.diagram !== undefined)
+  if (told(next === undefined ? name : out, last) && last.diagram !== undefined) {
     await save(out, last.diagram);
-  else say(`${out} was not written`);
+    if (out !== name) say(`wrote ${out}`);
+  } else say(`${out} was not written`);
 }
 
 type Command = {
@@ -178,7 +179,14 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       const [name = '', id = '', ...words] = names;
       const said = { text: words.join(' '), by, as: standingOf(as) };
       const diagram = await opened(name);
-      await save(name, commentedOn(diagram, pageIn(diagram, page), sure(ThingId, id), said));
+      const { diagram: next, id: made } = commentedOn(
+        diagram,
+        pageIn(diagram, page),
+        sure(ThingId, id),
+        said,
+      );
+      await save(name, next);
+      say(`comment ${made}`);
     },
   },
   answer: {
@@ -233,19 +241,27 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     },
   },
   icons: {
-    takes: '<words>: the logos with these words in their names',
+    takes: '<words>[, <words>…]: the logos with these words in their names',
     run: async (names) => {
-      const found = await iconsFor(names.join(' '));
+      const asked = names
+        .join(' ')
+        .split(',')
+        .filter((words) => words.trim() !== '');
+      const most = asked.length > 1 ? 5 : 30;
+      const all = await Promise.all(asked.map(iconsFor));
       say(
-        found.length === 0
-          ? 'none'
-          : found
-              .slice(0, 30)
+        all
+          .map((found, i) => {
+            if (found.length === 0) return `none for “${asked[i]?.trim() ?? ''}”`;
+            return found
+              .slice(0, most)
               .map(
                 ({ name, says, holds }) =>
                   `${name}  ${says}${holds ? ' (a frame that others lie in)' : ''}`,
               )
-              .join('\n'),
+              .join('\n');
+          })
+          .join(asked.length > 1 ? '\n\n' : '\n'),
       );
     },
   },

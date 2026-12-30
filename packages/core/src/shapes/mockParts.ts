@@ -2,6 +2,7 @@
 import { box, ink, inks, type Form } from './form';
 import { pill, lines, spread, solid, paper, bars, bare } from './mockTools';
 import { closed, ellipse, jump, open } from './path';
+import { iconGrid, pieForm } from './pieForm';
 import { around, disc } from './turns';
 
 export const MOCK_PARTS: Readonly<Record<string, Form>> = {
@@ -18,21 +19,8 @@ export const MOCK_PARTS: Readonly<Record<string, Form>> = {
         open([w * 0.05, h * 0.8], [w * 0.3, h * 0.4], [w * 0.55, h * 0.6], [w * 0.95, h * 0.15]),
       ),
   },
-  'graphics.pieChart': {
-    outline: disc,
-    on: (w, h) =>
-      inks(
-        open([w / 2, 0], [w / 2, h / 2], [w, h / 2]),
-        open([w / 2, h / 2], [w * 0.15, h * 0.85]),
-      ),
-  },
-  'graphics.iconGrid': bare((w, h) =>
-    paper(
-      ...spread(3, w).flatMap((x) =>
-        spread(3, h).map((y) => pill(x - w / 8, y - h / 8, w / 4, h / 4)),
-      ),
-    ),
-  ),
+  'graphics.pieChart': pieForm,
+  'graphics.iconGrid': iconGrid,
   'navigation.breadcrumb': bare((w, h) =>
     paper(
       ...[0, 1, 2].map((i) => {

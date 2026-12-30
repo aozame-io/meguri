@@ -61,9 +61,21 @@ const BODIES: Readonly<Record<BodyName, Body | undefined>> = {
   pipe: { as: 'pipe', width: 10 },
   wire: { as: 'wire' },
   lined: { as: 'lined' },
+  bolt: { as: 'bolt' },
+  zigzag: { as: 'zigzag' },
 };
 
-const BODY_NAMES = ['single', 'double', 'arrow', 'taper', 'pipe', 'wire', 'lined'] as const;
+const BODY_NAMES = [
+  'single',
+  'double',
+  'arrow',
+  'taper',
+  'pipe',
+  'wire',
+  'lined',
+  'bolt',
+  'zigzag',
+] as const;
 
 /** Wide enough to be seen, where a file that says nothing means 6. */
 const HOP = 10;
