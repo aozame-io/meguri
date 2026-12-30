@@ -189,6 +189,7 @@ export { MOST_SHADE, SHADE } from './shade';
 export {
   EFFECT_KINDS,
   EFFECTS,
+  hasColor,
   MIXES,
   MOST_EFFECTS,
   soundEffects,

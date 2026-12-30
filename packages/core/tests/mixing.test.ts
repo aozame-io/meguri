@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { assert, constantFrom, double, property, record } from 'fast-check';
 
 import { sceneOf } from '../src/draw/scene';
+import { changedSince } from '../src/draw/sceneStep';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
 import { boundsWithTexts } from '../src/draw/textBounds';
@@ -211,4 +212,58 @@ test('one that is hidden is kept in both kinds of files, and shows nowhere', asy
   expect(cssOf({ effects })).toBe(cssOf(only));
   const hidden = { ...LOOK, effects: [{ ...shadow, off, spread: 90 }] };
   expect(castReach(hidden)).toBe(castReach(LOOK));
+});
+
+describe('what is seen through a shape', () => {
+  const below = { ...shaped({ fill: '#123456' }), id: 'below' };
+  const over = shaped({ fill: undefined, effects: [{ ...EFFECTS.backdrop, blur: 10 }] });
+  const count = (text: string, part: string): number => text.split(part).length - 1;
+  test('is what lies below it, once more and blurred, over the paper', () => {
+    const svg = drawSvg(holding(below, over));
+    expect(count(svg, 'fill="#123456"')).toBe(2);
+    expect(svg).toContain('stdDeviation="5"');
+    expect(count(drawSvg(holding(over, below)), 'fill="#123456"')).toBe(1);
+  });
+  test('follows a thing below that is moved', () => {
+    const options = { measure: guessed, live: true };
+    const pageWith = (x: number) => ({
+      ...page,
+      things: [...page.things, { ...below, box: { ...below.box, x } }, over],
+    });
+    const first = sceneOf(pageWith(0), options);
+    const next = sceneOf(pageWith(7), options, first);
+    expect(next.markOf('a')).not.toBe(first.markOf('a'));
+    expect(changedSince(first, next)).toBeUndefined();
+    const same = sceneOf(pageWith(7), options);
+    expect(JSON.stringify(next.markOf('a'))).toBe(JSON.stringify(same.markOf('a')));
+  });
+  test('grows softer along the way, and is bent by glass', () => {
+    const growing = { ...EFFECTS.backdrop, blur: 0, until: 12, angle: 90 };
+    const soft = drawSvg(holding(below, { ...over, look: { ...over.look, effects: [growing] } }));
+    expect(count(soft, '<feGaussianBlur')).toBe(8);
+    const glass = drawSvg(
+      holding(below, { ...over, look: { ...over.look, effects: [EFFECTS.glass] } }),
+    );
+    expect(count(glass, 'scale(')).toBeGreaterThan(8);
+  });
+});
+test('a texture moves the edge, the same way each time', () => {
+  const rough = drawn({ effects: [{ ...EFFECTS.texture, blur: 4, spread: 3 }] });
+  expect(rough).toBe(drawn({ effects: [{ ...EFFECTS.texture, blur: 4, spread: 3 }] }));
+  expect(rough.length).toBeGreaterThan(drawn({}).length + 500);
+});
+test('grain has all of its colors', () => {
+  const svg = drawn({
+    paints: [
+      {
+        as: 'grain',
+        stops: [
+          { at: 0, color: '#ff0000' },
+          { at: 1, color: '#00ff00' },
+        ],
+      },
+    ],
+  });
+  expect(svg).toContain('fill="#ff0000"');
+  expect(svg).toContain('fill="#00ff00"');
 });

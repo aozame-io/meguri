@@ -9,7 +9,7 @@ import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
-import { addEffect } from './diagramEffects';
+import { addEffect, makeGlass } from './diagramEffects';
 import { addPicture } from './diagramExports';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import {
@@ -94,6 +94,7 @@ export const plays = {
   paintLine,
   showTiles,
   addEffect,
+  makeGlass,
   addGuideLine,
   changeCards,
   growBadge,

@@ -1047,13 +1047,17 @@ that. The plus sign adds an effect on top of the others, up to eight.
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
 - A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
 - A blur is for all of the shape, with its text.
+- “Blur of what is behind” is for cards that things are seen through, and “Glass” bends what is behind it at its edge too, and is lit
+  there. Both make a fill that hides everything half as strong. “Changes along the way” lets a blur grow towards one side.
+- “Rough edge” makes the edge uneven, as of chalk or torn paper.
 - The eye hides an effect, and the arrow puts it over the next one.
 - “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
   is left out, so that a picture without a background looks the same.
 
-Shadows need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
+Most need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
 and in the CSS of a shape as well. In a `.drawio` file it is kept under names of this editor, which diagrams.net does not show.
-What lies behind a shape cannot be blurred.
+What lies behind a shape is drawn once more within it, over the color of the page: a picture without a background is not seen
+through there, and real screens and components of a page are not blurred.
 
 ## Hand-drawn shapes
 
