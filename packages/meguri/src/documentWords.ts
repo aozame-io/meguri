@@ -18,6 +18,8 @@ export type DocumentWords = {
   documentPlaceholder: string;
   documentEdit: (said: string) => string;
   documentStart: string;
+  /** On a drawing with nothing in it: a text takes its place. */
+  documentNew: string;
   documentMore: string;
   /** Opens the diagram of a block, to draw on it or, where nothing can be changed, to look at it. */
   documentDraw: string;
@@ -44,6 +46,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentPlaceholder: 'Write here. Markdown works too.',
     documentEdit: (said) => `Edit: ${said}`,
     documentStart: 'Begin to write',
+    documentNew: 'Write a document (Markdown)',
     documentMore: 'Write on',
     documentDraw: 'Edit the diagram',
     documentLook: 'Open the diagram',
@@ -76,6 +79,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentPlaceholder: 'ここに書きます。Markdown の書き方も使えます。',
     documentEdit: (said) => `直す: ${said}`,
     documentStart: '書き始める',
+    documentNew: '文章を書く（Markdown）',
     documentMore: '続きを書く',
     documentDraw: '図を編集',
     documentLook: '図を開く',
@@ -108,6 +112,7 @@ export const DOCUMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DocumentWords>>
     documentPlaceholder: '在这里书写，也可以使用 Markdown 语法。',
     documentEdit: (said) => `修改：${said}`,
     documentStart: '开始书写',
+    documentNew: '撰写文档（Markdown）',
     documentMore: '继续书写',
     documentDraw: '编辑图',
     documentLook: '打开图',

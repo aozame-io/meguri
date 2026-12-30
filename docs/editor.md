@@ -193,10 +193,13 @@ The file is shown as it is read, diagrams included. “Text” and “Diagram”
   it ends that.
 - Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
   out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- Press a box of a list to tick it.
 - The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
   table, a code block, a line, a diagram.
 - “Edit the diagram” below a diagram opens its page.
 - Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+
+“Write a document (Markdown)” on an empty drawing begins a new text.
 
 A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
 are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component

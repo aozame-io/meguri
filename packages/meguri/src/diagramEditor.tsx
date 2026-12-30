@@ -150,7 +150,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const { files, choose } = useFiles(
+  const { files, choose, write } = useFiles(
     stage,
     { ...props, name, words },
     {
@@ -253,6 +253,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           readOnly={readOnly}
           asked={asked}
           templates={readOnly ? undefined : templates}
+          onWrite={write}
           actions={actions}
           onForms={forms.show}
           file={props.file}

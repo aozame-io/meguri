@@ -52,6 +52,16 @@ export const savedName = (name: string, diagram: Diagram): string =>
     ? `${name.replace(/(?:\.drawio)?\.[a-z\d]+$/iu, '')}${DIAGRAM_FILES[formatOf(diagram)].extension}`
     : name;
 
+/** The name of a drawing that somebody made a text of. Its end says so. */
+export const namedAs = (
+  name: string | undefined,
+  untitled: string,
+  diagram: Diagram,
+): string | undefined =>
+  diagram.format === 'md' && formOf(name ?? '') !== 'md'
+    ? `${name ?? untitled}${md.extension}`
+    : name;
+
 /** Another name that says the same form: a file of Markdown stays one, whatever it is called. */
 export function sameForm(before: string | undefined, name: string): string {
   const [end = ''] = /(?:\.flow)?\.[a-z]+$/iu.exec(before ?? '') ?? [];
