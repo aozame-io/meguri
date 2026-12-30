@@ -1,8 +1,10 @@
-/** Pulling a gradient on the drawing: its middle, its end, and its colors along the way. */
-import { add, middle, minus, turned, type Point, type ScreenPoint } from '../canvas/geometry';
+/** Pulling a gradient on the drawing: its middle, its end, and its colors along the way. Or the widths of a line. */
+import { soundBorder } from '../border';
+import { add, minus, type Point, type ScreenPoint } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { mark, type Mark } from '../canvas/marks';
-import { toScreen, type View } from '../canvas/view';
+import type { View } from '../canvas/view';
+import type { Look } from '../look';
 import type { Page } from '../model';
 import { isBlend, soundPaints, type Paint } from '../paint';
 import { angleTo, ofLength, partAt, stopPlace, towards, wayOf } from '../paintPlaces';
@@ -12,26 +14,30 @@ import type { Editor } from './editor';
 import { patched } from './edits';
 import { grip } from './grips';
 import { only } from './shaping';
+import { inBox, shownIn, widenedBy, widthMarks, widthsIn, type Widened } from './widening';
 
-/** The shape, and which of its paints is pulled: 0 is the one at the bottom. */
-export type Blending = { readonly id: string; readonly paint: number };
-export type Blended = { readonly placed: Placed; readonly paint: Paint; readonly index: number };
+/** The shape, and which of its paints is pulled: 0 is the one at the bottom. Or how wide its line is along its way. */
+export type Blending = { readonly id: string; readonly paint: number | 'widths' };
+type Blended = { readonly placed: Placed; readonly paint: Paint; readonly index: number };
+export type Pulled = Blended | Widened;
 
-export function blendedIn(editor: Editor): Blended | undefined {
+export function blendedIn(editor: Editor): Pulled | undefined {
   const { blending, fixed } = editor.state();
   const placed = blending === undefined || fixed ? undefined : only(editor);
   if (blending === undefined || placed?.shape.id !== blending.id) return undefined;
+  if (isLocked(editor.scene().family, placed.shape)) return undefined;
+  if (blending.paint === 'widths')
+    return widthsIn(placed).length === 0 ? undefined : { placed, index: blending.paint };
   const paint = placed.shape.look.paints?.[blending.paint];
-  if (paint === undefined || !isBlend(paint) || isLocked(editor.scene().family, placed.shape))
-    return undefined;
+  if (paint === undefined || !isBlend(paint)) return undefined;
   return { placed, paint, index: blending.paint };
 }
 
 export function blendCommands(editor: Editor) {
   return {
-    blended: (): Blended | undefined => blendedIn(editor),
-    /** Shows where a gradient of the chosen shape goes, to be pulled. */
-    blend(paint: number): void {
+    blended: (): Pulled | undefined => blendedIn(editor),
+    /** Shows where a gradient of the chosen shape goes, or how wide its line is, to be pulled. */
+    blend(paint: Blending['paint']): void {
       const placed = only(editor);
       if (placed !== undefined && !editor.state().fixed)
         editor.set({
@@ -49,16 +55,10 @@ export function blendCommands(editor: Editor) {
 
 /** How far the colors stand beside the way, in pixels of the screen: the way has handles of its own. */
 const BESIDE = 16;
-/** From a place in the box of the shape to one on the screen. */
-const shownIn =
-  ({ box, rotation }: Placed, view: View) =>
-  (place: Point): ScreenPoint =>
-    toScreen(view, turned(add(box, place), middle(box), rotation));
-/** A place on the sheet as one in the box of the shape. */
-const inBox = ({ box, rotation }: Placed, at: Point): Point =>
-  minus(turned(at, middle(box), -rotation), box);
 
-export function blendMarks({ placed, paint }: Blended, view: View, touch: boolean): Mark[] {
+export function blendMarks(now: Pulled, view: View, touch: boolean): Mark[] {
+  if (now.index === 'widths') return widthMarks(now, view, touch);
+  const { placed, paint } = now;
   const way = wayOf(paint, placed.box);
   const shown = shownIn(placed, view);
   const [start, end] = [shown(way.start), shown(way.end)];
@@ -104,6 +104,26 @@ function pulled(paint: Paint, name: string, { box }: Placed, to: Point, isShift:
   return { ...paint, angle: isShift ? Math.round(angle / 15) * 15 : Math.round(angle) };
 }
 
+type Change = (by: Point, isShift: boolean) => Partial<Look>;
+/** What a handle does to the look of the shape when it is pulled so far, in the box of the shape. */
+function lookAfter(now: Pulled, name: string, scale: number): Change | undefined {
+  const { look } = now.placed.shape;
+  if (now.index === 'widths') {
+    const widened = widenedBy(now.placed, name, scale);
+    return widened && ((by) => ({ border: soundBorder({ ...look.border, widths: widened(by) }) }));
+  }
+  const { placed, paint, index } = now;
+  const way = wayOf(paint, placed.box);
+  const stop = paint.stops[Number(name)];
+  // It goes on from where it is, and not from where it was taken hold of
+  const held =
+    name === 'middle' ? way.start : stop === undefined ? way.end : stopPlace(paint, way, stop.at);
+  return (by, isShift) => {
+    const next = pulled(paint, name, placed, add(held, by), isShift);
+    return { paints: soundPaints(look.paints?.map((one, i) => (i === index ? next : one))) };
+  };
+}
+
 export function blendingAt({ editor }: DragTools, from: Pressed): Drag | undefined {
   const now = blendedIn(editor);
   const name =
@@ -111,30 +131,17 @@ export function blendingAt({ editor }: DragTools, from: Pressed): Drag | undefin
       ? from.target.closest<SVGElement>('[data-blend]')?.dataset['blend']
       : undefined;
   if (now === undefined || name === undefined) return undefined;
-  const { placed, paint, index } = now;
-  const { id } = placed.shape;
+  const { placed } = now;
   const page = editor.page();
-  const start = sheetAt(editor, from);
-  const way = wayOf(paint, placed.box);
-  const stop = paint.stops[Number(name)];
-  // It goes on from where it is, and not from where it was taken hold of
-  const held =
-    name === 'middle' ? way.start : stop === undefined ? way.end : stopPlace(paint, way, stop.at);
+  const start = inBox(placed, sheetAt(editor, from));
+  const change = lookAfter(now, name, editor.state().view.scale);
+  if (change === undefined) return undefined;
   let last: Page = page;
   return {
     move(at) {
-      const by = minus(inBox(placed, sheetAt(editor, at)), inBox(placed, start));
-      const next = pulled(paint, name, placed, add(held, by), at.shift);
-      last = patched(page, [id], (thing) =>
-        thing.kind === 'shape'
-          ? {
-              ...thing,
-              look: {
-                ...thing.look,
-                paints: soundPaints(thing.look.paints?.map((one, i) => (i === index ? next : one))),
-              },
-            }
-          : thing,
+      const look = change(minus(inBox(placed, sheetAt(editor, at)), start), at.shift);
+      last = patched(page, [placed.shape.id], (thing) =>
+        thing.kind === 'shape' ? { ...thing, look: { ...thing.look, ...look } } : thing,
       );
       editor.draft(last);
     },

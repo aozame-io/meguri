@@ -541,7 +541,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1131,6 +1131,8 @@ it, unless something in it is set.
 - Pointed corners are cut off when they are sharper than “Pointed from”.
 - “Drawn with” draws the line with ink, a pencil, a dry brush, chalk, spray or beads.
 - “Width along the line” makes it thinner or wider on its way, from one place to the next. Each place has a position and a width in percent.
+  “Pull it on the drawing” shows two handles at each place: the one on the line moves the place, and the one beside it makes the line wider
+  or thinner there.
 - “Wavering” lets the line go a little to both sides, as from a hand that trembles.
 - “Paints over the line” puts gradients, patterns and pictures over its color, as over the fill.
 - A rectangle can have a width for each side. A width of 0 leaves that side without a line.
@@ -1155,7 +1157,7 @@ of the others, up to eight.
   and the angle turns it.
 - “Another shape” covers the shape with another one of the page, with all that lies in it. Press “Choose on the drawing” and then that shape, or
   take it from the list. You set its size, its angle, the room between, and whether every other row or column stands half a step further.
-  Changing that shape changes the pattern. When it is hidden or deleted, the pattern is gone too.
+  Changing that shape changes the pattern. When it is hidden, the pattern stays. When it is deleted, the pattern stays as a picture of it.
 - “Paint opacity” is for one paint as a whole.
 - The eye hides a paint, which keeps all that was set. The arrow puts it over the next one.
 

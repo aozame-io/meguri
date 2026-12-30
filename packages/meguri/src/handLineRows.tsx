@@ -55,9 +55,11 @@ type HandLineRowsProps = {
   words: DiagramWords;
   border: Border;
   set: (next: Border, group?: string) => void;
+  /** Whether the widths have handles on the drawing, and what the button for that does. Left out, there is none. */
+  pull?: { isOn: boolean; onPull: () => void } | undefined;
 };
 /** What makes a line look drawn by a hand. */
-export function HandLineRows({ words, border, set }: HandLineRowsProps) {
+export function HandLineRows({ words, border, set, pull }: HandLineRowsProps) {
   const { widths = [], brush, waver } = border;
   const kind = NAMES.find((name) => isSame(KINDS[name], widths)) ?? 'own';
   const change = (at: number, stop: Widths[number]): void =>
@@ -120,6 +122,11 @@ export function HandLineRows({ words, border, set }: HandLineRowsProps) {
           >
             {words.removeWidth}
           </Button>
+          {pull === undefined ? null : (
+            <Button size="s" aria-pressed={pull.isOn} onClick={pull.onPull}>
+              {words.pullPaint}
+            </Button>
+          )}
         </div>
       )}
       <Choice

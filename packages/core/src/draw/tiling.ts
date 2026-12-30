@@ -2,14 +2,15 @@
  * Shapes that are the pattern of a paint. What such a paint shows is another part of the drawing, which it cannot know:
  * the paint leaves a place for it, and here that is filled with what is seen of that part by then.
  */
-import type { ThingId } from '../brands';
+import { sure, ThingId } from '../brands';
 import { boxAround, type Box } from '../canvas/geometry';
 import { mark, tidyPart, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
-import type { Shape } from '../model';
+import { newLayer, type Page, type Shape, type Thing } from '../model';
 import { canPaint, type Paint } from '../paint';
-import { withInner } from '../shapes/place';
+import { cornersOn, withInner } from '../shapes/place';
 import { bare } from './bare';
+import type { Colors } from './dark';
 import type { Scene } from './scene';
 
 const PLACE = 'data-tiles';
@@ -41,7 +42,43 @@ const hasTiles = (paints: readonly Paint[] | undefined): boolean =>
 export const showsOthers = (shape: Shape): boolean =>
   (hasTiles(shape.look.paints) || hasTiles(shape.look.border?.paints)) && canPaint(shape);
 
-type Source = { readonly box: Box; readonly marks: readonly Mark[] };
+export type Source = { readonly box: Box; readonly marks: readonly Mark[] };
+type Drawn = Pick<Scene, 'marks' | 'placed' | 'order'>;
+type Apart = (page: Page) => Drawn;
+const apartBefore = new WeakMap<
+  Thing,
+  {
+    readonly things: readonly Thing[];
+    readonly colors: Colors | undefined;
+    readonly source: Source | undefined;
+  }
+>();
+/** What a pattern shows of a thing that is hidden on the page: as if it were shown, by itself. */
+export function sourceApart(
+  page: Page,
+  { family, colors }: Pick<Tiling, 'family' | 'colors'>,
+  top: Thing,
+  drawApart: Apart,
+): Source | undefined {
+  const ids = withInner(family, [top.id]);
+  const things = page.things.filter(({ id }) => ids.has(id));
+  const known = apartBefore.get(top);
+  const isKnown =
+    known?.colors === colors &&
+    known?.things.length === things.length &&
+    known.things.every((one, i) => one === things[i]);
+  if (known !== undefined && isKnown) return known.source;
+  const layer = newLayer(sure(ThingId, 'pattern'));
+  const shown = things.map((one) =>
+    one === top ? { ...one, parent: layer.id, hidden: false } : one,
+  );
+  const scene = drawApart({ ...page, things: [layer, ...shown] });
+  const box = boxAround([...scene.placed.values()].flatMap((one) => cornersOn(one)));
+  const marks = scene.marks.map(bare);
+  const source = box === undefined || marks.length === 0 ? undefined : { box, marks };
+  apartBefore.set(top, { things, colors, source });
+  return source;
+}
 const pair = (x: number, y: number): string => `${String(tidyPart(x))} ${String(tidyPart(y))}`;
 
 function filled(place: string, { box, marks }: Source, id: string): Mark[] {
@@ -94,14 +131,16 @@ const isSame = (a: Source | undefined, b: Source | undefined): boolean =>
     a.marks.length === b?.marks.length &&
     a.marks.every((one, i) => one === b.marks[i]));
 
-type Tiling = Pick<Scene, 'family' | 'placed' | 'order'> & {
+type Tiling = Pick<Scene, 'page' | 'family' | 'placed' | 'order' | 'colors'> & {
+  /** Draws other things in the same way, for those that are hidden here. */
+  readonly drawApart?: Apart | undefined;
   readonly seenBoxOf: (id: ThingId) => Box | undefined;
   /** What is seen of the others. One with such a paint is seen without it in the pattern of another. */
   readonly seenOf: (id: ThingId) => Mark | undefined;
 };
 /** Gives each mark the patterns that are made of other shapes. */
 export function tiling(
-  { family, placed, order, seenBoxOf, seenOf }: Tiling,
+  { page, family, placed, order, colors, drawApart, seenBoxOf, seenOf }: Tiling,
   wholeOf: (id: ThingId) => Mark | undefined,
 ): (id: ThingId) => Mark | undefined {
   const known = new Map<string, Source | undefined>();
@@ -122,7 +161,13 @@ export function tiling(
           { x: x + width, y: y + height },
         ]),
     );
-    const found = box === undefined || marks.length === 0 ? undefined : { box, marks };
+    const isShown = parts.some(({ id }) => id === thing?.id);
+    const found =
+      thing !== undefined && !isShown && drawApart !== undefined
+        ? sourceApart(page, { family, colors }, thing, drawApart)
+        : box === undefined || marks.length === 0
+          ? undefined
+          : { box, marks };
     known.set(name, found);
     return found;
   };
