@@ -65,3 +65,33 @@ export async function ringShape({ canvas, userEvent }: Steps): Promise<void> {
   drawing.focus();
   await userEvent.keyboard('{Escape}');
 }
+
+/** Draws a rectangle and an ellipse with their keys, from corner to corner. */
+export async function drawShapes({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  const { left, top, width, height } = drawing.getBoundingClientRect();
+  const at = (x: number, y: number) => ({
+    target: drawing,
+    coords: { clientX: left + width / 2 + x, clientY: top + height / 2 + y },
+  });
+  const count = (things: number): Promise<void> =>
+    waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(things));
+  drawing.focus();
+  await userEvent.keyboard('r');
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', ...at(-160, -60) },
+    at(-90, 0),
+    at(-20, 50),
+    { keys: '[/MouseLeft]', ...at(-20, 50) },
+  ]);
+  await count(1);
+  drawing.focus();
+  await userEvent.keyboard('{Escape}o');
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', ...at(30, -60) },
+    at(80, 0),
+    at(140, 50),
+    { keys: '[/MouseLeft]', ...at(140, 50) },
+  ]);
+  await count(2);
+}

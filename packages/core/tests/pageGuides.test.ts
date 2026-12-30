@@ -106,7 +106,7 @@ describe('lining up', () => {
   test('a pulled edge goes there, and the other one stays', () => {
     const places = { x: [], y: [24] };
     const onto = snappedEdges(box, [], { reach: 6, pulls: { x: 1, y: 1 }, places });
-    expect(onto).toEqual({ box: { ...box, height: 24 }, axes: ['y'], lines: [] });
+    expect(onto).toEqual({ box: { ...box, height: 24 }, axes: ['y'], lines: [], sizes: [] });
     expect(snappedEdges(box, [], { reach: 3, pulls: { x: 0, y: 1 }, places }).axes).toEqual([]);
   });
   test('what lines up is never moved further than the reach', async () => {

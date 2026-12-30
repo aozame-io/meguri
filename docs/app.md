@@ -28,6 +28,8 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
   more whether it may open the file. “Remove from the list” leaves the file where it is.
 - “Save as a file” puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.
 - A drawing is open in one window at a time.
+- With more than six drawings there is a field above them. It finds a drawing by its name and by the text on its first page, also in the
+  folder that is open. Of a very large drawing, only the name is looked at.
 - [Shapes of your own](./editor.md#shapes-of-your-own) are kept too, the same for all drawings.
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
@@ -117,6 +119,15 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   When you open that file again, the app asks whether to go on with them.
 - A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
 - A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
+
+### When another program changes the file
+
+An AI or an editor may change the file while you have it open. In Chrome and Edge the drawing follows within two seconds, and you stay
+where you are.
+
+- What you have not saved yet stays, and the changes of the other program come beside it. “Undo” takes them back.
+- Where both changed the same, such as the text of one shape, yours stays. The other state is in the history.
+- In a file of Markdown, this works only while you have no changes of your own. Otherwise “Save” asks before it replaces the file.
 
 ## On an iPhone or an iPad
 

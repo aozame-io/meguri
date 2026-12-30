@@ -1,5 +1,7 @@
-/** The words of the folder in the list of drawings. */
+/** The words of the folder in the list of drawings, and of finding one there. */
 export type FolderWords = {
+  readonly seek: string;
+  readonly notFound: string;
   /** Shows the drawings of a folder. */
   readonly openFolder: string;
   readonly aboutFolder: string;
@@ -15,6 +17,8 @@ export type FolderWords = {
 };
 
 const en: FolderWords = {
+  seek: 'Find a drawing by its name or its text',
+  notFound: 'No drawing has this in its name or its text.',
   openFolder: 'Open a folder',
   aboutFolder:
     'Shows the drawings in a folder on your computer here, and files of Markdown, Mermaid and SQL that a drawing can be made of.',
@@ -27,6 +31,8 @@ const en: FolderWords = {
   noFolder: 'The folder could not be opened.',
 };
 const ja: FolderWords = {
+  seek: '名前や中の文字で図を探す',
+  notFound: '名前にも中の文字にも、当てはまる図はありません。',
   openFolder: 'フォルダーを開く',
   aboutFolder:
     'パソコンのフォルダーにある図と、図にできる Markdown、Mermaid、SQL のファイルを、ここに並べます。',
@@ -39,6 +45,8 @@ const ja: FolderWords = {
   noFolder: 'フォルダーを開けませんでした。',
 };
 const zh: FolderWords = {
+  seek: '按名称或图中文字查找',
+  notFound: '没有名称或文字匹配的图表。',
   openFolder: '打开文件夹',
   aboutFolder: '在这里列出电脑文件夹中的图表，以及可以生成图的 Markdown、Mermaid 和 SQL 文件。',
   otherFolder: '其他文件夹',

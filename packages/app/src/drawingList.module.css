@@ -7,6 +7,11 @@
   border-top: 1px solid var(--najimu-border);
 }
 
+.seek {
+  max-width: 30rem;
+  margin-bottom: var(--najimu-space-m);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(10rem, 20vw, 14rem), 1fr));

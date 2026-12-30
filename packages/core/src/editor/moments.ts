@@ -14,6 +14,13 @@ export const momentOf = (now: Diagram, page?: string): Moment => {
   const shown = all.pages.find((one) => one.id === page) ?? all.pages[0];
   return { diagram: all, page: shown?.id ?? '', selection: [] };
 };
+/** The same drawing after somebody else changed it: the page and what is chosen stay, as far as they are still there. */
+export const followed = (now: Moment, next: Diagram): Moment => {
+  const moment = momentOf(next, now.page);
+  const page = moment.diagram.pages.find(({ id }) => id === moment.page);
+  const known = new Set(page?.things.map(({ id }) => id));
+  return { ...moment, selection: now.selection.filter((id) => known.has(id)) };
+};
 /** The comments stay as they are now, whatever step of the drawing is shown. */
 export const withCommentsOf = (moment: Moment, { diagram: { pages } }: Moment): Moment => {
   const all = moment.diagram.pages.map((page) => {

@@ -63,9 +63,10 @@ export function wholeThing(value: unknown): unknown {
     };
     return 'id' in value ? said : over(usualOf('line', ''), { ...said, id: '' });
   }
-  if (kind !== 'shape' || (Array.isArray(value['box']) && value['box'].length === 4)) return value;
+  const isPlaced = Array.isArray(value['box']) && value['box'].length === 4;
+  if (kind !== 'shape' || (isPlaced && 'kind' in value)) return value;
   const { way, shape = 'rectangle' } = value;
-  if (way !== undefined || typeof shape !== 'string') return value;
+  if (way !== undefined || typeof shape !== 'string') return { ...value, kind };
   return over(usualOf('shape', shape), { ...value, kind, shape });
 }
 function over(usual: Entry, own: Entry): Entry {

@@ -27,7 +27,7 @@ async function kitIn(file: File, taken: readonly Kit[]): Promise<Kit | Failure> 
   const diagram = await openedFile(file);
   if (typeof diagram === 'string') return diagram;
   const pages = diagram.pages.map((page) => page.id);
-  const known = taken.find((kit) => pages.includes(kit.id));
+  const known = taken.find((kit) => pages.some((id) => id === kit.id));
   const name = known?.name ?? file.name.replace(/(?:\.flow)?\.[^.]+$/u, '');
   const kit = kitFrom({ id: known?.id ?? pages[0] ?? name, name, diagram });
   return isBareKit(kit) ? 'bareKit' : kit;

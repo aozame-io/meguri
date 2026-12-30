@@ -43,8 +43,8 @@ export function holdKeys(
       }
       if (isOwn(event.target)) return;
       if (!isHere && !(isShortcut && isBeside(host, whole, event.target))) return;
-      // With Alt the pointer goes on measuring
-      if (event.key !== 'Alt') delete host.dataset['pointer'];
+      // After a press only Tab asks where the focus is: the other keys work on what was pressed
+      if (event.key === 'Tab') delete host.dataset['pointer'];
       if (pressKey({ ...options, save: save() }, event)) event.preventDefault();
     },
     { signal },

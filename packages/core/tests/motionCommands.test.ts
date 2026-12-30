@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { PageId, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
@@ -30,7 +31,10 @@ const slide: Motion = {
 };
 const opened = (...things: Thing[]) => {
   const editor = createEditor(
-    { ...newDiagram(), pages: [pageOf(...things), { ...pageOf(part('z', 0, 0)), id: 'q' }] },
+    {
+      ...newDiagram(),
+      pages: [pageOf(...things), { ...pageOf(part('z', 0, 0)), id: sure(PageId, 'q') }],
+    },
     { measure: guessed, onChange: () => undefined, onDraw: () => undefined },
   );
   const commands = createCommands(editor, {

@@ -8,8 +8,10 @@ import { hasDrawing, readLink } from '@meguri-dev/app/link';
 import {
   checkFile,
   DIAGRAM_FILES,
+  isTold,
   readDiagram,
   writeDiagram,
+  writeTold,
   type Checked,
   type Diagram,
   type DiagramFormat,
@@ -76,6 +78,10 @@ export async function opened(name: string): Promise<Diagram> {
 }
 
 export async function save(name: string, diagram: Diagram): Promise<void> {
+  if (/\.(?:mmd|mermaid|sql)$/iu.test(name) && isTold(diagram)) {
+    await writeFile(name, writeTold(diagram));
+    return;
+  }
   const form = formOf(name);
   if (form === undefined)
     throw new ToldError(`${name}: a drawing is saved as .megu, .drawio or .md. Name one with -o`);

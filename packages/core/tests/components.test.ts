@@ -1,6 +1,7 @@
 /** Components: what goes along to their copies, and what a copy keeps. */
 import { describe, expect, test } from 'bun:test';
 
+import { PageId, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands, type Commands } from '../src/editor/commands';
 import { componentsOf } from '../src/editor/components';
@@ -135,7 +136,7 @@ describe('copies', () => {
     editor.select([copy]);
     commands.showComponent();
     expect(editor.selection()).toEqual(['card']);
-    expect(editor.page().id).toBe(one?.id ?? '');
+    expect(editor.page().id === one?.id).toBe(true);
     editor.removePage(one?.id ?? '');
     expect(get(editor.page(), copy).copyOf).toBeUndefined();
   });
@@ -259,7 +260,8 @@ describe('making one', () => {
     const before = drawing([CARD, inCard('a', 10)]);
     const [page] = before.pages;
     if (page === undefined) throw new Error('no page');
-    const { editor, commands } = open({ ...before, pages: [page, { ...page, id: 'second' }] });
+    const second = { ...page, id: sure(PageId, 'second') };
+    const { editor, commands } = open({ ...before, pages: [page, second] });
     editor.select(['card']);
     commands.makeComponent();
     const [id = ''] = editor.selection();

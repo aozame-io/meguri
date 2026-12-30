@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
+import { PageId, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { createExplorer, hasJoins, type Explorer } from '../src/explore/explorer';
@@ -34,7 +35,7 @@ const line = (from: string, to: string, more: Partial<Line> = {}): Line => ({
   ...more,
 });
 const pageOf = (...things: Thing[]): Page => ({
-  id: 'p',
+  id: sure(PageId, 'p'),
   name: 'Page',
   things: [layer, ...things],
   grid: true,

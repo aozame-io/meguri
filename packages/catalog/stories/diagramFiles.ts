@@ -68,8 +68,7 @@ export async function writeBeside({ canvas, userEvent }: Steps): Promise<void> {
 
 /** Writes a part with a diagram at the end of a file of Markdown, which is a page then. */
 export async function writeDocument({ canvas, userEvent }: Steps): Promise<void> {
-  const pages = within(await canvas.findByRole('navigation', { name: 'Pages' }));
-  await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit the whole document' }));
   const window = within(await canvas.findByRole('dialog', { name: 'Edit the whole document' }));
   await window.findByRole('img', { name: 'Steps' });
@@ -80,7 +79,7 @@ export async function writeDocument({ canvas, userEvent }: Steps): Promise<void>
   await window.findByRole('heading', { name: 'Later' });
   await window.findByRole('img', { name: 'Later' });
   await userEvent.click(window.getByRole('button', { name: 'Close' }));
-  await pages.findByRole('button', { name: 'Later' });
+  await canvas.findByRole('heading', { name: 'Later' });
 }
 
 /** Writes another color into the look of the first shape. */

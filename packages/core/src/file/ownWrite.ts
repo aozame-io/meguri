@@ -92,7 +92,6 @@ function kitLines(kit: Kit, pictures: Pictures): string {
   );
 }
 
-/** The pictures as they are, for where there is no list of them. */
 const PLAIN: Pictures = { nameOf: (picture) => picture, all: () => [] };
 /** A thing, and a page, as they are read back by `readThing` and `readPage`. */
 export function thingValue(thing: Thing): unknown {
