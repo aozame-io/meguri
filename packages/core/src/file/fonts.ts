@@ -22,6 +22,7 @@ const font: Read<FontFile> = (value, at) => {
     italic: get('italic', flag, false),
     // An address elsewhere would be fetched by whoever opens it
     file: need('file', sound(longString, isFontAddress, 'a font as a data: address')),
+    letters: get('letters', string, undefined),
   };
 };
 /** Nothing where there are none. */

@@ -2,11 +2,14 @@
  * The part of meguri that knows no framework and no design system: drawings and their files, pictures of them, drawings
  * from a text, and the drawing on the screen.
  */
-export { Color, NO_THING, PageId, sure, ThingId } from './brands';
+export { freshId } from './id';
+export { Color, CommentId, ModeId, NO_THING, PageId, StyleId, sure, ThingId } from './brands';
+export { isRaw, jsonIn, type Raw } from './loose';
 export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
+export { type CutFonts, cutFonts } from './cutting/cutting';
 export { type Font, guessed, type Measure } from './draw/text';
 export { fontFamily, type FontFile, fontFrom, fontTable, withFonts } from './fontFile';
 export { drawHtml, type HtmlOptions } from './draw/html';
@@ -63,8 +66,9 @@ export {
 export type { Component, Trait } from './component';
 export type { Columns, Scrolls } from './columns';
 export type { PageGuides } from './pageGuides';
-export type { Comment, CommentPlace, Remark } from './comment';
-export { openComments, type PointOptions, pointTo } from './pointing';
+export type { Comment, CommentPlace, Remark, Standing } from './comment';
+export { STANDINGS } from './comment';
+export { decisions, openComments, type PointOptions, pointTo } from './pointing';
 export type { Kit, KitSource } from './kit';
 export { partThings } from './iconSet';
 export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';

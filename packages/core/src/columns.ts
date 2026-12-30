@@ -1,4 +1,5 @@
 /** Columns, rows and squares that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
+import type { ModeId } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Handed } from './handover';
@@ -31,7 +32,7 @@ export type Arranged = Handed & {
   readonly repeats?: Repeat | undefined;
   readonly anchors?: Anchors | undefined;
   /** The mode that the styles have for it and for what lies in it. */
-  readonly mode?: string | undefined;
+  readonly mode?: ModeId | undefined;
   readonly columns?: Columns | undefined;
   readonly rows?: Columns | undefined;
   /** The side of the squares in it, which what is moved in it keeps to. */

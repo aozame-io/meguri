@@ -166,12 +166,23 @@ export function FormatPanel({
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
       {line === undefined || commands.relation() === undefined ? null : (
-        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+        <RelationPart
+          key={`relation ${line.id}`}
+          editor={editor}
+          commands={commands}
+          words={words}
+          line={line}
+        />
       )}
       <MeaningPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
-      <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />
+      <CombinePart
+        key={`combine ${ids.join(' ')}`}
+        editor={editor}
+        commands={commands}
+        words={words}
+      />
       <LayoutPart editor={editor} commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}

@@ -1,5 +1,6 @@
 /** The look of the elements: one class for each look, however many have it, and the values of the styles by their names. */
 import type { Wide } from '../border';
+import type { StyleId } from '../brands';
 import { tidy } from '../canvas/marks';
 import { isBox, rulesOfShape, written } from '../editor/css';
 import { motionRules } from '../editor/motionRules';
@@ -157,7 +158,7 @@ type Known = {
   readonly styles: Styles;
   readonly font: string;
   /** What a style is called in the page. */
-  readonly nameOf: (style: string) => string;
+  readonly nameOf: (style: StyleId) => string;
 };
 export function looks({ family, styles, font, nameOf }: Known) {
   const nameFor = naming();
@@ -169,7 +170,7 @@ export function looks({ family, styles, font, nameOf }: Known) {
   const used = new Set<keyof typeof PARTS>();
   const values = new Map<string, { readonly name: string; readonly value: string }>();
   /** A style that has another value here, as in a mode of its own, is not referred to. */
-  const refer = (style: string, value: string): string => {
+  const refer = (style: StyleId, value: string): string => {
     const known = values.get(style);
     if (known !== undefined) return known.value === value ? `var(--${known.name})` : value;
     if (!stylesIn(styles).some(({ id }) => id === style)) return value;

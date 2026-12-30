@@ -9,7 +9,7 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 [meguri.mjs](https://aozame-io.github.io/meguri/cli/meguri.mjs)。放进仓库（例如 `tools/`）后，没有网络也能运行。
 然后在 `CLAUDE.md` 或 `AGENTS.md` 中写上：
 
-```md
+```md translated
 图是 `docs/` 中的 `.megu` 文件。创建或修改之前，先运行 `node tools/meguri.mjs guide`。
 ```
 
@@ -17,19 +17,21 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 
 ## AI 使用的命令
 
-| 命令                               | 作用                                                    |
-| ---------------------------------- | ------------------------------------------------------- |
-| `guide`                            | 说明图的写法和工作步骤                                  |
-| `tidy plan.megu`                   | 为没有位置的内容安排位置，检查后写入文件                |
-| `check plan.megu`                  | 指出错误、重叠和放不下的文字                            |
-| `draw plan.megu -o plan.png`       | 生成图片（PNG 或 SVG）                                  |
-| `changes plan.megu --since main`   | 列出与某次提交相比改动的地方                            |
-| `comments plan.megu`               | 列出人在图上写的、尚未解决的评论                        |
-| `answer plan.megu <评论> "已修改"` | 回复评论，加上 `--done` 则标记为已解决                  |
-| `page plan.megu -o plan.html`      | 生成一个 HTML 文件，可在 Claude 或 Codex 的应用中查看图 |
-| `link plan.megu`                   | 生成链接，在[应用](./app.md)中打开图的副本              |
-| `take <链接> -o plan.megu`         | 把你在应用中修改并以链接交回的图写入文件                |
-| `shapes`、`icons lambda`           | 列出图形名称，查找 AWS 图标                             |
+| 命令                                       | 作用                                                    |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `guide`                                    | 说明图的写法和工作步骤                                  |
+| `tidy plan.megu`                           | 为没有位置的内容安排位置，检查后写入文件                |
+| `check plan.megu`                          | 指出错误、重叠和放不下的文字                            |
+| `draw plan.megu -o plan.png`               | 生成图片（PNG 或 SVG）                                  |
+| `changes plan.megu --since main`           | 列出与某次提交相比改动的地方                            |
+| `comments plan.megu`                       | 列出人在图上写的、尚未解决的评论                        |
+| `answer plan.megu <评论> "已修改"`         | 回复评论，加上 `--done` 则标记为已解决                  |
+| `decisions plan.megu`                      | 列出已决定的内容、理由和反对意见                        |
+| `comment plan.megu <id> "…" --as decision` | 在图形上写评论，此例为决定                              |
+| `page plan.megu -o plan.html`              | 生成一个 HTML 文件，可在 Claude 或 Codex 的应用中查看图 |
+| `link plan.megu`                           | 生成链接，在[应用](./app.md)中打开图的副本              |
+| `take <链接> -o plan.megu`                 | 把你在应用中修改并以链接交回的图写入文件                |
+| `shapes`、`icons lambda`                   | 列出图形名称，查找 AWS 图标                             |
 
 工具不会向任何地方发送内容，整张图都在链接里。
 

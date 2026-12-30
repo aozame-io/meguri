@@ -1,4 +1,5 @@
 import { tidy, tidyPart } from '../canvas/marks';
+import { SQUARELY } from '../lines/levels';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
 import { wordFor } from '../shapes/bpmnWords';
 import { LINE_DOWN } from '../shapes/fileForms';
@@ -28,7 +29,6 @@ import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
-import { repeatIn } from './repeats';
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
 import { slotIn } from './slides';
@@ -116,6 +116,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
             if (name === 'turns') return ['direction', TURNS[value]];
             if (name === LINE_DOWN) return ['line', 'vertical'];
             if (name === CELL_LINES) return ['tableRender', 'collapsed'];
+            if (name === SQUARELY) return ['perimeter', 'orthogonalPerimeter'];
             if (name === TAB_ON_RIGHT) return ['tabPosition', 'right'];
             return [name, wordFor(name, value) ?? parted(value)];
           }),
@@ -137,7 +138,6 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...portsAs(thing.ports),
         ...columnsIn(thing),
         ...clipsIn(thing),
-        ...repeatIn(thing.repeats),
         ...exportsIn(thing.exports),
         ...chartIn(thing.chart),
         ...slotIn(thing.slot),

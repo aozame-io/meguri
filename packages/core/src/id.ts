@@ -1,10 +1,14 @@
+import type { GenericSchema, InferOutput } from 'valibot';
+
 import { ThingId, sure } from './brands';
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 /** An id that no other drawing has, so that things can be pasted from one into another. */
-export const newId = (): ThingId =>
+export const newId = (): ThingId => freshId(ThingId);
+/** The same for something that is no thing, such as a style: `freshId(StyleId)`. */
+export const freshId = <S extends GenericSchema<string>>(of: S): InferOutput<S> =>
   sure(
-    ThingId,
+    of,
     Array.from(
       crypto.getRandomValues(new Uint8Array(12)),
       (byte) => LETTERS[byte % LETTERS.length] ?? 'a',

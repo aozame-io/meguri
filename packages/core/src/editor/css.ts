@@ -1,5 +1,6 @@
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import type { Wide } from '../border';
+import type { StyleId } from '../brands';
 import { tidy } from '../canvas/marks';
 import { shownOf } from '../layered';
 import type { Line, Look, Shape } from '../model';
@@ -22,7 +23,7 @@ type Around = {
   readonly family: Family;
   readonly styles: Styles;
   /** Writes a value that goes by a style, such as `var(--main)`. Left out, the name of the style is a note beside it. */
-  readonly refer?: ((style: string, value: string) => string) | undefined;
+  readonly refer?: ((style: StyleId, value: string) => string) | undefined;
   /** How wide the lines of a shape are that take room in it. Left out, none does: the lengths are those of the drawing. */
   readonly edgesOf?: ((shape: Shape) => Wide) | undefined;
 };

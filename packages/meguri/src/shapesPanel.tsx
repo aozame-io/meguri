@@ -92,6 +92,12 @@ export function ShapesPanel(props: ShapesPanelProps) {
     if (ref.current?.hidden === false) stage.commands.fit();
   }, [stage, hasSlides]);
   const tab = chosen === 'slides' && !hasSlides ? 'shapes' : chosen;
+  // On a phone it is closed at first, which is known as soon as there is a stage. Its hundreds of pictures would delay the start
+  const [wasShown, setWasShown] = useState(false);
+  const isMade = wasShown || (isShown && stage !== undefined);
+  useEffect(() => {
+    if (isMade) setWasShown(true);
+  }, [isMade]);
   return (
     <aside ref={ref} hidden={!isShown} className={cx(className, s['panel'])} aria-label={title}>
       <Tabs
@@ -125,7 +131,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         {tab === 'shapes' && steps !== undefined && stage !== undefined ? (
           <StepList steps={steps} stage={stage} words={words} onAdded={onAdded} />
         ) : null}
-        {steps === undefined ? (
+        {steps === undefined && isMade ? (
           // As for the whole panel: what is open in it stays so while another tab is shown
           <div hidden={tab !== 'shapes'}>
             <Palette
@@ -149,7 +155,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
             />
           </div>
         ) : null}
-        {steps === undefined && stage !== undefined ? (
+        {steps === undefined && isMade && stage !== undefined ? (
           <div hidden={tab !== 'assets'}>
             <ComponentList stage={stage} words={words} onAdded={onAdded} />
             <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />

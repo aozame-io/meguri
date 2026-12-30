@@ -1,4 +1,5 @@
 /** Everything that the buttons and the keys can do, each with something by chance to do it to. */
+import { ModeId, sure } from '../src/brands';
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
@@ -235,7 +236,7 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     }),
   addMode: ({ commands }) => commands.addMode('Night'),
   removeMode: ({ commands }, { pick }) =>
-    commands.removeMode(pick(commands.styles().modes ?? [])?.id ?? ''),
+    commands.removeMode(sure(ModeId, pick(commands.styles().modes ?? [])?.id ?? '')),
   showMode: ({ commands }, { pick }) =>
     commands.showMode(pick([undefined, ...(commands.styles().modes ?? [])])?.id),
   giveMode: ({ commands }, { pick }) =>

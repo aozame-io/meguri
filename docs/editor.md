@@ -153,14 +153,15 @@ Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#f
 
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
-```ts
+```ts nocheck
 import { readDiagram, withTold, writeTold } from 'meguri';
 
 const diagram = await readDiagram(sql, { name: 'shop.sql' });
-writeTold(diagram); // the same text, with only what was changed in the drawing
-withTold(diagram, newSql); // what is still there keeps its place and its look
+writeTold(diagram);
+withTold(diagram, newSql);
 ```
 
+`writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
 Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
@@ -1154,8 +1155,11 @@ The button beside the font has more of them:
 
 - **“Open a font file…”** puts a TTF, OTF, WOFF or WOFF2 file of up to 30 MB into the drawing and gives it to what is chosen.
   Choose several files for regular and bold. The font goes with the drawing: it is the same for whoever opens the file, in
-  pictures and prints, and in the HTML that is built. The drawing gets larger by the font, too large for a link if the
-  font has all Japanese letters.
+  pictures and prints, and in the HTML that is built. The file gets larger by the font.
+  A link, an SVG and HTML get only the letters that the drawing writes in it: a drawing with 100 different Japanese letters
+  mostly fits into a link. Whoever opens the link and types another letter sees that one in another font, and the format panel
+  says so, until they open the file of the font. Only TTF and OTF files can be cut down like this. What the file says of
+  its license is kept: a font that may not be cut goes along whole, and one that may not be passed on is left out.
 - **“List the fonts of this computer”** adds them to the list, in Chrome and Edge, once you allow it. The drawing then keeps
   only the name, and on a computer without that font another one takes its place, with lines that may break elsewhere.
   “Put “…” into the drawing” brings its files along.
@@ -2219,6 +2223,9 @@ does not put them together.
 
 “Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
 chat of Claude Code or Codex to have them worked off.
+
+Once you have written something, the arrow beside “Send” can send it as the decision or as an objection. A decision settles the
+comment, and with “Show settled ones” it stands right below the question, so that the reasons are still there later.
 
 Without `author`, the comments of a file can be read.
 

@@ -1,5 +1,6 @@
 /** Modes in the editor: added, shown for the whole drawing or for a frame, and taken away. */
-import { newId } from '../id';
+import { ModeId } from '../brands';
+import { freshId } from '../id';
 import type { Diagram } from '../model';
 import { eachStyle, NO_STYLES, type AnyStyle, type Styles } from '../style';
 import type { Editor } from './editor';
@@ -16,7 +17,7 @@ export function modeCommands(editor: Editor) {
   return {
     /** Adds a mode, in which everything is as it is now, and shows the drawing in it. */
     addMode(name: string): void {
-      const id = newId();
+      const id = freshId(ModeId);
       put(({ mode, ...styles }) => {
         const next = { ...styles, modes: [...(styles.modes ?? []), { id, name }], mode: id };
         if (mode === undefined) return next;
@@ -24,7 +25,7 @@ export function modeCommands(editor: Editor) {
         return eachStyle(next, (those) => those.map((one) => alike(one, mode, id)));
       });
     },
-    renameMode(id: string, name: string): void {
+    renameMode(id: ModeId, name: string): void {
       put(
         (styles) => ({
           ...styles,
@@ -34,7 +35,7 @@ export function modeCommands(editor: Editor) {
       );
     },
     /** What was in it is as it is without a mode. */
-    removeMode(id: string): void {
+    removeMode(id: ModeId): void {
       put((styles) => {
         const { modes = [], mode } = styles;
         const left = modes.filter((one) => one.id !== id);
@@ -48,7 +49,7 @@ export function modeCommands(editor: Editor) {
       });
     },
     /** Shows the drawing in a mode, or as it is without one. */
-    showMode(mode: string | undefined): void {
+    showMode(mode: ModeId | undefined): void {
       put((styles) =>
         mode === undefined || styles.modes?.some(({ id }) => id === mode) === true
           ? { ...styles, mode }
@@ -56,7 +57,7 @@ export function modeCommands(editor: Editor) {
       );
     },
     /** Shows the chosen shapes, and all that lies in them, in a mode of their own. */
-    giveMode(mode: string | undefined): void {
+    giveMode(mode: ModeId | undefined): void {
       editor.edit((page) =>
         patched(page, editor.selection(), (thing) =>
           thing.kind === 'shape' ? { ...thing, mode } : thing,
@@ -67,7 +68,7 @@ export function modeCommands(editor: Editor) {
 }
 
 /** The style being in one mode as it is in another; from none, it says nothing of it. */
-function alike<T extends AnyStyle>(one: T, from: string | undefined, to: string): T {
+function alike<T extends AnyStyle>(one: T, from: ModeId | undefined, to: ModeId): T {
   const { modes } = one;
   if (modes === undefined) return one;
   const { [to]: gone, ...rest } = modes;

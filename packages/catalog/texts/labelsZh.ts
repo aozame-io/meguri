@@ -75,6 +75,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Seen Through': '玻璃与背景模糊',
   'Finer Letters': '精细文字设置',
   'Fonts Of The Drawing': '图中的字体',
+  'Font With Some Letters': '只有部分文字的字体',
   'Lines And Corners': '线条与圆角',
   Effects: '效果',
   Crossings: '线条交叉',

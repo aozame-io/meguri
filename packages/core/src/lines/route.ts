@@ -6,6 +6,7 @@ import { isSlanted, type Leaning } from '../routing';
 import type { Placed } from '../shapes/place';
 import { around, type Walls } from './around';
 import { fixedOn, leaves, meets, sideOf, wayOf, type Way } from './edge';
+import { besides, isLevel, isSquare, levelWay, meetsSquarely, sideTo, type Reach } from './levels';
 import { JETTY, withoutStraight, type Port } from './orthogonal';
 import { entityWay, isometricCorner, keptApart, uprightAims } from './slants';
 
@@ -26,7 +27,8 @@ function straight(
   { via, upright }: Pick<Line, 'via' | 'upright'>,
 ): Point[] {
   const isLoose = via.length === 0 && from.end.at === undefined && to.end.at === undefined;
-  if (upright === true && isLoose && from.placed !== undefined && to.placed !== undefined) {
+  const isUpright = upright === true || isSquare(from.placed) || isSquare(to.placed);
+  if (isUpright && isLoose && from.placed !== undefined && to.placed !== undefined) {
     const aims = uprightAims(from.placed.box, to.placed.box);
     if (aims !== undefined)
       return [meets(from.placed, aims[1], aims[0]), meets(to.placed, aims[0], aims[1])];
@@ -42,7 +44,9 @@ const aim = (one: Known): Point =>
 const tip = (one: Known, towards: Point): Point =>
   one.placed === undefined || one.end.at !== undefined
     ? aim(one)
-    : meets(one.placed, towards, middle(one.placed.box));
+    : isSquare(one.placed)
+      ? meetsSquarely(one.placed, towards)
+      : meets(one.placed, towards, middle(one.placed.box));
 
 /**
  * The side where the text of a shape stands beside it, as below an icon: a line that leaves there runs over the text. To
@@ -60,8 +64,14 @@ function saidAt({ placed }: Known, other: Known): Way | undefined {
   return undefined;
 }
 
+type Told = {
+  readonly leans?: Leaning | undefined;
+  readonly shut?: Way | undefined;
+  /** The bend that the line goes to first. */
+  readonly towards?: Point | undefined;
+};
 /** The box around the shape as it stands, for ways that go around it. It is not left on the side that is `shut`. */
-function portOf(one: Known, leans?: Leaning, shut?: Way): Port {
+function portOf(one: Known, { leans, shut, towards }: Told = {}): Port {
   if (one.placed === undefined)
     return { exits: [{ point: aim(one), way: undefined }], box: undefined };
   const { placed, end } = one;
@@ -90,6 +100,12 @@ function portOf(one: Known, leans?: Leaning, shut?: Way): Port {
       ],
       box,
     };
+  }
+  // To a bend at its own height it goes straight
+  const level = end.at === undefined && towards !== undefined && besides(placed.box, towards);
+  if (level) {
+    const point = meetsSquarely(placed, towards);
+    return { exits: [{ point, way: sideTo(placed.box, towards) }], box };
   }
   return end.at === undefined
     ? {
@@ -134,15 +150,26 @@ function onwards(points: readonly Point[]): Way | undefined {
 const tipOf = (own: Port, out: Port): Point[] =>
   own === out ? [] : own.exits.map(({ point }) => point);
 
+/** A fixed place is an end of its own, however large its shape. */
+function reachOf(one: Known): Reach {
+  if (one.placed !== undefined && one.end.at === undefined)
+    return { placed: one.placed, box: one.placed.box };
+  return { placed: undefined, box: { ...aim(one), width: 0, height: 0 } };
+}
+
 function squared(
   [from, to]: readonly [Known, Known],
   { via, leans, route }: Line,
   walls: Walls,
 ): Point[] {
+  if (isLevel(leans) && from.placed !== to.placed) {
+    const way = levelWay([reachOf(from), reachOf(to)], leans === 'down' ? 'y' : 'x', via[0]);
+    if (way !== undefined) return withoutStraight(way);
+  }
   const keepsOff = route === 'around' && leans === undefined && via.length === 0;
   const [first, end] = [
-    portOf(from, leans, keepsOff ? saidAt(from, to) : undefined),
-    portOf(to, leans, keepsOff ? saidAt(to, from) : undefined),
+    portOf(from, { leans, shut: keepsOff ? saidAt(from, to) : undefined, towards: via[0] }),
+    portOf(to, { leans, shut: keepsOff ? saidAt(to, from) : undefined, towards: via.at(-1) }),
   ];
   const [start, goal] = [broughtOut(first), broughtOut(end)];
   const stops = [...via.map(free), goal];

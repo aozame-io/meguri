@@ -26,3 +26,8 @@ export async function drawBlock({ canvas, userEvent }: Steps): Promise<void> {
   await pages.findByRole('button', { name: 'Steps' });
   await waitFor(() => expect(canvas.queryByRole('article')).toBeNull());
 }
+
+/** Until the text is there: what draws it is loaded when it is first shown. */
+export async function readDocument({ canvas }: Steps): Promise<void> {
+  await canvas.findByRole('button', { name: 'Edit: Refunds' });
+}

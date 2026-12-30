@@ -74,6 +74,14 @@
 
 解決済みのコメントです。全部のページを並べているときは、どのページのものかも出ます。
 
+## parts-comments-commentcard--decided
+
+決まったことは、閉じていても、問いの下に出ます。
+
+## parts-comments-commentcard--decided-open
+
+開くと、理由と反対意見も読めます。
+
 ## parts-comments-commentcard--to-read
 
 書く人の名前がないと、読むだけになります。
@@ -85,6 +93,10 @@
 ## parts-comments-write--default
 
 空のままでは送られず、欄にカーソルが入ります。
+
+## parts-comments-write--otherwise
+
+何か書くと、決定や反対意見として送るメニューが出ます。
 
 ## parts-comments-write--changing
 

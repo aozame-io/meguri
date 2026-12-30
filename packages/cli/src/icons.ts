@@ -1,11 +1,17 @@
 /** The logos that come with the editor, by their names: `"icon": "aws:lambda"` in the file. */
 import { aws } from '@meguri-dev/aws-icons';
-import { newDiagram, partThings, writeDiagram, type SetPart, NO_THING } from '@meguri-dev/core';
+import {
+  isRaw,
+  jsonIn,
+  newDiagram,
+  NO_THING,
+  partThings,
+  writeDiagram,
+  type Raw,
+  type SetPart,
+} from '@meguri-dev/core';
 
 const START = 'aws:';
-type Parts = Readonly<Record<string, unknown>>;
-const isParts = (value: unknown): value is Parts =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 let read: Promise<readonly SetPart[]> | undefined;
 const parts = async (): Promise<readonly SetPart[]> => {
@@ -43,29 +49,29 @@ async function writtenAs(wanted: string) {
     ...page,
     things: partThings(part, all, { layer: NO_THING, route: 'around' }),
   }));
-  const file: unknown = JSON.parse(writeDiagram({ ...empty, pages }, 'json'));
-  if (!isParts(file) || !Array.isArray(file['pages'])) return undefined;
+  const file = jsonIn(writeDiagram({ ...empty, pages }, 'json'));
+  if (!isRaw(file) || !Array.isArray(file['pages'])) return undefined;
   const page: unknown = file['pages'][0];
   const things: readonly unknown[] =
-    isParts(page) && Array.isArray(page['things']) ? page['things'] : [];
-  const shape = things.find((one): one is Parts => isParts(one) && one['kind'] === 'shape');
+    isRaw(page) && Array.isArray(page['things']) ? page['things'] : [];
+  const shape = things.find((one): one is Raw => isRaw(one) && one['kind'] === 'shape');
   if (shape === undefined) return undefined;
   const { id: _, parent: _parent, box, ...rest } = shape;
   const size = part.kind === 'icon' && Array.isArray(box) ? { box: box.slice(2) } : {};
   return {
     shape: { ...rest, ...size },
-    pictures: isParts(file['pictures']) ? file['pictures'] : {},
+    pictures: isRaw(file['pictures']) ? file['pictures'] : {},
   };
 }
 
 export type WithIcons = { readonly file: unknown; readonly unknown: readonly string[] };
 /** The file with the logos put in. Those that are not known are told. */
 export async function withIcons(file: unknown): Promise<WithIcons> {
-  if (!isParts(file) || !Array.isArray(file['pages'])) return { file, unknown: [] };
+  if (!isRaw(file) || !Array.isArray(file['pages'])) return { file, unknown: [] };
   const missing: string[] = [];
-  let pictures: Parts = isParts(file['pictures']) ? file['pictures'] : {};
+  let pictures: Raw = isRaw(file['pictures']) ? file['pictures'] : {};
   const thingWith = async (thing: unknown): Promise<unknown> => {
-    if (!isParts(thing) || typeof thing['icon'] !== 'string') return thing;
+    if (!isRaw(thing) || typeof thing['icon'] !== 'string') return thing;
     const { icon, ...own } = thing;
     const found = await writtenAs(icon);
     if (found === undefined) {
@@ -73,16 +79,16 @@ export async function withIcons(file: unknown): Promise<WithIcons> {
       return own;
     }
     pictures = { ...pictures, ...found.pictures };
-    const usually: Parts = found.shape;
-    const both = (name: string): Parts => {
+    const usually: Raw = found.shape;
+    const both = (name: string): Raw => {
       const [usual, said] = [usually[name], own[name]];
-      return isParts(usual) ? { [name]: { ...usual, ...(isParts(said) ? said : {}) } } : {};
+      return isRaw(usual) ? { [name]: { ...usual, ...(isRaw(said) ? said : {}) } } : {};
     };
     return { ...found.shape, ...own, ...both('look'), ...both('textLook') };
   };
   const pages = await Promise.all(
     file['pages'].map(async (page: unknown) =>
-      isParts(page) && Array.isArray(page['things'])
+      isRaw(page) && Array.isArray(page['things'])
         ? { ...page, things: await Promise.all(page['things'].map(thingWith)) }
         : page,
     ),

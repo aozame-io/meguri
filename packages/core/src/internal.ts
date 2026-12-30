@@ -2,6 +2,8 @@
  * What the editor (`meguri`) needs besides what everyone may use (`index.ts`). It changes without notice: the two are
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
+export { lettersMissing } from './cutting/letters';
+export { fontRights } from './fontFile';
 export { askFonts, canAskFonts, hasLocalFont, localFontFiles, localFonts } from './localFonts';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
@@ -144,6 +146,7 @@ export {
 export { FILMS, PICTURES } from './editor/pictures';
 export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
+export { decisionOf } from './comment';
 export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
 export type { Readable } from './contrast';

@@ -1,6 +1,7 @@
 /** Sums and conditions over the values of styles: what they are worth, how they are typed, and how a script says them. */
 import { describe, expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import {
   MOST_TERM,
   scriptOfTerm,
@@ -111,15 +112,18 @@ describe('how it is typed', () => {
     expect(termTyped('no names', [])).toBe('no names');
   });
   test('a comparison is one to go on from', () => {
-    expect(termOfCheck({ style: 'a/1', how: 'more', than: 3 })).toBe('{a%2F1} > 3');
-    const said = termOfCheck({ style: 'hello', how: 'isNot', than: 'a "b"' });
+    expect(termOfCheck({ style: sure(StyleId, 'a/1'), how: 'more', than: 3 })).toBe('{a%2F1} > 3');
+    const said = termOfCheck({ style: sure(StyleId, 'hello'), how: 'isNot', than: 'a "b"' });
     expect(said).toBe('{hello} != "a ""b"""');
     expect(worth(said)).toBe(true);
   });
 });
 
 test('the styles in it are found, and not what only looks like one in a text', () => {
-  expect(stylesInTerm('{count} + "{x}" + {a%7D%20b}')).toEqual(['count', 'a} b']);
+  expect(stylesInTerm('{count} + "{x}" + {a%7D%20b}')).toEqual([
+    sure(StyleId, 'count'),
+    sure(StyleId, 'a} b'),
+  ]);
 });
 
 test('a script says the same', () => {
