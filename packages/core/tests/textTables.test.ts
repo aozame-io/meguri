@@ -44,3 +44,57 @@ test('the lines have the color that is said, and none where there is none', () =
   expect(strokes('border: none')).toEqual([]);
   expect(strokes('')).toEqual([]);
 });
+
+const WIDE =
+  '<table border="1" bordercolor="#336699"><tr><td colspan="3" style="background-color: #ffeecc">Prices of the year</td></tr><tr style="background: #eeeeee"><td></td><td>Pots</td><td bgcolor="#ccffcc">Yen</td></tr><tr><td>Fern</td><td colspan="2"></td></tr></table>';
+const marksOf = (html: string) =>
+  boxText(readHtml(html), TEXT_LOOK, { x: 0, y: 0, width: 300, height: 90 }, guessed);
+
+test('a cell over several columns and the colors behind cells are kept', () => {
+  const text = readHtml(WIDE);
+  expect(plain(text)).toBe('Prices of the year\t\t\n\u{A0}\tPots\tYen\nFern\t\t');
+  expect(readHtml(writeHtml(text))).toEqual(text);
+  expect(writeHtml(text)).toContain('<td colspan="3"');
+  expect(writeHtml(text)).toContain('<td colspan="2"');
+});
+
+test('the colors fill the cells, and no line parts one that is over several columns', () => {
+  const marks = marksOf(WIDE);
+  const backs = marks.filter(({ tag }) => tag === 'rect').map(({ attrs }) => attrs);
+  expect(backs.map(({ fill }) => fill)).toEqual([
+    '#ffeecc',
+    '#ffeecc',
+    '#ffeecc',
+    '#eeeeee',
+    '#eeeeee',
+    '#ccffcc',
+  ]);
+  const lines = marks.filter(({ tag }) => tag === 'path').map(({ attrs }) => attrs);
+  expect(lines.map(({ stroke }) => stroke)).toEqual(['#336699', '#336699', '#336699']);
+  expect(lines.map(({ d }) => String(d).match(/V/gu)?.length)).toEqual([2, 4, 3]);
+});
+
+test('a cell with nothing in it at the start of a row moves none of the others', () => {
+  const lines = broken(
+    readHtml('<table><tr><td>a</td><td>b</td></tr><tr><td></td><td>c</td></tr></table>'),
+    TEXT_LOOK,
+    guessed,
+    200,
+  );
+  expect(lines.map(({ pieces }) => pieces.map(({ text }) => text))).toEqual([
+    ['a', '\t', 'b'],
+    ['\t', 'c'],
+  ]);
+  expect(new Set(lines.map(({ width }) => width)).size).toBe(1);
+});
+
+test('a cell that is as high as several rows keeps the others in their columns', () => {
+  const rows =
+    '<table><tr><td rowspan="2">a</td><td>b</td><td rowspan="2">c</td></tr><tr><td>d</td></tr><tr><td>e</td><td>f</td><td>g</td></tr></table>';
+  expect(plain(readHtml(rows))).toBe('a\tb\tc\n\td\t\ne\tf\tg');
+});
+
+test('a table of one cell has its color behind its letters', () => {
+  const [run] = readHtml('<table><tr><td bgcolor="#ffeecc">a</td></tr></table>');
+  expect(run).toEqual({ text: 'a', back: '#ffeecc' });
+});

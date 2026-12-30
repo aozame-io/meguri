@@ -45,7 +45,7 @@ export const foreign = await readDrawio(
     ),
     box(
       'prices',
-      '<b>Prices</b><table border="1"><tr><th>Plant</th><th>Pots</th><th>Yen</th></tr><tr><td>Fern<br>and moss</td><td>12</td><td align="right">800</td></tr><tr><td>Lemon balm</td><td>3</td><td align="right">450</td></tr></table>',
+      '<b>Prices</b><table border="1" bordercolor="#7a8b99"><tr style="background: #e6efe6"><th>Plant</th><th>Pots</th><th>Yen</th></tr><tr><td>Fern<br>and moss</td><td>12</td><td align="right">800</td></tr><tr><td>Lemon balm</td><td>3</td><td align="right">450</td></tr><tr><td>Basil</td><td colspan="2" bgcolor="#ffeecc">sold out</td></tr></table>',
       'align=left;spacingLeft=8;fillColor=#ffffff;',
       [40, 300, 200, 120],
     ),

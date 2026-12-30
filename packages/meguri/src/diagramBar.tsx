@@ -59,7 +59,7 @@ export type DiagramBarProps = Omit<Files, 'save'> & {
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
   const { stage, words, locale, readOnly, panels, toggle } = props;
-  const { narrow } = panels;
+  const { narrow, tight } = panels;
   const { editor, commands } = stage ?? {};
   const count = editor?.selection().length ?? 0;
   const nothing = count === 0;
@@ -68,7 +68,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const waiting = said.filter(({ done }) => done !== true).length;
   const fromTextId = useId();
   // What only looks at a drawing has few tools, and room for all of them
-  const isShort = narrow && !readOnly;
+  const isShort = (narrow || tight) && !readOnly;
   const mayDraw = !readOnly && !props.isLimited;
   const between = narrow ? null : <ToolSeparator />;
   return (
@@ -125,7 +125,7 @@ export function DiagramBar(props: DiagramBarProps) {
           <ArrangeMenu stage={stage} words={words} />
         </>
       )}
-      {isShort || readOnly ? null : <span className={s['space']} />}
+      {narrow || readOnly ? null : <span className={s['space']} />}
       <ViewTools {...props} short={isShort} />
       {readOnly ? <span className={s['space']} /> : null}
       {isShort ? null : between}

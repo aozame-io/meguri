@@ -31,16 +31,19 @@ const filledAs = ({ look }: Shape): Shape['look'] => ({
   dash: [],
   border: undefined,
 });
-/** A shape of the same place and look right before that one, along another way. */
+/** A shape of the same place and look right before that one, or behind it, along another way. */
 export function withTwin(
   page: Page,
   placed: Placed,
-  { way, look }: Pick<Shape, 'look'> & { way: Way },
+  { way, look, isBehind = false }: Pick<Shape, 'look'> & { way: Way; isBehind?: boolean },
 ) {
   const { shape } = placed;
   const fresh = newShape('rectangle', shape.parent ?? NO_THING, shape.box);
   const twin: Shape = { ...fresh, rotation: shape.rotation, look };
-  const things = page.things.flatMap((thing) => (thing.id === shape.id ? [thing, twin] : [thing]));
+  const things = page.things.flatMap((thing) => {
+    if (thing.id !== shape.id) return [thing];
+    return isBehind ? [twin, thing] : [thing, twin];
+  });
   return { page: reshaped({ ...page, things }, { ...placed, shape: twin }, way), id: twin.id };
 }
 

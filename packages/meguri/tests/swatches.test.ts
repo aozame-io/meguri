@@ -4,8 +4,9 @@ import { afterEach, expect, test } from 'bun:test';
 import { setupDom } from '../../../tests/dom';
 import { one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
+import { newDiagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { fontsIn } from '../src/fonts';
+import { fontsFor } from '../src/fonts';
 import { letterSwatchesOf, swatchesOf } from '../src/swatches';
 import { wordsOf } from '../src/words';
 import { clear, open, press, thing } from './editorStage';
@@ -18,7 +19,7 @@ test('they are named in the words of the page', () => {
   expect(swatchesOf(words)).toHaveLength(16);
   expect(swatchesOf(wordsOf('ja', undefined))[0]?.title).toBe('白');
   expect(letterSwatchesOf(words)[0]).toEqual({ value: '#000000', title: 'Black' });
-  expect(fontsIn(words).map(([family]) => family)).toContain('Georgia');
+  expect(fontsFor(words, newDiagram()).map(([family]) => family)).toContain('Georgia');
 });
 test('the font of the drawing stands among them too', async () => {
   const styled = await readDrawio(

@@ -26,6 +26,7 @@ import { readCheck, readTrigger } from './deeds';
 import { readEntrance } from './entrances';
 import { DiagramError } from './error';
 import { readFilm } from './films';
+import { readFonts } from './fonts';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
@@ -272,5 +273,6 @@ export function readOwn(file: unknown): Diagram {
   if (pages.length === 0) throw wrong('pages', 'a list of at least one page');
   const styles = get('styles', readStyles, undefined);
   const kits = get('kits', readKits(thing(image)), undefined);
-  return { pages, styles, kits, kept: get('drawio', xml, undefined), format: 'json' };
+  const fonts = get('fonts', readFonts, undefined);
+  return { pages, styles, kits, fonts, kept: get('drawio', xml, undefined), format: 'json' };
 }

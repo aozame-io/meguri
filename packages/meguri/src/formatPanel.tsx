@@ -40,6 +40,7 @@ import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
+import type { Presented } from './presented';
 import { RelationPart } from './relationPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
@@ -67,6 +68,8 @@ export type FormatPanelProps = PanelProps & {
   onDownload: (...wanted: Wanted) => Promise<void>;
   /** Opens the text beside the drawing. */
   onText: () => void;
+  /** What is shown to try what the page does. */
+  toPresent: () => Presented;
   /** Little room, below the drawing. */
   narrow: boolean;
   forms: ReturnType<typeof useForms>;
@@ -81,6 +84,7 @@ export function FormatPanel({
   catalogs,
   onDownload,
   onText,
+  toPresent,
   narrow,
   forms,
 }: FormatPanelProps) {
@@ -99,7 +103,7 @@ export function FormatPanel({
         <FaintPart editor={editor} commands={commands} words={words} />
         <WebFontsPart editor={editor} words={words} />
         <SheetPart editor={editor} words={words} />
-        <OpeningPart editor={editor} commands={commands} words={words} />
+        <OpeningPart editor={editor} commands={commands} words={words} toPresent={toPresent} />
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
         <StrayPart commands={commands} words={words} />
@@ -122,8 +126,10 @@ export function FormatPanel({
   const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? NO_THING);
   return (
     <>
-      {/* The eraser takes away from what is chosen, so its width is wanted here too */}
-      {editor.state().tool === 'eraser' ? <SketchPart editor={editor} words={words} /> : null}
+      {/* These work on what is chosen too, or beside it */}
+      {editor.state().tool === 'eraser' || editor.state().tool === 'bucket' ? (
+        <SketchPart editor={editor} words={words} />
+      ) : null}
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}

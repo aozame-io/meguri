@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 
+import { fontFamily, fontTable } from '@meguri-dev/core';
+
 import { ownFont, type OwnFont } from './packed';
 
 const FOLDERS = [
@@ -51,19 +53,9 @@ const rank = (file: string, order: readonly RegExp[]): number => {
 const count = (length: number): number[] => Array.from({ length }, (_, i) => i);
 
 type Reaches = readonly (readonly [from: number, to: number])[];
-type Table = { readonly view: DataView; readonly at: number };
-/** Of several fonts in one file, the first. */
-function tableOf(bytes: Uint8Array, name: string): Table | undefined {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const start = view.getUint32(0) === 0x74_74_63_66 ? view.getUint32(12) : 0;
-  const found = count(view.getUint16(start + 4))
-    .map((i) => start + 12 + i * 16)
-    .find((at) => String.fromCodePoint(...bytes.subarray(at, at + 4)) === name);
-  return found === undefined ? undefined : { view, at: view.getUint32(found + 8) };
-}
 /** Which letters a font has, as its table `cmap` tells it. */
 function lettersOf(bytes: Uint8Array): Reaches {
-  const table = tableOf(bytes, 'cmap');
+  const table = fontTable(bytes, 'cmap');
   if (table === undefined) return [];
   const { view, at: cmap } = table;
   return count(view.getUint16(cmap + 2)).flatMap((i): [number, number][] => {
@@ -82,25 +74,6 @@ function lettersOf(bytes: Uint8Array): Reaches {
     ]);
   });
 }
-/** The name by which an SVG file asks for it. */
-function familyOf(bytes: Uint8Array): string | undefined {
-  const table = tableOf(bytes, 'name');
-  if (table === undefined) return undefined;
-  const { view, at } = table;
-  const letters = at + view.getUint16(at + 4);
-  const names = count(view.getUint16(at + 2)).flatMap((i) => {
-    const [platform, , language, id, length, from] = count(6).map((n) =>
-      view.getUint16(at + 6 + i * 12 + n * 2),
-    );
-    // In English, as Windows writes it
-    if (platform !== 3 || language !== 0x4_09 || length === undefined || from === undefined)
-      return [];
-    const text = count(length / 2).map((n) => view.getUint16(letters + from + n * 2));
-    return [{ id, text: String.fromCodePoint(...text) }];
-  });
-  return (names.find(({ id }) => id === 16) ?? names.find(({ id }) => id === 1))?.text;
-}
-
 export type Font = {
   readonly family: string;
   /** Regular, bold and so on. */
@@ -108,11 +81,11 @@ export type Font = {
   readonly has: (letter: string) => boolean;
 };
 /** Nothing where the files cannot be read. */
-function fontOf(files: readonly Uint8Array[]): Font | undefined {
+export function fontOf(files: readonly Uint8Array[]): Font | undefined {
   const [first] = files;
   if (first === undefined) return undefined;
   try {
-    const [family, reaches] = [familyOf(first), lettersOf(first)];
+    const [family, reaches] = [fontFamily(first), lettersOf(first)];
     if (family === undefined) return undefined;
     const has = (letter: string): boolean => {
       const code = letter.codePointAt(0) ?? 0;

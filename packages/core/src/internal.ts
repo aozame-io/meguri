@@ -2,6 +2,7 @@
  * What the editor (`meguri`) needs besides what everyone may use (`index.ts`). It changes without notice: the two are
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
+export { askFonts, canAskFonts, hasLocalFont, localFontFiles, localFonts } from './localFonts';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
 export { copyName, filesInZip } from './catalog/copy';
@@ -149,6 +150,7 @@ export { partsAt } from './editor/styles';
 export type { Stray } from './editor/strays';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
+export { Color } from './brands';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';

@@ -2,6 +2,7 @@
 import type { ThingId } from '../brands';
 import { toScreen } from '../canvas/view';
 import { roomIn, shrunk } from '../draw/textRoom';
+import { quoted } from '../fontFile';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
 import { familyOf, isOnLine } from '../shapes/place';
@@ -90,7 +91,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     Object.assign(element.style, {
       width: `${String(box.width * view.scale * grown)}px`,
       fontSize: `${String(size * grown)}px`,
-      fontFamily: look.family,
+      fontFamily: quoted(look.family),
       fontWeight: look.bold ? 'bold' : String(look.weight ?? 'normal'),
       fontStyle: look.italic ? 'italic' : 'normal',
       textAlign: alignRule(look),

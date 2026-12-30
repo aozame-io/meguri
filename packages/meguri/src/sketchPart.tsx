@@ -1,11 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Editor } from '@meguri-dev/core';
-import { HARDEST, WIDEST, type Sketching } from '@meguri-dev/core/internal';
+import { sure, type Editor } from '@meguri-dev/core';
+import { Color, HARDEST, WIDEST, type Sketching } from '@meguri-dev/core/internal';
 
-import { Choice, Heading } from '#najimu-ui';
+import { Choice, Heading, Muted } from '#najimu-ui';
 
-import { NumberRow } from './fields';
+import { ColorRow, NumberRow } from './fields';
 import { keepSketching } from './keptSketching';
 import type { DiagramWords } from './words';
 
@@ -51,7 +51,7 @@ function BrushRows({ words, sketching, set }: BrushProps) {
 /** How the hand draws, or rubs out, while it does. */
 export function SketchPart({ editor, words }: { editor: Editor; words: DiagramWords }) {
   const { tool, fixed, sketching } = editor.state();
-  if ((tool !== 'freehand' && tool !== 'eraser') || fixed) return null;
+  if ((tool !== 'freehand' && tool !== 'eraser' && tool !== 'bucket') || fixed) return null;
   const set = (change: Partial<Sketching>): void => {
     const next = { ...sketching, ...change };
     keepSketching(next);
@@ -62,23 +62,39 @@ export function SketchPart({ editor, words }: { editor: Editor; words: DiagramWo
       <Heading level={3} className={s['title']}>
         {words[tool]}
       </Heading>
-      <Choice
-        type="checkbox"
-        checked={sketching.onlyPen}
-        onChange={(onlyPen: boolean) => set({ onlyPen })}
-      >
-        {words.onlyPen}
-      </Choice>
-      {tool === 'eraser' ? (
-        <NumberRow
-          label={words.eraserWidth}
-          value={sketching.eraser}
-          min={1}
-          max={WIDEST}
-          onChange={(eraser) => set({ eraser })}
-        />
+      {tool === 'bucket' ? (
+        <>
+          <ColorRow
+            label={words.bucketColor}
+            value={sketching.paint}
+            words={words}
+            onChange={(color) => {
+              if (color !== undefined) set({ paint: sure(Color, color) });
+            }}
+          />
+          <Muted>{words.bucketHow}</Muted>
+        </>
       ) : (
-        <BrushRows words={words} sketching={sketching} set={set} />
+        <>
+          <Choice
+            type="checkbox"
+            checked={sketching.onlyPen}
+            onChange={(onlyPen: boolean) => set({ onlyPen })}
+          >
+            {words.onlyPen}
+          </Choice>
+          {tool === 'eraser' ? (
+            <NumberRow
+              label={words.eraserWidth}
+              value={sketching.eraser}
+              min={1}
+              max={WIDEST}
+              onChange={(eraser) => set({ eraser })}
+            />
+          ) : (
+            <BrushRows words={words} sketching={sketching} set={set} />
+          )}
+        </>
       )}
     </section>
   );

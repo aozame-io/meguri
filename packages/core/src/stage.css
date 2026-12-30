@@ -38,6 +38,8 @@
   .meguri-canvas[data-tool="freehand"],
   .meguri-canvas[data-tool="eraser"],
   .meguri-canvas[data-tool="lasso"],
+  .meguri-canvas[data-tool="bucket"],
+  .meguri-canvas[data-tool="builder"],
   .meguri-canvas[data-tool="rectangle"],
   .meguri-canvas[data-tool="ellipse"],
   .meguri-canvas[data-tool="text"] {
@@ -223,6 +225,8 @@
   .meguri-canvas[data-tool="freehand"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="eraser"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="lasso"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="bucket"] .meguri-paper [data-thing],
+  .meguri-canvas[data-tool="builder"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="rectangle"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="ellipse"] .meguri-paper [data-thing],
   .meguri-canvas[data-tool="text"] .meguri-paper [data-thing],
@@ -320,6 +324,22 @@
   .meguri-over [data-part="piece-chosen"] {
     fill-opacity: 0.12;
     stroke-dasharray: none;
+  }
+
+  /* What a stroke of the builder takes together, or away */
+  .meguri-over [data-part="cell"] {
+    fill: var(--ink);
+    fill-opacity: 0.2;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+  }
+
+  .meguri-over [data-part="cell-gone"] {
+    fill: var(--ink);
+    fill-opacity: 0.04;
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 3;
   }
 
   .meguri-over [data-part="way"] {

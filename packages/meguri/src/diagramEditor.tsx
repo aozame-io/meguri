@@ -29,8 +29,8 @@ import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import {
   listsPages,
-  NARROW_PANELS,
   PANELS,
+  rearranged,
   roomAround,
   shownOf,
   toggled,
@@ -138,7 +138,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.shown = made.editor.diagram();
     setStage(made);
     const room = roomAround(host);
-    if (room.narrow) setPanels({ ...NARROW_PANELS, ...room });
+    if (room.narrow || room.tight) setPanels((shown) => rearranged(shown, room));
     return () => made.destroy();
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
@@ -279,6 +279,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             words={words}
             locale={locale}
             panels={panels}
+            screens={catalogs.screens}
             catalogs={catalogs.all}
             commenting={commenting}
             onDownload={files.save}
