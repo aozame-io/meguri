@@ -1,18 +1,20 @@
 /** The comments of a page in a file. In a `.drawio` file they are JSON in an attribute of the cell that all others lie in. */
-import type { Comment, Remark } from '../comment';
+import { STANDINGS, type Comment, type Remark } from '../comment';
 import { DiagramError } from './error';
-import { commentId, flag, list, partsOf, point, string, thingId, type Read } from './values';
+import { commentId, flag, list, oneOf, partsOf, point, string, thingId, type Read } from './values';
 import { onOutermost, type XmlElement } from './xml';
 
 const COMMENTS = 'meguriComments';
 
 const remark: Read<Remark> = (value, at) => {
   const { need, get } = partsOf(value, at);
+  const as = get('as', oneOf(...STANDINGS), undefined);
   return {
     id: need('id', commentId),
     by: need('by', string),
     at: need('at', string),
     text: need('text', string),
+    ...(as === undefined ? {} : { as }),
     ...(get('edited', flag, false) ? { edited: true } : {}),
   };
 };
@@ -34,6 +36,7 @@ export const commentAs = ({
   by,
   at,
   text,
+  as,
   edited,
   done,
   replies,
@@ -44,6 +47,7 @@ export const commentAs = ({
   by,
   at,
   text,
+  as,
   edited: edited === true ? true : undefined,
   done: done === true ? true : undefined,
   replies: replies.length === 0 ? undefined : replies,

@@ -1,6 +1,6 @@
 /** The comments of the drawing: which ones are listed, which one is open, and the signs of them on the page that is shown. */
 import type { Comment, CommentPlace, Page, Stage } from '@meguri-dev/core';
-import { DRAFT_PIN } from '@meguri-dev/core/internal';
+import { decisionOf, DRAFT_PIN } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
 
@@ -39,11 +39,13 @@ export type Commenting = {
   readonly setSieve: (change: Partial<Sieve>) => void;
 };
 
-const passes = ({ text, by, settled }: Sieve, comment: Comment): boolean => {
+const passes = ({ text, by, settled }: Sieve, comment: Comment, open?: string): boolean => {
   const all = [comment, ...comment.replies];
   const wanted = text.trim().toLocaleLowerCase();
+  // What was just decided stays until it is closed, so that one sees where it went
+  const isFresh = comment.id === open && decisionOf(comment) !== undefined;
   return (
-    (settled || comment.done !== true) &&
+    (settled || comment.done !== true || isFresh) &&
     (by === undefined || all.some((one) => one.by === by)) &&
     all.some((one) => `${one.by}\n${one.text}`.toLocaleLowerCase().includes(wanted))
   );
@@ -70,7 +72,7 @@ export function useComments(
   }, [pageId]);
   const listed = (page: Page): Shown[] =>
     (page.comments ?? []).flatMap((comment, i) =>
-      passes(sieve, comment) ? [{ comment, sign: String(i + 1), page }] : [],
+      passes(sieve, comment, open) ? [{ comment, sign: String(i + 1), page }] : [],
     );
   const shownNow = (): Shown[] => (stage === undefined ? [] : listed(stage.editor.page()));
   const latestRef = useRef({ shownNow, open, draft, words });

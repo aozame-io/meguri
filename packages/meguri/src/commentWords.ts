@@ -1,4 +1,6 @@
 /** The words for comments, in each language. */
+import type { Standing } from '@meguri-dev/core';
+
 export type CommentWords = {
   /** The title of the panel, and the button that shows it. */
   comments: string;
@@ -37,6 +39,12 @@ export type CommentWords = {
   /** Behind the time of one that was put in other words. */
   edited: string;
   movePin: string;
+  /** The menu beside the button that sends, with the two below. */
+  sendOtherwise: string;
+  sendDecision: string;
+  sendObjection: string;
+  /** Before what was decided, and before what speaks against it. */
+  standings: Readonly<Record<Standing, string>>;
 };
 
 export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> = {
@@ -69,6 +77,10 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     keepComment: 'Save',
     edited: 'edited',
     movePin: 'A sign can be dragged to another place, or moved with the arrow keys.',
+    sendOtherwise: 'Other ways to send',
+    sendDecision: 'Send as the decision',
+    sendObjection: 'Send as an objection',
+    standings: { decision: 'Decision', objection: 'Objection' },
   },
   ja: {
     comments: 'コメント',
@@ -99,6 +111,10 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     keepComment: '保存',
     edited: '直した',
     movePin: '図の上の印は、ドラッグか矢印キーで動かせます。',
+    sendOtherwise: 'ほかの送り方',
+    sendDecision: '決定として送る',
+    sendObjection: '反対意見として送る',
+    standings: { decision: '決定', objection: '反対意見' },
   },
   zh: {
     comments: '评论',
@@ -128,5 +144,9 @@ export const COMMENT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CommentWords>> =
     keepComment: '保存',
     edited: '已编辑',
     movePin: '图上的标记可以拖动，也可以用方向键移动。',
+    sendOtherwise: '其他发送方式',
+    sendDecision: '作为决定发送',
+    sendObjection: '作为反对意见发送',
+    standings: { decision: '决定', objection: '反对意见' },
   },
 };

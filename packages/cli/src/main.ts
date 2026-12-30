@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { linkTo } from '@meguri-dev/app/link';
 import {
   changesFrom,
+  decisions,
   DiagramError,
   drawPng,
   drawSvg,
@@ -13,13 +14,15 @@ import {
   openComments,
   cutFonts,
   writeDiagram,
+  STANDINGS,
   type Diagram,
+  type Standing,
   ThingId,
   sure,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
-import { answered } from './comments';
+import { answered, commentedOn } from './comments';
 import { checked, earlier, given, opened, save, ToldError } from './files';
 import guide from './guide.md' with { type: 'text' };
 import { iconsFor } from './icons';
@@ -38,6 +41,7 @@ const OPTIONS = {
   only: { type: 'string' },
   since: { type: 'string' },
   by: { type: 'string' },
+  as: { type: 'string' },
   dark: { type: 'boolean' },
   done: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -76,6 +80,14 @@ async function draw(name: string, { out, page, only, dark }: Given): Promise<voi
     await writeFile(file, new Uint8Array(await picture.arrayBuffer()));
   }
   say(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
+}
+
+/** What `--as` says that a remark is. */
+function standingOf(as: string | undefined): Standing | undefined {
+  const found = STANDINGS.find((one) => one === as);
+  if (as !== undefined && found === undefined)
+    throw new ToldError(`--as is one of ${STANDINGS.join(', ')}`);
+  return found;
 }
 
 /** Says what is wrong, and whether that is only how it looks. */
@@ -147,11 +159,29 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       say(openComments(await opened(file), { file }) || 'there are no open comments');
     },
   },
-  answer: {
-    takes: '<file> <comment> [text] [--done] [--by name]: answers a comment, or settles it',
-    run: async (names, { done, by = 'AI' }) => {
+  decisions: {
+    takes: '<file>: what was decided about the drawing and why, with what was said against it',
+    run: async (names) => {
+      const file = one(names);
+      say(decisions(await opened(file), { file }) || 'nothing is decided');
+    },
+  },
+  comment: {
+    takes:
+      '<file> <shape> <text> [--as decision|objection] [--by name] [--page name]: writes a comment on a shape',
+    run: async (names, { by = 'AI', as, page }) => {
       const [name = '', id = '', ...words] = names;
-      const answer = { text: words.join(' '), by, isDone: done === true };
+      const said = { text: words.join(' '), by, as: standingOf(as) };
+      const diagram = await opened(name);
+      await save(name, commentedOn(diagram, pageIn(diagram, page), sure(ThingId, id), said));
+    },
+  },
+  answer: {
+    takes:
+      '<file> <comment> [text] [--as decision|objection] [--done] [--by name]: answers a comment, or settles it',
+    run: async (names, { done, by = 'AI', as }) => {
+      const [name = '', id = '', ...words] = names;
+      const answer = { text: words.join(' '), by, as: standingOf(as), isDone: done === true };
       await save(name, answered(await opened(name), id, answer));
     },
   },

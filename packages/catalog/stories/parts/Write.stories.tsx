@@ -34,6 +34,24 @@ export const Default: Story = {
   },
 };
 
+/** Once something is written, a menu can send it as a decision or an objection. */
+export const Otherwise: Story = {
+  args: {
+    otherwise: {
+      sendOtherwise: 'Other ways to send',
+      sendDecision: 'Send as the decision',
+      sendObjection: 'Send as an objection',
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByTitle('Other ways to send')).not.toBeVisible();
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Comment' }), 'Too slow');
+    await userEvent.click(await canvas.findByTitle('Other ways to send'));
+    await userEvent.click(await canvas.findByText('Send as an objection'));
+    await expect(args.onSend).toHaveBeenCalledWith('Too slow', 'objection');
+  },
+};
+
 /** What is written already can be changed, or left as it is. */
 export const Changing: Story = {
   args: { text: 'Looks good', send: 'Save', cancel: 'Cancel', onCancel: fn() },

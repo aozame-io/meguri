@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Comment, Remark } from '@meguri-dev/core';
+import type { Comment, Remark, Standing } from '@meguri-dev/core';
+import { decisionOf } from '@meguri-dev/core/internal';
 
 import { useState, type ReactNode } from '#jsx';
 import { Badge, Button, RelativeTime, Tool } from '#najimu-ui';
@@ -24,6 +25,7 @@ function Said({ remark, locale, words, before }: SaidProps) {
             <RelativeTime date={remark.at} locale={locale} />
           </span>
         ) : null}
+        {remark.as === undefined ? null : <Badge>{words.standings[remark.as]}</Badge>}
         {remark.edited === true ? <span className={s['time']}>{words.edited}</span> : null}
       </span>
       <span className={s['text']}>{remark.text}</span>
@@ -94,7 +96,7 @@ export type CommentCardProps = {
   author: string | undefined;
   isOpen: boolean;
   onOpen: () => void;
-  onReply: (text: string) => void;
+  onReply: (text: string, as?: Standing) => void;
   /** Another state of it, or none any more. */
   onChange: (next: Comment | undefined) => void;
 };
@@ -102,6 +104,9 @@ export type CommentCardProps = {
 export function CommentCard(props: CommentCardProps) {
   const { comment, sign, page, words, locale, author, isOpen, onOpen, onReply, onChange } = props;
   const { id, done, replies, by } = comment;
+  const decision = done === true ? decisionOf(comment) : undefined;
+  // Closed, it says what came out of it. Open, that is among the replies
+  const outcome = isOpen || decision === comment ? undefined : decision;
   return (
     <li className={s['comment']} data-comment={id} data-open={isOpen || undefined}>
       <Tool className={s['open']} aria-expanded={isOpen} onClick={onOpen}>
@@ -113,10 +118,17 @@ export function CommentCard(props: CommentCardProps) {
             <>
               <Badge>{sign}</Badge>
               {page === undefined ? null : <span className={s['time']}>{words.onPage(page)}</span>}
-              {done === true ? <Badge>{words.settled}</Badge> : null}
+              {done === true && (isOpen || decision === undefined) ? (
+                <Badge>{words.settled}</Badge>
+              ) : null}
             </>
           }
         />
+        {outcome === undefined ? null : (
+          <span className={s['outcome']}>
+            <Badge>{words.standings.decision}</Badge> {outcome.text}
+          </span>
+        )}
       </Tool>
       {!isOpen || by !== author ? null : (
         <Own
@@ -153,7 +165,12 @@ export function CommentCard(props: CommentCardProps) {
       )}
       {!isOpen || author === undefined ? null : (
         <>
-          <Write label={words.replyText} send={words.sendReply} onSend={onReply} />
+          <Write
+            label={words.replyText}
+            send={words.sendReply}
+            otherwise={words}
+            onSend={onReply}
+          />
           <div className={s['actions']}>
             <Button
               size="s"

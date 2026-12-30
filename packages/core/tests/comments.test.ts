@@ -25,9 +25,15 @@ const COMMENTS = [
   said(sure(CommentId, 'one'), {
     on: thingId('a'),
     place: { x: 1, y: 0.25 },
-    replies: [said(sure(CommentId, 'reply'))].map(({ id, by, at, text }) => ({ id, by, at, text })),
+    replies: [said(sure(CommentId, 'reply'))].map(({ id, by, at, text }) => ({
+      id,
+      by,
+      at,
+      text,
+      as: 'objection',
+    })),
   }),
-  said(sure(CommentId, 'two'), { done: true }),
+  said(sure(CommentId, 'two'), { done: true, as: 'decision' }),
 ];
 const commented = (diagram: Diagram, comments?: readonly Comment[]): Diagram => ({
   ...diagram,

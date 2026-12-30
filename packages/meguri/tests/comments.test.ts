@@ -130,6 +130,24 @@ describe('answering', () => {
     await click('Open again');
     expect(commentsOf(opened)[0]?.done).toBeUndefined();
   });
+  test('a decision settles it, stays until it is closed, and is found again below the question', async () => {
+    const opened = await open({ diagram: await pair([BY_KEN]), author: 'Mika' });
+    await openFirst();
+    await write('Reply', 'Costly', 'Send as an objection');
+    expect(commentsOf(opened)[0]).toMatchObject({ replies: [{ as: 'objection' }] });
+    expect(commentsOf(opened)[0]?.done).toBeUndefined();
+    await write('Reply', 'A queue', 'Send as the decision');
+    expect(commentsOf(opened)[0]).toMatchObject({ done: true, replies: [{}, { as: 'decision' }] });
+    await signs('1');
+    one(`${PANEL} li[data-comment] button`).click();
+    await flush();
+    await signs();
+    one(`${PANEL} input[type="checkbox"]`).click();
+    await flush();
+    const text = one(`${PANEL} li[data-comment]`).textContent;
+    expect(text).toContain('A queue');
+    expect(text).not.toContain('Costly');
+  });
   test("one's own is deleted by a second press", async () => {
     const opened = await open({ diagram: await pair([BY_KEN]), author: 'Ken' });
     await openFirst();
