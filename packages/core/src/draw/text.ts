@@ -5,8 +5,9 @@
 import { hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord } from '../textFlow';
+import { inColumns, rowsApart } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
-import { inColumns, isTab, lineOf, WIDE, type Piece, type TextLine } from './textLines';
+import { isTab, lineOf, WIDE, type Piece, type TextLine } from './textLines';
 
 export type Font = { size: number; family: string; bold: boolean; italic: boolean };
 export type Measure = {
@@ -104,12 +105,13 @@ export const wideAs = (part: string, font: Font, look: TextLook, measure: Measur
 export const GIVE = 1.02;
 /** Breaks the text at its line breaks, and at `width` when that is given. */
 export function broken(
-  text: RichText,
+  written: RichText,
   look: TextLook,
   measure: Measure,
   width?: number,
 ): TextLine[] {
   const { formulas } = measure;
+  const { text, goingOn } = rowsApart(written);
   const { justified, letterCase, paragraphGap = 0 } = look;
   const lines: TextLine[] = [];
   let pieces: Piece[] = [];
@@ -131,7 +133,10 @@ export function broken(
       sign: sign === undefined || inList.isBegun ? undefined : { text: sign, run },
     };
   };
+  /** Of the lines as they are broken. */
+  const later = new Set<number>();
   const finish = (isEnd = true): void => {
+    if (goingOn.has(inList.line) && !inList.isBegun) later.add(lines.length);
     const isSpread =
       justified === true && !isEnd && width !== undefined && pieces[0]?.run.align === undefined;
     lines.push(
@@ -153,6 +158,8 @@ export function broken(
     const isOver =
       width !== undefined &&
       !isSpace &&
+      // The rows of a table with lines are as wide as their cells
+      piece.run.cell === undefined &&
       long + piece.width > Math.max(look.size, width - indentNow()) * GIVE;
     if (isFull || (isOver && pieces.length > 0)) finish(false);
     // Nor does one where a line was broken
@@ -188,5 +195,5 @@ export function broken(
     }
   }
   if (text.length > 0) finish();
-  return lines.some(({ pieces: all }) => all.some(isTab)) ? inColumns(lines, look) : lines;
+  return lines.some(({ pieces: all }) => all.some(isTab)) ? inColumns(lines, look, later) : lines;
 }

@@ -91,7 +91,7 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 
 Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity` and the small picture of a `label`; “Edit the look as text…” changes
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
-beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
+beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
 
 Some things look different here: a cell of a table in a text has one line, and its borders are not drawn. Pictures from other
 servers are not loaded. All of it stays in the file, until you write the text anew: then those borders are gone from it.
