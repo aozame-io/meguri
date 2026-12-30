@@ -89,11 +89,14 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     { ...thing.textLook, beside: pair(beside) },
     { ...TEXT_LOOK, beside: pair(TEXT_LOOK.beside) },
   );
-  const { paints } = thing.look;
+  const { paints, border } = thing.look;
   const look = {
     ...thing.look,
     ...(paints && {
       paints: paints.map((paint) => paintAs(paint, pictures)),
+    }),
+    ...(border?.paints && {
+      border: { ...border, paints: border.paints.map((paint) => paintAs(paint, pictures)) },
     }),
   };
   const looks = { look: changed(look, LOOK), textLook, drawio };

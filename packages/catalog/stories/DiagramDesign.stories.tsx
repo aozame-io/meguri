@@ -233,6 +233,12 @@ export const PicturesAsPaints: Story = {
   play: inEnglish(plays.showTiles),
 };
 
+/** Lines with gradients and patterns over their color, also in dashes, on one side of the edge or with a width for each side. */
+export const PaintedLines: Story = {
+  args: { label: 'Lines', defaultDiagram: samples.paintedLines },
+  play: inEnglish(plays.paintLine),
+};
+
 /** Lines inside or outside of the edge, on one side only or with round dashes, and a radius for each corner. */
 export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },

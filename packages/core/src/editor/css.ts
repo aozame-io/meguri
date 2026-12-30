@@ -6,123 +6,16 @@ import { canPaint } from '../paint';
 import { radiusRule } from '../shapes/corners';
 import { canRound, formOf } from '../shapes/forms';
 import { asRuled, type Family, type Placed } from '../shapes/place';
-import type { Stack } from '../stack';
-import { stylesFor, type StyledPart, type Styles } from '../style';
+import { stylesFor, type Styles } from '../style';
 import { lettersLines } from '../textFlow';
 import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules } from './flowRules';
-import { backgroundOf } from './paintRules';
+import { placeRules, px, sides, sizeRules, stackRules, type Named, type Rule } from './layoutRules';
+import { backgroundOf, framedBackground } from './paintRules';
 import { stackAround } from './stackParts';
 
 /** What the CSS of a thing is written from, beside the thing. */
 type Around = { readonly family: Family; readonly styles: Styles };
-type Rule = readonly [name: string, value: string | undefined, style?: string | undefined];
-
-const px = (value: number): string => (tidy(value) === 0 ? '0' : `${String(tidy(value))}px`);
-const FLEX = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
-const ITEMS = { start: 'flex-start', center: 'center', end: 'flex-end', baseline: 'baseline' };
-
-/** The four sides, as short as CSS has them. */
-function sides(values: readonly [number, number, number, number]): string {
-  const [top, right, bottom, left] = values.map(px);
-  if (top === bottom && right === left) return top === right ? `${top}` : `${top} ${right}`;
-  return [top, right, bottom, left].join(' ');
-}
-
-/** Where one side stands in a length: from the end that it moves with. */
-const sideRules = (
-  [start, end]: readonly [string, string],
-  [from, length, whole]: readonly [number, number, number],
-  anchor: 'end' | 'both' | 'center' | 'scale' | undefined,
-): Rule[] => {
-  const rest = px(whole - from - length);
-  if (anchor === 'end') return [[end, rest]];
-  if (anchor === 'both')
-    return [
-      [start, px(from)],
-      [end, rest],
-    ];
-  if (anchor === 'scale' && whole > 0) return [[start, `${String(tidy((from / whole) * 100))}%`]];
-  if (anchor !== 'center') return [[start, px(from)]];
-  const by = tidy(from - whole / 2);
-  return [[start, by === 0 ? '50%' : `calc(50% ${by < 0 ? '-' : '+'} ${px(Math.abs(by))})`]];
-};
-/** Where a shape is held to in what it lies in: from the sides that it moves with. */
-function placeRules({ box, anchors, rotation }: Shape, home: Shape): Rule[] {
-  return [
-    ['position', 'absolute'],
-    ...sideRules(['left', 'right'], [box.x, box.width, home.box.width], anchors?.x),
-    ...sideRules(['top', 'bottom'], [box.y, box.height, home.box.height], anchors?.y),
-    ['rotate', rotation === 0 ? undefined : `${String(tidy(rotation))}deg`],
-  ];
-}
-
-const limit = (name: string, value: number | undefined): Rule => [
-  name,
-  value === undefined ? undefined : px(value),
-];
-function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | undefined): Rule[] {
-  const { box, sizing = {}, anchors } = shape;
-  const side = (name: 'width' | 'height', axis: 'x' | 'y'): Rule[] => {
-    const isAlong = stack !== undefined && (stack.way === 'row') === (name === 'width');
-    if (sizing[name] === 'content') return [[name, 'fit-content']];
-    if (sizing[name] === 'fill' && isAlong && stack.columns !== undefined)
-      return [['justify-self', 'stretch']];
-    if (sizing[name] === 'fill' && stack !== undefined)
-      return [isAlong ? ['flex', '1'] : ['align-self', 'stretch']];
-    const whole = home?.box[name] ?? 0;
-    if (stack === undefined && whole > 0) {
-      if (anchors?.[axis] === 'both') return [];
-      if (anchors?.[axis] === 'scale')
-        return [[name, `${String(tidy((box[name] / whole) * 100))}%`]];
-    }
-    // What does not fit in is not pressed together here
-    return [[name, px(box[name])], ...(isAlong ? [['flex-shrink', '0'] as const] : [])];
-  };
-  return [
-    ...side('width', 'x'),
-    ...side('height', 'y'),
-    limit('min-width', sizing.leastWidth),
-    limit('max-width', sizing.mostWidth),
-    limit('min-height', sizing.leastHeight),
-    limit('max-height', sizing.mostHeight),
-  ];
-}
-
-const stackRules = (
-  { way, gap, wraps, columns, lineGap, padding, align, along }: Stack,
-  named: Named,
-): Rule[] => [
-  ...(way === 'row' && columns !== undefined
-    ? ([
-        ['display', 'grid'],
-        ['grid-template-columns', `repeat(${String(columns)}, minmax(0, 1fr))`],
-        ['align-items', ITEMS[align].replace('flex-', '')],
-        ['justify-items', along === 'between' ? 'start' : along],
-      ] satisfies Rule[])
-    : ([
-        ['display', 'flex'],
-        ['flex-direction', way],
-        ['flex-wrap', wraps === true ? 'wrap' : undefined],
-        ['align-items', ITEMS[align]],
-        ['justify-content', along === 'start' ? undefined : FLEX[along]],
-      ] satisfies Rule[])),
-  [
-    'gap',
-    (wraps === true || columns !== undefined) && lineGap !== undefined && lineGap !== gap
-      ? `${px(lineGap)} ${px(gap)}`
-      : px(gap),
-    named('gap'),
-  ],
-  [
-    'padding',
-    sides([padding.top, padding.right, padding.bottom, padding.left]),
-    // In the order of CSS
-    [...new Set([named('down'), named('across')])]
-      .filter((name) => name !== undefined)
-      .join(', ') || undefined,
-  ],
-];
 
 const TOWARD = { north: 'top', south: 'bottom', east: 'right', west: 'left' } as const;
 const dashed = ({ dash }: Look): string =>
@@ -137,7 +30,12 @@ const tonesOf =
   };
 
 /** A line outside of the edge is an `outline`, which takes no room. */
-function borderRules(look: Look, stroke: string | undefined, name: string | undefined): Rule[] {
+function borderRules(
+  look: Look,
+  stroke: string | undefined,
+  name: string | undefined,
+  isClear: boolean,
+): Rule[] {
   const { border, strokeWidth } = look;
   if (stroke === undefined) return [];
   const own = border?.sides;
@@ -146,6 +44,8 @@ function borderRules(look: Look, stroke: string | undefined, name: string | unde
       ['border', `${dashed(look)} ${stroke}`, name],
       ['border-width', [own.top, own.right, own.bottom, own.left].map(px).join(' ')],
     ];
+  // The colors of the line lie behind it then
+  if (isClear) return [['border', `${px(strokeWidth)} solid transparent`]];
   return [
     [
       border?.place === 'outside' ? 'outline' : 'border',
@@ -171,13 +71,31 @@ function lookRules(shape: Shape, named: Named): Rule[] {
     : gradientTo === 'radial'
       ? `radial-gradient(${fill}, ${gradient})`
       : `linear-gradient(to ${TOWARD[gradientTo]}, ${fill}, ${gradient})`;
+  const { border } = look;
+  const over =
+    canPaint(shape) &&
+    // Without a fill, they would be seen all over the shape
+    (plain ?? paints) !== undefined &&
+    stroke !== undefined &&
+    border?.place !== 'outside' &&
+    border?.sides === undefined
+      ? shownOf(border?.paints)
+      : undefined;
   return [
     [
       'background',
-      paints === undefined ? plain : backgroundOf(paints, plain, tonesOf(shape)),
-      isPlain && paints === undefined ? named('fill') : undefined,
+      over !== undefined && stroke !== undefined
+        ? framedBackground(
+            { paints: paints ?? [], color: plain },
+            { paints: over, color: stroke },
+            tonesOf(shape),
+          )
+        : paints === undefined
+          ? plain
+          : backgroundOf(paints, plain, tonesOf(shape)),
+      isPlain && paints === undefined && over === undefined ? named('fill') : undefined,
     ],
-    ...borderRules(look, stroke, named('stroke')),
+    ...borderRules(look, stroke, named('stroke'), over !== undefined),
     ['border-radius', radius, named('radius')],
     ...effectRules(look, canPaint(shape), shape.image === undefined ? undefined : shape.tone),
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],
@@ -212,7 +130,6 @@ const textRules = (thing: Shape | Line, named: Named): Rule[] => {
 };
 
 /** The name of the style that something goes by. */
-type Named = (what: StyledPart) => string | undefined;
 const namesOf =
   ({ styled }: Shape | Line, styles: Styles): Named =>
   (what) => {
