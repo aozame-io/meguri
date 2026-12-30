@@ -1,4 +1,5 @@
-import { sideOf, type Passage, type PassageEase, type PassageSide } from '../passage';
+import { easeRule } from '../ease';
+import { sideOf, type Passage, type PassageSide } from '../passage';
 /** The motion from one screen to the next. */
 import type { Morph } from './morphing';
 
@@ -7,13 +8,6 @@ const WAYS: Readonly<Record<PassageSide, readonly [number, number]>> = {
   left: [-1, 0],
   top: [0, -1],
   bottom: [0, 1],
-};
-const EASES: Readonly<Record<PassageEase, string>> = {
-  out: 'ease-out',
-  in: 'ease-in',
-  both: 'ease-in-out',
-  even: 'linear',
-  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
 };
 type Passing = {
   readonly host: HTMLElement;
@@ -46,7 +40,7 @@ export function pass(
     done();
     return done;
   }
-  const timing = { duration: time, easing: EASES[ease] };
+  const timing = { duration: time, easing: easeRule(ease) };
   const running: Animation[] = [];
   const move = (all: readonly HTMLElement[], keyframes: PropertyIndexedKeyframes): void => {
     // What goes away stays away until it is taken out; the others end where they stand

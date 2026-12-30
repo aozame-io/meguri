@@ -1,16 +1,82 @@
-/* The panel on the left, and in it the list of what is on the page. Twice, to come before the look of `Tabs` */
+/* The panel on the left: what it can show, one below the other at the edge, and what is shown. It scrolls as a whole */
+.panel:not([hidden]) {
+  display: flex;
+}
+
+.panel > [role="tabpanel"] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Twice, to come before the look of `Tabs` */
 .tabs.tabs {
-  padding: 0 var(--najimu-space-s);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--najimu-layer-raised);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-self: flex-start;
+  width: 3.75rem;
+  height: 100%;
+  padding: var(--najimu-space-xs) var(--najimu-space-2xs);
+  overflow: hidden auto;
+  background: var(--najimu-surface);
+  border-block-end: 0;
+  border-inline-end: 1px solid var(--najimu-border);
 }
 
-/* Names need more room than the signs of the shapes. Two classes of the panel say its usual width */
-aside.is-wide.is-wide {
-  width: 15rem;
+.tabs.tabs [role="tab"] {
+  flex-direction: column;
+  gap: var(--najimu-space-2xs);
+  justify-content: center;
+  height: auto;
+  padding: var(--najimu-space-xs) 0;
+  font-size: calc(var(--najimu-text-s) * 0.8);
+  border-radius: var(--najimu-radius-s);
 }
 
-/* Room for three tabs, and for pictures of the slides */
-aside.has-slides.has-slides {
-  width: 12.5rem;
+.kind svg {
+  width: var(--najimu-icon-s);
+  height: var(--najimu-icon-s);
+}
+
+.tabs.tabs [role="tab"] svg {
+  width: var(--najimu-icon-l);
+  height: var(--najimu-icon-l);
+}
+
+.tabs.tabs [role="tab"]:hover {
+  background: var(--najimu-surface-hover);
+}
+
+.tabs.tabs [role="tab"][aria-selected="true"] {
+  background: var(--najimu-accent-soft);
+}
+
+.tabs.tabs [role="tab"]::after {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head .title.title {
+  padding-inline-start: var(--najimu-space-2xs);
+  margin: 0;
+  font-size: var(--najimu-text-s);
+}
+
+/* The sign of what it is, as small as the letters beside it */
+.kind {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--najimu-icon-m);
+  color: var(--najimu-text-muted);
 }
 
 .outline {
@@ -27,7 +93,7 @@ aside.has-slides.has-slides {
   display: flex;
   gap: var(--najimu-space-2xs);
   align-items: center;
-  min-height: var(--najimu-control-m);
+  min-height: var(--najimu-control-s);
   border-radius: var(--najimu-radius-s);
 }
 
@@ -59,7 +125,7 @@ aside.has-slides.has-slides {
   flex: 1;
   width: auto;
   min-width: 0;
-  height: var(--najimu-control-m);
+  height: var(--najimu-control-s);
   padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -18,7 +18,7 @@
   margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
 }
 
-.title {
+.title.title {
   margin: 0;
   font-size: var(--najimu-text-s);
   font-weight: var(--najimu-weight-bold);
@@ -74,6 +74,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--najimu-space-2xs);
+}
+
+/* How the speed of a motion goes */
+.ease {
+  width: 100%;
+  max-width: 14rem;
+  height: 6rem;
+  fill: none;
+  stroke: var(--najimu-border);
+}
+
+.ease polyline {
+  stroke: var(--najimu-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Position and size, two to a row */
@@ -242,6 +258,21 @@
   font: inherit;
   text-align: start;
   white-space: normal;
+}
+
+/* Two colors, side by side */
+.compared {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+}
+
+.compared .swatch {
+  flex: none;
+  width: var(--najimu-icon-s);
+  height: var(--najimu-icon-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
 }
 
 .said {

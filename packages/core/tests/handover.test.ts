@@ -39,6 +39,25 @@ describe('what is ready', () => {
 });
 
 describe('a note', () => {
+  test('is a sign on the drawing, and is read after a press on it, with all its rows', () => {
+    const { editor, hand } = opened([
+      at('a', 0, 0, { note: { text: 'row\n'.repeat(20), tells: ['size'] } }),
+      at('b', 200, 0, { note: { text: '', tells: ['size'] } }),
+    ]);
+    const signs = () =>
+      parts(hand.notedMarks(all), 'note-sign').map(({ attrs }) => attrs['data-note']);
+    expect(signs()).toEqual(['a']);
+    expect(parts(hand.notedMarks(all), 'note')).toEqual([]);
+    hand.readNote('a');
+    expect(wordsIn(hand.notedMarks(all))).toEqual(Array.from({ length: 20 }, () => 'row'));
+    hand.readNote('a');
+    expect(parts(hand.notedMarks(all), 'note')).toEqual([]);
+    hand.readNote('a');
+    hand.readNote(undefined);
+    expect(editor.state().reading).toBeUndefined();
+    hand.showNotes(true);
+    expect(signs()).toEqual([]);
+  });
   test('it takes texts and what it shows, and is gone when it says nothing', () => {
     const { hand, shape } = opened([at('a', 0)], 'a');
     hand.writeNote({ text: 'Opens the menu' });

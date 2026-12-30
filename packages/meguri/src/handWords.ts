@@ -39,7 +39,8 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     isReady: 'Ready to build',
     readyShapes: 'Ready to build',
     note: 'Note',
-    noteHint: 'Seen beside the shape while this panel is open.',
+    noteHint:
+      'A press on its sign on the shape shows it. While this panel is open, all of them are seen.',
     noteShows: 'The note also shows',
     tells: {
       size: 'Size',
@@ -77,7 +78,7 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     isReady: '作ってよい',
     readyShapes: '作ってよいもの',
     note: '注記',
-    noteHint: 'この欄を開いている間、図形の横に出ます。',
+    noteHint: '図形に付く印を押すと読めます。この欄を開いている間は、全部が図形の横に出ます。',
     noteShows: '注記に出す見た目',
     tells: {
       size: '大きさ',
@@ -115,7 +116,7 @@ export const HAND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HandWords>> = {
     isReady: '可以开发',
     readyShapes: '可以开发的图形',
     note: '注释',
-    noteHint: '打开此面板时显示在图形旁边。',
+    noteHint: '点击图形上的标记即可阅读。打开此面板时，全部显示在图形旁边。',
     noteShows: '注释中显示的外观',
     tells: {
       size: '大小',

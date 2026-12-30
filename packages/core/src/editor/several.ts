@@ -5,6 +5,7 @@ import { isLocked, isShown } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
 import type { Editor } from './editor';
 import { patched } from './edits';
+import { matchingCommands } from './matching';
 
 type Drawn = Shape | Line;
 /** What things can have in common to be chosen together. */
@@ -88,6 +89,7 @@ export const nameFrom = (pattern: string, now: string, number: number): string =
 export function severalCommands(editor: Editor) {
   const texts = (): Drawn[] => editor.chosen().filter(hasText);
   return {
+    ...matchingCommands(editor),
     /** Chooses all on the page that are like one of the chosen things in that. */
     selectAlike(by: Alike): void {
       const { family, order } = editor.scene();

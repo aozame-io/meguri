@@ -32,7 +32,10 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
   const grip = at.target instanceof Element ? at.target.closest<SVGElement>(HELD) : null;
   if (grip === null) return undefined;
   const { handle, side, turn, end, bend, text, fold } = grip.dataset;
-  if (fold !== undefined) return folding(commands, fold, grip.dataset['open'] !== undefined);
+  if (fold !== undefined) {
+    const isOpen = grip.dataset['open'] !== undefined;
+    return onClick(() => commands.fold(isOpen, [fold]));
+  }
   if (handle !== undefined && isHandle(handle)) return resizing(tools, at, handle);
   if (bend !== undefined) return bending(tools, at, bend);
   if (text !== undefined) return movingText(tools, at);
@@ -47,13 +50,13 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
   });
 }
 
-/** A press on the sign of a container, which counts when it is let go there. */
-const folding = (commands: Commands, id: string, isOpen: boolean): Drag => ({
+/** A press on a sign, which counts when it is let go there. */
+const onClick = (act: () => void): Drag => ({
   move() {
     // It stays where it is
   },
   end(_, hasMoved) {
-    if (!hasMoved) commands.fold(isOpen, [id]);
+    if (!hasMoved) act();
   },
   cancel() {
     // Nothing was done yet
@@ -118,6 +121,16 @@ function insideChosen(tools: DragTools, at: Pressed): Drag | undefined {
   };
 }
 
+/** The sign of a note opens it, when it is let go there. A press on anything else closes the one that is open. */
+function onNote(commands: Commands, { target }: Pressed): Drag | undefined {
+  const sign = target instanceof Element ? target.closest<SVGElement>('[data-note]') : null;
+  if (sign === null) {
+    commands.readNote(undefined);
+    return undefined;
+  }
+  return onClick(() => commands.readNote(sign.dataset['note']));
+}
+
 export function beginPress(
   tools: DragTools,
   commands: Commands,
@@ -129,6 +142,8 @@ export function beginPress(
   if (!fixed && tool === 'line') return newLine(tools, at);
   if (!fixed && isDrawn(tool)) return spanning(tools, commands, at, tool);
   if (!fixed && tool === 'freehand') return strokeAt(tools, at);
+  const note = onNote(commands, at);
+  if (note !== undefined) return note;
   const grip = fixed
     ? undefined
     : (pullingAt(tools, at) ??

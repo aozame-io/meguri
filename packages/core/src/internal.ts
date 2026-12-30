@@ -38,13 +38,11 @@ export { ordered, patched, removed, withLine, withLook, withText } from './edito
 export { layersOf, movedToLayer, withLayer } from './editor/layers';
 export {
   LONGEST_PASSAGE,
-  PASSAGE_EASES,
   PASSAGE_PLACES,
   PASSAGE_SIDES,
   PASSAGE_TIME,
   PASSAGES,
   soundTime,
-  type PassageEase,
   type PassagePlace,
 } from './passage';
 export {
@@ -52,11 +50,24 @@ export {
   CUES,
   DEEDS,
   LONGEST_WAIT,
+  pressOf,
   SHORTEST_WAIT,
   soundWait,
   triggerFor,
   type CueName,
 } from './trigger';
+export {
+  bounceEase,
+  bounceOf,
+  CURVE_REACH,
+  curveEase,
+  curveOf,
+  type Ease,
+  eased,
+  NAMED_EASES,
+  type NamedEase,
+} from './ease';
+export { watchPads } from './play/pads';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
@@ -131,6 +142,7 @@ export { darkOf } from './draw/dark';
 export type { Readable } from './contrast';
 export { MOST_NUDGE, type Nudges, nudgeOf, nudgesFrom } from './editor/nudges';
 export { partsAt } from './editor/styles';
+export type { Stray } from './editor/strays';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';

@@ -447,6 +447,22 @@
     stroke-width: 2px;
   }
 
+  .meguri-over [data-part="note-sign"] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .meguri-over [data-part="note-sign"] rect {
+    fill: light-dark(#fef6d8, #3a3420);
+    stroke: light-dark(#b9a45a, #8d7d42);
+  }
+
+  .meguri-over [data-part="note-sign"] path {
+    fill: none;
+    stroke: light-dark(#5b4c12, #f1ead2);
+    stroke-width: 1.5px;
+  }
+
   .meguri-over [data-part="note"] path {
     stroke: light-dark(#5f6673, #a9b0bd);
   }

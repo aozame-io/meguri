@@ -1,18 +1,12 @@
 /** How a line leads from one screen to the next, in a file. diagrams.net keeps the words, which are our own. */
+import { easeOf } from '../ease';
 import type { Line } from '../model';
-import {
-  PASSAGE_EASES,
-  PASSAGE_PLACES,
-  PASSAGE_TIME,
-  PASSAGES,
-  soundTime,
-  type Passage,
-} from '../passage';
+import { PASSAGE_PLACES, PASSAGE_TIME, PASSAGES, soundTime, type Passage } from '../passage';
 import type { Check, Trigger } from '../trigger';
 import { colorOf } from './color';
 import { checkIn, checkOf, triggerIn, triggerOf } from './deeds';
 import { numberOf, type Find } from './find';
-import { color, flag, number, oneOf, partsOf, type Read } from './values';
+import { aEase, color, flag, number, oneOf, partsOf, type Read } from './values';
 
 const PASSAGE = 'meguriPassage';
 const EASE = 'meguriEase';
@@ -27,7 +21,7 @@ function passageOf(find: Find): Passage | undefined {
   const [kind, time, from] = find(PASSAGE)?.trim().split(/\s+/u) ?? [];
   const as = PASSAGES.find((one) => one === kind);
   if (as === undefined) return undefined;
-  const ease = PASSAGE_EASES.find((one) => one === find(EASE));
+  const ease = easeOf(find(EASE));
   const shade = find(SHADE) === 'none' ? 'none' : colorOf(find(SHADE));
   return {
     as,
@@ -66,7 +60,7 @@ const shade: Read<string> = (value, at) => (value === 'none' ? value : color(val
 export const readPassage: Read<Passage> = (value, at) => {
   const { need, get } = partsOf(value, at);
   const [ease, over, keeps] = [
-    get('ease', oneOf(...PASSAGE_EASES), undefined),
+    get('ease', aEase, undefined),
     get('shade', shade, undefined),
     get('keeps', flag, false),
   ];

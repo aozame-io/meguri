@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import type { Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
-import type { Trigger } from '../src/trigger';
+import { pressOf, type Trigger } from '../src/trigger';
 import { click, hostOf, key, still, withPlaces } from './handSamples';
 import { line, pageOf, part, shape } from './playSamples';
 
@@ -60,6 +60,30 @@ describe('keys', () => {
     expect(now()).toBe('first');
     key('n');
     expect(now()).toBe('last');
+  });
+  test('one can go with others that are held', () => {
+    open(flow({ on: 'key', key: 'Ctrl+Shift+K' }));
+    key('k', { ctrlKey: true });
+    key('K', { shiftKey: true });
+    expect(now()).toBe('first');
+    key('K', { metaKey: true, shiftKey: true });
+    expect(now()).toBe('last');
+  });
+  test('a button of a game controller counts when it goes down', async () => {
+    const buttons = [{ pressed: true }, { pressed: false }];
+    const before = Reflect.get(navigator, 'getGamepads') as unknown;
+    Reflect.set(navigator, 'getGamepads', () => [null, { buttons }]);
+    try {
+      open(flow({ on: 'key', key: 'Pad B' }));
+      await Bun.sleep(60);
+      expect(now()).toBe('first');
+      Object.assign(buttons[1] ?? {}, { pressed: true });
+      await Bun.sleep(60);
+      expect(now()).toBe('last');
+    } finally {
+      player?.destroy();
+      Reflect.set(navigator, 'getGamepads', before);
+    }
   });
   test('Enter on a button presses that', () => {
     open(flow({ on: 'key', key: 'Enter' }));
@@ -149,4 +173,15 @@ describe('time', () => {
     await still();
     expect(changes).toBe(0);
   });
+});
+
+test('the name of a key says what is held with it', () => {
+  const press = (name: string, more: KeyboardEventInit = {}): string =>
+    pressOf(new KeyboardEvent('keydown', { key: name, ...more }));
+  expect(press('a')).toBe('a');
+  expect(press('A', { shiftKey: true })).toBe('A');
+  expect(press('Enter', { shiftKey: true })).toBe('Shift+Enter');
+  // On a Mac another letter comes with Alt
+  expect(press('å', { altKey: true, code: 'KeyA' })).toBe('Alt+A');
+  expect(press('!', { ctrlKey: true, shiftKey: true, code: 'Digit1' })).toBe('Ctrl+Shift+1');
 });

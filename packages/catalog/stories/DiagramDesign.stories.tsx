@@ -29,30 +29,6 @@ export const RulersAndGuides: Story = {
   play: inEnglish(plays.addGuideLine),
 };
 
-/** Texts that are hard to read are in a list. The color of one of them is made darker until it can be read. */
-export const HardToRead: Story = {
-  args: { label: 'Cards', defaultDiagram: samples.faint },
-  play: inEnglish(plays.fixFaint),
-};
-
-/** Only the drawing, with the panels out of the way. */
-export const OnlyTheDrawing: Story = {
-  args: { label: 'Cards', defaultDiagram: samples.faint },
-  play: inEnglish(plays.hidePanels),
-};
-
-/** Only the outlines of the shapes, without their colors and effects. */
-export const OnlyOutlines: Story = {
-  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
-  play: inEnglish(plays.seeOutlines),
-};
-
-/** The drawing in the dots that a picture of it would have. */
-export const InPixels: Story = {
-  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
-  play: inEnglish(plays.seeDots),
-};
-
 /** Several cards at once: one gap between them, one text for all, and names that are counted. */
 export const SeveralAtOnce: Story = {
   args: { label: 'Cards', defaultDiagram: samples.cards },
@@ -125,6 +101,12 @@ export const Timeline: Story = {
 export const ScreenMotion: Story = {
   args: { label: 'Orders', defaultDiagram: samples.phone },
   play: inEnglish(plays.askOnTop),
+};
+
+/** How the speed of a motion goes: one that is ready, or a curve or a spring of one's own. */
+export const SpeedOfMotion: Story = {
+  args: { label: 'Orders', defaultDiagram: samples.phone },
+  play: inEnglish(plays.chooseSpring),
 };
 
 /** What has the same name on both screens moves to its new place: the small card grows into the page. “Try the screens” can begin with either of them, and shows them on a phone. */

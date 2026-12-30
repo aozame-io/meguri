@@ -272,9 +272,17 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
 
+## diagrams-reading--changed-text
+
+AI が Markdown のファイルで変えた所が、文章の中のその場所に、前の文と今の文で並びます。1 つずつ元に戻せます。
+
 ## diagrams-reading--notes-to-build
 
 作る人のための図です。角の印は、その画面を作ってよいことを表します。注記と、図形の間の長さが図の上に残ります。
+
+## diagrams-reading--reading-a-note
+
+注記のある図形には角に印が付き、押すと読めます。一覧の「このページの図形」には、もう使っている図形が並びます。
 
 ## diagrams-reading--read-only
 
@@ -288,19 +296,27 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 12 列のガイドを敷いたフレームです。中の図形を動かしたり、辺を引っ張ったりすると、列にそろいます。画像や印刷には入りません。
 
-## diagrams-design--hard-to-read
+## diagrams-seeing
+
+図の見え方を変えたり、直したほうがよい所を見つけたりするときの `DiagramEditor` です。
+
+## diagrams-seeing--nearly-a-style
+
+スタイルとほとんど同じ色が一覧に出ます。押すと、そのスタイルを使うようになります。
+
+## diagrams-seeing--hard-to-read
 
 読みにくい文字が一覧に出ます。そのうち 1 つの色を、読めるところまで濃くします。
 
-## diagrams-design--only-the-drawing
+## diagrams-seeing--only-the-drawing
 
 パネルを隠して、図だけを表示します。
 
-## diagrams-design--only-outlines
+## diagrams-seeing--only-outlines
 
 色と効果を外して、図形の輪郭だけを表示します。
 
-## diagrams-design--in-pixels
+## diagrams-seeing--in-pixels
 
 絵に書き出したときの点を、大きくして表示します。
 
@@ -351,6 +367,10 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 ## diagrams-design--timeline
 
 順番に現れる図形です。図の下のタイムラインで、いつ何が変わるかを直せます。「画面を試す」では画面が出たときに動き始め、GIF でも動きます。
+
+## diagrams-design--speed-of-motion
+
+動きの速さの変わり方です。用意されたものから選ぶか、曲線やばねを自分で決めます。
 
 ## diagrams-design--screen-motion
 

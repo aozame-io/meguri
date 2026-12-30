@@ -1,17 +1,8 @@
 /** The motion of a shape as an animation of CSS: one for each property, as each has times of its own. */
 import { tidy } from '../canvas/marks';
+import { easeRule, type Ease } from '../ease';
 import type { Shape } from '../model';
-import { EASE_CURVES, valueAt, type Motion, type MotionKey, type MotionWay } from '../motion';
-import type { PassageEase } from '../passage';
-
-const EASES: Readonly<Partial<Record<PassageEase, string>>> = {
-  out: 'ease-out',
-  in: 'ease-in',
-  both: 'ease-in-out',
-  even: 'linear',
-};
-const easeRule = (ease: PassageEase): string =>
-  EASES[ease] ?? `cubic-bezier(${EASE_CURVES[ease].join(', ')})`;
+import { valueAt, type Motion, type MotionKey, type MotionWay } from '../motion';
 
 /** A property, with the ways that it says and how it says them. */
 type Property = {
@@ -33,7 +24,7 @@ const STEPS = 20;
 const timesOf = (keys: readonly MotionKey[] | undefined): string =>
   JSON.stringify(keys?.map(({ at, ease = 'out' }, i) => [at, i === 0 ? '' : ease]));
 
-type Frame = { readonly at: number; readonly ease: PassageEase | undefined };
+type Frame = { readonly at: number; readonly ease: Ease | undefined };
 /** When there is something to say, and how it goes on from there to the next. */
 function framesOf({ length, keys }: Motion, ways: readonly MotionWay[]): readonly Frame[] {
   const rows = ways.flatMap((way) => (keys[way] === undefined ? [] : [keys[way]]));

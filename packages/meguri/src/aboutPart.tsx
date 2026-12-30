@@ -103,8 +103,8 @@ function LinkRows({
   );
 }
 
-function TooltipRow({ thing, words, set }: OneProps) {
-  const value = thing.tooltip ?? '';
+type WordsRowProps = { label: string; value: string; onWrite: (text: string) => void };
+function WordsRow({ label, value, onWrite }: WordsRowProps) {
   const ref = useRef<HTMLLabelElement>(null);
   useEffect(() => {
     const field = ref.current?.querySelector('textarea') ?? null;
@@ -112,15 +112,12 @@ function TooltipRow({ thing, words, set }: OneProps) {
   }, [value]);
   return (
     <label ref={ref} className={s['row']}>
-      <span className={s['name']}>{words.tooltip}</span>
+      <span className={s['name']}>{label}</span>
       <TextArea
         className={s['words']}
         rows={2}
         defaultValue={value}
-        onInput={(event: FieldEvent) => {
-          const typed = valueOf(event);
-          set({ tooltip: typed === '' ? undefined : typed }, 'tooltip');
-        }}
+        onInput={(event: FieldEvent) => onWrite(valueOf(event))}
       />
     </label>
   );
@@ -197,8 +194,9 @@ function DataRows({ thing, words, set }: OneProps) {
 }
 
 /** A name alone does not open the part: every screen has one, and it is seen above the screen. */
-const isTold = ({ link, tooltip, data = [], placeholders, number }: Thing): boolean =>
+const isTold = ({ link, tooltip, data = [], placeholders, number, ...more }: Thing): boolean =>
   number !== undefined ||
+  ('note' in more && more.note !== undefined) ||
   [link, tooltip].some((one = '') => one !== '') ||
   data.length > 0 ||
   placeholders === true;
@@ -225,7 +223,18 @@ export function AboutPart(props: PanelProps & { commands: Commands; thing: Thing
           />
         )}
         <LinkRows {...props} set={set} />
-        <TooltipRow thing={thing} words={words} set={set} />
+        <WordsRow
+          label={words.tooltip}
+          value={thing.tooltip ?? ''}
+          onWrite={(text) => set({ tooltip: text === '' ? undefined : text }, 'tooltip')}
+        />
+        {thing.kind === 'shape' ? (
+          <WordsRow
+            label={words.note}
+            value={thing.note?.text ?? ''}
+            onWrite={(text) => commands.writeNote({ text })}
+          />
+        ) : null}
         <DataRows key={thing.id} thing={thing} words={words} set={set} />
         <Choice
           type="checkbox"

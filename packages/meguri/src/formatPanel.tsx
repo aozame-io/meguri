@@ -28,7 +28,7 @@ import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
-import { LayerRow, LayersPart } from './layersPart';
+import { LayerRow } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { FaintPart } from './legible';
 import { LinePart } from './linePart';
@@ -47,6 +47,7 @@ import { SeveralPart } from './severalPart';
 import { SheetPart } from './sheetPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
+import { StrayPart } from './strayPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
@@ -95,9 +96,9 @@ export function FormatPanel({
         <SheetPart editor={editor} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
+        <StrayPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />
-        <LayersPart editor={editor} words={words} />
         <TagsPart commands={commands} words={words} />
       </>
     );

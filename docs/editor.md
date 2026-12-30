@@ -284,19 +284,21 @@ What lies on a screen goes away with a press beside it, with “Back”, or with
 With “Stays when you press beside it”, a press there does nothing. It stands in the middle, at a side, in a corner, or right
 under what was pressed, as a menu does. The color on the screen behind it can be another one, or none.
 
-You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. For readers who asked their system for
+You choose how long the motion takes and how its speed goes, and “Back” shows it the other way around. Beside the speeds and
+springs that are ready, “Your own curve” takes the two points of a `cubic-bezier()` of CSS, and “Your own spring” how much it
+bounces. A small picture shows the way over the time. The keys of a motion have the same choice. For readers who asked their system for
 less motion, the screens change at once.
 
 Not everything has to begin with a press. “Begins” in the same part of the panel has these too:
 
-| Choice                                                        | What happens                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint  |
-| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                             |
-| When it is pressed down, when it is let go                    | One half of a press                                               |
-| When it is dragged                                            | It is pulled a little way, in any direction                       |
-| With a key                                                    | Press the key in the field. It works while no field has the focus |
-| After a while                                                 | The screen goes on by itself                                      |
+| Choice                                                        | What happens                                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| As long as the pointer is over it, as long as it is held down | The next screen goes when the pointer does: for a menu or a hint                                                                  |
+| When the pointer comes over it, when the pointer leaves it    | The next screen stays                                                                                                             |
+| When it is pressed down, when it is let go                    | One half of a press                                                                                                               |
+| When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
+| With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
+| After a while                                                 | The screen goes on by itself                                                                                                      |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
@@ -678,6 +680,8 @@ all pages without them.
 
 The list has the shapes in ten kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, arrows, and figures and signs.
+“On this page” at the top has the shapes that the page uses already, to take one more.
+
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
@@ -1173,9 +1177,10 @@ The menu “Order and groups” makes a group and takes it apart. A press choose
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
 
-With nothing chosen, the format panel lists the layers of the page. New things go to the marked one. A layer can be
-hidden, locked, named, moved in front of or behind another, and deleted with everything on it. With something
-chosen, the same panel moves it to another layer.
+A page can have several layers. The menu ⋯ beside “Layers” in the panel on the left adds one. Where there is more than one, they
+are in the list there, with what lies on each. New things go to the marked one. A layer can be hidden, locked and named like
+everything else in the list, and the menu moves the marked one and deletes it with all that is on it. With something chosen,
+the format panel moves it to another layer.
 
 ### Several things at once
 
@@ -1188,6 +1193,10 @@ stands for a number from 1 on, `##` for the same as `01`, and `*` for the name t
 
 “Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
 one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
+
+“Select the same part everywhere” in the menu of the right button (Ctrl+Alt+A) also chooses the same part of the other variants
+of a component, or of the other frames beside this one, such as the title of every card. What you change then changes in all of
+them. It goes by the name of the part, or by its place among those of its form.
 
 ### Scale with lines and text
 
@@ -1228,7 +1237,7 @@ own. While the rulers are hidden, the lines are hidden too and nothing stops at 
 
 ### The list of what is on the page
 
-“Contents” at the top of the panel on the left lists everything on the page: what is in front comes first, and what lies
+“Layers” at the edge of the panel on the left lists the pages, and below them everything on the page that is shown: what is in front comes first, and what lies
 in a container or a group is one step further in. In a frame with auto layout and in a table, the order is that on the page.
 
 - Press a line to choose the thing. With Shift or Ctrl it is added to what is chosen.
@@ -1486,6 +1495,9 @@ copies of a [component](#components) go by the styles that the component goes by
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+“Nearly a style” lists the colors of the page that look like a style but do not go by it. A press lets them go by it, and
+“Use the styles for all” does so for the whole list.
 
 ### Modes
 
@@ -2053,6 +2065,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
 | Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
 | Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Alt+A                 | Selects the same part of the other frames and variants too                                                                                 |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
 | Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
 | Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |
@@ -2166,7 +2179,9 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 
 - “Ready to build” puts a sign on the corner of the chosen shapes. While nothing is chosen, the panel lists those that are ready on
   the page, and a press goes to one.
-- “Note” is a text that stands beside the shape while the panel is open. It can also show some of the look, such as the size or
+- “Note” is a text about the shape. A shape with one has a sign on its corner, and a press on the sign opens it, also where the
+  drawing is only looked at. While the panel is open, all notes stand beside their shapes. The same text is under “Link and data”
+  in the format panel. A note can also show some of the look, such as the size or
   the fill, which then goes along with each change.
 - With two shapes chosen, “Keep on the drawing” leaves the distance between them there. It is always the one of now.
 
@@ -2179,6 +2194,9 @@ Choose a change in the list and press “Put this back” to make that one thing
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
+
+In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
+that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
 
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.

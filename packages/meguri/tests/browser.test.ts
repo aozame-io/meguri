@@ -87,7 +87,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.navigate(`${app.url}${framework}.html`);
     // With the panel of a shape and the list of the page, which have the most parts of Najimu
     await click('[data-thing="a"]');
-    await click('[role="tab"]:nth-of-type(2)');
+    await click('[role="tab"]:nth-of-type(1)');
     await seen(`document.querySelector('[role="treeitem"]') !== null`, '1');
     const css = await Bun.file(join(app.dir, 'node_modules/@najimu/ui/styles.css')).text();
     const changed = await view.evaluate<string[]>(`(() => {
@@ -133,6 +133,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
   test('Escape leaves the name of a page as it was, and Enter changes it in one step', async () => {
     await view.navigate(`${app.url}${framework}.html`);
+    await press('button[aria-label="Shapes"]');
     await press('nav [aria-label="Name of the page"]');
     await seen(`document.activeElement.tagName === 'INPUT'`, '1');
     expect(await view.evaluate<string>('document.activeElement.value')).toBe('Page 1');
@@ -228,6 +229,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
 
   test('finds a shape by what it stands for, and shows the kinds again after that', async () => {
     await view.navigate(`${app.url}${framework}.html`);
+    await click('[role="tab"]:nth-of-type(2)');
     await click('[aria-label="Find a shape"]');
     await view.type('sequence');
     // “se” alone still finds the ellipse, and the list moves when the rest of the word is there
