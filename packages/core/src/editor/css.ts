@@ -13,7 +13,7 @@ import { stylesFor, type StyledPart, type Styles } from '../style';
 import { lettersLines } from '../textFlow';
 import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules } from './flowRules';
-import { backgroundOf } from './paintRules';
+import { backgroundOf, framedBackground } from './paintRules';
 import { NO_EDGES, placeRules, px, type Rule, sides, sizeRules, within } from './placeRules';
 import { stackAround } from './stackParts';
 
@@ -79,7 +79,12 @@ const tonesOf =
   };
 
 /** A line outside of the edge is an `outline`, which takes no room. */
-function borderRules(look: Look, stroke: string | undefined, name: string | undefined): Rule[] {
+function borderRules(
+  look: Look,
+  stroke: string | undefined,
+  name: string | undefined,
+  isClear: boolean,
+): Rule[] {
   const { border, strokeWidth } = look;
   if (stroke === undefined) return [];
   const own = border?.sides;
@@ -88,6 +93,8 @@ function borderRules(look: Look, stroke: string | undefined, name: string | unde
       ['border', `${dashed(look)} ${stroke}`, name],
       ['border-width', [own.top, own.right, own.bottom, own.left].map(px).join(' ')],
     ];
+  // The colors of the line lie behind it then
+  if (isClear) return [['border', `${px(strokeWidth)} solid transparent`]];
   return [
     [
       border?.place === 'outside' ? 'outline' : 'border',
@@ -117,13 +124,31 @@ function lookRules(shape: Shape, { named, as }: Words): Rule[] {
     : gradientTo === 'radial'
       ? `radial-gradient(${fill}, ${gradient})`
       : `linear-gradient(to ${TOWARD[gradientTo]}, ${fill}, ${gradient})`;
+  const { border } = look;
+  const over =
+    canPaint(shape) &&
+    // Without a fill, they would be seen all over the shape
+    (plain ?? paints) !== undefined &&
+    stroke !== undefined &&
+    border?.place !== 'outside' &&
+    border?.sides === undefined
+      ? shownOf(border?.paints)
+      : undefined;
   return [
     [
       'background',
-      paints === undefined ? plain : backgroundOf(paints, plain, tonesOf(shape)),
-      isPlain && paints === undefined ? named('fill') : undefined,
+      over !== undefined && stroke !== undefined
+        ? framedBackground(
+            { paints: paints ?? [], color: plain },
+            { paints: over, color: stroke },
+            tonesOf(shape),
+          )
+        : paints === undefined
+          ? plain
+          : backgroundOf(paints, plain, tonesOf(shape)),
+      isPlain && paints === undefined && over === undefined ? named('fill') : undefined,
     ],
-    ...borderRules(look, stroke, named('stroke')),
+    ...borderRules(look, stroke, named('stroke'), over !== undefined),
     ['border-radius', radius === undefined ? undefined : as('radius', radius), named('radius')],
     ...effectRules(look, canPaint(shape), shape.image === undefined ? undefined : shape.tone),
     ['opacity', opacity === 1 ? undefined : String(tidy(opacity))],

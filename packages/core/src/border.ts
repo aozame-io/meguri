@@ -1,4 +1,6 @@
 /** The line around a shape, where it is not the usual one: in the middle of the edge, round, and as wide on all sides. */
+import { soundPaints, type Paint } from './paint';
+
 export type Wide = {
   readonly top: number;
   readonly right: number;
@@ -17,16 +19,31 @@ export type Border = {
   readonly join?: (typeof JOINS)[number] | undefined;
   /** How wide it is on each side of a rectangle, in place of one width for all. */
   readonly sides?: Wide | undefined;
+  /** Over its color, from the bottom up. */
+  readonly paints?: readonly Paint[] | undefined;
+  /** With `miter`: corners that are sharper than so many degrees are cut off. Left out, it is about 29, as in SVG. */
+  readonly tip?: number | undefined;
 };
+export const TIP = 28.96;
+/** How far a corner may reach, in widths of the line, as SVG says it. */
+export const longestTip = ({ join, tip }: Border = {}): number | undefined =>
+  join === 'miter' && tip !== undefined ? 1 / Math.sin((tip * Math.PI) / 360) : undefined;
 const MOST = 1000;
 const wide = (value: number): number => Math.min(MOST, Math.max(0, value));
 
 /** Nothing where all of it is as usual. */
-export function soundBorder({ place, cap, join, sides }: Border = {}): Border | undefined {
+export function soundBorder({ place, cap, join, sides, paints, tip = TIP }: Border = {}):
+  | Border
+  | undefined {
+  const over = soundPaints(paints);
   const said = {
     ...(place === undefined ? {} : { place }),
     ...(cap === undefined ? {} : { cap }),
     ...(join === undefined ? {} : { join }),
+    ...(over && { paints: over }),
+    ...(join === 'miter' && Math.abs(tip - TIP) > 0.01
+      ? { tip: Math.min(180, Math.max(1, tip)) }
+      : {}),
     ...(sides === undefined
       ? {}
       : {

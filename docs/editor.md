@@ -987,7 +987,10 @@ it, unless something in it is set.
 
 - The line lies on the edge, inside of it or outside of it. Outside, the shape keeps its size and the line is added around it.
 - The corners of the line are round, pointed or cut off. The ends of dashes are cut off, round or square.
-- With dashes, you choose their length and the gap between them. Round ends with a length of 0 give a row of dots.
+- With dashes, you choose their length and the gap between them, or write a row of both, such as `18 8 2 8`. Round ends with a
+  length of 0 give a row of dots.
+- Pointed corners are cut off when they are sharper than “Pointed from”.
+- “Paints over the line” puts gradients, patterns and pictures over its color, as over the fill.
 - A rectangle can have a width for each side. A width of 0 leaves that side without a line.
 - With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend
   earlier and have no visible start.

@@ -82,3 +82,16 @@ export const backgroundOf = (
     ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
     ...(fill === undefined ? [] : [fill]),
   ].join(', ') || undefined;
+
+type Coloured = { readonly paints: readonly Paint[]; readonly color: string | undefined };
+/** The paints of a line lie behind it, and those of the fill end where the line begins. */
+export function framedBackground(fill: Coloured, line: Coloured, tone: Tone): string {
+  const within = ({ paints, color }: Coloured, box: string): string[] =>
+    [
+      ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
+      ...(color === undefined
+        ? []
+        : [color.includes('gradient(') ? color : `linear-gradient(${color}, ${color})`]),
+    ].map((one) => `${one} ${box}`);
+  return [...within(fill, 'padding-box'), ...within(line, 'border-box')].join(', ');
+}

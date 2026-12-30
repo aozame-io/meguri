@@ -52,6 +52,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Room For Text': '文字的容纳方式',
   'Gradients And Patterns': '渐变与图案',
   'Pictures As Paints': '图片填充',
+  'Painted Lines': '线条填充',
   'Lines And Corners': '线条与圆角',
   Effects: '效果',
   Crossings: '线条交叉',

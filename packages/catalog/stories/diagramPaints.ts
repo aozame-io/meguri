@@ -77,3 +77,17 @@ export async function showTiles(steps: Steps): Promise<void> {
   await part.findByRole('spinbutton', { name: /^Size of each/u });
   canvas.getByRole('region', { name: 'Paints over the fill' }).scrollIntoView();
 }
+
+/** Puts a second paint over the line of the last card, and hides the first. */
+export async function paintLine(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(8)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Paints over the line' }));
+  await userEvent.click(await part.findByRole('button', { name: 'Add a paint' }));
+  await part.findByRole('group', { name: 'Paint 2' });
+  await userEvent.click(part.getByRole('button', { name: 'Hide paint 2' }));
+  canvas.getByRole('region', { name: 'Paints over the line' }).scrollIntoView();
+}
