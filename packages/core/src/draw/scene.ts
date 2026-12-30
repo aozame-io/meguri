@@ -5,6 +5,7 @@ import { answersAfter, changesIn, type Changes } from '../lines/changes';
 import { askedAgain, askingFor, obstaclesOf, type Asked, type Obstacles } from '../lines/obstacles';
 import { routeOf, besideLine } from '../lines/route';
 import { shiftOf, wayShift } from '../lines/shift';
+import { throughTies } from '../lines/ties';
 import type { End, Line, Page, Shape, Thing } from '../model';
 import { Overlaid } from '../shapes/overlaid';
 import { fainter } from '../shapes/passing';
@@ -195,7 +196,8 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     was: Laid,
     now: Pick<Laid, 'line' | 'from' | 'to' | 'origin'>,
   ): Point | undefined => {
-    if (was.line !== now.line || endsOnLine(family, now.line)) return undefined;
+    const { line } = now;
+    if (was.line !== line || line.ties !== undefined || endsOnLine(family, line)) return undefined;
     const isStill =
       was.from === now.from &&
       was.to === now.to &&
@@ -221,6 +223,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     };
     const settled = {
       ...drawn,
+      via: throughTies(line, page, (id) => placed.get(id)) ?? drawn.via,
       from: settledEnd(asSeen(drawn.from)),
       to: settledEnd(asSeen(drawn.to)),
     };

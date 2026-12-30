@@ -7,6 +7,7 @@ import {
   linked,
   marked,
   placeIn,
+  ticked,
   turnedInto,
   type BlockKind,
   type Field,
@@ -88,4 +89,9 @@ test('a place in what is read is found in what is written', () => {
   expect(placeIn('It is **so** [here](x).', 'It is so h')).toBe('It is **so** [h'.length);
   expect(placeIn('# 見出し', '見出')).toBe('# 見出'.length);
   expect(placeIn('- a', '')).toBe(0);
+});
+test('one box of a list is ticked, and no other', () => {
+  const text = '- [ ] a [ ] b\n  1. [x] c\n- d';
+  expect(ticked(text, 0)).toBe('- [x] a [ ] b\n  1. [x] c\n- d');
+  expect(ticked(text, 1)).toBe('- [ ] a [ ] b\n  1. [ ] c\n- d');
 });

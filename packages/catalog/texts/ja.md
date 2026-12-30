@@ -288,13 +288,29 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 12 列のガイドを敷いたフレームです。中の図形を動かしたり、辺を引っ張ったりすると、列にそろいます。画像や印刷には入りません。
 
-## diagrams-design--hard-to-read
+## diagrams-seeing
+
+図の見え方を変えたり、直したほうがよい所を見つけたりするときの `DiagramEditor` です。
+
+## diagrams-seeing--nearly-a-style
+
+スタイルとほとんど同じ色が一覧に出ます。押すと、そのスタイルを使うようになります。
+
+## diagrams-seeing--hard-to-read
 
 読みにくい文字が一覧に出ます。そのうち 1 つの色を、読めるところまで濃くします。
 
-## diagrams-design--only-the-drawing
+## diagrams-seeing--only-the-drawing
 
 パネルを隠して、図だけを表示します。
+
+## diagrams-seeing--only-outlines
+
+色と効果を外して、図形の輪郭だけを表示します。
+
+## diagrams-seeing--in-pixels
+
+絵に書き出したときの点を、大きくして表示します。
 
 ## diagrams-design--rulers-and-guides
 
@@ -487,6 +503,10 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 ## diagrams-lines--kinds-of-lines
 
 線の種類です。二重線、太い矢印、パイプ、縞模様があります。表の間の線のように横へ出てから曲がる線、等角の図に合う傾きの線、図形とすき間を空ける線にもできます。
+
+## diagrams-lines--bundled-lines
+
+「線を束ねる」で、線が 1 本の留め具を並んで通ります。留め具を動かすと、線も付いてきます。先細りの矢印は、始まりが太く、終わりが細くなります。
 
 ## diagrams-lines--organization-chart
 

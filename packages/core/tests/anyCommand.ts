@@ -2,12 +2,11 @@
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
-import { ORDERS } from '../src/ordering';
 import { COMBINES } from '../src/shapes/knots';
 import { TONE_WAYS } from '../src/tone';
 import { DATA_DOINGS } from './anyDataTable';
+import { ORDER_DOINGS } from './anyOrder';
 import { by, idIn, isYes, point, roomy, type Doing } from './chances';
-import type { Told } from './toldEditor';
 
 export type { Chance } from './chances';
 
@@ -40,11 +39,14 @@ const choose: Doing = ({ editor, things }, { pick, number }) => {
 };
 
 export const DOINGS: Readonly<Record<string, Doing>> = {
+  ...ORDER_DOINGS,
   // Most of the others need something that is chosen
   choose,
   chooseMore: choose,
   chooseAgain: choose,
   selectAll: ({ commands }) => commands.selectAll(),
+  selectMatching: ({ commands }) => commands.selectMatching(),
+  styleStrays: ({ commands }) => commands.styleStrays(),
   selectOthers: ({ commands }) => commands.selectOthers(),
   makeLegible: ({ commands }) => commands.makeLegible(),
   step: ({ commands }, chance) => commands.step(by(chance)),
@@ -61,9 +63,6 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   arrange: ({ commands }, { pick }) =>
     commands.arrange(pick(['front', 'back', 'forward', 'backward'] as const) ?? 'front'),
   chooseHome: ({ commands }) => commands.chooseHome(),
-  foresee: ({ commands }, { pick }) => commands.foresee(pick([undefined, ...LAYOUTS])),
-  orderInside: ({ commands }, { pick }) =>
-    commands.orderInside(pick([undefined, ...ORDERS.map((name) => ({ by: name }))])),
   layOut: ({ commands }, { pick }) => commands.layOut(pick(LAYOUTS) ?? 'down'),
   align: ({ commands }, { pick }) =>
     commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),
@@ -275,26 +274,3 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   undo: ({ editor }) => editor.undo(),
   redo: ({ editor }) => editor.redo(),
 };
-
-/** What the panels ask after each edit. */
-export function askAll({ commands }: Told): void {
-  commands.problems();
-  commands.chosenStep();
-  commands.copied();
-  commands.read();
-  commands.changes();
-  commands.isMeasured();
-  commands.notedMarks(() => true);
-  commands.table();
-  commands.variants();
-  commands.component();
-  commands.asks();
-  commands.questions();
-  commands.homes();
-  commands.styles();
-  commands.usedColors();
-  commands.kits();
-  commands.tags();
-  commands.order();
-  commands.styleText();
-}

@@ -46,6 +46,8 @@ export type Writing = {
   begin: (at: number, start?: number, end?: number) => void;
   /** Adds a block after that one, or before the first for -1, and writes in it. */
   add: (after: number, text?: string, start?: number, end?: number) => void;
+  /** Another text in a block, without writing in it. */
+  change: (at: number, text: string) => void;
   /** Two blocks instead of the one that is written in. */
   part: (parts: readonly [string, string]) => void;
   /** Joins the block that is written in to the one before it. */
@@ -151,11 +153,12 @@ export function useWriting(stage: Stage, diagram: Diagram): Writing {
   }, [open?.turn]);
   useEffect(() => {
     // Undo, or another drawing: the text that is written in is no longer there
-    if (openRef.current === undefined || ownRef.current === diagram) return;
+    // `diagram` can be one behind: whoever types fast has written the next one before this runs
+    if (openRef.current === undefined || ownRef.current === editor.diagram()) return;
     clearTimeout(timerRef.current);
     timerRef.current = undefined;
     show(undefined);
-  }, [diagram]);
+  }, [editor, diagram]);
   const writeRef = useRef(write);
   useLayoutEffect(() => {
     writeRef.current = write;
@@ -182,6 +185,13 @@ export function useWriting(stage: Stage, diagram: Diagram): Writing {
       const more = added(next, after, text);
       putAtOnce(more);
       turnTo(more, after + 1, start, end);
+    },
+    change(at, text) {
+      const next = nowOrResting();
+      if (next === undefined) return;
+      const more = written(next, at, text);
+      putAtOnce(more);
+      if (openRef.current !== undefined) show({ ...openRef.current, blocks: more });
     },
     part(parts) {
       const next = nowOrResting();

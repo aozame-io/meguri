@@ -18,7 +18,8 @@ import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import type { Diagram, Page, Thing } from '../../packages/core/src/model';
 import { drawnAlone } from '../../packages/core/src/templates/drawnAlone';
 import { TEMPLATES } from '../../packages/core/src/templates/templates';
-import { askAll, DOINGS, type Chance } from '../../packages/core/tests/anyCommand';
+import { DOINGS, type Chance } from '../../packages/core/tests/anyCommand';
+import { askAll } from '../../packages/core/tests/anyQuestion';
 import { open, type Told } from '../../packages/core/tests/toldEditor';
 import { oracle } from './oracle';
 

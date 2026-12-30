@@ -288,13 +288,29 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 带有 12 列参考线的框架。移动其中的图形或拖动它的边时，会与列对齐。导出的图片和打印结果中没有参考线。
 
-## diagrams-design--hard-to-read
+## diagrams-seeing
+
+用于改变图的显示方式、查找需要修正之处的 `DiagramEditor`。
+
+## diagrams-seeing--nearly-a-style
+
+与样式几乎相同的颜色会列出来。按一下就会使用该样式。
+
+## diagrams-seeing--hard-to-read
 
 难以看清的文字会列出来。其中一个的颜色加深到能看清为止。
 
-## diagrams-design--only-the-drawing
+## diagrams-seeing--only-the-drawing
 
 隐藏面板，只显示图。
+
+## diagrams-seeing--only-outlines
+
+去掉颜色和效果，只显示图形的轮廓。
+
+## diagrams-seeing--in-pixels
+
+把导出为图片时的像素放大显示。
 
 ## diagrams-design--rulers-and-guides
 
@@ -487,6 +503,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-lines--kinds-of-lines
 
 线的种类：双线、宽箭头、管道和条纹线。线也可以像表与表之间那样先向两侧伸出，采用等轴测图的斜度，或与图形保持间距。
+
+## diagrams-lines--bundled-lines
+
+“捆扎线条”让多条线并排穿过一个扎带，拖动扎带时线会跟着走。渐细箭头从起点到终点由宽变窄。
 
 ## diagrams-lines--organization-chart
 

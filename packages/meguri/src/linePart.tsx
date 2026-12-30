@@ -57,18 +57,20 @@ const BODIES: Readonly<Record<BodyName, Body | undefined>> = {
   single: undefined,
   double: { as: 'double', width: 4 },
   arrow: { as: 'arrow', width: 10, start: 20, end: 20 },
+  taper: { as: 'taper', start: 12, end: 2 },
   pipe: { as: 'pipe', width: 10 },
   wire: { as: 'wire' },
   lined: { as: 'lined' },
 };
 
-const BODY_NAMES = ['single', 'double', 'arrow', 'pipe', 'wire', 'lined'] as const;
+const BODY_NAMES = ['single', 'double', 'arrow', 'taper', 'pipe', 'wire', 'lined'] as const;
 
 /** Wide enough to be seen, where a file that says nothing means 6. */
 const HOP = 10;
 
 /** Whether a line has something of what few need. */
-const isFine = ({ start, end, apart, flow, jump }: Line): boolean =>
+const isFine = ({ start, end, apart, flow, jump, follows }: Line): boolean =>
+  follows === true ||
   flow !== undefined ||
   jump !== undefined ||
   [apart?.from, apart?.to].some((gap = 0) => gap !== 0) ||
@@ -121,7 +123,14 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
         options={BODY_NAMES.map((name) => [name, words.lineBodies[name]])}
         onChange={(to) => {
           const next = BODIES[BODY_NAMES.find((one) => one === to) ?? 'single'];
-          set({ body: next });
+          // A tapered arrow is only seen well with a color inside, which the others did not ask for
+          const { fill, stroke } = line.look;
+          const isTaper = next?.as === 'taper';
+          const hasOwn = isTaper ? fill !== undefined : body?.as !== 'taper' || fill !== stroke;
+          editor.edit((page) => {
+            const made = withLine(page, ids, { body: next });
+            return hasOwn ? made : withLook(made, ids, { fill: isTaper ? stroke : undefined });
+          });
         }}
       />
       {body !== undefined && 'width' in body ? (
@@ -148,6 +157,22 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
             )
           }
         />
+      ) : null}
+      {body?.as === 'taper' ? (
+        <div className={s['pairs']}>
+          {(['start', 'end'] as const).map((end) => (
+            <NumberRow
+              key={end}
+              label={end === 'start' ? words.taperStart : words.taperEnd}
+              value={body[end]}
+              min={0}
+              max={1000}
+              onChange={(by) =>
+                resize((own) => (own.as === 'taper' ? { ...own, [end]: by } : own), `taper-${end}`)
+              }
+            />
+          ))}
+        </div>
       ) : null}
       {isFilled(body) ? (
         <ColorRow
@@ -218,6 +243,13 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
             {words.flowReverse}
           </Choice>
         )}
+        <Choice
+          type="checkbox"
+          checked={line.follows === true}
+          onChange={(on: boolean) => set({ follows: on ? true : undefined })}
+        >
+          {words.follows}
+        </Choice>
         {line.curved ? null : (
           <ChooseRow
             label={words.jump}

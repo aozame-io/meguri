@@ -146,7 +146,7 @@ form of Visio.
 [made from a text](#from-a-text). The drawing keeps the text, so either can be changed. The editor saves it as `.megu`, and the
 [app](./app.md#files-of-sql-and-mermaid) can also write the changes back into the file. A Mermaid text that is pasted on the page becomes a diagram in the same way, and SQL with `CREATE TABLE` becomes tables.
 
-Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
+Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each diagram in one, from its `@start…` to its `@end…`, becomes a page.
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
@@ -193,10 +193,13 @@ The file is shown as it is read, diagrams included. “Text” and “Diagram”
   it ends that.
 - Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
   out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- Press a box of a list to tick it.
 - The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
   table, a code block, a line, a diagram.
 - “Edit the diagram” below a diagram opens its page.
 - Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+
+“Write a document (Markdown)” on an empty drawing begins a new text.
 
 A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
 are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component
@@ -383,7 +386,9 @@ like any others from then on: they can be moved, written on and joined. The text
   relationship diagram, a sequence diagram or a mind map
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
-  Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) are read too
+  The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
+  Mind maps (`@startmindmap`), work breakdowns (`@startwbs`), Gantt charts (`@startgantt`) and data (`@startjson`,
+  `@startyaml`) are read too
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
@@ -932,14 +937,23 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
   straight from point to point
 - **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
   other
-- **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
-  last four have a color of their own, and those with a breadth a field for it
+- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, or a line with another color inside. The
+  last five have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
 - **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
   sizes of the ends, the flow and the crossings are
+- **Corners go along with the shapes**, also there, moves the corners of a line when one of its shapes is moved. Without it they
+  stay where they were put, unless both shapes move
 
 `.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
 `sourcePerimeterSpacing`.
+
+### Bundled lines
+
+With two or more lines chosen, “Bundle the lines” in the format panel puts a tie where they run closest together. From then on they
+run side by side through it, each in its own lane, and still join the same shapes. Drag the tie, and the lines follow. Choose the
+lines again to add a second tie. The panel of a tie has the space between the lines, a button that chooses them, and “Let the
+lines go”. Corners put in by hand do not count while a line is bundled. `.drawio` files say it as `ties` and `tieSpacing`.
 
 ## Where lines cross
 
@@ -1176,6 +1190,10 @@ stands for a number from 1 on, `##` for the same as `01`, and `*` for the name t
 “Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
 one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
 
+“Select the same part everywhere” in the menu of the right button (Ctrl+Alt+A) also chooses the same part of the other variants
+of a component, or of the other frames beside this one, such as the title of every card. What you change then changes in all of
+them. It goes by the name of the part, or by its place among those of its form.
+
 ### Scale with lines and text
 
 Handles change the size of a shape, and leave its lines and letters as they are. To make a finished drawing larger or smaller as a
@@ -1189,6 +1207,15 @@ Under “Text”, the format panel shows how well the chosen text stands out fro
 (WCAG 2): AA from 4.5 on, AAA from 7 on, and less for large letters. “Fix the color” makes a color only as much lighter or
 darker as it needs. With nothing chosen, “Hard to read” lists all such texts of the page, and fixes them at once. What lies
 on a picture or a gradient is not judged.
+
+### Other ways to see the drawing
+
+- Shift+O shows only the outlines of the shapes, without their colors, pictures and effects. What lies behind something
+  else is easy to find and to take hold of there. Shift+O leads back.
+- “Show the pixels” shows the dots that a picture of the drawing has at its own size. Zoom in to see whether an edge is sharp.
+- Ctrl+\ hides the bar and the panels.
+
+The menu of the right button on an empty place has all three. They change only what you see, and not the drawing.
 
 ### Rulers and guide lines
 
@@ -1464,6 +1491,9 @@ copies of a [component](#components) go by the styles that the component goes by
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+“Nearly a style” lists the colors of the page that look like a style but do not go by it. A press lets them go by it, and
+“Use the styles for all” does so for the whole list.
 
 ### Modes
 
@@ -2031,6 +2061,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
 | Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
 | Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Alt+A                 | Selects the same part of the other frames and variants too                                                                                 |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
 | Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
 | Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |
@@ -2049,6 +2080,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Shift+2                    | Shows what is chosen                                                                                                                       |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                                     |
 | Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
+| Shift+O                    | With nothing chosen: shows only the outlines, or everything again                                                                          |
 | V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                                 |
 | R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 
@@ -2200,7 +2232,7 @@ that several such pictures have the same frame.
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
-`buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
+`await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
 `undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
 text of HTML.
 

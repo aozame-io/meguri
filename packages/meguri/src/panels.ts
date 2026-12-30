@@ -11,6 +11,7 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     whitePaper,
     rulers,
     bare,
+    seenAs,
     nudges,
     still,
     shaping,
@@ -26,6 +27,7 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     runs,
   } = state;
   return [
+    seenAs,
     history,
     view.scale,
     tool,

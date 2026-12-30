@@ -14,6 +14,7 @@ import {
 } from '../lines/bends';
 import { besideLine } from '../lines/route';
 import type { Line, Page } from '../model';
+import { bundleCommands } from './bundling';
 import { gridOf, sheetAt, type DragTools } from './drags';
 import type { Editor } from './editor';
 import { withLine } from './edits';
@@ -145,6 +146,7 @@ export function bendCommands(editor: Editor) {
     );
   };
   return {
+    ...bundleCommands(editor),
     turnAround(): void {
       editor.edit((page) => turnedAround(page, lines()));
     },

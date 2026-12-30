@@ -1,6 +1,7 @@
 /** What a published catalog says about its parts: `index.json` and the files that `manifests/components.json` names. */
+import { isRaw, listIn, rawIn, textIn, type Raw } from '../loose';
 import { givenIn, valueOf } from './snippet';
-import { isPropValue, isRecord, type Props, type PropValue } from './values';
+import { isPropValue, type Props, type PropValue } from './values';
 
 export type CatalogStory = { readonly id: string; readonly name: string };
 /** A component, with the stories that show it. */
@@ -37,32 +38,28 @@ export type PartDetails = {
   readonly stories: ReadonlyMap<string, StoryFacts>;
 };
 
-type Json = Readonly<Record<string, unknown>>;
-const inside = (value: unknown, name: string): Json => {
-  const found = isRecord(value) ? value[name] : undefined;
-  return isRecord(found) ? found : {};
-};
-const textIn = (value: unknown, name: string): string | undefined => {
-  const found = isRecord(value) ? value[name] : undefined;
-  return typeof found === 'string' && found !== '' ? found : undefined;
-};
+const inside = (value: unknown, name: string): Raw => rawIn(rawIn(value)[name]);
+/** The text that the value has under this name. An empty one says nothing. */
+const textAt = (value: unknown, name: string): string | undefined =>
+  textIn(rawIn(value)[name] === '' ? undefined : rawIn(value)[name]);
 const partOf = (story: string): string => story.replace(/--.*$/u, '');
 
 /** A story that is left out of the sidebar is not offered. */
 function isOffered(entry: unknown): boolean {
-  if (!isRecord(entry) || entry['type'] !== 'story' || entry['subtype'] === 'test') return false;
-  const { tags } = entry;
-  return !Array.isArray(tags) || tags.includes('dev');
+  const { type, subtype, tags } = rawIn(entry);
+  if (type !== 'story' || subtype === 'test') return false;
+  return listIn(tags)?.includes('dev') !== false;
 }
 
 /** The parts in the order of the catalog; `undefined` when the file is no index of one. */
 export function partsIn(index: unknown, manifest: unknown): CatalogPart[] | undefined {
-  if (!isRecord(index) || !isRecord(index['entries'])) return undefined;
+  const { entries } = rawIn(index);
+  if (!isRaw(entries)) return undefined;
   const known = inside(manifest, 'components');
-  const stories = Object.values(index['entries'])
+  const stories = Object.values(entries)
     .filter(isOffered)
     .flatMap((entry) => {
-      const [id, title, name] = ['id', 'title', 'name'].map((key) => textIn(entry, key));
+      const [id, title, name] = ['id', 'title', 'name'].map((key) => textAt(entry, key));
       return id === undefined || title === undefined ? [] : [{ id, title, name: name ?? id }];
     });
   return [...Map.groupBy(stories, ({ id }) => partOf(id))].map(([id, all]) => {
@@ -71,7 +68,7 @@ export function partsIn(index: unknown, manifest: unknown): CatalogPart[] | unde
       id,
       name: titles.at(-1) ?? id,
       group: titles.slice(0, -1).join(' / '),
-      about: textIn(known[id], 'description'),
+      about: textAt(known[id], 'description'),
       stories: all.map(({ id: story, name }) => ({ id: story, name })),
     };
   });
@@ -79,7 +76,7 @@ export function partsIn(index: unknown, manifest: unknown): CatalogPart[] | unde
 
 /** Where the manifest says that more about the part is, from the folder of the manifest. */
 export const refIn = (manifest: unknown, part: string, name: string): string | undefined =>
-  textIn(inside(inside(inside(manifest, 'components'), part), name), '$ref')?.replace(/#.*$/u, '');
+  textAt(inside(inside(inside(manifest, 'components'), part), name), '$ref')?.replace(/#.*$/u, '');
 
 /** Not for a reader of a drawing to set. */
 const OWN = new Set(['className', 'class', 'style', 'key', 'ref', 'id', 'slot']);
@@ -87,24 +84,24 @@ const OWN = new Set(['className', 'class', 'style', 'key', 'ref', 'id', 'slot'])
 const TEXTS =
   /^(?:string|\w*\.?(?:ReactNode|ReactElement|ComponentChildren|ComponentChild|Child|VNode|JSX\.Element))$/u;
 
-function kindOf(type: Json): Pick<CatalogProp, 'kind' | 'options'> | undefined {
-  const name = textIn(type, 'name') ?? '';
+function kindOf(type: Raw): Pick<CatalogProp, 'kind' | 'options'> | undefined {
+  const name = textAt(type, 'name') ?? '';
   if (name === 'number' || name === 'boolean') return { kind: name, options: [] };
   if (name === 'enum') {
-    const values: readonly unknown[] = Array.isArray(type['value']) ? type['value'] : [];
-    const options = values.flatMap((one) => valueOf(textIn(one, 'value') ?? '') ?? []);
+    const values = listIn(type['value']) ?? [];
+    const options = values.flatMap((one) => valueOf(textAt(one, 'value') ?? '') ?? []);
     return options.length === 0 ? undefined : { kind: 'choice', options };
   }
-  const isText = (textIn(type, 'raw') ?? name).split('|').some((one) => TEXTS.test(one.trim()));
+  const isText = (textAt(type, 'raw') ?? name).split('|').some((one) => TEXTS.test(one.trim()));
   return isText ? { kind: 'text', options: [] } : undefined;
 }
-function documented(docgen: Json): CatalogProp[] {
+function documented(docgen: Raw): CatalogProp[] {
   return Object.entries(inside(inside(docgen, 'reactDocgenTypescript'), 'props')).flatMap(
     ([name, prop]) => {
       const kind = kindOf(inside(prop, 'type'));
       if (kind === undefined || OWN.has(name)) return [];
-      const about = textIn(prop, 'description');
-      const standard = valueOf(textIn(inside(prop, 'defaultValue'), 'value') ?? '');
+      const about = textAt(prop, 'description');
+      const standard = valueOf(textAt(inside(prop, 'defaultValue'), 'value') ?? '');
       return [
         {
           name,
@@ -131,10 +128,10 @@ function used(stories: Iterable<StoryFacts>): CatalogProp[] {
 /** What the two files about a part say: that of its props, and that of its stories. */
 export function detailsIn(part: string, docgen: unknown, stories: unknown): PartDetails {
   const [props, docs] = [docgen, stories].map((file) => inside(inside(file, 'components'), part));
-  const name = textIn(docs, 'name') ?? textIn(props, 'name') ?? '';
+  const name = textAt(docs, 'name') ?? textAt(props, 'name') ?? '';
   const facts = new Map(
     Object.entries(inside(docs, 'stories')).map(([id, story]): [string, StoryFacts] => {
-      const snippet = textIn(story, 'snippet');
+      const snippet = textAt(story, 'snippet');
       return [
         id,
         snippet === undefined ? { given: {} } : { given: givenIn(snippet, name), snippet },
@@ -145,7 +142,7 @@ export function detailsIn(part: string, docgen: unknown, stories: unknown): Part
   return {
     name,
     props: known.length === 0 ? used(facts.values()) : known,
-    imports: (textIn(docs, 'import') ?? '')
+    imports: (textAt(docs, 'import') ?? '')
       .split('\n')
       .filter((line) => name !== '' && line.split(/\W+/u).includes(name)),
     stories: facts,

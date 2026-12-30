@@ -1,4 +1,5 @@
 /** A catalog that is published on the web. */
+import { MOST } from '../outside';
 import { CatalogError, catalogFrom, type Catalog } from './source';
 
 /** The folder of the catalog, whichever of its pages was copied; `undefined` when it is no address of a page. */
@@ -39,7 +40,7 @@ async function fileAt(url: string, address: string): Promise<unknown> {
   } catch {
     throw new CatalogError('unreachable', address);
   }
-  if (!answer.ok) return undefined;
+  if (!answer.ok || Number(answer.headers.get('content-length')) > MOST.file) return undefined;
   try {
     return await answer.json();
   } catch {

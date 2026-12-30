@@ -7,6 +7,7 @@ import {
   type GenericSchema,
   type InferOutput,
   array,
+  blob,
   boolean,
   check,
   custom,
@@ -15,7 +16,9 @@ import {
   instance,
   is,
   looseObject,
+  map,
   maxLength,
+  maxSize,
   number,
   object,
   optional,
@@ -113,3 +116,10 @@ export const VersionOf = pipe(
 
 /** A shape of the reader's own. Its drawing is read when it is put somewhere. */
 export const OwnShapeOf = looseObject({ name: Name, drawing: Text });
+
+/** The files of a catalog that was taken from this computer. */
+export const CopyOf = looseObject({
+  address: Name,
+  name: Name,
+  files: pipe(map(Name, blob()), maxSize(MOST.files)),
+});

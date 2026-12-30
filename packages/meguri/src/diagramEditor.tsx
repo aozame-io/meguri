@@ -142,10 +142,9 @@ export function DiagramEditor(props: DiagramEditorProps) {
   useRoom(stage, hostRef, panels, setPanels);
   useEarlier(stage, props.earlier, setPanels);
   const view = useDocumentView(stage, props);
-  const whitePaper = paper === 'white';
   useEffect(() => {
-    stage?.editor.set({ fixed: readOnly, whitePaper, scenario });
-  }, [stage, readOnly, whitePaper, scenario]);
+    stage?.editor.set({ fixed: readOnly, whitePaper: paper === 'white', scenario });
+  }, [stage, readOnly, paper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
     // It runs for a new stage too, which has this drawing already
@@ -162,7 +161,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const { files, choose } = useFiles(
+  const { files, choose, write } = useFiles(
     stage,
     { ...props, name, words },
     {
@@ -261,6 +260,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           readOnly={readOnly}
           asked={asked}
           templates={readOnly ? undefined : templates}
+          onWrite={write}
           actions={actions}
           onForms={forms.show}
           file={props.file}
