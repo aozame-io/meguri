@@ -1,10 +1,10 @@
 /** Shapes that move by themselves: the numbers, the files, and the page in the middle of it. */
 import { describe, expect, test } from 'bun:test';
 
+import { motionRules } from '../src/draw/motionRules';
 import { reelOf } from '../src/draw/moving';
 import { drawSvg } from '../src/draw/svg';
 import { eased, NAMED_EASES } from '../src/ease';
-import { motionRules } from '../src/editor/motionRules';
 import { readOwn } from '../src/file/ownRead';
 import { writeOwn } from '../src/file/ownWrite';
 import { readDrawio } from '../src/file/read';

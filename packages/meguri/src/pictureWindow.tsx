@@ -97,6 +97,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
   const [grid, setGrid] = useState(false);
   const [quality, setQuality] = useState(90);
   const [editable, setEditable] = useState(false);
+  const [moves, setMoves] = useState(true);
   const can = CAN[kind];
   const isClear = clear && can.clear === true;
   const look: PictureLook = {
@@ -106,14 +107,15 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
     theme: dark ? 'dark' : 'light',
     grid,
     quality: quality / 100,
+    // Only an SVG moves by itself, and nothing else asks
+    ...(kind === 'svg' && { moves }),
   };
   const { diagram, page, formulas, screens } = of;
-  const flows = diagram.pages[page]?.things.some(
-    (thing) =>
-      (thing.kind === 'line' && thing.flow !== undefined) ||
-      (thing.kind === 'shape' && thing.motion !== undefined),
-  );
-  const videos = useVideos(flows === true);
+  const things = diagram.pages[page]?.things ?? [];
+  const isMoving = things.some((thing) => thing.kind === 'shape' && thing.motion !== undefined);
+  const flows =
+    isMoving || things.some((thing) => thing.kind === 'line' && thing.flow !== undefined);
+  const videos = useVideos(flows);
   const shown = diagram.pages[page];
   const hasScreens = shown !== undefined && isPlayable(diagram, shown);
   const isPages = kind === 'html' || kind === 'site';
@@ -145,7 +147,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
               ['webp', 'WebP'],
               ['svg', 'SVG'],
               // Only what moves is worth one
-              ...(flows === true ? [['gif', 'GIF'] as const] : []),
+              ...(flows ? [['gif', 'GIF'] as const] : []),
               ...videos.map((one) => [one, VIDEO_NAMES[one]] as const),
               ...(hasScreens ? [['site', 'HTML/CSS/JS'] as const] : []),
               ['html', 'HTML'],
@@ -216,6 +218,11 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
               <Choice type="checkbox" checked={grid} onChange={setGrid}>
                 {words.withGrid}
               </Choice>
+              {kind === 'svg' && isMoving ? (
+                <Choice type="checkbox" checked={moves} onChange={setMoves}>
+                  {words.svgMoves}
+                </Choice>
+              ) : null}
               {can.embed === undefined ? null : (
                 <Choice type="checkbox" checked={editable} onChange={setEditable}>
                   {words.canEdit}

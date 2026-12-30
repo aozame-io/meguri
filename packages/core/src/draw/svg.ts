@@ -5,7 +5,7 @@ import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
 import { fontFace, fontsIn } from '../fontFile';
 import type { Diagram, Page } from '../model';
-import { pageAt } from '../shapes/motions';
+import { movingOn, pageAt } from '../shapes/motions';
 import { sheetsUnder } from '../sheet';
 import { SLIDE_PAPER, slideBox } from '../slide';
 import { behind } from './backdrop';
@@ -13,7 +13,8 @@ import { ringStyle, RING_ROOM, withButtons, type Buttons } from './buttons';
 import { darkOf, isOwnPaper, type Colors } from './dark';
 import { FLOW_STYLE } from './flow';
 import type { Formulas } from './formulas';
-import { sceneOf } from './scene';
+import { movingMarks, reachOf } from './movingMarks';
+import { sceneOf, type Scene } from './scene';
 import { sceneOfOnly } from './sceneOnly';
 import { withStandIns, type ScreenPictures } from './standIns';
 import { lettersHere, measureOn, withFormulas, type Measure } from './text';
@@ -31,6 +32,8 @@ export type SvgOptions = {
   readonly area?: Box | undefined;
   /** How long the motions of its shapes have gone on, in milliseconds. Left out, everything is where it is drawn. */
   readonly time?: number | undefined;
+  /** Lets the shapes move that have a motion, by themselves wherever the file is shown. Left out, they are where they are drawn, or where `time` says. */
+  readonly moves?: boolean | undefined;
   /** The space around the drawing. Left out, 10, and none around a slide. */
   readonly margin?: number | undefined;
   /** A color behind it. Left out, that of the page, and else nothing. */
@@ -79,19 +82,30 @@ const COLORS = { light: 'light', dark: 'dark', auto: 'both' } as const;
 export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const asked = diagram.pages[options.page ?? 0];
   if (asked === undefined) throw new RangeError('the drawing has no such page');
-  const drawn = options.time === undefined ? asked : pageAt(asked, options.time);
-  const page = withStandIns(drawn, options.screens);
+  const then = options.time === undefined ? asked : pageAt(asked, options.time);
+  const page = withStandIns(then, options.screens);
+  const moves = options.moves === true && options.time === undefined && movingOn(page).length > 0;
   const letters = options.measure ?? lettersHere();
   const measure = measureOn(page, withFormulas(letters, options.formulas ?? letters.formulas));
   const colors = isOwnPaper(page) ? 'light' : COLORS[options.theme ?? 'light'];
-  const whole = sceneOf(page, { measure, live: false, colors });
-  const scene = options.only === undefined ? whole : sceneOfOnly(whole, options.only);
+  const drawing = { measure, live: false, colors };
+  const sceneAt = (at: Page): Scene => {
+    const whole = sceneOf(at, drawing);
+    return options.only === undefined ? whole : sceneOfOnly(whole, options.only);
+  };
+  const scene = sceneAt(page);
+  const { marks, style } = moves
+    ? movingMarks(page, scene, drawing)
+    : { marks: scene.marks, style: '' };
   const slide = options.only === undefined ? slideBox(page) : undefined;
   const back = options.only === undefined ? behind(diagram, page, { measure, colors }) : undefined;
-  const boxes = [boundsWithTexts(scene, measure), back?.bounds].flatMap((box) => box ?? []);
-  const drawing = boxAround(boxes.flatMap(cornersOf)) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const seen = moves
+    ? reachOf(page, (at) => boundsWithTexts(sceneAt(at), measure))
+    : boundsWithTexts(scene, measure);
+  const boxes = [seen, back?.bounds].flatMap((box) => box ?? []);
+  const drawn = boxAround(boxes.flatMap(cornersOf)) ?? { x: 0, y: 0, width: 1, height: 1 };
   const onSheets = options.sheets === true && page.paper !== undefined;
-  const bounds = slide ?? (onSheets ? sheetsUnder(page.paper, drawing) : drawing);
+  const bounds = slide ?? (onSheets ? sheetsUnder(page.paper, drawn) : drawn);
   const hasButtons = Object.keys(options.buttons ?? {}).length > 0;
   const room = slide === undefined && !onSheets ? 10 : 0;
   const { x, y, width, height } =
@@ -99,7 +113,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
   const fonts = options.fonts === false ? undefined : fontRules(page);
   const background = options.background ?? paperOf(page, colors);
-  const things = withButtons(scene, options.buttons ?? {});
+  const things = withButtons({ ...scene, marks }, options.buttons ?? {});
   const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
   const text = svgText(
     mark(
@@ -121,6 +135,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
         ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
         ...(fonts === undefined ? [] : [mark('style', {}, [fonts])]),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
+        ...(style === '' ? [] : [mark('style', {}, [style])]),
         // Colors mix with those of other things, and not with the paper
         ...(isMixed && background !== undefined
           ? [mark('g', { style: 'isolation:isolate' }, things)]
