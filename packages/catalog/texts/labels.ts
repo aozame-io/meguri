@@ -166,6 +166,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Drawn With The Pen': 'ペンで描いた形',
     'Measures And Css': '寸法と CSS',
     'Putting One Change Back': '変更を 1 つ元に戻す',
+    'Changed Text': '文章の変わった所',
     'Changed Tables': 'テーブルの変更',
     'Since An Earlier State': '前の状態との違い',
     'Notes To Build': '作る人への注記',

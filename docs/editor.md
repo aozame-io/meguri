@@ -2193,6 +2193,9 @@ Choose a change in the list and press “Put this back” to make that one thing
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
 
+In a file of Markdown or MDX, “Text” shows what is new, gone or changed right in the text, each with the words as they were and as they are, and a button
+that puts it back. The arrow in the bar goes to the next one. “Diagram” shows what changed in the drawings.
+
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.
 

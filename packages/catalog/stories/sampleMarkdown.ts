@@ -1,5 +1,5 @@
 /** A file of Markdown with two diagrams of Mermaid. */
-import { readDiagram } from 'meguri/preact';
+import { readDiagram, writeDiagram } from 'meguri/preact';
 
 export const markdown = await readDiagram(
   `# How we ship
@@ -23,6 +23,15 @@ sequenceDiagram
   Bo-->>Ann: Looks good
 \`\`\`
 `,
+  { name: 'ship.md' },
+);
+
+/** The same after an AI wrote in it. */
+export const markdownLater = await readDiagram(
+  writeDiagram(markdown)
+    .replace('Everyone can start this.', 'Everyone in the team can start this.')
+    .replace('idea[Idea] --> try', 'idea[Idea] --> plan[Plan] --> try')
+    .replace('## Who', 'Ask Ann when it is urgent.\n\n## Who'),
   { name: 'ship.md' },
 );
 
