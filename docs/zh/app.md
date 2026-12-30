@@ -50,7 +50,7 @@
 
 图表列表里的“打开文件夹”会带着小图列出电脑文件夹中的 `.megu`、`.drawio` 和 `*.flow.json` 文件，包括其中子文件夹里的文件，以及 [Markdown 和 MDX 文件](./editor.md#markdown-文件)。没有图的文档显示开头几行。按一下即可打开，按“保存”写回该文件。
 
-[SQL 和 Mermaid 文件](#sql-和-mermaid-文件)以及 PlantUML 文件也会列出。PlantUML 只读取，生成的图保存为 `.megu`。
+[SQL 和 Mermaid 文件](#sql-和-mermaid-文件)以及 PlantUML 文件、Drizzle 的 schema（`schema.ts`、`….schema.ts`）也会列出。PlantUML 和 Drizzle 只读取，生成的图保存为 `.megu`。
 
 - 在 Chrome、Edge 和独立窗口的应用中，应用会记住这个文件夹。重新启动应用后，按“显示图表”，浏览器会再次询问。
 - Safari 和 Firefox 只会把文件夹的副本交给应用。内容都能读取，但“保存”会生成新文件。重新启动应用后，或其他程序更改文件后，请重新打开文件夹。
