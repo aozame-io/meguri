@@ -27,5 +27,5 @@ export async function editTimes(steps: Steps): Promise<void> {
   await userEvent.keyboard('{ArrowRight}{ArrowRight}');
   await expect(await times.findByRole('button', { name: 'Down 0 at 1.30 s' })).toHaveFocus();
   await fireEvent.input(slider, { target: { value: '900' } });
-  await waitFor(() => expect(times.getByRole('status')).toHaveTextContent('0.90 s'));
+  await waitFor(() => expect(slider).toHaveAttribute('aria-valuetext', '0.90 s'));
 }

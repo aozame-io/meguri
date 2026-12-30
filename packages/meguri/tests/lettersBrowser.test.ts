@@ -76,7 +76,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await inside(span('One t') + span('wo', bold));
 
     await click('[role="toolbar"] [aria-label="Red"]');
-    await seen(pressed('Red'), '1');
+    await seen(
+      `document.querySelector('[role="toolbar"] [aria-label="Red"]')?.getAttribute('aria-checked') === 'true'`,
+      '1',
+    );
     await click('[role="toolbar"] [aria-label="As the rest of the text"]');
     await inside(span('One two'));
     await view.press('b', { modifiers: ['Control'] });

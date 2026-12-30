@@ -1,0 +1,10 @@
+/* Over the drawing, while nothing of it is in sight. Two times, to come before the look of `Button` */
+.back.back {
+  position: absolute;
+  inset-block-end: var(--najimu-space-2xl);
+  inset-inline: 0;
+  z-index: var(--najimu-layer-raised);
+  width: max-content;
+  margin-inline: auto;
+  box-shadow: var(--najimu-shadow-m);
+}

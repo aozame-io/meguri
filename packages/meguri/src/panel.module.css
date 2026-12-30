@@ -254,14 +254,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--najimu-space-2xs) var(--najimu-space-s);
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.ticks legend {
-  padding: 0;
-  margin-block-end: var(--najimu-space-2xs);
 }
 
 /* Lines of CSS that are not as they were */
@@ -277,10 +269,4 @@
 .lines:focus-visible {
   outline: 2px solid var(--najimu-accent-text);
   outline-offset: 2px;
-}
-
-/* The page about a component: in the color of the text on every theme */
-.site {
-  color: inherit;
-  text-decoration: underline;
 }
