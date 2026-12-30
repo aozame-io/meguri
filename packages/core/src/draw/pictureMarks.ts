@@ -2,6 +2,7 @@
 import type { Box, BoxOn, Unit } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
+import { nameFor } from '../id';
 import { pictureBox, wholeOf, type Pictured } from '../picture';
 import { matrixFor } from '../tone';
 import { svgRatio } from './svgRatio';
@@ -43,8 +44,8 @@ export function pictureMarks(shown: Pictured, size: Size, edge?: string): Mark[]
 }
 /** Only what lies within that form is seen of the marks. */
 export function cutTo(edge: string, marks: Mark[], rule?: 'evenodd'): Mark[] {
-  // The same in every drawing with such a form
-  const id = `meguri-edge-${edge.replaceAll(/[^\w-]+/gu, '_')}`;
+  // The same in every drawing with such a form. A line that a brush drew has a form of 100,000 letters
+  const id = `meguri-edge-${nameFor(`${rule ?? ''} ${edge}`)}`;
   return [
     mark('clipPath', { id }, [mark('path', { d: edge, 'clip-rule': rule })]),
     mark('g', { 'clip-path': `url(#${id})` }, marks),

@@ -2,6 +2,7 @@
 import { NO_THING, type ThingId } from '../brands';
 import { add, boxAround, type Box, type Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
+import { nameFor } from '../id';
 import type { Shape } from '../model';
 import { pathText } from '../shapes/path';
 import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
@@ -105,7 +106,7 @@ function windowOf(frame: Placed): { readonly id: string; readonly made: Mark } {
   const known = windows.get(frame);
   if (known !== undefined) return known;
   const [d, transform] = [pathText(shapePath(asRuled(frame))), transformOf(frame)];
-  const id = `meguri-cut-${`${transform} ${d}`.replaceAll(/[^\w.-]+/gu, '_')}`;
+  const id = `meguri-cut-${nameFor(`${transform} ${d}`)}`;
   const now = { id, made: mark('clipPath', { id }, [mark('path', { d, transform })]) };
   windows.set(frame, now);
   return now;
