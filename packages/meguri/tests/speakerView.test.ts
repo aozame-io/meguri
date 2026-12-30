@@ -29,7 +29,7 @@ const present = async (): Promise<void> => {
   await open({ defaultDiagram: deck });
   await click('File');
   await click('Present the pages');
-  await waitFor(() => all('[aria-label="Speaker view"]').length === 1);
+  await waitFor(() => all('[aria-label="Speaker view"]:not([disabled])').length === 1);
   await flush();
 };
 const at = (): string =>

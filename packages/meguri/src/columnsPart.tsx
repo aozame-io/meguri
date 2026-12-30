@@ -1,13 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Shape } from '@meguri-dev/core';
-import {
-  canStack,
-  MOST_COLUMNS,
-  MOST_GAP,
-  withColumns,
-  withSquares,
-} from '@meguri-dev/core/internal';
+import { canStack, MOST_COLUMNS, MOST_GAP } from '@meguri-dev/core/internal';
+import { withColumns, withSquares } from '@meguri-dev/core/later';
 
 import { Choice } from '#najimu-ui';
 

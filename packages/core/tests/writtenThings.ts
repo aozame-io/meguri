@@ -1,7 +1,7 @@
 /** Asks what a text became. */
 import { DiagramError } from '../src/file/error';
 import { plain, type Line, type Shape, type Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 
 const things = (text: string): readonly Thing[] => diagramFromText(text).pages[0]?.things ?? [];
 export const shapes = (text: string): Shape[] =>

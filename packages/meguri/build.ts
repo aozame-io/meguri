@@ -42,10 +42,13 @@ const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
       styles === 'import' ? { path, external: true } : { path, namespace: 'no-css' },
     );
     build.onLoad({ filter: /.*/u, namespace: 'no-css' }, () => ({ contents: '', loader: 'js' }));
-    build.onResolve({ filter: /^@meguri-dev\/core(?:\/(?:internal|math))?$/u }, ({ path }) => ({
-      path,
-      external: true,
-    }));
+    build.onResolve(
+      { filter: /^@meguri-dev\/core(?:\/(?:internal|later|math))?$/u },
+      ({ path }) => ({
+        path,
+        external: true,
+      }),
+    );
     build.onResolve({ filter: /^\.\.\/styles\//u }, ({ path }) => ({ path, external: true }));
     // What runs without a bundler has the words in all languages
     if (styles === 'import')

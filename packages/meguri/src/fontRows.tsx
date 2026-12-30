@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { type Editor, type FontFile, fontFrom, withFonts } from '@meguri-dev/core';
-import { askFonts, canAskFonts, hasLocalFont, localFontFiles } from '@meguri-dev/core/internal';
+import { askFonts, canAskFonts, hasLocalFont, localFontFiles } from '@meguri-dev/core/later';
 
 import { EllipsisIcon } from '#icons';
 import { useRef, useState } from '#jsx';

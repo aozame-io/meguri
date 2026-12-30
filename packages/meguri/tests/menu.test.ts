@@ -5,7 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { withLook } from '../../core/src/editor/edits';
 import type { Diagram } from '../../core/src/model';
-import { diagramFromText } from '../../core/src/written/written';
+import { diagramFromText } from '../../core/src/written/fromText';
 import {
   canvas,
   clear,

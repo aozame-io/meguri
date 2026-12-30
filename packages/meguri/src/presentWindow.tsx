@@ -1,25 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { createPresenter, type Presenter, type Screens, type Stage } from '@meguri-dev/core';
+import type { Presenter } from '@meguri-dev/core';
+import { createPresenter } from '@meguri-dev/core/later';
 
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CloseIcon,
-  ExpandIcon,
-  LaptopIcon,
-  PlayIcon,
-} from '#icons';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon, LaptopIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Tool, ToolButton, VisuallyHidden } from '#najimu-ui';
+import { ToolButton, VisuallyHidden } from '#najimu-ui';
 
 import { cx } from './cx';
 import { describe } from './describe';
-import { presented, type Presented } from './presented';
+import type { Presented } from './presented';
 import { openSpeakerView, type SpeakerView } from './speakerView';
 import type { DiagramWords } from './words';
 
-import bar from './diagram.module.css';
 import s from './present.module.css';
 
 /** So long the pointer rests before the buttons go, in milliseconds. */
@@ -140,6 +133,7 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
             icon={<LaptopIcon />}
             label={words.speakerView}
             pressed={speaker !== undefined}
+            disabled={presenter === undefined}
             onClick={() => (speaker === undefined ? openSpeaker() : speaker.close())}
           />
           {typeof document !== 'undefined' && document.fullscreenEnabled ? (
@@ -169,28 +163,5 @@ export function PresentWindow({ began, words, onClose }: PresentWindowProps) {
         </VisuallyHidden>
       </div>
     </dialog>
-  );
-}
-
-type PresentButtonProps = { stage: Stage; words: DiagramWords; screens: Screens | undefined };
-/** Shows the slides from the one that is open. There is none without slides: other pages are presented from the File menu. */
-export function PresentButton({ stage, words, screens }: PresentButtonProps) {
-  const [began, setBegan] = useState<Presented | undefined>(undefined);
-  if (!stage.commands.hasSlides()) return null;
-  return (
-    <>
-      <Tool
-        className={bar['try']}
-        aria-label={words.present}
-        title={words.present}
-        onClick={() => setBegan(presented(stage, screens))}
-      >
-        <PlayIcon />
-        {words.presentShort}
-      </Tool>
-      {began === undefined ? null : (
-        <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
-      )}
-    </>
   );
 }

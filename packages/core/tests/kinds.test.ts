@@ -12,7 +12,7 @@ import { sizeOf } from '../src/editor/newShapes';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { plain, type Diagram, type Line, type Shape, type Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId, thingIds } from './ids';
 import { cells, PAIR } from './samples';
 

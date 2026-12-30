@@ -58,7 +58,7 @@ test('in the show, a press on the slide goes on, and nothing beside the slide is
   await click('File');
   await click('Present the pages');
   const host = 'dialog[aria-label="Present the pages"] [role="application"]';
-  await waitFor(() => one(host).style.clipPath !== '');
+  await waitFor(() => all(host).length > 0 && one(host).style.clipPath !== '');
   // 800 × 600 for a slide of 16 to 9
   expect(one(host).style.clipPath).toBe('inset(75.00px 0.00px 75.00px 0.00px)');
   const at = (): string =>

@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { plain, type Shape } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { failing, forms, joins, lines, shapes } from './writtenThings';
 
 const TEAM = `## A team

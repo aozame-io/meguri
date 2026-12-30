@@ -19,7 +19,7 @@ import { parseXml } from '../../packages/core/src/file/xml';
 import type { Diagram, DiagramFormat } from '../../packages/core/src/model';
 import { drawnAlone } from '../../packages/core/src/templates/drawnAlone';
 import { TEMPLATES } from '../../packages/core/src/templates/templates';
-import { diagramFromText } from '../../packages/core/src/written/written';
+import { diagramFromText } from '../../packages/core/src/written/fromText';
 import { cells, fileOf, PAIR } from '../../packages/core/tests/samples';
 import { BOX, shapeAt, text, visioOf } from '../../packages/core/tests/visioSamples';
 import { oracle } from './oracle';

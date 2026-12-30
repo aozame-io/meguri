@@ -10,9 +10,9 @@ import {
   soundMoment,
   soundWait,
   triggerFor,
-  watchPads,
   type CueName,
 } from '@meguri-dev/core/internal';
+import { watchPads } from '@meguri-dev/core/later';
 
 import { useEffect, useRef, useState } from '#jsx';
 import { TextField } from '#najimu-ui';

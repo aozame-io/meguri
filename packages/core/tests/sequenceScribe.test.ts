@@ -6,7 +6,7 @@ import { newShape } from '../src/file/fresh';
 import { writeMermaid } from '../src/file/mermaid';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, plain, richOf, type Shape, type Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId } from './ids';
 import { SEQUENCES, sequenceEdits } from './sequenceEdits';
 import {

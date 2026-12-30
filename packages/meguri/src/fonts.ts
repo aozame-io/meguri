@@ -1,5 +1,5 @@
 import type { Editor } from '@meguri-dev/core';
-import { localFonts } from '@meguri-dev/core/internal';
+import { localFonts } from '@meguri-dev/core/later';
 
 import type { DiagramWords } from './words';
 

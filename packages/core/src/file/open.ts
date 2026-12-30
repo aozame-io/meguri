@@ -1,7 +1,8 @@
 import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
-import type { Diagram, DiagramFormat } from '../model';
+import type { Diagram, DiagramFormat, Thing } from '../model';
 import { MOST } from '../outside';
+import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
 import { isMermaid, tellsTables } from '../written/written';
@@ -94,8 +95,12 @@ export async function readDiagram(
   const diagram = await readAny(source, name);
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
     throw tooLarge('too many things in the drawing');
+  // It can be asked for the text of a group as soon as it is there
+  if (diagram.pages.some(({ things }) => things.some(hasPlant))) await loadPlant();
   return diagram;
 }
+const hasPlant = (thing: Thing): boolean =>
+  thing.kind === 'shape' && thing.told?.text !== undefined && isPlant(thing.told.text);
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {
   const isNamed = /\.(?:mdx?|markdown)$/iu.test(name);
   let text = source;
@@ -120,7 +125,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     const { readLucid } = await import('../foreign/lucid');
     return readLucid(text);
   }
-  if (isPlant(text)) return readPlant(text);
+  if (isPlant(text)) {
+    await loadPlant();
+    return readPlant(text);
+  }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
     if (isMarkdown(text)) return readMarkdown(text);

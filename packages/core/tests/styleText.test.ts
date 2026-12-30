@@ -6,7 +6,7 @@ import { readDrawio } from '../src/file/read';
 import { styleChanges, styleTextOf, withStyleChanges } from '../src/file/styleText';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { cells, fileOf, vertex } from './samples';
 
 const get = (diagram: Diagram, id: string): Thing => {

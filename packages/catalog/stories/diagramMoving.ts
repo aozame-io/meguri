@@ -16,7 +16,7 @@ export async function openRedTea(steps: Steps): Promise<void> {
     await waitFor(() => expect(window.querySelectorAll('.meguri-play')).toHaveLength(1));
     return inside.findByRole('group', { name });
   };
-  await userEvent.selectOptions(inside.getByRole('combobox', { name: 'Seen on' }), 'phone');
+  await userEvent.selectOptions(await inside.findByRole('combobox', { name: 'Seen on' }), 'phone');
   const list = await stands('Teas');
   const card = within(list).getByRole('button', { name: 'Red tea' });
   await waitFor(() => expect(card.getBoundingClientRect().width).toBeGreaterThan(20));

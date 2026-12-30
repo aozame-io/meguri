@@ -6,7 +6,7 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingIds } from './ids';
 import { cells, fileOf } from './samples';
 

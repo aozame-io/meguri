@@ -5,7 +5,7 @@ import { rehomed } from '../src/editor/containers';
 import { inserted, patched, removed, withLine, withLook, withText } from '../src/editor/edits';
 import { newLine, newShape } from '../src/file/fresh';
 import { endAt, richOf, type Shape, type Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { randomEdits } from './scribeEdits';
 import { open, told, type Told } from './toldEditor';
 

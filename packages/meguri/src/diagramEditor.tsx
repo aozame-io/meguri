@@ -39,7 +39,7 @@ import {
   type Panels,
 } from './panels';
 import { ShapesPanel } from './shapesPanel';
-import { SidePanels } from './sidePanels';
+import { SidePanelsLater } from './sidePanelsLater';
 import { Spoken } from './spoken';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
@@ -270,7 +270,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           onSearchClose={() => setSearches(0)}
         />
         {stage === undefined ? null : (
-          <SidePanels
+          <SidePanelsLater
             props={props}
             stage={stage}
             words={words}

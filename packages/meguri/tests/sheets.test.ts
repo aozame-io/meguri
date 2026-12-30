@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
-import { diagramFromText } from '../../core/src/written/written';
+import { diagramFromText } from '../../core/src/written/fromText';
 import { printed } from '../src/printing';
 import { lay, type PaperLook } from '../src/sheets';
 
