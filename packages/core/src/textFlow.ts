@@ -39,6 +39,15 @@ export type TextFlow = {
   readonly fontSource?: string | undefined;
   /** What happens to a text that its shape has no room for: smaller letters, or “…” at its end. Else it stands over. */
   readonly long?: (typeof LONG_TEXTS)[number] | undefined;
+  /**
+   * It goes along the line of its shape, or along the line that it stands on: from 0 at the beginning to 1 at the end is where it
+   * is. A closed line begins at the middle of the lower side. Left out, it stands in its box.
+   */
+  readonly along?: number | undefined;
+  /** How far from that line the letters stand, in pixels. */
+  readonly alongAway?: number | undefined;
+  /** On the other side of it, going the other way. */
+  readonly alongOther?: boolean | undefined;
   /** With `cut`, no more lines than these, even when there is room. */
   readonly maxLines?: number | undefined;
 };
@@ -78,7 +87,12 @@ export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
   fontSource: undefined,
   long: undefined,
   maxLines: undefined,
+  along: undefined,
+  alongAway: undefined,
+  alongOther: undefined,
 };
+/** How far a text stands from the line that it goes along, if nothing is said. */
+export const AWAY = 4;
 /** No address that anybody would write is longer. */
 const LONGEST = 2000;
 /** An address of a font. It has to be one that nobody on the way can read or change. */
@@ -102,6 +116,7 @@ export const FLOW_LENGTHS = [
   'firstIndent',
   'underlineThick',
   'underlineBelow',
+  'alongAway',
 ] as const;
 /** Without what is as usual, so that a text that was changed back is the same as before. */
 export function soundFlow(flow: TextFlow): TextFlow {
@@ -110,6 +125,7 @@ export function soundFlow(flow: TextFlow): TextFlow {
   const { weight = 400, firstIndent = 0, evened, trimmed } = flow;
   const { underlineThick = 0, underlineBelow, underlineColor } = flow;
   const [letterForms, axes] = [soundForms(flow.letterForms), soundAxes(flow.axes)];
+  const { along, alongAway = AWAY, alongOther } = flow;
   const lines = Math.floor(maxLines);
   const fontSource = soundSource(flow.fontSource);
   return {
@@ -131,6 +147,13 @@ export function soundFlow(flow: TextFlow): TextFlow {
     ...(axes === '' ? {} : { axes }),
     ...(fontSource === undefined ? {} : { fontSource }),
     ...(long === undefined ? {} : { long }),
+    ...(along === undefined
+      ? {}
+      : {
+          along: Math.min(1, Math.max(0, along)),
+          ...(alongAway === AWAY ? {} : { alongAway: Math.min(1000, Math.max(-1000, alongAway)) }),
+          ...(alongOther === true ? { alongOther } : {}),
+        }),
     ...(long === 'cut' && lines > 0 ? { maxLines: Math.min(1000, lines) } : {}),
   };
 }

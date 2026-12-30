@@ -33,7 +33,13 @@ export type TextWords = LetterWords &
     textPlace: string;
     textPlaces: Readonly<Record<TextPlace, string>>;
     textRuns: string;
-    textWays: Readonly<Record<'across' | 'up' | 'vertical-rl' | 'vertical-lr' | 'rtl', string>>;
+    textWays: Readonly<
+      Record<'across' | 'up' | 'vertical-rl' | 'vertical-lr' | 'rtl' | 'along', string>
+    >;
+    /** For a text that goes along a line: where on it, how far from it, and on which side. */
+    alongAt: string;
+    alongAway: string;
+    alongOther: string;
     wraps: string;
     textBack: string;
     textEdge: string;
@@ -107,7 +113,11 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       'vertical-rl': 'Down, from the right',
       'vertical-lr': 'Down, from the left',
       rtl: 'Right to left',
+      along: 'Along the line',
     },
+    alongAt: 'Place on the line',
+    alongAway: 'Distance to the line',
+    alongOther: 'On the other side of the line',
     wraps: 'Break long lines',
     textBack: 'Behind the text',
     textEdge: 'Frame of the text',
@@ -167,7 +177,11 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       'vertical-rl': '縦書き',
       'vertical-lr': '縦書き（左の行から）',
       rtl: '右から左へ',
+      along: '線に沿わせる',
     },
+    alongAt: '線の上の場所',
+    alongAway: '線との間',
+    alongOther: '線の反対側',
     wraps: '長い行を折り返す',
     textBack: '文字の背景',
     textEdge: '文字の枠線',
@@ -227,7 +241,11 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
       'vertical-rl': '竖排',
       'vertical-lr': '竖排（从左行开始）',
       rtl: '从右到左',
+      along: '沿着线条',
     },
+    alongAt: '线条上的位置',
+    alongAway: '与线条的距离',
+    alongOther: '在线条的另一侧',
     wraps: '长行自动换行',
     textBack: '文字背景',
     textEdge: '文字边框',
