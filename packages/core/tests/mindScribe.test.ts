@@ -6,10 +6,13 @@ import { inserted, removed, withLine, withLook, withText } from '../src/editor/e
 import { DiagramError } from '../src/file/error';
 import { newLine, newShape } from '../src/file/fresh';
 import { endAt, plain, richOf, type Shape } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { diagramFromText } from '../src/written/fromText';
 import { thingId } from './ids';
 import { ideasOn, MINDS, mindEdits, saidBy } from './mindEdits';
 import { open, told, type Told } from './toldEditor';
+
+await loadLate();
 
 const TEXT =
   'mindmap\n  root((Tea))\n    %% where from\n    Origins\n      China\n      ::icon(fa fa-leaf)\n    b[Kinds]\n      :::large\n      Green\n      Black';

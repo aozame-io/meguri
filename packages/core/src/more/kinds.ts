@@ -1,6 +1,9 @@
 /** All kinds of Mermaid in this folder. */
 import { DiagramError } from '../file/error';
 import { bare } from '../written/lines';
+import { scaleIn, stepOn } from '../written/planPlaces';
+import { planned } from '../written/planScribe';
+import { APART } from './apart';
 import { ARCHITECTURE } from './architecture';
 import { BLOCK } from './block';
 import { CYNEFIN } from './cynefin';
@@ -45,13 +48,16 @@ const KINDS: readonly Kind[] = [
   CYNEFIN,
   WARDLEY,
 ];
-const kindOf = (text: string): Kind | undefined => {
+const oneOf = <T extends { readonly header: RegExp }>(all: readonly T[], text: string) => {
   const start = bare(text).trimStart();
-  return KINDS.find(({ header }) => header.test(start));
+  return all.find(({ header }) => header.test(start));
 };
+const kindOf = (text: string): Kind | undefined => oneOf(KINDS, text);
 
 export const LATE: Late = {
   things(text, home) {
+    const apart = oneOf(APART, text);
+    if (apart !== undefined) return apart.things(text, home);
     const kind = kindOf(text);
     if (kind === undefined) throw new DiagramError('this kind of Mermaid is not known here');
     const { things, says, names } = kind.tell(text, home);
@@ -59,8 +65,11 @@ export const LATE: Late = {
     return [...things];
   },
   scribed(text, scope, home) {
+    const apart = oneOf(APART, text);
+    if (apart !== undefined) return apart.scribed(text, scope, home);
     const kind = kindOf(text);
     return kind && scribedBy(kind, text, scope, home);
   },
   isPlotted: (text) => kindOf(text)?.isPlotted === true,
+  plans: { planned, scaleIn, stepOn },
 };

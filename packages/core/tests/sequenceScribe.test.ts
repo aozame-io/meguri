@@ -6,6 +6,7 @@ import { newShape } from '../src/file/fresh';
 import { writeMermaid } from '../src/file/mermaid';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, plain, richOf, type Shape, type Thing } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { diagramFromText } from '../src/written/fromText';
 import { thingId } from './ids';
 import { SEQUENCES, sequenceEdits } from './sequenceEdits';
@@ -21,6 +22,8 @@ import {
   write,
 } from './sequencePage';
 import { told, type Told } from './toldEditor';
+
+await loadLate();
 
 test.each([...SEQUENCES])('nothing is written anew in %j', (text) => {
   expect(told(text).text()).toBe(text);

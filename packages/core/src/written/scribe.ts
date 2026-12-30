@@ -6,9 +6,6 @@ import type { Thing } from '../model';
 import { isLate, isPlotted, lateScribed } from '../more/later';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
-import { rewriteContexts } from './contextMoves';
-import { CONTEXT_HEADER, DYNAMIC } from './contexts';
-import { contextTongue } from './contextScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
 import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
@@ -16,18 +13,14 @@ import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
 import { rewriteLines } from './lineScribe';
-import { scribedIdeas } from './mindScribe';
-import { planned } from './planScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
-import { scribedScore } from './sequenceScribe';
 import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
 import { tellsTables } from './written';
 
 type Scribe = {
-  readonly header: RegExp;
   readonly tongue: Tongue;
   readonly rewrite: (text: string, was: Saying, now: Saying, renames: Renames) => Rewritten;
   /** The text said in another way, that has a name for everything. */
@@ -35,7 +28,7 @@ type Scribe = {
   /** Whether all may be written anew where the old text cannot be mended. */
   readonly isAnew?: boolean;
 };
-const SCRIBES: readonly Scribe[] = [
+const SCRIBES: readonly (Scribe & { readonly header: RegExp })[] = [
   {
     header: /^(?:flowchart(?:-elk)?|graph)\b/u,
     tongue: FLOW_TONGUE,
@@ -60,30 +53,19 @@ const SCRIBES: readonly Scribe[] = [
     rewrite: rewriteLines(STATE_GRAMMAR),
     isAnew: true,
   },
-  { header: DYNAMIC, tongue: contextTongue(true), rewrite: rewriteContexts, isAnew: true },
-  { header: CONTEXT_HEADER, tongue: contextTongue(false), rewrite: rewriteContexts, isAnew: true },
 ];
 
 const GANTT = /^gantt\b/iu;
 const SEQUENCE = /^sequenceDiagram\b/u;
 /** Kinds that are told in a way of their own. */
-const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
-  [SEQUENCE, scribedScore],
-  [/^mindmap(?!\S)/u, scribedIdeas],
-  [GANTT, planned],
-];
-const ownScribe = (text: string): typeof scribedScore | undefined => {
+const ownScribe = (text: string): typeof scribedTables | undefined => {
   if (isDesign(text)) return dynamoHere()?.scribedDesign;
-  const start = bare(text).trimStart();
-  return (
-    OWN.find(([header]) => header.test(start))?.[1] ??
-    (tellsTables(text) ? scribedTables : undefined)
-  );
+  return tellsTables(text) ? scribedTables : undefined;
 };
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
 /** What the text says, or nothing where it cannot be read. */
-function tellingOf(text: string, home: Home): Keyed | undefined {
+export function tellingOf(text: string, home: Home): Keyed | undefined {
   try {
     return keyed(text, home);
   } catch {
@@ -154,7 +136,7 @@ function keysFor(
   return new Map(found.flatMap(([id, key]) => (key === undefined ? [] : [[id, key] as const])));
 }
 
-const scribeFor = (text: string): Scribe | undefined => {
+const scribeFor = (text: string): (typeof SCRIBES)[number] | undefined => {
   const start = bare(text).trimStart();
   return SCRIBES.find(({ header }) => header.test(start));
 };
@@ -216,6 +198,22 @@ function mended(
     : checked(rewrite(header, NOTHING, now, new Map()));
 }
 
+/** The same, and where the text has no names for all, from one that has. */
+export function mendedBy(
+  scribe: Scribe,
+  text: string,
+  scope: Scope,
+  home: Home,
+): Scribed | undefined {
+  const old = tellingOf(text, home)?.things;
+  return (
+    mended(text, scope, scribe, home, old) ??
+    (scribe.tidied === undefined || old === undefined
+      ? undefined
+      : mended(scribe.tidied(text), scope, scribe, home, old))
+  );
+}
+
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
@@ -230,13 +228,7 @@ export function scribed(whole: string, scope: Scope, home: Home): Scribed | unde
     return next === undefined ? undefined : { ...next, text: `${open}${next.text}${close}` };
   }
   const scribe = scribeFor(inner);
-  if (scribe === undefined) return undefined;
-  const old = tellingOf(inner, home)?.things;
-  const found =
-    mended(inner, scope, scribe, home, old) ??
-    (scribe.tidied === undefined || old === undefined
-      ? undefined
-      : mended(scribe.tidied(inner), scope, scribe, home, old));
+  const found = scribe && mendedBy(scribe, inner, scope, home);
   return found === undefined ? undefined : { ...found, text: `${open}${found.text}${close}` };
 }
 
