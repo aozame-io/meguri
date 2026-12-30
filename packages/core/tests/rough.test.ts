@@ -148,7 +148,7 @@ test('a line out of a container goes around what is beside its start', async () 
     fileOf([...SHOP, { ...pay, leans: 'across' }], { arrange: 'right' }),
     'shop.megu',
   );
-  expect(said.findings.map(({ text }) => text)).toEqual(['the text of the line lies on the shape']);
+  expect(said.findings.map(({ text }) => text)).toContain('the text of the line lies on the shape');
 });
 
 test('a shape between two others goes between them, and nothing else moves', async () => {

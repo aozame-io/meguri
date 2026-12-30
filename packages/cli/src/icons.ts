@@ -23,9 +23,9 @@ const parts = async (): Promise<readonly SetPart[]> => {
 const bare = (name: string): string =>
   name.toLowerCase().replaceAll(/^(?:amazon|aws)|[^a-z\d]/gu, '');
 
-export type Icon = { readonly name: string; readonly says: string; readonly holds: boolean };
+type Icon = { readonly name: string; readonly says: string; readonly holds: boolean };
 /** Those with all of the words, the ones that are named so first. */
-export async function iconsFor(words: string): Promise<readonly Icon[]> {
+async function iconsFor(words: string): Promise<readonly Icon[]> {
   const wanted = words.toLowerCase().split(/\s+/u).filter(Boolean);
   const all = await parts();
   return all
@@ -35,6 +35,27 @@ export async function iconsFor(words: string): Promise<readonly Icon[]> {
     })
     .toSorted((a, b) => Number(bare(b.name) === bare(words)) - Number(bare(a.name) === bare(words)))
     .map(({ id, name, kind }) => ({ name: START + id, says: name, holds: kind === 'frame' }));
+}
+
+/** The lines for all that were asked for, which have a `,` between them. */
+export async function tellIcons(words: string): Promise<string> {
+  const asked = words
+    .split(',')
+    .map((one) => one.trim())
+    .filter(Boolean);
+  const all = await Promise.all(asked.map(async (one) => ({ one, found: await iconsFor(one) })));
+  const most = asked.length > 1 ? 5 : 30;
+  const linesOf = ({ one, found }: (typeof all)[number]): string =>
+    found.length === 0
+      ? `none for “${one}”`
+      : found
+          .slice(0, most)
+          .map(
+            ({ name, says, holds }) =>
+              `${name}  ${says}${holds ? ' (a frame that others lie in)' : ''}`,
+          )
+          .join('\n');
+  return all.map(linesOf).join('\n\n');
 }
 
 /** How a shape with that logo is written in a file, with its pictures. */

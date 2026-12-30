@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 
 import { hasDrawing, readLink } from '@meguri-dev/app/link';
 import {
+  changesFrom,
   checkFile,
   DIAGRAM_FILES,
   isTold,
@@ -15,6 +16,7 @@ import {
   withTold,
   writeDiagram,
   writeTold,
+  type Change,
   type Checked,
   type Diagram,
   type DiagramFormat,
@@ -128,6 +130,33 @@ export async function save(name: string, diagram: Diagram): Promise<void> {
   if (form === undefined)
     throw new ToldError(`${name}: a drawing is saved as .megu, .drawio or .md. Name one with -o`);
   await put(name, writeDiagram(diagram, form));
+}
+
+/**
+ * What is not the same in the file since then. A text such as SQL says no places: what it says is put into the drawing of
+ * before, so that only what the text says otherwise is told.
+ */
+export async function changesSince(
+  name: string,
+  since: string,
+): Promise<{ readonly now: Diagram; readonly changes: readonly Change[] }> {
+  const before = await earlier(name, since);
+  if (!isText(name) || !isTold(before)) {
+    const now = await opened(name);
+    return { now, changes: changesFrom(before, now) };
+  }
+  const now = withTold(before, await textOf(name));
+  const texts = new Set(
+    now.pages.flatMap(({ things }) =>
+      things.flatMap(({ id, told }) => (told?.text === undefined ? [] : [id])),
+    ),
+  );
+  const changes = changesFrom(before, now).flatMap((change): Change[] => {
+    const what = change.what.filter((one) => one !== 'place' && one !== 'size');
+    const isNothing = change.kind === 'changed' && what.length === 0;
+    return isNothing || texts.has(change.id) ? [] : [{ ...change, what }];
+  });
+  return { now, changes };
 }
 
 /** How the file was at a commit, or another file. */

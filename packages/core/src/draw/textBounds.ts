@@ -54,6 +54,10 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
   return textAround(text, shape.textLook, box, measure);
 }
 
+/** Where the letters of a shape are. */
+export const textInside = (placed: Placed, measure: Measure): Box | undefined =>
+  shapeTextBox(placed, measure);
+
 /** The name that is written beside a shape, as below a logo, which its box knows nothing of. */
 export const nameBeside = (placed: Placed, measure: Measure): Box | undefined => {
   const { x, y } = asRuled(placed).shape.textLook.beside;

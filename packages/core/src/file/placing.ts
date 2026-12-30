@@ -1,12 +1,14 @@
 /** Finds places for shapes that a file has none for. What has a place stays there. */
+import type { ThingId } from '../brands';
 import { boxAround, cornersOf, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
-import { sceneOf } from '../draw/scene';
+import { faultsIn } from '../draw/legible';
+import { sceneOf, type Scene } from '../draw/scene';
 import { guessed } from '../draw/text';
 import { nameBeside } from '../draw/textBounds';
 import { settled } from '../editor/settling';
 import { keyOfArrow } from '../looks';
-import { plain, TEXT_LOOK, type End, type Page, type Shape, type Thing } from '../model';
+import { plain, TEXT_LOOK, type Page, type Shape, type Thing } from '../model';
 import { isLane, titleOf } from '../shapes/lanes';
 import { around, familyOf, placeOf, type Family } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
@@ -117,18 +119,29 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
     return thing === undefined ? 0 : 1 + around(family, thing).length;
   };
 
-  const isThere = ({ thing }: End): boolean => thing === undefined || !open.has(thing);
-  /** The ways of the lines whose ends are both there. */
-  let known: readonly (readonly Point[])[] | undefined;
-  const waysOf = (): readonly (readonly Point[])[] => {
-    if (known !== undefined) return known;
-    const there = things.filter(
-      (one) => one.kind !== 'line' || (isThere(one.from) && isThere(one.to)),
-    );
-    const scene = sceneOf({ ...page, things: there }, { measure: guessed, live: false });
-    known = [...scene.lines.values()].map(({ points }) => points);
-    return known;
+  /** Those that have no place until now. */
+  const pending = new Set(open);
+  /** The page as it is drawn with these too, without all that is still to come. */
+  const sceneWith = (boxes: ReadonlyMap<string, Box>): Scene => {
+    const isThere = (id: string | undefined): boolean => {
+      const thing = family.byId.get(id ?? '');
+      return (
+        thing === undefined ||
+        [thing, ...around(family, thing)].every((one) => !pending.has(one.id) || boxes.has(one.id))
+      );
+    };
+    const there = things.flatMap((one): Thing[] => {
+      if (!isThere(one.id)) return [];
+      if (one.kind === 'line') return isThere(one.from.thing) && isThere(one.to.thing) ? [one] : [];
+      const box = boxes.get(one.id);
+      return [box === undefined || one.kind !== 'shape' ? one : { ...one, box }];
+    });
+    return sceneOf({ ...page, things: there }, { measure: guessed, live: false });
   };
+  const linesAt = (id: string): ThingId[] =>
+    things.flatMap((one) =>
+      one.kind === 'line' && (one.from.thing === id || one.to.thing === id) ? [one.id] : [],
+    );
   /** Puts what is new among what is there, those first that are joined with something. */
   const addTo = (home: Shape | undefined, inner: readonly Shape[], corner: Point): void => {
     const here = new Set(inner.flatMap(({ id }) => (open.has(id) ? [] : [id])));
@@ -171,9 +184,20 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
               width: home.box.width - corner.x - PAD / 2,
               height: home.box.height - corner.y - PAD / 2,
             };
-      const lines = waysOf().map((points) => points.map((point) => minus(point, from)));
-      const box = besideJoined(shape.box, joined, { taken, lines, within }, { way, room });
+      const lines = [...sceneWith(new Map()).lines.values()].map(({ points }) =>
+        points.map((point) => minus(point, from)),
+      );
+      const own = new Set([shape.id, ...linesAt(shape.id)]);
+      const faultsAt = (box: Box): number =>
+        faultsIn(sceneWith(new Map([[shape.id, box]])), own).length;
+      const box = besideJoined(
+        shape.box,
+        joined,
+        { taken, lines, within },
+        { way, room, faultsAt },
+      );
       waiting.delete(shape.id);
+      pending.delete(shape.id);
       here.add(shape.id);
       change(new Map([[shape.id, box ?? belowAll(shape, taken)]]));
     });
@@ -224,6 +248,9 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
     } else {
       addTo(home, inner, corner);
     }
+    ids.forEach((one) => {
+      pending.delete(one);
+    });
     if (home === undefined) return;
     // A frame that has a size only grows for what was just put into it
     const isSized = !unsized.has(home.id);
