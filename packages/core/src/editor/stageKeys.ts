@@ -1,6 +1,6 @@
 /** The keys on the drawing, and those with Ctrl on the panels around it. A field and a real screen keep theirs. */
 import { pressKey, takeTool, type KeyOptions } from './keys';
-import { isBeside, isLetterFree } from './panelKeys';
+import { isBeside, isForDrawing, isLetterFree } from './panelKeys';
 import type { ScreenLayer } from './screens';
 
 type StageKeys = Omit<KeyOptions, 'save'> & {
@@ -44,7 +44,11 @@ export function holdKeys(
       if (isOwn(event.target)) return;
       if (!isHere && !isBeside(host, whole, event.target)) return;
       if (!isHere && !isShortcut) {
-        if (!isLetterFree(event) || !takeTool({ ...options, save: save() }, event)) return;
+        const all = { ...options, save: save() };
+        const isTaken =
+          (isLetterFree(event) && takeTool(all, event)) ||
+          (isForDrawing(event) && pressKey(all, event));
+        if (!isTaken) return;
         // Escape gives the tool back
         host.focus({ preventScroll: true });
         event.preventDefault();

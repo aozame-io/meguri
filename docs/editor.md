@@ -1591,6 +1591,8 @@ keeps components in words of its own. In diagrams.net the copies look the same, 
 
 A style is a color, a text or a length with a name. Use it in many places, change it once, and all of them change, on every page.
 
+- The colors that open beside “Fill”, “Line” and “Text color” have the colors with a name below them. A press on one lets the shape go by it,
+  and “Make a style” gives the color of the shape a name.
 - Choose a shape, and press the plus sign under “Styles” in the format panel to make a style of its fill, its line, the
   color of its text, or its text. A style of a text has the font, its size, and whether it is bold, italic, underlined or
   struck through. Its name can be typed at once.

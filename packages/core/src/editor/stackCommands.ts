@@ -72,9 +72,9 @@ export function stacking(editor: Editor) {
       }
       const parents = new Set(row.map(([id]) => byId.get(id)?.parent));
       const home = byId.get([...parents][0] ?? NO_THING);
-      const way = wayOf(row);
       // In a screen it is not seen itself. Around a single one, such as the text of a button, there is room
       const isPlain = row.every(([id]) => isIn(family, byId.get(id)));
+      const way = isPlain && row.length === 1 ? 'row' : wayOf(row);
       const padding = isPlain && row.length > 1 ? NONE : STACK.padding;
       const fresh = freshShape(FRAME, editor.layer(), grow(all, padding.top));
       const look = isPlain ? { ...fresh.look, fill: undefined, stroke: undefined } : fresh.look;
