@@ -3,13 +3,12 @@ import type { Thing } from '../model';
 import { rewriteContexts } from '../written/contextMoves';
 import { CONTEXT_HEADER, DYNAMIC, readContexts } from '../written/contexts';
 import { contextTongue } from '../written/contextScribe';
-import type { Keyed } from '../written/keys';
 import { readIdeas } from '../written/mindmap';
 import { scribedIdeas } from '../written/mindScribe';
 import { ideaThings } from '../written/mindThings';
 import { planned } from '../written/planScribe';
 import { planThings } from '../written/planThings';
-import { mendedBy, tellingOf, type Scope, type Scribed } from '../written/scribe';
+import { mendedBy, tellingOf, type OwnScribe, type Scope, type Scribed } from '../written/scribe';
 import { readSequence } from '../written/sequence';
 import { scribedScore } from '../written/sequenceScribe';
 import { playedThings } from '../written/staged';
@@ -23,14 +22,7 @@ type Apart = {
 
 /** By a scribe that asks what a text of its own would tell. */
 const asking =
-  (
-    scribe: (
-      text: string,
-      scope: Scope,
-      told: Keyed,
-      tell: (text: string) => Keyed | undefined,
-    ) => Scribed | undefined,
-  ): Apart['scribed'] =>
+  (scribe: OwnScribe): Apart['scribed'] =>
   (text, scope, home) => {
     const told = tellingOf(text, home);
     return told && scribe(text, scope, told, (next) => tellingOf(next, home));

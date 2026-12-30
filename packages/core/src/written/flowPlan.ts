@@ -1,5 +1,5 @@
 /** What stays of a flowchart of Mermaid when it is written anew, and what has been written of it already. */
-import type { FlowText, Item, Link, Mention } from './flowText';
+import type { FlowText, Item, Link, Mention } from './flowItems';
 import { dressed } from './flowWords';
 import type { Saying } from './saying';
 

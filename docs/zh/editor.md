@@ -119,7 +119,13 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，从 `@
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
 
-[Drizzle](https://orm.drizzle.team) 的 schema（`.ts`）也会变成[同样的表](#从文本生成图)。图中保留原来的代码，但只读取：在图上的修改不会写回代码。
+[Drizzle](https://orm.drizzle.team) 的 schema（`.ts`）也会变成[同样的表](#从文本生成图)。图中保留原来的代码，在图上的修改也会写回代码。
+
+- 只改写与修改有关的地方。注释、`check`、`$defaultFn`、`$type`、类型等其他代码保持不变。
+- 修改表名或列名时，变的是数据库中的名称，例如 `text('title')`。程序中的名称不变，因此使用它们的代码可以照常运行。
+- 多个表共用的列（例如 `...timestamps`），在某个表中修改时，只在该表中展开写出。
+- 删除表或列时，schema 中引用它的部分（引用、索引、`relations` 等）也会删除。其他代码中用到它的地方不会改动，请根据 TypeScript 的错误查找。
+- PostgreSQL、MySQL、SQLite 以外的 schema 只读取。
 
 在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
 
@@ -132,7 +138,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` 返回原来的文本，只有在图中更改的部分不同。使用 `withTold` 时，仍然存在的内容保持位置和外观。
-如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。`withTold` 也接受 Drizzle 的 schema，因此代码更改后，图可以随之更新。
+如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 
@@ -170,6 +176,26 @@ MDX 文件（`.mdx`）也可以用同样的方式打开和保存。`import` 和 
 “文件”菜单中的“编辑整个文档”并排显示整个文件的编写视图和阅读视图。
 
 `readDiagram(text, { name: 'plan.md' })` 根据名称按 Markdown 读取。没有名称时，根据文本中是否有 Mermaid 图来判断。`writeDiagram(diagram)` 返回整个文件的文本。
+
+## 表格与 CSV 文件
+
+“打开”和 `readDiagram` 也能读取表格文件（`.csv`、`.tsv`）。在空白页面上按“制作表格”可以新建表格。表格会代替图显示，用法与电子表格软件相同：
+
+- 输入文字后，按 Enter 向下，按 Tab 向右。方向键在单元格之间移动，按住 Ctrl（Mac 上为 ⌘）移到有内容的尽头，按住 Shift 选择多个。按 F2 或双击可修改内容，按 Escape 放弃。
+- 用 Ctrl+C 和 Ctrl+V 可以与 Excel、Google 表格互相复制单元格。Ctrl+D 把所选区域的第一行向下复制。
+- 以 `=` 开头的是公式，例如 `=B2*C2`、`=SUM(B2:B9)`。编写时按一下单元格，就会填入它的名称。复制时名称随之移动，加上 `$` 的列或行保持不变。可用的函数有 `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE` 和 `LEN`。常用的可以用上方的“添加计算”填入。
+- 上方的按钮还能插入和删除行列、按当前列排序以及筛选。第一行的标题和最下方的合计不会移动。筛选时也可以写 `>10` 或 `=完成`。
+- “制作图表”会把所选部分或整个表格的[图表](#图表)放在旁边的页面上。修改表格后，图表也会变化。
+
+表格也是一个页面，因此 `.megu` 和 `.drawio` 文件可以同时包含表格和图。以 `.csv` 打开的文件保存后仍是 `.csv`：
+
+- 没有修改的行一字不变，包括引号、空格和换行。
+- 只保存一个表格的文字。图表、其他页面和列宽不会保存。需要保留时，请保存为 `.megu`。
+- 可以读取 UTF-8 和 Shift_JIS。Shift_JIS 文件会保存为 UTF-8。
+- 如果输入或粘贴了 Excel 打开时会当作命令运行的文字，例如 `=HYPERLINK(…)`，保存时会在前面加上 `'`。上面列出的公式保持原样。
+- 一个表格最多 500,000 行、2,000,000 个单元格。
+
+不支持单元格颜色和边框、合并单元格以及 Excel 文件（`.xlsx`）。
 
 ## 用图生成文档
 
@@ -1893,6 +1919,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `label` \*            | `string`                                                            | 用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。                                                                                                                                                 |
 | `diagram`             | `Diagram`                                                           | 由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。                                                                  |
 | `follows`             | `boolean`                                                           | 表示当前传入的 `diagram` 是前一张图被他人更改后的结果，例如 AI 改写了文件。页面、缩放和选择保持不变，更改可以撤销。                                                                                  |
+| `tableRow`            | `number`                                                            | 页面是表格时最先选中的行，例如要打开查找到的那一行。从 0 开始数，列名所在的行也算一行。                                                                                                              |
 | `defaultDiagram`      | `Diagram`                                                           | 初始的图，用于由编辑器自己保存图的情况。                                                                                                                                                             |
 | `onChange`            | `(diagram: Diagram) => void`                                        | 编辑后调用：每个可以撤销的步骤调用一次，拖动过程中不调用。                                                                                                                                           |
 | `onSave`              | `(diagram: Diagram) => void`                                        | 在图上按 Ctrl+S 或 ⌘S，以及选择菜单中的“保存”时调用。省略时没有这个菜单项，按键保持浏览器的行为。                                                                                                    |

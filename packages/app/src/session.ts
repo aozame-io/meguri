@@ -19,7 +19,7 @@ import {
 import { failureOf, isNamed, unsavedFor } from './failure';
 import { fileFor, namedAs, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
-import { lookedAt, openedIn } from './opened';
+import { factsOf, isFact, lookedAt, openedIn } from './opened';
 import { outsideOf, UNTOUCHED } from './outside';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
@@ -39,7 +39,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   let state = stateOf(now, shelf === undefined ? false : undefined);
 
   const set = (next: Partial<State>): void => {
-    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined };
+    state = { ...state, ...next, ...factsOf(now, saved, place) };
     state = { ...state, current: slot?.isUsed() === true && !state.atList ? slot.id() : undefined };
     onState?.(state);
   };
@@ -67,7 +67,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     saved = diagram;
     place = from;
     const kept = shelf === undefined ? false : undefined;
-    const plain = { name: undefined, kept, fromLink: false, question: undefined };
+    const plain = { name: undefined, kept, fromLink: false, question: undefined, row: undefined };
     const seen = { atList: false, failed: undefined, ...UNCOVERED, ...UNTOUCHED };
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
@@ -97,7 +97,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     const name = file.name === '' ? undefined : file.name;
     const first = { diagram, name, time: file.file.lastModified };
     slot?.take({ ...own, letGo, first, isCopy: at === undefined });
-    show(diagram, { name, fromLink: file.fromLink === true }, at);
+    show(diagram, { name, fromLink: file.fromLink === true, row: file.row }, at);
     // One that is only a copy, or a picture, comes into the list with its first change
     if (at !== undefined) await keep();
   };
@@ -231,7 +231,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       now = diagram;
       if (now !== saved) slot?.use();
       const name = namedAs(state.name, words.untitled, now);
-      if (state.edited !== (now !== saved) || state.name !== name) set({ name });
+      if (state.name !== name || !isFact(state, factsOf(now, saved, place))) set({ name });
       if (slot?.isUsed() !== true) return;
       clearTimeout(later);
       later = setTimeout(() => void keep(false), slot.pause());
@@ -259,7 +259,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         await keep();
       },
     }),
-    launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
+    launch: (handle, row) => void leaving(() => void openFrom(() => readHandle(handle, row))),
     follow: (hash) => leaving(() => openFrom(() => readLink(hash))),
     saveAs,
     save,

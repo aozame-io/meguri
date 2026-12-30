@@ -151,7 +151,13 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each d
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
-A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too. It is only read: what you change in the drawing does not go back into it.
+A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too, and what you change in the drawing goes back into it:
+
+- Only the places that say what you changed are written. Comments, `check`, `$defaultFn`, `$type`, types and other code stay as they are.
+- A new name for a table or a column is its name in the database, as in `text('title')`. The names of the program stay, so the code that uses them goes on working.
+- Columns that several tables share, such as `...timestamps`, are written out in a table when you change one of them there.
+- When you delete a table or a column, what the schema says of it goes too, such as its references, indexes and `relations`. Other code that uses it is left for TypeScript to point out.
+- Schemas for other databases than PostgreSQL, MySQL and SQLite are only read.
 
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
@@ -164,7 +170,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
-Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read. `withTold` also takes a schema of Drizzle, so that the tables follow the code.
+Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
@@ -213,6 +219,33 @@ draws is not shown.
 
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
+
+## Tables and files of CSV
+
+“Open” and `readDiagram` also take a table as text (`.csv`, `.tsv`), and “Make a table” on an empty page begins a new one. The
+table takes the place of the drawing, and is written in as in a spreadsheet:
+
+- Type, and Enter goes down, Tab to the right. The arrows go from cell to cell, with Ctrl (⌘) to the end of what is filled, and with
+  Shift they choose several. F2 or a double click changes what is there, Escape leaves it as it was.
+- Ctrl+C and Ctrl+V take cells to and from Excel and Google Sheets. Ctrl+D copies the first of the chosen rows down.
+- A text that begins with `=` is a sum: `=B2*C2`, `=SUM(B2:B9)`. While you write one, press a cell to put its name in. A copy moves
+  the names along, and `$` before a letter or a number holds it. There are `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`,
+  `MEDIAN`, `PRODUCT`, `SUMIF`, `COUNTIF`, `AVERAGEIF`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `ABS`, `MOD`, `IF`, `IFERROR`, `AND`,
+  `OR`, `NOT`, `CONCATENATE` and `LEN`. “Add a sum” in the bar writes the most common ones.
+- The bar also adds and deletes rows and columns, puts the rows in order by the column that you are in, and filters them. The row of
+  names at the top and the sums at the bottom stay where they are. In a filter, `>10` and `=done` work too.
+- “Make a chart” puts a [chart](#charts) of what is chosen, or of the whole table, on a page beside it. It follows the table.
+
+The table is a page like others, so a `.megu` or `.drawio` file can have tables and drawings. A `.csv` file stays one when it is saved:
+
+- Rows that you did not change stay as they were, to the letter: their quotation marks, spaces and line ends.
+- It holds the texts of one table only. Charts, other pages and the widths of columns are not in it. Save as `.megu` to keep them.
+- UTF-8 and Shift_JIS are read. A file in Shift_JIS is saved in UTF-8.
+- A text that Excel would run as a command when it opens the file, such as `=HYPERLINK(…)`, gets a `'` before it if you typed or
+  pasted it. The sums above stay as they are.
+- A table has at most 500,000 rows and 2,000,000 cells.
+
+Colors and borders of cells, merged cells, and files of Excel (`.xlsx`) are not there.
 
 ## Documents of a drawing
 
@@ -2675,6 +2708,7 @@ Working on a drawing together.
 | `label` \*            | `string`                                                            | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                       |
 | `diagram`             | `Diagram`                                                           | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                   |
 | `follows`             | `boolean`                                                           | The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.                                                                                      |
+| `tableRow`            | `number`                                                            | The row that is chosen first where the page is a table, such as one that was looked for: from 0, the names of the columns count too.                                                                                                                                  |
 | `defaultDiagram`      | `Diagram`                                                           | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                           |
 | `onChange`            | `(diagram: Diagram) => void`                                        | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
 | `onSave`              | `(diagram: Diagram) => void`                                        | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |

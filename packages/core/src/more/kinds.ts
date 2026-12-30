@@ -6,6 +6,7 @@ import { planned } from '../written/planScribe';
 import { APART } from './apart';
 import { ARCHITECTURE } from './architecture';
 import { BLOCK } from './block';
+import { CONTEXT_BETA } from './contextBeta';
 import { CYNEFIN } from './cynefin';
 import { GIT_GRAPH } from './gitgraph';
 import { ISHIKAWA } from './ishikawa';
@@ -23,6 +24,7 @@ import { SANKEY } from './sankey';
 import { TIMELINE } from './timeline';
 import { TREEMAP } from './treemap';
 import { TREE_VIEW } from './treeview';
+import { USE_CASE } from './usecase';
 import { VENN } from './venn';
 import { WARDLEY } from './wardley';
 import { XYCHART } from './xychart';
@@ -47,6 +49,8 @@ const KINDS: readonly Kind[] = [
   ISHIKAWA,
   CYNEFIN,
   WARDLEY,
+  USE_CASE,
+  CONTEXT_BETA,
 ];
 const oneOf = <T extends { readonly header: RegExp }>(all: readonly T[], text: string) => {
   const start = bare(text).trimStart();

@@ -137,6 +137,7 @@ export const ja: DiagramWords = {
   open: '開く…',
   save: '保存',
   downloads: {
+    csv: '.csv をダウンロード',
     json: '専用形式（.megu）でダウンロード',
     drawio: 'drawio 形式でダウンロード',
     mmd: 'Mermaid（.mmd）でダウンロード',

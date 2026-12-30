@@ -13,7 +13,7 @@ const PICTURES: Readonly<Record<string, string>> = {
 };
 /** Files that a drawing is read from, or a text with one in it. */
 const DRAWING =
-  /\.(?:megu|drawio|flow\.json|mdx?|markdown|mmd|mermaid|sql|puml|plantuml|pu|vsd[xm]|vstx|ppt[xm]|ppsx|potx|gliffy)$/iu;
+  /\.(?:megu|drawio|flow\.json|mdx?|markdown|mmd|mermaid|sql|puml|plantuml|pu|vsd[xm]|vstx|ppt[xm]|ppsx|potx|gliffy|csv|tsv)$/iu;
 
 export const isPdf = (name: string): boolean => PDF.test(name);
 /** The type of a picture. The system does not always say it. */

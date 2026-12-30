@@ -568,6 +568,10 @@ Mermaid 的图表和看板：饼图、XY 图、象限图、时间线、用户旅
 
 展示事物构成的 Mermaid 图：数据包、雷达图、矩形树图、文件树、韦恩图、鱼骨图、Cynefin 和沃德利地图。拖动雷达图上的点或沃德利地图中的部件，数值会随之改变。矩形树图的大小由写在上面的数值决定。
 
+## diagrams-files--from-systems
+
+展示谁做什么的 Mermaid 图：用例图、泳道图、智能体流程，以及 C4 的新写法。把图形从一个框拖到另一个框，文字里也会跟着移动。
+
 ## diagrams-files--from-markdown
 
 Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
@@ -579,6 +583,14 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-files--from-mdx
 
 MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
+
+## diagrams-files--from-csv
+
+CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，也能计算、排序和筛选。没有改动的行在文件中一字不变。
+
+## diagrams-files--chart-of-table
+
+表格上方的“制作图表”会在旁边的页面上生成图表。图表随表格中的数字变化，也能返回原表格。
 
 ## diagrams-files--whole-document
 

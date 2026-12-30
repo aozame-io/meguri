@@ -11,9 +11,9 @@ import type { Home } from '../written/things';
 
 /** A text that begins so is one of them. An arrow behind the name makes it a line of a plain list. */
 const NAMES =
-  'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban|gitGraph|architecture(?:-beta)?|block(?:-beta)?|requirementDiagram|sankey(?:-beta)?|sequenceDiagram|gantt|C4(?:Context|Container|Component|Dynamic|Deployment)';
+  'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban|gitGraph|architecture(?:-beta)?|block(?:-beta)?|requirementDiagram|c4-beta|sankey(?:-beta)?|sequenceDiagram|gantt|C4(?:Context|Container|Component|Dynamic|Deployment)';
 /** Words that lists of anything can begin with. These stand alone in their line. */
-const ALONE = 'packet|radar|treemap|treeView|venn|ishikawa|cynefin|wardley';
+const ALONE = 'packet|radar|treemap|treeView|venn|ishikawa|cynefin|wardley|usecase';
 const BEGINS = String.raw`(?:(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)|mindmap(?!\S)(?![^\S\n]*-+>)|(?:${ALONE})(?:-beta)?[^\S\n]*:?[^\S\n]*(?:%%[^\n]*)?$)`;
 const BEGIN = new RegExp(`(?<![\\s\\S])${BEGINS}`, 'imu');
 const SOMEWHERE = new RegExp(String.raw`^[^\S\n]*${BEGINS}`, 'imu');

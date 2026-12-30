@@ -1,5 +1,6 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import { NO_THING, type ThingId } from '../brands';
+import { drizzleHere } from '../drizzle/later';
 import { isDesign } from '../dynamo/known';
 import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
@@ -9,6 +10,7 @@ import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
 import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
+import { FLOW_HEADER } from './flowText';
 import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
@@ -18,7 +20,7 @@ import type { Rewritten, Saying } from './saying';
 import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
-import { tellsTables } from './written';
+import { tellsTables, writesDrizzle } from './written';
 
 type Scribe = {
   readonly tongue: Tongue;
@@ -30,7 +32,7 @@ type Scribe = {
 };
 const SCRIBES: readonly (Scribe & { readonly header: RegExp })[] = [
   {
-    header: /^(?:flowchart(?:-elk)?|graph)\b/u,
+    header: FLOW_HEADER,
     tongue: FLOW_TONGUE,
     rewrite: rewriteFlow,
     tidied: namedGroups,
@@ -58,9 +60,19 @@ const SCRIBES: readonly (Scribe & { readonly header: RegExp })[] = [
 const GANTT = /^gantt\b/iu;
 const SEQUENCE = /^sequenceDiagram\b/u;
 /** Kinds that are told in a way of their own. */
-const ownScribe = (text: string): typeof scribedTables | undefined => {
+export type OwnScribe = (
+  text: string,
+  scope: Scope,
+  told: Keyed,
+  tell: (text: string) => Keyed | undefined,
+) => Scribed | undefined;
+/** A schema of Drizzle, as soon as what writes it is there. */
+const scribedSchema: OwnScribe = (text, scope, old, read) =>
+  scribedTables(text, scope, old, read, drizzleHere());
+const ownScribe = (text: string): OwnScribe | undefined => {
   if (isDesign(text)) return dynamoHere()?.scribedDesign;
-  return tellsTables(text) ? scribedTables : undefined;
+  if (tellsTables(text)) return scribedTables;
+  return writesDrizzle(text) ? scribedSchema : undefined;
 };
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
@@ -245,7 +257,11 @@ export function scribedSql(scope: Scope, home: Home): Scribed | undefined {
 
 /** What a text says of the way that all goes: with another one, everything finds a new place. */
 export const waysIn = (text: string): string =>
-  [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]
+  [
+    ...bare(text).matchAll(
+      /^\s*(?:flowchart(?:-elk)?|graph|(?:swimlane|agentflow)(?:-beta)?|direction)\s+(?<to>[A-Z]{2})\b/gmu,
+    ),
+  ]
     .map(({ groups }) => groups?.['to'] ?? '')
     .join(' ');
 const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;

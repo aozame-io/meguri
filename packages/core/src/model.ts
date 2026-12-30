@@ -8,6 +8,8 @@ import type { Body } from './body';
 import { type Color, PageId, type ThingId, sure } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
+import type { Cells } from './cells/cells';
+import type { CsvForm } from './cells/csv';
 import type { Chart } from './chart';
 import type { Arranged } from './columns';
 import type { Comment } from './comment';
@@ -154,6 +156,8 @@ export type Page = {
   readonly name: string;
   /** The name of the folder that it is in, among the pages. */
   readonly folder?: string | undefined;
+  /** It is a table of texts, as in a spreadsheet, and no paper to draw on. */
+  readonly cells?: Cells | undefined;
   /** From the back to the front. */
   readonly things: readonly Thing[];
   readonly grid: boolean;
@@ -186,8 +190,8 @@ export type Page = {
       }
     | undefined;
 };
-/** `json` is the form of our own, `drawio` that of diagrams.net, `flow` a `*.flow.json` file: screens and moves, and `md` a text of Markdown with diagrams of Mermaid. */
-export type DiagramFormat = 'json' | 'drawio' | 'flow' | 'md';
+/** `json` is the form of our own, `drawio` that of diagrams.net, `flow` a `*.flow.json` file: screens and moves, `md` a text of Markdown with diagrams of Mermaid, and `csv` a table of texts. */
+export type DiagramFormat = 'json' | 'drawio' | 'flow' | 'md' | 'csv';
 export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
@@ -200,6 +204,8 @@ export type Diagram = {
   readonly flow?: Readonly<Record<string, unknown>> | undefined;
   /** The text of Markdown as it was read. */
   readonly markdown?: Markdown | undefined;
+  /** How the file with its table was written. */
+  readonly csv?: CsvForm | undefined;
   readonly kept: XmlElement | undefined;
 };
 

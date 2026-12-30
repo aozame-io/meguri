@@ -14,6 +14,8 @@ export type DocumentView = {
   earlier: Diagram | undefined;
   /** Whether it is the text that is shown. */
   isRead: boolean;
+  /** Whether something takes the place of the drawing: that text, or a page that is a table. */
+  isBehind: boolean;
   show: (next: ViewName) => void;
   /** Shows the drawing on that page. */
   draw: (page: string) => void;
@@ -37,6 +39,7 @@ export function useDocumentView(stage: Stage | undefined, { earlier }: Given): D
     now,
     earlier,
     isRead: now === 'text',
+    isBehind: now === 'text' || stage?.editor.drawn().cells !== undefined,
     show: setWanted,
     draw(page) {
       stage?.editor.showPage(page);

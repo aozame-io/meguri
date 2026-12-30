@@ -18,13 +18,13 @@ import type { ProjectViewWords } from './projectViewWords';
 import s from './project.module.css';
 
 type OpeningProps = PartProps & {
-  /** Nothing for a file that the app cannot show. */
-  onOpen: (path: string) => (() => void) | undefined;
+  /** Opens the file of it, at its row where that is a table. Nothing when the file is gone. */
+  onOpen: (item: Item) => (() => void) | undefined;
 };
-function PlaceLink({ item, onOpen }: { item: Item; onOpen: OpeningProps['onOpen'] }) {
-  const open = onOpen(item.path);
-  const place = `${item.path}:${String(item.line)}`;
-  if (open === undefined) return <>{place}</>;
+type ItemLinkProps = { item: Item; text: string; onOpen: OpeningProps['onOpen'] };
+function ItemLink({ item, text, onOpen }: ItemLinkProps) {
+  const open = onOpen(item);
+  if (open === undefined) return <>{text}</>;
   return (
     <Link
       href="#"
@@ -33,7 +33,7 @@ function PlaceLink({ item, onOpen }: { item: Item; onOpen: OpeningProps['onOpen'
         open();
       }}
     >
-      {place}
+      {text}
     </Link>
   );
 }
@@ -63,7 +63,7 @@ export function ToMend({ project, words, onOpen }: OpeningProps) {
               <td>{title}</td>
               <td>{sayFinding(finding, words)}</td>
               <td>
-                <PlaceLink item={finding.item} onOpen={onOpen} />
+                <ItemLink item={finding.item} text={`${path}:${String(line)}`} onOpen={onOpen} />
               </td>
             </tr>
           );
@@ -94,7 +94,7 @@ const isGap = (kind: Kind, found: Project['traces'][number]['found']): boolean =
   (kind === 'ST' && found.AT === undefined) ||
   (kind === 'AT' && found.ST === undefined);
 /** What was made of each requirement, up to the tests of the whole. */
-export function Links({ project, words }: PartProps) {
+export function Links({ project, words, onOpen }: OpeningProps) {
   const waiting = new Set(waitingFor(project));
   if (project.traces.length === 0)
     return <Empty title={words.noRequirements}>{words.noRequirementsText}</Empty>;
@@ -115,7 +115,10 @@ export function Links({ project, words }: PartProps) {
         {project.traces.map(({ requirement, found }) => (
           <tr key={`${requirement.id} ${String(requirement.line)}`}>
             <th scope="row" className={s['requirement']}>
-              <span className={s['number']}>{requirement.id}</span> {requirement.title}
+              <span className={s['number']}>
+                <ItemLink item={requirement} text={requirement.id} onOpen={onOpen} />
+              </span>{' '}
+              {requirement.title}
             </th>
             {STEPS.map((kind) => {
               const items = found[kind];
@@ -130,7 +133,14 @@ export function Links({ project, words }: PartProps) {
               return (
                 <td key={kind}>
                   {kind === 'BD' || kind === 'DD' ? (
-                    <span className={s['number']}>{items.map(({ id }) => id).join(' ')}</span>
+                    <span className={s['number']}>
+                      {items.map((item, i) => (
+                        <span key={`${item.path} ${String(item.line)}`}>
+                          {i === 0 ? '' : ' '}
+                          <ItemLink item={item} text={item.id} onOpen={onOpen} />
+                        </span>
+                      ))}
+                    </span>
                   ) : (
                     <Results items={items} words={words} />
                   )}

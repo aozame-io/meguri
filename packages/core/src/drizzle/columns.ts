@@ -35,7 +35,7 @@ export type Leading = Omit<Reference, 'from' | 'to' | 'columns' | 'targets'> & {
 };
 
 /** The types that the file makes: `pgEnum('role', …)` and `customType({ dataType: () => 'citext' })`. */
-function ownType(names: Names, builder: string): string | undefined {
+export function ownTypeIn(names: Names, builder: string): string | undefined {
   const made = names.get(builder);
   const [step] = stepsOf(made).slice(-1);
   if (step?.args === undefined) return undefined;
@@ -50,7 +50,7 @@ export function readColumn(
   { key, value, note }: Entry,
   told: Told,
   { reading, leading, isSnaked }: Making,
-): void {
+): Column[] {
   const { left } = reading;
   // A chain can begin with a name for one that is written elsewhere: `...`, `id: uuid().primaryKey()`, `at: at('at')`
   const steps = stepsOf(valueOf(names, value));
@@ -58,7 +58,7 @@ export function readColumn(
   const builder = steps[at];
   if (builder?.args === undefined) {
     leave(left, key);
-    return;
+    return [];
   }
   const [first, second] = builder.args;
   const own = textOf(first);
@@ -69,7 +69,7 @@ export function readColumn(
   const isEnum = builder.name.endsWith('Enum') && setting?.kind === 'list';
   const settings = settingsOf(setting);
   let type =
-    ownType(names, builder.name) ??
+    ownTypeIn(names, builder.name) ??
     (isEnum
       ? `enum(${listed.map((one) => quoted(one ?? '')).join(', ')})`
       : sqlTypeOf(builder.name, settings));
@@ -115,6 +115,7 @@ export function readColumn(
   };
   told.table.columns.push(column);
   told.columns.set(key, name);
+  return [column];
 }
 
 export type Making = {

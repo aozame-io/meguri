@@ -37,7 +37,12 @@ export function useFiles(
   stage: Stage | undefined,
   { name, words, onOpen, onSave, fileItems, documentFolder }: Given,
   { input, setFailed, opened }: Around,
-): { files: Files; choose: (files: readonly File[]) => void; write: () => void } {
+): {
+  files: Files;
+  choose: (files: readonly File[]) => void;
+  write: () => void;
+  tabulate: () => void;
+} {
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined || stage === undefined) return;
     const next = await openedFile(file);
@@ -72,6 +77,17 @@ export function useFiles(
       if (stage === undefined) return;
       show(stage, readMarkdown(''));
       opened(stage.editor.diagram());
+    },
+    /** The page that is shown becomes a table. It can be undone. */
+    tabulate() {
+      if (stage === undefined) return;
+      const { id } = stage.editor.page();
+      stage.editor.editAll((diagram) => ({
+        ...diagram,
+        pages: diagram.pages.map((page) =>
+          page.id === id ? { ...page, cells: { rows: [] } } : page,
+        ),
+      }));
     },
   };
 }

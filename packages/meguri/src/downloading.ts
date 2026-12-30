@@ -26,6 +26,7 @@ import {
 } from '@meguri-dev/core/later';
 
 import type { DownloadKind, Failure, PictureLook, Wanted } from './downloads';
+import { drawnPages } from './drawnPages';
 import { saveFile, saveText } from './save';
 import type { SlideWords } from './slideWords';
 
@@ -54,6 +55,7 @@ const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
   'flow',
   'mmd',
   'md',
+  'csv',
   'pptx',
 ]);
 /** Those that others see with the fonts in them. What can be opened again keeps all of its fonts. */
@@ -71,10 +73,13 @@ export async function download(
 ): Promise<Failure | undefined> {
   const { editor } = stage;
   const own = editor.diagram();
-  const { diagram } = GIVEN.has(kind) ? await cutFonts(own) : { diagram: own };
+  // A page of HTML can show a table too
+  const isWhole = (DRAWINGS.has(kind) && kind !== 'pptx') || kind === 'html';
+  const drawn = isWhole ? { diagram: own, page: editor.place() } : drawnPages(own, editor.place());
+  const { diagram } = GIVEN.has(kind) ? await cutFonts(drawn.diagram) : drawn;
   const shown = {
     ...look,
-    page: editor.place(),
+    page: drawn.page,
     only: chosen ? editor.selection() : undefined,
     formulas: editor.formulas(),
     screens: DRAWINGS.has(kind) ? undefined : await stage.screenPictures(),
@@ -84,6 +89,15 @@ export async function download(
     const { extension, type } = DIAGRAM_FILES[kind];
     const isMdx = kind === 'md' && diagram.markdown?.isMdx === true;
     await saveText(writeDiagram(diagram, kind), `${name}${extension}${isMdx ? 'x' : ''}`, type);
+  } else if (kind === 'csv') {
+    const { extension, type } = DIAGRAM_FILES.csv;
+    const page = editor.drawn();
+    // Of several tables, the one that is seen
+    await saveText(
+      writeDiagram({ ...diagram, pages: [page] }, 'csv'),
+      `${name}${diagram.pages.length > 1 ? `-${page.name}` : ''}${extension}`,
+      type,
+    );
   } else if (kind === 'mmd') {
     try {
       await saveText(writeMermaid(diagram, shown), `${name}.mmd`, 'text/vnd.mermaid');

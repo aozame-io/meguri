@@ -129,6 +129,7 @@ export type { Way } from './explore/joins';
 export { type MenuAsked } from './editor/doubleClick';
 export { createStage } from './editor/stage';
 export type { Stage, StageOptions } from './editor/stageOptions';
+export type { Cells } from './cells/cells';
 export type { Chart, ChartKind, ChartRow } from './chart';
 export { diagramFromChart, type FromChartOptions } from './charted';
 export { hasSlides, type SlideLayout } from './editor/slides';

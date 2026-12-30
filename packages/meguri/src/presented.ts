@@ -1,5 +1,7 @@
 import type { Diagram, Formulas, Screens, Stage } from '@meguri-dev/core';
 
+import { drawnPages } from './drawnPages';
+
 /** What it began with: an edit of the app in between does not start it again. */
 export type Presented = {
   diagram: Diagram;
@@ -16,7 +18,7 @@ export const presented = (
   page: string = editor.page().id,
 ): Presented => ({
   since: Date.now(),
-  diagram: editor.diagram(),
+  diagram: drawnPages(editor.diagram(), 0).diagram,
   page,
   screens,
   formulas: editor.formulas(),

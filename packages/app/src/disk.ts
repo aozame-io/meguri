@@ -14,6 +14,8 @@ export type OpenedFile = {
   readonly place: Place | undefined;
   /** It is no file at all, but came with a link. */
   readonly fromLink?: true;
+  /** The row of a table that it is opened for, from 0. */
+  readonly row?: number | undefined;
 };
 
 /** The reader closed the window without choosing. */
@@ -29,12 +31,13 @@ async function chosen<T>(ask: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-export async function readHandle(handle: FileHandle): Promise<OpenedFile> {
+export async function readHandle(handle: FileHandle, row?: number): Promise<OpenedFile> {
   const file = await handle.getFile();
   return {
     name: file.name,
     file,
     place: handle.isCopy === true ? undefined : { handle, changed: file.lastModified },
+    row,
   };
 }
 

@@ -4,16 +4,18 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { drawTable, orderRows } from './diagramCells';
 import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { sales } from './sampleCells';
 import { contexts } from './sampleContexts';
 import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
-import { boards, graphs, parts } from './sampleMoreMermaid';
+import { boards, graphs, parts, systems } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -93,6 +95,18 @@ export const FromMdx: Story = {
   play: inEnglish(readDocument),
 };
 
+/** A file of CSV is a table to work in: with the keys of a spreadsheet, sums, an order and a filter. Rows that nobody changes stay in the file to the letter. */
+export const FromCsv: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(orderRows),
+};
+
+/** “Make a chart” over a table puts one on a page beside it. It follows the numbers, and leads back to them. */
+export const ChartOfTable: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(drawTable),
+};
+
 /** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */
 export const WholeDocument: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
@@ -142,6 +156,11 @@ export const FromGraphs: Story = {
 /** Mermaid diagrams that show what something is made of: a packet, a radar, a treemap, a tree of files, sets, causes, a Cynefin and a Wardley map. Drag a dot of the radar or a part of the Wardley map, and its number changes. The sizes of a treemap come from its numbers. */
 export const FromParts: Story = {
   args: { label: 'What a greenhouse needs', defaultDiagram: parts },
+};
+
+/** Mermaid diagrams of who does what: use cases, a swimlane diagram, the flow of an agent, and the newer way to write C4. What is moved from one frame to another is moved in the text too. */
+export const FromSystems: Story = {
+  args: { label: 'Who looks after the plants', defaultDiagram: systems },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
