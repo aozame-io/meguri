@@ -11,6 +11,7 @@ import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
 import { rewriteLines } from './lineScribe';
 import { scribedIdeas } from './mindScribe';
+import { planned } from './planScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
 import { scribedScore } from './sequenceScribe';
@@ -55,11 +56,13 @@ const SCRIBES: readonly Scribe[] = [
   },
 ];
 
+const GANTT = /^gantt\b/iu;
 const SEQUENCE = /^sequenceDiagram\b/u;
 /** Kinds that are told in a way of their own. */
 const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
   [SEQUENCE, scribedScore],
   [/^mindmap(?!\S)/u, scribedIdeas],
+  [GANTT, planned],
 ];
 const ownScribe = (text: string): typeof scribedScore | undefined => {
   const start = bare(text).trimStart();
@@ -242,6 +245,8 @@ export const waysIn = (text: string): string =>
 const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;
 /** Whether places in the drawing mean something in the text: what is above comes first there. */
 export const isInOrder = (text: string): boolean => SEQUENCE.test(bare(innerOf(text)).trimStart());
+/** Whether a text is a plan, where each place in the drawing is a time. */
+export const isPlan = (text: string): boolean => GANTT.test(bare(innerOf(text)).trimStart());
 /** Whether a text is of the kind that has words for any drawing. */
 export const isFlowchart = (text: string): boolean =>
   scribeFor(innerOf(text))?.tongue === FLOW_TONGUE;

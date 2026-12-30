@@ -7,7 +7,7 @@ import { drawnOn, ENTITIES } from '../file/mermaid';
 import type { Line, Page, Shape } from '../model';
 import { familyOf } from '../shapes/place';
 import { scribed, scribedSql, type Scribed } from '../written/scribe';
-import { refitted } from './groups';
+import { refitted } from './refitting';
 import { tablesOn } from './tablesOn';
 import { gathered } from './tellingScope';
 

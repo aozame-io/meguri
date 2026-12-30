@@ -4,7 +4,7 @@ import { newShape } from '../file/fresh';
 import type { Page, Shape, Thing } from '../model';
 import { keyedThings } from '../written/keys';
 import type { Home } from '../written/things';
-import { refitted } from './groups';
+import { refitted } from './refitting';
 
 /** The group and all that is in it, for `page`. Throws a `DiagramError` when the text cannot be read, or tells nothing. */
 export function toldGroup(text: string, page: Page, home: Home): readonly Thing[] {

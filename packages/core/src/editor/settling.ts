@@ -5,6 +5,7 @@ import type { Page } from '../model';
 import { anchored } from './anchors';
 import { tiesSized } from './bundling';
 import { ordered } from './ordering';
+import { plansKept } from './planning';
 import { stacked } from './stacking';
 import { tidied } from './tableGrid';
 
@@ -15,7 +16,11 @@ export function settled(before: Page, after: Page, measure: Measure, base = befo
   let last = before;
   let now = ordered(
     before,
-    stacked(before, filled(tidied(before, tiesSized(before, after))), measure),
+    stacked(
+      before,
+      filled(tidied(before, tiesSized(before, plansKept(before, after, measure)))),
+      measure,
+    ),
   );
   // oxlint-disable-next-line no-restricted-syntax -- settles again until nothing changes
   for (let i = 0; i < MOST && now !== last; i += 1) {

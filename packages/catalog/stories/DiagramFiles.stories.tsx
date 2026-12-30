@@ -8,6 +8,7 @@ import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
@@ -109,6 +110,11 @@ export const FromGliffy: Story = {
 /** A `.puml` file of PlantUML, or its text pasted on the page, becomes shapes and lines. Lanes of an activity diagram stand side by side. */
 export const FromPlantUml: Story = {
   args: { label: 'An order', defaultDiagram: plant },
+};
+
+/** A Gantt chart of Mermaid. Drag a bar to another day: the tasks that wait for it go with it, and the text gets the new date. Gray days are without work. */
+export const FromGantt: Story = {
+  args: { label: 'Opening the greenhouse', defaultDiagram: gantt },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
