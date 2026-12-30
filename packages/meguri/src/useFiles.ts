@@ -3,7 +3,7 @@ import type { Diagram, Stage } from '@meguri-dev/core';
 import { readMarkdown } from '@meguri-dev/core/internal';
 
 import type { DiagramEditorProps, FileItem } from './diagramEditorProps';
-import { download, openedFile, type Failure, type Wanted } from './downloads';
+import { openedFile, type Failure, type Wanted } from './downloads';
 import { show } from './opening';
 import { printStage, type PrintLook } from './printing';
 import { askFile } from './save';
@@ -46,6 +46,7 @@ export function useFiles(
   const save = async (...wanted: Wanted): Promise<void> => {
     if (stage === undefined) return;
     const onStep = (done: number): void => setFailed(Math.round(done * 100) / 100);
+    const { download } = await import('./downloading');
     setFailed(await download(stage, { name, words, onStep }, ...wanted));
   };
   return {

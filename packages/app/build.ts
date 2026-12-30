@@ -115,6 +115,8 @@ export async function buildApp(outdir: string): Promise<void> {
     plugins: [wordFiles],
     // 数式を描く MathJax は大きいので、開いた図に数式があるときに読む別のファイルにする
     splitting: true,
+    // 後から読むものを足すたびに、起動で読むファイルが細かく分かれて、起動が遅くなる。小さいものはまとめる
+    minChunkSize: 16_384,
     naming: {
       entry: '[name]-[hash].[ext]',
       asset: '[name]-[hash].[ext]',

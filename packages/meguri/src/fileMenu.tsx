@@ -22,7 +22,7 @@ import type { FileKind, Wanted } from './downloads';
 import { keysOf } from './keyNames';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { presented, type Presented } from './presented';
-import { PresentWindow } from './presentWindow';
+import { PresentLater } from './presentLater';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
 import type { TemplateWindow } from './templateWindow';
@@ -204,7 +204,7 @@ export function FileMenu(props: FileMenuProps) {
         />
       ) : null}
       {began === undefined ? null : (
-        <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
+        <PresentLater began={began} words={words} onClose={() => setBegan(undefined)} />
       )}
     </>
   );

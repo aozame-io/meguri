@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { Color, sure } from '../src/brands';
 import { plain, type Line } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { failing, forms, joins, lines, named, shapes } from './writtenThings';
 
 const START = 'sequenceDiagram\n';

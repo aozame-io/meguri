@@ -40,7 +40,7 @@ const menu = async (name: string, item: string): Promise<void> => {
   const found = all('button, [role="menuitem"]').find((el) => titleOf(el) === item);
   if (found === undefined) throw new Error(`no item ${item}`);
   found.click();
-  await flush();
+  await (item.startsWith('Export') ? waitFor(() => all('dialog img').length > 0) : flush());
 };
 /** Gives a list of the window the choice with that title. */
 const pick = async (title: string): Promise<void> => {

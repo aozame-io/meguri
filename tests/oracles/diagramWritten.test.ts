@@ -13,7 +13,7 @@ import { array, integer, record } from 'fast-check';
 
 import type { ThingId } from '../../packages/core/src/brands';
 import { plain, type Shape, type Thing } from '../../packages/core/src/model';
-import { diagramFromText } from '../../packages/core/src/written/written';
+import { diagramFromText } from '../../packages/core/src/written/fromText';
 import { oracle } from './oracle';
 
 type Chart = {

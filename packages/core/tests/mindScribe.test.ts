@@ -6,7 +6,7 @@ import { inserted, removed, withLine, withLook, withText } from '../src/editor/e
 import { DiagramError } from '../src/file/error';
 import { newLine, newShape } from '../src/file/fresh';
 import { endAt, plain, richOf, type Shape } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId } from './ids';
 import { ideasOn, MINDS, mindEdits, saidBy } from './mindEdits';
 import { open, told, type Told } from './toldEditor';

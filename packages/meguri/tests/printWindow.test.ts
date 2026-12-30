@@ -1,7 +1,7 @@
 /** The window that asks for the paper: how many sheets it says there will be, and what is printed then. */
 import { afterEach, expect, test } from 'bun:test';
 
-import { flush, setupDom } from '../../../tests/dom';
+import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
@@ -25,6 +25,7 @@ async function open(...pages: readonly string[]): Promise<PrintLook[]> {
       asked.push(look);
     },
   });
+  await waitFor(() => all('[role="status"]').length > 0);
   await flush();
   return asked;
 }

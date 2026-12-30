@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 
 import { DiagramError } from '../src/file/error';
 import { readDiagram, writeDiagram } from '../src/file/open';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { open } from './toldEditor';
 
 const SHOP = `-- The shop

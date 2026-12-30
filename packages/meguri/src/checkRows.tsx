@@ -8,7 +8,8 @@ import {
   sure,
   StyleId,
 } from '@meguri-dev/core';
-import { CHECKS, termOfCheck, valuedIn, worthOf } from '@meguri-dev/core/internal';
+import { CHECKS } from '@meguri-dev/core/internal';
+import { termOfCheck, valuedIn, worthOf } from '@meguri-dev/core/later';
 
 import { Muted } from '#najimu-ui';
 

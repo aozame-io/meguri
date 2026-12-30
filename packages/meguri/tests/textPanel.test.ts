@@ -5,7 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDiagram } from '../../core/src/file/open';
 import { newDiagram, type Diagram } from '../../core/src/model';
-import { diagramFromText } from '../../core/src/written/written';
+import { diagramFromText } from '../../core/src/written/fromText';
 import { canvas, clear, click, open, textsOf } from './editorStage';
 
 setupDom();

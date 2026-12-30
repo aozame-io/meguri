@@ -9,19 +9,8 @@ import {
   ThingId,
   sure,
 } from '@meguri-dev/core';
-import {
-  DEEDS,
-  filmsFrom,
-  isOnScreen,
-  isWholeScreen,
-  isPlayable,
-  leadsTo,
-  leadTo,
-  patched,
-  screensFrom,
-  valuedIn,
-  worthOf,
-} from '@meguri-dev/core/internal';
+import { DEEDS, isOnScreen, isWholeScreen, isPlayable, patched } from '@meguri-dev/core/internal';
+import { filmsFrom, leadsTo, leadTo, screensFrom, valuedIn, worthOf } from '@meguri-dev/core/later';
 
 import { PlusIcon, TrashIcon } from '#icons';
 import { Choice, Heading, Muted, ToolButton } from '#najimu-ui';

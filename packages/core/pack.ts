@@ -13,6 +13,7 @@ const HERE = import.meta.dir;
 const ENTRIES = {
   index: 'src/index.ts',
   internal: 'src/internal.ts',
+  later: 'src/later.ts',
   mathjax: 'src/math/mathjax.ts',
   resvg: 'src/server/resvg.ts',
 } as const;
@@ -91,6 +92,7 @@ export async function packCore(outdir: string): Promise<void> {
     exports: {
       '.': exported('index'),
       './internal': exported('internal'),
+      './later': exported('later'),
       './math': exported('mathjax'),
       './resvg': exported('resvg'),
       './stage.css': './stage.css',
