@@ -3,6 +3,19 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { openFormat, type Steps } from './diagramPanels';
 
+/**
+ * A phone has the list in a panel that is closed, and the button below the drawing. Anywhere else the list only comes a moment
+ * after the first slide, and the same button would close it.
+ */
+async function openSlides({
+  canvas,
+  userEvent,
+}: Pick<Steps, 'canvas' | 'userEvent'>): Promise<void> {
+  if (globalThis.innerWidth < 600)
+    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await canvas.findByRole('tab', { name: 'Slides' });
+}
+
 /** Begins with slides in an empty drawing, writes a title, and adds a slide with two columns. */
 export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
@@ -23,11 +36,7 @@ export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
   field.dispatchEvent(new InputEvent('input', { bubbles: true }));
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(drawing).toHaveTextContent('Spring plans'));
-  // A phone has the list in a panel that is closed, and the button below the drawing
-  if (canvas.queryByRole('tab', { name: 'Slides' }) === null) {
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
-    await canvas.findByRole('tab', { name: 'Slides' });
-  }
+  await openSlides({ canvas, userEvent });
   const panel = within(await canvas.findByRole('complementary', { name: 'Shapes' }));
   await userEvent.click(await panel.findByTitle('Add a slide'));
   await userEvent.click(await panel.findByRole('menuitem', { name: 'Two columns' }));
@@ -43,9 +52,7 @@ export async function writeTalk({ canvas, userEvent }: Steps): Promise<void> {
   const window = within(await canvas.findByRole('dialog', { name: 'Write a talk' }));
   await userEvent.click(window.getByRole('button', { name: 'Make slides' }));
   await waitFor(() => expect(drawing).toHaveTextContent('What do we want to decide?'));
-  // On a phone the panels are closed
-  if (canvas.queryByRole('tab', { name: 'Slides' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await openSlides({ canvas, userEvent });
   await userEvent.click(await canvas.findByRole('button', { name: 'Slide 4: How B would look' }));
   await waitFor(() => expect(drawing).toHaveTextContent('Order API'));
 }
