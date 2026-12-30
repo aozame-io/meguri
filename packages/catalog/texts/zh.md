@@ -274,7 +274,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-reading--putting-one-change-back
 
-只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
+每项更改都有“恢复”按钮。只恢复点按的那一项，其他更改保持不变。
 
 ## diagrams-reading--changed-text
 

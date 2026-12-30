@@ -92,7 +92,7 @@ function Changes({
       </span>
       <ul className={s['problems']}>
         {changes.slice(0, MOST).map((change) => (
-          <li key={`${change.page} ${change.id}`}>
+          <li key={`${change.page} ${change.id}`} className={s['change']}>
             <OneChange
               change={change}
               editor={editor}
@@ -101,16 +101,17 @@ function Changes({
               isPicked={isPicked(change)}
               onPick={() => setPicked(`${change.page} ${change.id}`)}
             />
-            {isPicked(change) && commands.canTakeBack(change) ? (
+            {commands.canTakeBack(change) ? (
               <Button
                 size="s"
+                aria-label={`${words.putBack}: ${calledOf(change.thing, words)}`}
                 onClick={() => {
                   commands.takeBack(change);
                   // The button is gone with the change
                   countRef.current?.focus();
                 }}
               >
-                {words.takeBack}
+                {words.putBack}
               </Button>
             ) : null}
           </li>

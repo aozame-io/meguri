@@ -27,8 +27,8 @@ export type AddingOptions = {
   add: (what: Stamp, point: Point) => void;
   /** Moves the sheet as far as is needed to see what is chosen. */
   show: () => void;
-  /** Shows the whole page when some of these are out of sight. */
-  bring: (ids: readonly ThingId[]) => void;
+  /** Shows the whole page when some of these are out of sight, or in any case. */
+  bring: (ids: readonly ThingId[], isAnyway?: boolean) => void;
   /** The part of the sheet that is seen. */
   sight: () => Box;
 };
@@ -82,6 +82,10 @@ function withName(box: Box, { text, textLook }: Pick<Shape, 'text' | 'textLook'>
   return { x, y, width: right - x, height: bottom - y };
 }
 
+/** A screen may be as high as all that is seen: then the whole page shows, with room around it. */
+const isLarge = (box: Box | undefined, seen: Box): boolean =>
+  box !== undefined && Math.max(box.width / seen.width, box.height / seen.height) > 0.9;
+
 const isSection = ([first]: readonly Thing[]): boolean =>
   first?.kind === 'shape' && first.section === true;
 /** How far the first screen of a section goes to its corner. On the sheet it stays in the middle. */
@@ -119,7 +123,8 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
     const point = box && free ? add(start, minus(free, box)) : start;
     if (home === undefined) options.add(what, point);
     else put(withNew(what, point, home));
-    show();
+    if (isLarge(box, seen)) bring(editor.selection(), true);
+    else show();
   };
 
   return {
@@ -152,7 +157,7 @@ export function addingCommands(editor: Editor, options: AddingOptions) {
           : asideOf(scene, last, box, gridOf(editor.page()));
       const named = namedApart(moved(made.page, made.ids, by), made.ids);
       put({ page: intoSection(named, made.ids, home), ids: made.ids });
-      bring(made.ids);
+      bring(made.ids, isLarge(box, sight()));
     },
     duplicate(): void {
       const page = editor.page();

@@ -1,9 +1,30 @@
-/** After a press the place that has the focus gets no line around it (`data-pointer`), until the focus went elsewhere. */
+/**
+ * The place that has the focus gets a line around it for who goes there by Tab. After a press it gets none
+ * (`data-pointer`), until the focus went elsewhere, nor where only the mouse was used until it came by itself.
+ */
 import { hasKeys } from './waiting';
 
 export function watchFocus(host: HTMLElement, onFocus: () => void, signal: AbortSignal): void {
-  // Also when it comes back to a field that waits
-  host.addEventListener('focus', onFocus, { signal, capture: true });
+  const page = host.ownerDocument;
+  let isByTab = false;
+  page.addEventListener(
+    'keydown',
+    ({ key }) => {
+      if (key === 'Tab') isByTab = true;
+    },
+    { signal, capture: true },
+  );
+  page.addEventListener('pointerdown', () => void (isByTab = false), { signal, capture: true });
+  host.addEventListener(
+    'focus',
+    ({ relatedTarget }) => {
+      const isInside = relatedTarget instanceof Node && host.contains(relatedTarget);
+      if (!isByTab && !isInside) host.dataset['pointer'] = '';
+      onFocus();
+    },
+    // Also when it comes back to a field that waits
+    { signal, capture: true },
+  );
   host.addEventListener(
     'blur',
     ({ relatedTarget }) => {

@@ -13,6 +13,7 @@ import { FileOf, fittingOf } from './checked';
 import { DrawingList } from './drawingList';
 import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
+import { handOn } from './handOn';
 import { HeadEnd, HeadStart, type HeadProps } from './head';
 import { History } from './historyLater';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
@@ -45,6 +46,7 @@ const ICON_SETS = [aws];
 
 /** The keys of the file buttons, also while the focus is outside the drawing. */
 function onKey(session: Session, event: KeyboardEvent): void {
+  if (handOn(event)) return;
   // On the drawing the editor has saved already
   if (
     session.state().over !== undefined ||

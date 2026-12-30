@@ -274,7 +274,7 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 ## diagrams-reading--putting-one-change-back
 
-一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
+変更ごとに「戻す」ボタンがあります。押したものだけが戻り、ほかの変更はそのまま残ります。
 
 ## diagrams-reading--changed-text
 
