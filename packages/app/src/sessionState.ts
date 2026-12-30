@@ -79,8 +79,8 @@ export type Session = {
   restore: (diagram: Diagram) => Promise<void>;
   /** Opens the file the app was started with. */
   launch: (handle: FileHandle) => void;
-  /** Opens the drawing of a link, by what is behind its `#`. */
-  follow: (hash: string) => void;
+  /** Opens the drawing of a link, by what is behind its `#`. Ends when it is there, or when the reader is asked something. */
+  follow: (hash: string) => Promise<void>;
   save: () => Promise<void>;
   saveAs: () => Promise<void>;
   /** Gives a drawing of the app a name. That of a file is its own. */

@@ -72,11 +72,20 @@ export async function buildApp(outdir: string): Promise<void> {
     if (found === undefined) throw new Error(`no ${ending} was built`);
     return `./${found}`;
   };
+  // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復 1 回分早く出る
+  const code = await Bun.file(join(outdir, named('.js'))).text();
+  const parts = Array.from(
+    code.matchAll(/(?:\bfrom|\bimport)\s*"(\.\/part-[^"]+\.js)"/gu),
+    ([, path]) => `<link rel="modulepreload" href="${path}" />`,
+  );
   const page = await Bun.file(join(SRC, 'index.html')).text();
   await Promise.all([
     Bun.write(
       join(outdir, 'index.html'),
-      page.replace('./main.css', named('.css')).replace('./main.ts', named('.js')),
+      page
+        .replace('./main.css', named('.css'))
+        .replace('./main.ts', named('.js'))
+        .replace('</head>', `${[...new Set(parts)].join('\n')}\n</head>`),
     ),
     licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
   ]);
