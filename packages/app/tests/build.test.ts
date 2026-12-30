@@ -80,7 +80,7 @@ test('the app starts with little to load', async () => {
     Math.max(...sizes),
   );
   expect(needed.length).toBeGreaterThan(1);
-  // It is . 100,000 more take about 0.04 s on a slow phone. What is large is
+  // It is 1,845,000, of which 190,000 are styles. 100,000 more take about 0.04 s on a slow phone. What is large is
   // loaded when it is used, with what it takes from `@meguri-dev/core/later`. It helps only for what shares little with the
   // rest: with the writer of PowerPoint files behind an `import()`, the sum was 35,000 larger. Of the
   // words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
