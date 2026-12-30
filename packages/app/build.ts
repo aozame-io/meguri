@@ -87,6 +87,22 @@ async function wordsAsked(outdir: string, parts: readonly string[]): Promise<str
 </script>`;
 }
 
+/** 後から読むファイルの CSS を消す。Bun は同じものを main の CSS にも入れるので、読むページは無く、オフライン用に取っておく量が増えるだけ。 */
+async function dropCopies(outdir: string, main: string, parts: readonly string[]): Promise<void> {
+  const rulesOf = async (file: string): Promise<string[]> => {
+    const css = await Bun.file(join(outdir, file)).text();
+    return css.split('}');
+  };
+  const known = new Set(await rulesOf(main));
+  await Promise.all(
+    parts.map(async (file) => {
+      const rules = await rulesOf(file);
+      if (rules.some((rule) => !known.has(rule))) throw new Error(`${file} has styles of its own`);
+      await rm(join(outdir, file));
+    }),
+  );
+}
+
 export async function buildApp(outdir: string): Promise<void> {
   await rm(outdir, { recursive: true, force: true });
   await bundle({
@@ -111,6 +127,11 @@ export async function buildApp(outdir: string): Promise<void> {
     if (found === undefined) throw new Error(`no ${ending} was built`);
     return `./${found}`;
   };
+  await dropCopies(
+    outdir,
+    named('.css').slice(2),
+    built.filter((file) => /^part-.*\.css$/u.test(file)),
+  );
   // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復 1 回分早く出る
   const main = named('.js').slice(2);
   const parts = [...(await neededBy(outdir, main))]
