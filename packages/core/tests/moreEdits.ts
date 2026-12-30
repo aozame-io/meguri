@@ -44,6 +44,9 @@ function saidOn({ things }: Told): string[] {
     .toSorted();
 }
 
+/** Nothing is left but the first word. */
+const isEmpty = (text: string): boolean => !text.trim().includes('\n');
+
 let made = 0;
 type Pick = <T>(all: readonly T[]) => T | undefined;
 function edited(
@@ -86,10 +89,14 @@ function edited(
   edits[kind % edits.length]?.();
 }
 
-/** `isPart` tells what is drawn beside a statement and has none of its own. That is not edited here. */
+/**
+ * `isPart` tells what is drawn beside a statement and has none of its own. That is not edited here. Where the drawing can
+ * say more than the text (`isWhole` is false), the text has to stay one that can be read, and to say all that it can.
+ */
 export function moreEdits(
   text: string,
   isPart: (key: string) => boolean = () => false,
+  isWhole = true,
   numRuns = 40,
 ): void {
   // oxlint-disable-next-line typescript/no-floating-promises -- it is no promise: the property has none in it
@@ -105,10 +112,10 @@ export function moreEdits(
             all[(chances[(turn += 1) % chances.length] ?? 0) % all.length];
           edited(page, kind, pick, isPart);
           const now = page.text();
-          if (page.texts().length === 0) return;
+          if (page.texts().length === 0 || (!isWhole && isEmpty(now))) return;
           const again = told(now);
           expect(again.text()).toBe(now);
-          expect(saidOn(again)).toEqual(saidOn(page));
+          if (isWhole) expect(saidOn(again)).toEqual(saidOn(page));
         });
       },
     ),
