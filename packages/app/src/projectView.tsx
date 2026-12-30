@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { findingsOf } from '@meguri-dev/project';
+import { findingsOf, type Item } from '@meguri-dev/project';
 import { Button, Heading, Notice, TabPanel, Tabs } from '@najimu/ui/preact';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
@@ -57,14 +57,13 @@ export function ProjectView({ language, title, folder, session }: ProjectViewPro
     };
   }, [folder, turn]);
   const project = opened?.project;
-  const openFile = (path: string): (() => void) | undefined => {
+  const openAt = ({ path, row }: Item): (() => void) | undefined => {
     const handle = opened?.handles.get(path);
-    // A table has no view of its own yet
-    if (handle === undefined || !/\.mdx?$/iu.test(path)) return undefined;
+    if (handle === undefined) return undefined;
     return () => {
       // What is said of a file that does not open would be behind this
       session.lay(undefined);
-      session.launch(handle);
+      session.launch(handle, row?.place);
     };
   };
   return (
@@ -110,9 +109,11 @@ export function ProjectView({ language, title, folder, session }: ProjectViewPro
               <div className={s['view']}>
                 {view === 'progress' ? <Progress project={project} words={words} /> : null}
                 {view === 'mend' ? (
-                  <ToMend project={project} words={words} onOpen={openFile} />
+                  <ToMend project={project} words={words} onOpen={openAt} />
                 ) : null}
-                {view === 'links' ? <Links project={project} words={words} /> : null}
+                {view === 'links' ? (
+                  <Links project={project} words={words} onOpen={openAt} />
+                ) : null}
                 {view === 'quality' ? <Quality project={project} words={words} /> : null}
               </div>
             </TabPanel>

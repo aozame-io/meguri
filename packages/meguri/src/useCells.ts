@@ -86,14 +86,20 @@ function sortedPart({ cells, used, lines, left }: Seen): { from: number; to: num
     : body;
 }
 
+/** The first cell of the row that was asked for. */
+function firstChosen({ rows }: Cells, row = 0): Chosen {
+  const place = { line: Math.min(Math.max(0, row), Math.max(0, rows.length - 1)), column: 0 };
+  return { at: place, to: place };
+}
+
 export type CellsDone = ReturnType<typeof useCells>;
-export function useCells(stage: Stage, page: Page, words: CellsWords, readOnly: boolean) {
+/** `row`: the one that is chosen to begin with. */
+type CellsLook = { readonly readOnly: boolean; readonly row?: number | undefined };
+export function useCells(stage: Stage, page: Page, words: CellsWords, look: CellsLook) {
+  const { readOnly, row: wanted } = look;
   const { editor } = stage;
   const table = page.cells ?? NO_CELLS;
-  const [held, setHeld] = useState<Chosen>({
-    at: { line: 0, column: 0 },
-    to: { line: 0, column: 0 },
-  });
+  const [held, setHeld] = useState<Chosen>(() => firstChosen(table, wanted));
   /** The fields of the filter are there. */
   const [filters, setFilters] = useState<Filters | undefined>(undefined);
   const [failed, setFailed] = useState<string | undefined>(undefined);

@@ -223,6 +223,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           {...files}
           stage={stage}
           words={words}
+          tableRow={props.tableRow}
           readOnly={readOnly}
           screens={catalogs.screens}
           view={view}

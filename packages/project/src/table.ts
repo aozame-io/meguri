@@ -3,6 +3,8 @@
 export type Row = {
   /** The line in the file, from 1. */
   readonly line: number;
+  /** Which row of the table it is, from 0 for the names of the columns, as a spreadsheet counts: a row may take several lines. */
+  readonly place: number;
   /** What stands in a column. Empty where the table has no such column. */
   readonly at: (column: string) => string;
 };
@@ -11,7 +13,7 @@ export type Row = {
 const CELL = /(?:"(?<quoted>(?:[^"]|"")*)"[^,\n]*|(?<plain>[^,\n]*))(?<end>,|\n|$)/gu;
 const linesIn = (text: string): number => text.match(/\n/gu)?.length ?? 0;
 
-type Line = { readonly line: number; readonly cells: readonly string[] };
+type Line = { readonly line: number; readonly place: number; readonly cells: readonly string[] };
 export function rowsOf(source: string): readonly Row[] {
   const text = source.replace(/^\uFEFF/u, '').replaceAll(/\r\n?/gu, '\n');
   const lines: Line[] = [];
@@ -21,13 +23,14 @@ export function rowsOf(source: string): readonly Row[] {
     cells.push((quoted?.replaceAll('""', '"') ?? plain).trim());
     next += linesIn(whole);
     if (end === ',') return;
-    lines.push({ line, cells });
+    lines.push({ line, place: lines.length, cells });
     [cells, line] = [[], next];
   });
   const [head, ...rest] = lines.filter((one) => one.cells.some((cell) => cell !== ''));
   const places = new Map(head?.cells.map((name, i) => [name, i]));
   return rest.map((one) => ({
     line: one.line,
+    place: one.place,
     at: (column) => one.cells[places.get(column) ?? -1] ?? '',
   }));
 }
