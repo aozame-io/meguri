@@ -312,6 +312,10 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 使用其他网站字体的图。加载时会连接该网站，因此编辑器会显示网站名称并先询问。
 
+## diagrams-seeing--font-with-some-letters
+
+通过链接收到的图，字体只包含图中原有的文字。格式面板会列出其中没有的文字。
+
 ## diagrams-seeing--another-font
 
 按名称选择列表中没有的字体：本设备的字体、Google Fonts，或某个网址上的字体。
@@ -535,6 +539,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-lines--rubbing-out
 
 橡皮擦会擦掉它经过的部分：线会出现缺口，选中的图形会缺掉一块。粗细可以在格式面板中修改。
+
+## diagrams-lines--branches
+
+显示形状的点时，用钢笔画的线会加入该形状。线相交处的点会一起移动。
 
 ## diagrams-lines--filling-between
 

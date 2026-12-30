@@ -21,7 +21,11 @@ export default {
       ignoreDependencies: ['react', 'react-dom'],
     },
     // pack.ts が 3 つの入口を束ねる
-    'packages/core': { project: ['**/*.ts'] },
+    'packages/core': {
+      project: ['**/*.ts'],
+      // scripts/fontCutter.ts が、中の WebAssembly を場所で読む
+      ignoreDependencies: ['harfbuzzjs'],
+    },
     // pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/meguri': {
       entry: ['src/runtime.*.ts'],

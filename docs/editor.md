@@ -884,6 +884,8 @@ Double-click the form to change it, or press “Edit points” in the format pan
 - Press a point with Alt, or double-click it, to turn a corner into a round point and back.
 - Press more points with Shift, pull a frame around them, or press Ctrl+A or ⌘A for all. A drag of one of them, the arrow
   keys and Delete are for all that are chosen.
+- P takes the pen, and what it draws now belongs to the form. Begin at one of its points to let a line branch off there, and end at another
+  to join them. Points at the same spot move together. A filled form is open then, and fills each of its lines from the end to the beginning.
 - Delete takes the chosen point away. Esc or a press elsewhere ends it.
 - “Cut here” in the panel opens a closed form at the chosen point, and makes two shapes of an open one. Choose several
   open ones and press “Join the ends” to make one of them, joined where they are the closest.
@@ -1139,8 +1141,11 @@ The button beside the font has more of them:
 
 - **“Open a font file…”** puts a TTF, OTF, WOFF or WOFF2 file of up to 30 MB into the drawing and gives it to what is chosen.
   Choose several files for regular and bold. The font goes with the drawing: it is the same for whoever opens the file, in
-  pictures and prints, and in the HTML that is built. The drawing gets larger by the font, too large for a link if the
-  font has all Japanese letters.
+  pictures and prints, and in the HTML that is built. The file gets larger by the font.
+  A link, an SVG and HTML get only the letters that the drawing writes in it: a drawing with 100 different Japanese letters
+  mostly fits into a link. Whoever opens the link and types another letter sees that one in another font, and the format panel
+  says so, until they open the file of the font. Only TTF and OTF files can be cut down like this. What the file says of
+  its license is kept: a font that may not be cut goes along whole, and one that may not be passed on is left out.
 - **“List the fonts of this computer”** adds them to the list, in Chrome and Edge, once you allow it. The drawing then keeps
   only the name, and on a computer without that font another one takes its place, with lines that may break elsewhere.
   “Put “…” into the drawing” brings its files along.

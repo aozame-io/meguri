@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import {
+  cutFonts,
   formatOf,
   type DiagramFormat,
   type Screens,
@@ -91,8 +92,11 @@ export function FileMenu(props: FileMenuProps) {
     if (stage === undefined) return;
     const now = picturedNow(stage);
     setPictured(now);
-    const screens = await stage.screenPictures();
-    if (screens.size > 0) setPictured({ ...now, screens });
+    const [screens, given] = await Promise.all([stage.screenPictures(), cutFonts(now.diagram)]);
+    const { diagram, left } = given;
+    // What may not be passed on still stands in a PNG, which has no fonts in it
+    const fonts = left.length === 0 && now.diagram.fonts !== undefined ? { diagram } : {};
+    if (screens.size > 0 || 'diagram' in fonts) setPictured({ ...now, ...fonts, screens });
   };
   const editor = stage?.editor;
   const hasSlides = stage?.commands.hasSlides() === true;

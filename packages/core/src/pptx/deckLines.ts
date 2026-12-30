@@ -125,7 +125,7 @@ export function lineFrom(
       ...aboutOf(element, work),
       id,
       via: isUsual ? [] : inner,
-      ...(isRight ? { leans: isAcross ? 'across' : 'down' } : {}),
+      ...(isUsual ? { leans: isAcross ? 'across' : 'down' } : {}),
       curved: way?.curved === true,
       start,
       end,

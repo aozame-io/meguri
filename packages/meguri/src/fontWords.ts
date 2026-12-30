@@ -23,6 +23,11 @@ export type FontWords = {
   webFontsAsked: (hosts: string) => string;
   loadWebFonts: string;
   webFontsMissing: (names: string) => string;
+  /** For a font that came with the letters of the drawing only. */
+  fontIsCut: (family: string) => string;
+  fontLacks: (letters: string) => string;
+  /** For one that its maker does not let others have. */
+  fontIsBarred: (family: string) => string;
 };
 
 export const FONT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FontWords>> = {
@@ -49,6 +54,11 @@ export const FONT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FontWords>> = {
       `This drawing is written in fonts from ${hosts}. To load them, the browser asks that site.`,
     loadWebFonts: 'Load the fonts',
     webFontsMissing: (names) => `Could not be loaded: ${names}`,
+    fontIsCut: (family) =>
+      `“${family}” came with only the letters that were in the drawing. Others are in another font until you open the file of the font.`,
+    fontLacks: (letters) => `Not in it: ${letters}`,
+    fontIsBarred: (family) =>
+      `The file of “${family}” says that it may not be passed on. Links, SVG and HTML come without it; a PNG shows its letters.`,
   },
   ja: {
     font: 'フォント',
@@ -72,6 +82,11 @@ export const FONT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FontWords>> = {
       `この図は ${hosts} のフォントを使っています。読み込むと、ブラウザーがそのサイトに接続します。`,
     loadWebFonts: 'フォントを読み込む',
     webFontsMissing: (names) => `読み込めませんでした: ${names}`,
+    fontIsCut: (family) =>
+      `「${family}」は、図にあった字だけが入っています。ほかの字は別のフォントになります。フォントのファイルを開くと、全部の字を使えます。`,
+    fontLacks: (letters) => `入っていない字: ${letters}`,
+    fontIsBarred: (family) =>
+      `「${family}」には、配ってはいけないと書いてあります。リンク、SVG、HTML には入れません。PNG には、この字のまま出ます。`,
   },
   zh: {
     font: '字体',
@@ -94,5 +109,10 @@ export const FONT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FontWords>> = {
     webFontsAsked: (hosts) => `此图使用 ${hosts} 的字体。加载时，浏览器会连接该网站。`,
     loadWebFonts: '加载字体',
     webFontsMissing: (names) => `无法加载：${names}`,
+    fontIsCut: (family) =>
+      `“${family}”只包含图中原有的文字，其他文字会显示为别的字体。打开字体文件后即可使用全部文字。`,
+    fontLacks: (letters) => `其中没有的文字：${letters}`,
+    fontIsBarred: (family) =>
+      `“${family}”的文件注明不得分发。链接、SVG 和 HTML 不会包含它；PNG 仍显示该字体的文字。`,
   },
 };

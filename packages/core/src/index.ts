@@ -9,6 +9,7 @@ export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
+export { type CutFonts, cutFonts } from './cutting/cutting';
 export { type Font, guessed, type Measure } from './draw/text';
 export { fontFamily, type FontFile, fontFrom, fontTable, withFonts } from './fontFile';
 export { drawHtml, type HtmlOptions } from './draw/html';

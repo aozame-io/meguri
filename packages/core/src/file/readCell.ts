@@ -2,6 +2,7 @@ import { isFilled } from '../body';
 import { NO_THING } from '../brands';
 /** One cell of a `.drawio` file as a thing of a drawing. */
 import type { Box, Point } from '../canvas/geometry';
+import { SQUARELY } from '../lines/levels';
 import {
   LOOK,
   NO_ARROW,
@@ -222,6 +223,7 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   const turns = TURNS.indexOf(find('direction') ?? '');
   if (turns > 0) params.push(['turns', turns]);
   if (shape === 'folder' && find('tabPosition') !== 'left') params.push([TAB_ON_RIGHT, 1]);
+  if (find('perimeter') === 'orthogonalPerimeter') params.push([SQUARELY, 1]);
   if (find('line') === 'vertical') params.push([LINE_DOWN, 1]);
   if (find('tableRender') === 'collapsed') params.push([CELL_LINES, 1]);
   const made: Shape = {
