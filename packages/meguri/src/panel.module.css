@@ -314,6 +314,14 @@
   list-style: none;
 }
 
+/* What it is, and what takes it back */
+.change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+}
+
 .problems .problem {
   justify-content: start;
   width: 100%;
