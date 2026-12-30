@@ -1,6 +1,7 @@
 /** A folder on the reader's computer, and the drawings in it. The browser remembers which one it was. */
 import { readDiagram } from 'meguri/preact';
 
+import { fitting, FolderOf } from './checked';
 import { formOf } from './format';
 import { pictureOf } from './picture';
 import type { FileHandle, FolderHandle } from './platform';
@@ -126,13 +127,10 @@ export async function knownIn(
 
 const KEY = 'folder';
 const store = () => openStore('meguri.folders', 'folders');
-const isFolder = (found: unknown): found is FolderHandle =>
-  typeof found === 'object' && found !== null && 'values' in found;
 
 export async function keptFolder(): Promise<FolderHandle | undefined> {
   try {
-    const found = await store().read(KEY);
-    return isFolder(found) ? found : undefined;
+    return fitting(FolderOf, await store().read(KEY));
   } catch {
     return undefined;
   }

@@ -4,6 +4,7 @@
  */
 import { askPersist } from '@okeru/pwa';
 
+import { DraftOf, DrawingText, EntryOf, fitting } from './checked';
 import type { Place } from './disk';
 import { sameForm } from './format';
 import { keptHistory, type History } from './history';
@@ -13,13 +14,13 @@ import { openStore, type Store } from './store';
 export type Entry = {
   readonly id: string;
   /** Missing for a drawing that nobody gave a name. */
-  readonly name: string | undefined;
+  readonly name?: string | undefined;
   /** When it was open or changed last. */
   readonly used: number;
   /** A small picture, as SVG. Missing for a drawing that is too large for one. */
-  readonly picture: string | undefined;
+  readonly picture?: string | undefined;
   /** The file that it belongs to. */
-  readonly place: Place | undefined;
+  readonly place?: Place | undefined;
   /** Whether it has changes that are not in its file. */
   readonly unsaved: boolean;
 };
@@ -40,9 +41,6 @@ export type Shelf = {
 
 const INFO = 'info ';
 const TEXT = 'text ';
-
-const isEntry = (found: unknown): found is Entry =>
-  typeof found === 'object' && found !== null && 'id' in found && 'used' in found;
 
 /** The browser gives the name back too when the window is gone, however that comes about. */
 function hold(id: string): Promise<(() => void) | undefined> {
@@ -71,9 +69,9 @@ async function moveOld(store: Store): Promise<void> {
   const keys = await old.keys();
   await Promise.all(
     keys.map(async (id) => {
-      const found = await old.read(id);
-      if (typeof found !== 'object' || found === null || !('text' in found)) return;
-      const name = 'name' in found && typeof found.name === 'string' ? found.name : undefined;
+      const found = fitting(DraftOf, await old.read(id));
+      if (found === undefined) return;
+      const { name } = found;
       const used = Date.now();
       const entry: Entry = {
         id,
@@ -122,14 +120,15 @@ export function keptShelf(): Shelf {
         const found = await Promise.all(
           keys.filter((key) => key.startsWith(INFO)).map((key) => store.read(key)),
         );
-        return found.filter((one) => isEntry(one)).toSorted((a, b) => b.used - a.used);
+        return found
+          .flatMap((one) => fitting(EntryOf, one) ?? [])
+          .toSorted((a, b) => b.used - a.used);
       } catch {
         return [];
       }
     },
     async read(id) {
-      const text = await store.read(TEXT + id);
-      return typeof text === 'string' ? text : undefined;
+      return fitting(DrawingText, await store.read(TEXT + id));
     },
     async write(entry, text) {
       try {

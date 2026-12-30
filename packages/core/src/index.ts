@@ -3,6 +3,7 @@
  * from a text, and the drawing on the screen.
  */
 export { PageId, sure } from './brands';
+export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';

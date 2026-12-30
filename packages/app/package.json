@@ -22,6 +22,7 @@
     "@okeru/webview": "0.1.1",
     "mathjax-full": "3.2.2",
     "meguri": "workspace:*",
-    "preact": "11.3.0"
+    "preact": "11.3.0",
+    "valibot": "1.6.0"
   }
 }
