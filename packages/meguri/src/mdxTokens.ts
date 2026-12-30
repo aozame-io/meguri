@@ -28,7 +28,10 @@ function endAt(
 
 /** The end of a `{…}` that the text begins with. */
 const expressionEnd = (source: string): number | undefined =>
-  source.startsWith('{') ? endAt(source, (_, depth) => depth === 0) : undefined;
+  // Without the second one, a text with many open brackets would be read to its end for each of them
+  source.startsWith('{') && source.includes('}')
+    ? endAt(source, (_, depth) => depth === 0)
+    : undefined;
 
 const EMPTY_LINE = /[^\S\n]*(?:\n|$)/uy;
 const isEmptyAt = (source: string, at: number): boolean => {
