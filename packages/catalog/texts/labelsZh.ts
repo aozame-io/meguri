@@ -73,7 +73,6 @@ export const ZH: Readonly<Record<string, string>> = {
   'Begin With A Text': '从文本开始',
   'Details Of The Form': '形状调整',
   'Sheets And Background': '纸张与背景',
-  'Own Offers': '应用的颜色和菜单',
   'Between Two': '插入两者之间',
   'By Finger': '用手指拖动',
   'From Gliffy': '来自 Gliffy 文件',

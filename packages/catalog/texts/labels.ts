@@ -102,7 +102,6 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Sql Of Drawn Tables': '描いたテーブルの SQL',
     'Begin With A Text': 'テキストから始める',
     'Sheets And Background': '用紙と背景',
-    'Own Offers': 'アプリの色とメニュー',
     'Between Two': '2 つの間に入れる',
     'By Finger': '指でドラッグ',
     'From Gliffy': 'Gliffy のファイルから',

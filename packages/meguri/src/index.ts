@@ -4,8 +4,6 @@
  */
 export { DiagramEditor } from './diagramEditor';
 export type { DiagramEditorProps } from './diagramEditorProps';
-export type { AppMenuItem, MenuItemsOf, MenuPlace } from './appMenu';
-export type { ColorChoice } from './swatches';
 export { DiagramCanvas, type DiagramCanvasProps } from './diagramCanvas';
 export { FormFields, type FormFieldsProps } from './formFields';
 export { StepButton, type StepButtonProps } from './stepButton';
