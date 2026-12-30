@@ -104,9 +104,17 @@ export function noteMarks(scene: Scene, view: View, { seen, cssOf }: Written): M
 }
 
 const TONES = { new: '#1a9f5a', changed: '#e0860b' } as const;
+/** The columns of a table that are not as they were, and the table itself only for something else about it. */
+function glowing({ id, kind, what, rows = [] }: Change): Pick<Change, 'id' | 'kind'>[] {
+  const here = rows.filter((row) => row.kind !== 'gone');
+  const isWhole = here.length === 0 || what.some((one) => one !== 'text');
+  return [...(isWhole ? [{ id, kind }] : []), ...here.filter((row) => row.id !== id || !isWhole)];
+}
 /** Around what is new, and around what has changed. What is gone has no place any more. */
 export const changeGlows = (scene: Scene, view: View, changes: readonly Change[]): Mark[] =>
   (['new', 'changed'] as const).flatMap((kind) => {
-    const ids = changes.flatMap((change) => (change.kind === kind ? [change.id] : []));
+    const ids = changes
+      .flatMap(glowing)
+      .flatMap((change) => (change.kind === kind ? [change.id] : []));
     return glowMarks(scene, view, [{ ids, color: TONES[kind], opacity: 1 }]);
   });
