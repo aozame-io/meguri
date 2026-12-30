@@ -3,6 +3,7 @@
  * `data:action/json,` and a list of actions. What is not known here stays in the link, and is passed over.
  */
 import type { Box } from '../canvas/geometry';
+import { isRaw, isText, jsonIn, listIn, numberIn, rawIn, wordIn, type Raw } from '../loose';
 
 /** The things an action is for: by their ids, where `*` is all, by the layers they are in, and by their tags, without some. */
 export type Aim = {
@@ -49,23 +50,13 @@ const FADE = 400;
 const GLOW = 1000;
 const GLOWING = '#00ff00';
 
-type Raw = Readonly<Record<string, unknown>>;
-const isObject = (value: unknown): value is Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const texts = (value: unknown): readonly string[] =>
-  Array.isArray(value) ? value.filter((one: unknown) => typeof one === 'string') : [];
-const numberIn = (value: unknown, standard: number): number => {
-  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  return typeof number === 'number' && Number.isFinite(number) ? number : standard;
-};
-const wordIn = (value: unknown): string | undefined =>
-  typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+const texts = (value: unknown): readonly string[] => (listIn(value) ?? []).filter(isText);
 const timeIn = (value: unknown, standard: number): number =>
   Math.min(LONGEST, Math.max(0, numberIn(value, standard)));
 const shareIn = (value: unknown, standard: number): number =>
   Math.min(1, Math.max(0, numberIn(value, standard)));
 const colorIn = (value: unknown): string =>
-  typeof value === 'string' && /^#[\da-f]{3,8}$|^[a-z]+$/iu.test(value) ? value : GLOWING;
+  isText(value) && /^#[\da-f]{3,8}$|^[a-z]+$/iu.test(value) ? value : GLOWING;
 
 const aimIn = ({ cells, layers, tags, tagsMatch, excludeCells }: Raw): Aim => ({
   cells: texts(cells),
@@ -165,7 +156,7 @@ const READINGS: ReadonlyMap<string, Reading> = new Map<string, Reading>([
 ]);
 
 function doingsIn(name: string, given: unknown): readonly Doing[] {
-  if (name === 'open') return typeof given === 'string' ? [{ does: 'open', link: given }] : [];
+  if (name === 'open') return isText(given) ? [{ does: 'open', link: given }] : [];
   if (name === 'wait') {
     const time = timeIn(given, 0);
     return time === 0 ? [] : [{ does: 'wait', time }];
@@ -174,32 +165,27 @@ function doingsIn(name: string, given: unknown): readonly Doing[] {
     return given === 'next' || given === 'previous'
       ? [{ does: 'page', by: given === 'next' ? 1 : -1 }]
       : [];
-  return isObject(given) ? (READINGS.get(name)?.(given) ?? []) : [];
+  return isRaw(given) ? (READINGS.get(name)?.(given) ?? []) : [];
 }
 
 function actionsIn(one: unknown): readonly Action[] {
-  if (!isObject(one)) return [];
+  if (!isRaw(one)) return [];
   const found = Object.entries(one).flatMap(([name, given]) => doingsIn(name, given));
   const isAtOnce = one['immediate'] === true;
   return isAtOnce ? found.map((doing) => ({ ...({ isAtOnce } as const), ...doing })) : found;
 }
 
 /** What the link says, with all that is not known here; nothing for any other link. */
-function listIn(link: string): (Raw & { actions: readonly unknown[] }) | undefined {
+function saidIn(link: string): (Raw & { actions: readonly unknown[] }) | undefined {
   if (!link.startsWith(ACTIONS)) return undefined;
-  try {
-    const all: unknown = JSON.parse(link.slice(ACTIONS.length));
-    if (!isObject(all)) return undefined;
-    const { actions } = all;
-    return Array.isArray(actions) ? { ...all, actions } : undefined;
-  } catch {
-    return undefined;
-  }
+  const all = rawIn(jsonIn(link.slice(ACTIONS.length)));
+  const actions = listIn(all['actions']);
+  return actions && { ...all, actions };
 }
 
 /** The actions of the link; nothing for any other link, and for one with none that is known. */
 export function actionsOf(link: string): readonly Action[] | undefined {
-  const actions = listIn(link)
+  const actions = saidIn(link)
     ?.actions.slice(0, MOST)
     .flatMap((one) => actionsIn(one));
   return actions?.some(({ does }) => does !== 'wait') === true ? actions : undefined;
@@ -208,9 +194,9 @@ export function actionsOf(link: string): readonly Action[] | undefined {
 /** One action as it is in the file, to be edited. */
 export type Step = Raw;
 export const stepsOf = (link: string): readonly Step[] | undefined =>
-  listIn(link)?.actions.filter((one) => isObject(one));
+  saidIn(link)?.actions.filter(isRaw);
 /** The link with other actions, and all else that it says. */
 export const withSteps = (link: string, actions: readonly Step[]): string =>
-  `${ACTIONS}${JSON.stringify({ ...listIn(link), actions })}`;
+  `${ACTIONS}${JSON.stringify({ ...saidIn(link), actions })}`;
 /** The link that shows all that have the tag, or hides them again. */
 export const toToggle = (tag: string): string => withSteps('', [{ toggle: { tags: [tag] } }]);

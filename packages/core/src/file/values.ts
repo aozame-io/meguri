@@ -16,13 +16,14 @@ import {
 
 import { Color, Coordinate, Length, PageId, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
+import { isRaw, type Raw } from '../loose';
 import { isTooMuch, MOST, numberUpTo, textUpTo } from '../outside';
 import type { Sides } from '../stack';
 import { DiagramError } from './error';
 
 /** `at` is the place in the file, such as `pages[0].things[3].box`. */
 export type Read<T> = (value: unknown, at: string) => T;
-export type Entry = Readonly<Record<string, unknown>>;
+export type Entry = Raw;
 
 export const wrong = (at: string, wanted: string): DiagramError =>
   new DiagramError(`${at === '' ? 'the file' : at} has to be ${wanted}`);
@@ -38,10 +39,8 @@ function by<S extends GenericSchema>(schema: S, wanted: string): Read<InferOutpu
   };
 }
 
-const isEntry = (value: unknown): value is Entry =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 export const entry: Read<Entry> = (value, at) => {
-  if (!isEntry(value)) throw wrong(at, 'an object');
+  if (!isRaw(value)) throw wrong(at, 'an object');
   return value;
 };
 export const string = by(textUpTo(MOST.text), 'a text');

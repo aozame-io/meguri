@@ -3,17 +3,11 @@ import { DiagramError } from '../file/error';
 import { numberOf } from '../file/find';
 import { readDrawio } from '../file/read';
 import { el, writeXml, type XmlElement } from '../file/xml';
+import { isRaw, listIn, rawIn, rawsIn, wordIn, type Raw } from '../loose';
 import type { Diagram } from '../model';
 import { gliffyStyle, headOf } from './gliffyForms';
 
-type Raw = Readonly<Record<string, unknown>>;
-const isRaw = (value: unknown): value is Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const rawIn = (value: unknown): Raw => (isRaw(value) ? value : {});
-const listIn = (value: unknown): readonly Raw[] =>
-  Array.isArray(value) ? value.filter((one: unknown) => isRaw(one)) : [];
-const textIn = (value: unknown): string =>
-  typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+const textIn = (value: unknown): string => wordIn(value) ?? '';
 const FAR = 1e6;
 const numberIn = (value: unknown, standard = 0): number =>
   Math.min(FAR, Math.max(-FAR, numberOf(textIn(value), standard)));
@@ -35,7 +29,7 @@ function base64(text: string): string {
 /** The pictures that are in the file, as a style has them. */
 const picturesIn = (file: Raw): Pictures =>
   new Map(
-    listIn(rawIn(file['embeddedResources'])['resources']).flatMap((one): [string, string][] => {
+    rawsIn(rawIn(file['embeddedResources'])['resources']).flatMap((one): [string, string][] => {
       const [type, data] = [textIn(one['mimeType']), textIn(one['data'])];
       if (!/^image\/[a-z+.-]+$/u.test(type) || data === '') return [];
       // Drawings are in it as they are, and all others as a text for bytes
@@ -84,88 +78,90 @@ function strokeStyle(look: Raw): string {
   ].join('');
 }
 
+const idOf = (one: Raw): string => `g${textIn(one['id'])}`;
+const byOrder = (all: readonly Raw[]): Raw[] =>
+  all.toSorted((a, b) => numberIn(a['order']) - numberIn(b['order']));
+
+function lineCells(one: Raw, line: Raw, parent: string, from: Spot): XmlElement[] {
+  const path = listIn(line['controlPath']) ?? [];
+  const points = path.flatMap((point): Spot[] => {
+    const sides = listIn(point);
+    if (sides === undefined) return [];
+    const [x, y] = sides;
+    return [{ x: from.x + numberIn(x), y: from.y + numberIn(y) }];
+  });
+  const [first, last] = [points[0], points.at(-1)];
+  if (first === undefined || last === undefined) return [];
+  const constraints = rawIn(one['constraints']);
+  const fastened = (side: 'start' | 'end'): Raw | undefined => {
+    const constraint = rawIn(constraints[`${side}Constraint`]);
+    const spot = constraint[textIn(constraint['type'])];
+    return isRaw(spot) && textIn(spot['nodeId']) !== '' ? spot : undefined;
+  };
+  const [start, end] = [fastened('start'), fastened('end')];
+  const at = (side: 'exit' | 'entry', spot: Raw | undefined): string =>
+    spot === undefined
+      ? ''
+      : `${side}X=${String(numberIn(spot['px'], 0.5))};${side}Y=${String(numberIn(spot['py'], 0.5))};`;
+  const style = [
+    'html=1;',
+    line['ortho'] === true ? 'edgeStyle=orthogonalEdgeStyle;' : '',
+    line['interpolationType'] === 'quadratic' ? 'curved=1;' : '',
+    `rounded=${numberIn(line['cornerRadius']) > 0 ? '1' : '0'};`,
+    strokeStyle(line),
+    headOf(numberIn(line['startArrow']), 'start'),
+    headOf(numberIn(line['endArrow']), 'end'),
+    at('exit', start),
+    at('entry', end),
+  ].join('');
+  const bends = points.slice(1, -1).map((point) => pointAt(point));
+  const cell = el(
+    'mxCell',
+    {
+      id: idOf(one),
+      style,
+      edge: '1',
+      parent,
+      ...(start === undefined ? {} : { source: `g${textIn(start['nodeId'])}` }),
+      ...(end === undefined ? {} : { target: `g${textIn(end['nodeId'])}` }),
+    },
+    [
+      place({ relative: 1 }, [
+        pointAt(first, 'sourcePoint'),
+        pointAt(last, 'targetPoint'),
+        ...(bends.length === 0 ? [] : [el('Array', { as: 'points' }, bends)]),
+      ]),
+    ],
+  );
+  const texts = rawsIn(one['children']).flatMap((child) => {
+    const text = rawIn(rawIn(child['graphic'])['Text']);
+    const html = textIn(text['html']);
+    if (html === '') return [];
+    const along = Math.min(1, Math.max(0, numberIn(text['lineTValue'], 0.5)));
+    return [
+      el(
+        'mxCell',
+        {
+          id: idOf(child),
+          value: html,
+          style: 'edgeLabel;html=1;align=center;verticalAlign=middle;',
+          vertex: '1',
+          connectable: '0',
+          parent: idOf(one),
+        },
+        [place({ relative: 1, x: along * 2 - 1, y: 0 })],
+      ),
+    ];
+  });
+  return [cell, ...texts];
+}
+
 /** What a page is made of: every object as a cell in its layer or its group. */
 function cellsOf(objects: readonly Raw[], home: string, pictures: Pictures): XmlElement[] {
   const layerOf = (one: Raw): string => {
     const layer = textIn(one['layerId']);
     return layer === '' ? home : `layer-${layer}`;
   };
-  const idOf = (one: Raw): string => `g${textIn(one['id'])}`;
-  const byOrder = (all: readonly Raw[]): Raw[] =>
-    all.toSorted((a, b) => numberIn(a['order']) - numberIn(b['order']));
-
-  function lineCells(one: Raw, line: Raw, parent: string, from: Spot): XmlElement[] {
-    const path: readonly unknown[] = Array.isArray(line['controlPath']) ? line['controlPath'] : [];
-    const points = path.flatMap((point): Spot[] => {
-      if (!Array.isArray(point)) return [];
-      const [x, y] = point.map((side: unknown) => side);
-      return [{ x: from.x + numberIn(x), y: from.y + numberIn(y) }];
-    });
-    const [first, last] = [points[0], points.at(-1)];
-    if (first === undefined || last === undefined) return [];
-    const constraints = rawIn(one['constraints']);
-    const fastened = (side: 'start' | 'end'): Raw | undefined => {
-      const constraint = rawIn(constraints[`${side}Constraint`]);
-      const spot = constraint[textIn(constraint['type'])];
-      return isRaw(spot) && textIn(spot['nodeId']) !== '' ? spot : undefined;
-    };
-    const [start, end] = [fastened('start'), fastened('end')];
-    const at = (side: 'exit' | 'entry', spot: Raw | undefined): string =>
-      spot === undefined
-        ? ''
-        : `${side}X=${String(numberIn(spot['px'], 0.5))};${side}Y=${String(numberIn(spot['py'], 0.5))};`;
-    const style = [
-      'html=1;',
-      line['ortho'] === true ? 'edgeStyle=orthogonalEdgeStyle;' : '',
-      line['interpolationType'] === 'quadratic' ? 'curved=1;' : '',
-      `rounded=${numberIn(line['cornerRadius']) > 0 ? '1' : '0'};`,
-      strokeStyle(line),
-      headOf(numberIn(line['startArrow']), 'start'),
-      headOf(numberIn(line['endArrow']), 'end'),
-      at('exit', start),
-      at('entry', end),
-    ].join('');
-    const bends = points.slice(1, -1).map((point) => pointAt(point));
-    const cell = el(
-      'mxCell',
-      {
-        id: idOf(one),
-        style,
-        edge: '1',
-        parent,
-        ...(start === undefined ? {} : { source: `g${textIn(start['nodeId'])}` }),
-        ...(end === undefined ? {} : { target: `g${textIn(end['nodeId'])}` }),
-      },
-      [
-        place({ relative: 1 }, [
-          pointAt(first, 'sourcePoint'),
-          pointAt(last, 'targetPoint'),
-          ...(bends.length === 0 ? [] : [el('Array', { as: 'points' }, bends)]),
-        ]),
-      ],
-    );
-    const texts = listIn(one['children']).flatMap((child) => {
-      const text = rawIn(rawIn(child['graphic'])['Text']);
-      const html = textIn(text['html']);
-      if (html === '') return [];
-      const along = Math.min(1, Math.max(0, numberIn(text['lineTValue'], 0.5)));
-      return [
-        el(
-          'mxCell',
-          {
-            id: idOf(child),
-            value: html,
-            style: 'edgeLabel;html=1;align=center;verticalAlign=middle;',
-            vertex: '1',
-            connectable: '0',
-            parent: idOf(one),
-          },
-          [place({ relative: 1, x: along * 2 - 1, y: 0 })],
-        ),
-      ];
-    });
-    return [cell, ...texts];
-  }
 
   /** `outer` is the corner of the group on the page: lines are on that, and shapes in their group. */
   function objectCells(one: Raw, parent: string, outer: Spot, depth: number): XmlElement[] {
@@ -176,7 +172,7 @@ function cellsOf(objects: readonly Raw[], home: string, pictures: Pictures): Xml
     const corner = { x: outer.x + x, y: outer.y + y };
     if (type === 'Line') return lineCells(one, look, layerOf(one), corner);
     const [width, height] = [numberIn(one['width'], 100), numberIn(one['height'], 60)];
-    const children = depth < DEEPEST ? byOrder(listIn(one['children'])) : [];
+    const children = depth < DEEPEST ? byOrder(rawsIn(one['children'])) : [];
     // One text is that of the shape. More of them stand each in its place
     const texts = children.filter((child) => rawIn(child['graphic'])['type'] === 'Text');
     const [only] = texts.length === 1 && type !== '' ? texts : [];
@@ -209,7 +205,7 @@ function cellsOf(objects: readonly Raw[], home: string, pictures: Pictures): Xml
 }
 
 function sheetOf(scene: Raw, name: string, at: number, pictures: Pictures): XmlElement {
-  const layers = listIn(scene['layers']).toSorted(
+  const layers = rawsIn(scene['layers']).toSorted(
     (a, b) => numberIn(a['order']) - numberIn(b['order']),
   );
   const background = colorIn(scene['background']);
@@ -234,7 +230,7 @@ function sheetOf(scene: Raw, name: string, at: number, pictures: Pictures): XmlE
               ...(layer['locked'] === true ? { style: 'locked=1;' } : {}),
             }),
           ),
-          ...cellsOf(listIn(scene['objects']), '1', pictures),
+          ...cellsOf(rawsIn(scene['objects']), '1', pictures),
         ]),
       ],
     ),
@@ -245,7 +241,7 @@ function sheetOf(scene: Raw, name: string, at: number, pictures: Pictures): XmlE
 export async function readGliffy(file: unknown): Promise<Diagram> {
   if (!isRaw(file)) throw new DiagramError('not a file of Gliffy');
   const pictures = picturesIn(file);
-  const pages = listIn(file['pages']);
+  const pages = rawsIn(file['pages']);
   const title = textIn(rawIn(file['metadata'])['title']);
   const scenes =
     pages.length === 0
