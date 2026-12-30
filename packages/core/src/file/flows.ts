@@ -48,7 +48,8 @@ export const textFlowOf = (find: Find): TextFlow =>
     fontSource: heard(find('fontSource')),
     long: oneIn(LONG_TEXTS, find('meguriLongText')),
     maxLines: numberOf(find('meguriMaxLines'), 0),
-    along: lengthOf(find('meguriAlong')),
+    // `meguriAlong` is how a frame arranges what is in it
+    along: lengthOf(find('meguriTextAlong')),
     alongAway: lengthOf(find('meguriAlongAway')),
     alongOther: flag(find('meguriAlongOther')),
   });
@@ -75,7 +76,7 @@ export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
     fontSource: said(more.fontSource),
     meguriLongText: long,
     meguriMaxLines: length(maxLines),
-    meguriAlong: length(more.along),
+    meguriTextAlong: length(more.along),
     meguriAlongAway: length(more.alongAway),
     meguriAlongOther: more.alongOther === true ? '1' : undefined,
   };

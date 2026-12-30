@@ -94,8 +94,8 @@ Looks of a `.drawio` file that the panel has no field for are drawn all the same
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
 beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
 
-A cell of a table in a text can have a color behind it and be as wide as several (`colspan`). One that is as high as several
-(`rowspan`) has empty cells below it here, which it gets in the file when you write the text anew. Pictures from other servers are not loaded.
+A cell of a table in a text can have a color behind it and be as wide or as high as several (`colspan`,
+`rowspan`). Pictures from other servers are not loaded.
 
 ## Files of Visio
 
@@ -184,7 +184,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram, or from a mind map, is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map or from a Gantt chart, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -392,7 +392,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram, a sequence diagram or a mind map
+  relationship diagram, a sequence diagram, a mind map or a Gantt chart
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
@@ -464,6 +464,10 @@ sizes and shadows, stays in the drawing.
   messages stay in the drawing.
 - In a mind map, a shape that you join to another one comes from it in the text. Colors, a second line to the same shape and texts
   on lines stay in the drawing.
+- In a Gantt chart, drag a bar or its ends to change its dates. It comes to a whole day, or to a whole minute or hour where the text
+  is written in those. Tasks that wait for it (`after`) go with it. Drag it up or down to put it in another row or section.
+  The arrow keys move it by a day or a row. A copy of a bar, or a new rectangle in the group of the chart, is a new task.
+  Days without work (`excludes`) are gray, and are not counted. Colors stay in the drawing.
 
 SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
 drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as

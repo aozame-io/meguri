@@ -73,6 +73,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Look As Text': '見た目を文字で編集',
     'From Drawio': '.drawio から開いた図',
     'From Plant Uml': 'PlantUML から開いた図',
+    'From Gantt': 'ガントチャート',
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
     'From Mdx': 'MDX の文章',

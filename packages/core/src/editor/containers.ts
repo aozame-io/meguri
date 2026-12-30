@@ -19,7 +19,8 @@ import {
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
-import { onSheet, shiftedLine } from './groups';
+import { onSheet } from './groups';
+import { shiftedLine } from './refitting';
 
 const isContainer = (thing: Thing | undefined): thing is Shape =>
   thing?.kind === 'shape' && thing.container;
