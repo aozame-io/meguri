@@ -63,6 +63,8 @@ export const ZH: Readonly<Record<string, string>> = {
   'Hard To Read': '修正难以看清的文字',
   'Only Outlines': '只显示轮廓',
   'In Pixels': '按像素显示',
+  'Fonts From The Web': '网络字体',
+  'Another Font': '其他字体',
   'Nearly A Style': '统一接近样式的颜色',
   'Only The Drawing': '只显示图',
   'Seen Through': '玻璃与背景模糊',

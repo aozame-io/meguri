@@ -96,6 +96,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Hard To Read': '読みにくい文字を直す',
     'Only Outlines': '輪郭の線だけを表示',
     'In Pixels': 'ピクセルで表示',
+    'Fonts From The Web': 'Web のフォント',
+    'Another Font': 'ほかのフォント',
     'Nearly A Style': 'スタイルに近い色をそろえる',
     'Only The Drawing': '図だけを表示',
     'Seen Through': 'ガラスと後ろのぼかし',

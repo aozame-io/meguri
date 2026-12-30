@@ -308,6 +308,14 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 与样式几乎相同的颜色会列出来。按一下就会使用该样式。
 
+## diagrams-seeing--fonts-from-the-web
+
+使用其他网站字体的图。加载时会连接该网站，因此编辑器会显示网站名称并先询问。
+
+## diagrams-seeing--another-font
+
+按名称选择列表中没有的字体：本设备的字体、Google Fonts，或某个网址上的字体。
+
 ## diagrams-seeing--hard-to-read
 
 难以看清的文字会列出来。其中一个的颜色加深到能看清为止。

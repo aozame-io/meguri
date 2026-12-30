@@ -12,7 +12,7 @@ import {
   type TextFlow,
 } from '../textFlow';
 import { colorOf } from './color';
-import { flag, numberOf, type Find } from './find';
+import { flag, heard, numberOf, said, type Find } from './find';
 import {
   flag as yes,
   color,
@@ -45,6 +45,7 @@ export const textFlowOf = (find: Find): TextFlow =>
     underlineColor: colorOf(find('meguriUnderlineColor'), undefined),
     letterForms: find('meguriLetterForms'),
     axes: find('meguriAxes'),
+    fontSource: heard(find('fontSource')),
     long: oneIn(LONG_TEXTS, find('meguriLongText')),
     maxLines: numberOf(find('meguriMaxLines'), 0),
   });
@@ -68,6 +69,7 @@ export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
     meguriUnderlineColor: more.underlineColor,
     meguriLetterForms: more.letterForms,
     meguriAxes: more.axes,
+    fontSource: said(more.fontSource),
     meguriLongText: long,
     meguriMaxLines: length(maxLines),
   };
@@ -86,6 +88,7 @@ export const styledFlowIn = (get: Parts['get']): StyledFlow => ({
   underlineColor: get('underlineColor', color, undefined),
   letterForms: get('letterForms', forms, undefined),
   axes: get('axes', axes, undefined),
+  fontSource: get('fontSource', string, undefined),
 });
 export const readTextFlow: Read<TextFlow> = (value, at) => {
   const { get } = partsOf(value, at);

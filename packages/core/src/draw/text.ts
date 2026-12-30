@@ -8,6 +8,7 @@ import { cased, endsInWord, fontStyle } from '../textFlow';
 import { inColumns, rowsApart } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
 import { isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
+import { fontsAge } from './webFonts';
 
 export type Font = {
   size: number;
@@ -49,13 +50,20 @@ export const guessed: Measure = (text, { size, bold }) => {
 };
 
 /** The fonts asked for, and what every device has after them. */
-export const familyOf = (family: string): string => `${family}, Arial, sans-serif`;
+export const familyOf = (family: string): string => `${quoted(family)}, Arial, sans-serif`;
+/** A name with a word that begins with a number, such as “M PLUS 1p”, is one for CSS only in quotes. */
+const quoted = (family: string): string =>
+  family
+    .split(',')
+    .map((name) => (/(?:^|\s)\d/u.test(name) && !/["']/u.test(name) ? `"${name.trim()}"` : name))
+    .join(',');
 
 /** Asks a canvas of the page, and remembers the answers. */
 export function measuring(page: Document): Measure {
   const context = page.createElement('canvas').getContext('2d');
   if (context === null) return guessed;
   const known = new Map<string, number>();
+  let age = fontsAge();
   let ruler: HTMLElement | undefined;
   /** A canvas knows nothing of the forms of a font. */
   const inPage = (text: string, css: string, style: string): number => {
@@ -70,6 +78,8 @@ export function measuring(page: Document): Measure {
   return (text, font) => {
     const css = `${font.italic ? 'italic ' : ''}${font.bold ? 'bold ' : font.weight === undefined ? '' : `${String(font.weight)} `}${String(font.size)}px ${familyOf(font.family)}`;
     const key = `${css}\n${font.style ?? ''}\n${text}`;
+    if (age !== fontsAge()) known.clear();
+    age = fontsAge();
     const before = known.get(key);
     if (before !== undefined) return before;
     context.font = css;

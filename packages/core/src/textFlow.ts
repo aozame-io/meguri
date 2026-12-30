@@ -33,6 +33,8 @@ export type TextFlow = {
   readonly letterForms?: string | undefined;
   /** The axes of a variable font: `wdth 80, slnt -5`. */
   readonly axes?: string | undefined;
+  /** Where the font is on the web: a style sheet or the font itself. Left out, it is one of the device. */
+  readonly fontSource?: string | undefined;
   /** What happens to a text that its shape has no room for: smaller letters, or “…” at its end. Else it stands over. */
   readonly long?: (typeof LONG_TEXTS)[number] | undefined;
   /** With `cut`, no more lines than these, even when there is room. */
@@ -54,6 +56,7 @@ export type StyledFlow = Pick<
   | 'underlineColor'
   | 'letterForms'
   | 'axes'
+  | 'fontSource'
 >;
 export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
   direction: undefined,
@@ -70,9 +73,18 @@ export const PLAIN_FLOW: Record<keyof TextFlow, undefined> = {
   underlineColor: undefined,
   letterForms: undefined,
   axes: undefined,
+  fontSource: undefined,
   long: undefined,
   maxLines: undefined,
 };
+/** No address that anybody would write is longer. */
+const LONGEST = 2000;
+/** An address of a font. It has to be one that nobody on the way can read or change. */
+export function soundSource(address = ''): string | undefined {
+  if (address.length > LONGEST || !URL.canParse(address)) return undefined;
+  const { protocol, href } = new URL(address);
+  return protocol === 'https:' ? href : undefined;
+}
 /** The names in it that a font can have. It ends up in CSS, so nothing else may stay. */
 export const soundForms = (forms = ''): string =>
   [...new Set(forms.match(/(?<![\w-])-?[A-Za-z0-9]{4}(?!\w)/gu))].join(' ');
@@ -97,6 +109,7 @@ export function soundFlow(flow: TextFlow): TextFlow {
   const { underlineThick = 0, underlineBelow, underlineColor } = flow;
   const [letterForms, axes] = [soundForms(flow.letterForms), soundAxes(flow.axes)];
   const lines = Math.floor(maxLines);
+  const fontSource = soundSource(flow.fontSource);
   return {
     ...(direction === undefined ? {} : { direction }),
     ...(justified === true ? { justified } : {}),
@@ -114,6 +127,7 @@ export function soundFlow(flow: TextFlow): TextFlow {
     ...(underlineColor === undefined ? {} : { underlineColor }),
     ...(letterForms === '' ? {} : { letterForms }),
     ...(axes === '' ? {} : { axes }),
+    ...(fontSource === undefined ? {} : { fontSource }),
     ...(long === undefined ? {} : { long }),
     ...(long === 'cut' && lines > 0 ? { maxLines: Math.min(1000, lines) } : {}),
   };
