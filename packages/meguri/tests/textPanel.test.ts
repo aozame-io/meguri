@@ -14,7 +14,7 @@ afterEach(clear);
 const FLOW = 'graph TD\n  a --> b';
 const SQL = 'CREATE TABLE users (id bigint PRIMARY KEY);';
 const field = (): HTMLTextAreaElement => {
-  const found = one('aside textarea');
+  const found = one('aside[aria-label="Edit as text"] textarea');
   if (!(found instanceof HTMLTextAreaElement)) throw new TypeError('no field');
   return found;
 };
@@ -127,7 +127,7 @@ test('a page with nothing on it is begun with a text', async () => {
 test('what is typed as soon as the field is there is not lost', async () => {
   const editor = await open({ defaultDiagram: await readDiagram(SQL) });
   const seen = new MutationObserver(() => {
-    if (document.querySelector('aside textarea') === null) return;
+    if (document.querySelector('aside[aria-label="Edit as text"] textarea') === null) return;
     seen.disconnect();
     type('CREATE TABLE people (id bigint PRIMARY KEY);');
   });
@@ -139,7 +139,7 @@ test('what is typed as soon as the field is there is not lost', async () => {
 test('half a word is not read either when it is begun as soon as the field is there', async () => {
   const editor = await open({ defaultDiagram: await readDiagram(FLOW) });
   const seen = new MutationObserver(() => {
-    if (document.querySelector('aside textarea') === null) return;
+    if (document.querySelector('aside[aria-label="Edit as text"] textarea') === null) return;
     seen.disconnect();
     send('compositionstart');
     type(`${FLOW}\n  b --> と`);

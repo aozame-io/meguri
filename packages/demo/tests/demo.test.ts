@@ -40,7 +40,10 @@ test('is one file, which names no other and has the license of Preact', async ()
   const page = await Bun.file(join(out, 'index.html')).text();
   expect(page).toContain('Jason Miller');
   expect(page.match(/<\/script/giu)).toHaveLength(1);
-  expect(page).not.toMatch(/<(?:script|link)[^>]*(?:src|href)="(?!data:)/u);
+  // The script has the HTML of the pages that are made of a drawing in it, as text
+  const outside = page.replace(/(<script type="module">).*(<\/script>)/su, '$1$2');
+  expect(outside.length).toBeLessThan(page.length);
+  expect(outside).not.toMatch(/<(?:script|link)[^>]*(?:src|href)="(?!data:)/u);
 });
 
 test('opens from the disk, keeps what was drawn in each tab, and lets the screens be tried', async () => {

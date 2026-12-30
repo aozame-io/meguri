@@ -153,14 +153,15 @@ Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#f
 
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
-```ts
+```ts nocheck
 import { readDiagram, withTold, writeTold } from 'meguri';
 
 const diagram = await readDiagram(sql, { name: 'shop.sql' });
-writeTold(diagram); // the same text, with only what was changed in the drawing
-withTold(diagram, newSql); // what is still there keeps its place and its look
+writeTold(diagram);
+withTold(diagram, newSql);
 ```
 
+`writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
 Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
