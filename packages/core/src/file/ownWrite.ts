@@ -38,8 +38,7 @@ function changed(now: object, usual: object): Record<string, unknown> | undefine
   return found.length === 0 ? undefined : Object.fromEntries<unknown>(found);
 }
 const pair = ({ x, y }: Point): number[] => [x, y];
-const pairMaybe = (point: Point | undefined): number[] | undefined =>
-  point === undefined ? undefined : pair(point);
+const pairMaybe = (point: Point | undefined): number[] | undefined => point && pair(point);
 const four = ({ x, y, width, height }: Box): number[] => [x, y, width, height];
 /** Left out when it is not set. */
 const set = (value: boolean): true | undefined => (value ? true : undefined);
