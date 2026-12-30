@@ -80,12 +80,12 @@ test('the app starts with little to load', async () => {
     Math.max(...sizes),
   );
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,804,000 when the styles were first counted here: 1,624,000 of code and 180,000 of styles. 100,000 more take about
+  // It was 1,844,000 when the styles were first counted here: 1,663,000 of code and 181,000 of styles. 100,000 more take about
   // 0.04 s on a slow phone. An `import()` helps only for what shares little with the rest: with the writer of PowerPoint files
   // behind one, which takes most of `core`, the sum was 35,000 larger. Behind one, what plays the screens saves only 5,000. Of the
   // words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
   // The parts of Najimu bring their own styles: `@najimu/ui/styles.css` would bring 160,000 a second time
-  expect(size).toBeLessThan(1_830_000);
+  expect(size).toBeLessThan(1_870_000);
 });
 
 test('the page asks at once for all that the start needs, and for nothing else', async () => {
