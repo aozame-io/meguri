@@ -162,7 +162,7 @@ function squared(
   { via, leans, route }: Line,
   walls: Walls,
 ): Point[] {
-  if (isLevel(leans) && from.placed !== to.placed) {
+  if (isLevel(leans) && (from.placed === undefined || from.placed !== to.placed)) {
     const way = levelWay([reachOf(from), reachOf(to)], leans === 'down' ? 'y' : 'x', via[0]);
     if (way !== undefined) return withoutStraight(way);
   }

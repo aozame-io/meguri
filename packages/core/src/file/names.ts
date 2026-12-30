@@ -119,6 +119,7 @@ const SAME: Readonly<Record<string, string>> = {
   'mxgraph.er.entity': 'rectangle',
   'mxgraph.pid2inst.discInst': 'ellipse',
   'mxgraph.mockup.markup.line': 'line',
+  'mxgraph.lean_mapping.schedule': 'rectangle',
   component: 'module',
   'mxgraph.basic.star': 'star',
   'mxgraph.bpmn.event': 'bpmnEvent',
@@ -161,6 +162,10 @@ const FLOWCHART: Readonly<Record<string, string>> = {
 };
 const FLOWCHART_NAMES = 'mxgraph.flowchart.';
 
+/** Machines and stores that stand on the ground of a drawing seen from above a corner. Its arrows lie there. */
+const ON_GROUND = 'mxgraph.aws3d.';
+const FLAT = /\.(?:arrow|dashed|flat|spot)[^.]*$/u;
+
 export function shapeOf(style: StyleMap): string {
   const name = style.get('shape') ?? style.get(NAME) ?? 'rectangle';
   // Of older files: one name for events and gateways, told apart by their edge
@@ -172,6 +177,7 @@ export function shapeOf(style: StyleMap): string {
     const sign = name.slice(FLOWCHART_NAMES.length);
     return Object.hasOwn(FLOWCHART, sign) ? (FLOWCHART[sign] ?? name) : name;
   }
+  if (name.startsWith(ON_GROUND) && !FLAT.test(name)) return 'mxgraph.infographic.shadedCube';
   const drawn = deviceFor(name, style) ?? cloudFor(name, style);
   return drawn ?? (Object.hasOwn(SAME, name) ? (SAME[name] ?? name) : name);
 }

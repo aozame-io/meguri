@@ -22,6 +22,8 @@ const KINDS: readonly (readonly [name: string, style: string])[] = [
     'Color inside',
     'shape=filledEdge;strokeWidth=8;fillColor=#97d077;endArrow=none;edgeStyle=orthogonalEdgeStyle;',
   ],
+  ['Lightning', 'shape=mxgraph.networks.comm_link_edge;fillColor=#fff2cc;endArrow=none;'],
+  ['With a jolt', 'shape=mxgraph.lean_mapping.electronic_info_flow_edge;endArrow=none;'],
 ];
 const cellsOf = ([name, style]: (typeof KINDS)[number], i: number): string => {
   const [x, y] = [(i % 4) * 230 + 20, Math.floor(i / 4) * 190 + 20];

@@ -118,9 +118,9 @@ test('each sign at the end of a line is one of its own', async () => {
   );
   expect(new Set(drawn).size).toBe(drawn.length);
 });
-test('a line break in an attribute is a space, as in every XML file', async () => {
+test('a line break in an attribute is a space, as in every XML file, and one that is written out breaks the text', async () => {
   const diagram = await readDiagram(shape('html=1;', 'One\n\ttwo&#10;three'));
-  expect(shapeOf(diagram).text).toEqual(richOf('One two three'));
+  expect(shapeOf(diagram).text).toEqual(richOf('One two\nthree'));
   const bare = await readDiagram(shape('rounded=0;', 'One\ntwo&#xa;three'));
   expect(shapeOf(bare).text).toEqual(richOf('One two\nthree'));
 });

@@ -4,6 +4,7 @@ import { add, distance, minus, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import type { Line } from '../model';
 import { CLOSE, pathText, type Path } from '../shapes/path';
+import { boltMarks } from './boltMarks';
 import { BEND, linePath } from './hops';
 
 /** A sharp corner would reach far out: from there on it is cut to so many times the distance. */
@@ -148,6 +149,7 @@ export function bodyMarks(
       }),
     ];
   const { fill = 'none' } = line.look;
+  if (body.as === 'bolt' || body.as === 'zigzag') return boltMarks(line, body, points, ink);
   if (body.as === 'wire' || body.as === 'lined') {
     const d = pathText(linePath(points, line));
     const { strokeWidth } = line.look;

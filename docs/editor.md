@@ -986,8 +986,8 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
   straight from point to point
 - **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
   other
-- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, or a line with another color inside. The
-  last five have a color of their own, and those with a breadth a field for it
+- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, a line with another color inside,
+  lightning, or a line with a jolt in its middle. From the broad arrow to the lightning they have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
 - **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
   sizes of the ends, the flow and the crossings are
