@@ -75,6 +75,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From Plant Uml': 'PlantUML から開いた図',
     'From Gantt': 'ガントチャート',
     'From C 4': 'C4 図',
+    'From Charts And Boards': 'グラフとボード',
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
     'From Mdx': 'MDX の文章',

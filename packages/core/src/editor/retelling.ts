@@ -5,7 +5,7 @@ import type { Measure } from '../draw/text';
 import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../model';
 import { familyOf, withInner } from '../shapes/place';
 import { keyedThings } from '../written/keys';
-import { isInOrder, isPlan, isScribed, tellsEntities, waysIn } from '../written/scribe';
+import { isInOrder, isScribed, placesAll, tellsEntities, waysIn } from '../written/scribe';
 import { tellsDrizzle, tellsTables } from '../written/written';
 import { removed } from './edits';
 import { refitted } from './refitting';
@@ -56,9 +56,14 @@ function merged(
       ? { ...told, text: mixedText(own, was, is) }
       : told;
   if (next.kind === 'layer' || is.kind === 'layer') return next;
+  const [chart, old] = [own, was].map((one) => (one?.kind === 'shape' ? one.chart : undefined));
   const before = was === undefined || was.kind === 'layer' ? undefined : was;
   return {
     ...next,
+    // Its colors and the like are chosen by hand
+    ...(next.kind === 'shape' && is.kind === 'shape' && chart !== undefined && is.chart
+      ? { chart: mixed(chart, old ?? {}, is.chart, false) }
+      : {}),
     look: mixed(next.look, before?.look ?? {}, is.look, false),
     textLook: mixed(next.textLook, before?.textLook ?? {}, is.textLook, false),
   };
@@ -144,10 +149,10 @@ export function retold(
   const isHeld =
     (isScribed(text) || tellsDrizzle(text)) &&
     !isInOrder(text) &&
-    !isPlan(text) &&
+    !placesAll(text) &&
     waysIn(text) === waysIn(old) &&
     isMoved([...onPage.values()], then);
-  const areLaidOut = isHeld || isPlan(text) || isLaidOut(now, before);
+  const areLaidOut = isHeld || placesAll(text) || isLaidOut(now, before);
   const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);

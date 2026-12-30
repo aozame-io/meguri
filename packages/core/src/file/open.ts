@@ -2,6 +2,7 @@
 import { loadDrizzle } from '../drizzle/later';
 import { isGliffy, isLucid } from '../foreign/known';
 import type { Diagram, DiagramFormat, Thing } from '../model';
+import { loadLate, mayHaveLate } from '../more/later';
 import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
@@ -100,6 +101,7 @@ export async function readDiagram(
   // It can be asked for the text of a group as soon as it is there
   if (hasText(diagram, isPlant)) await loadPlant();
   if (hasText(diagram, tellsDrizzle)) await loadDrizzle();
+  if (hasText(diagram, mayHaveLate)) await loadLate();
   return diagram;
 }
 const hasText = ({ pages }: Diagram, isIt: (text: string) => boolean): boolean =>
@@ -128,6 +130,7 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
       );
     text = isNamed ? markdownOf(bytes) : await textOf(bytes);
   }
+  if (mayHaveLate(text)) await loadLate();
   if (isNamed) return readMarkdown(text, /x$/iu.test(name));
   if (isLucid(text)) {
     const { readLucid } = await import('../foreign/lucid');

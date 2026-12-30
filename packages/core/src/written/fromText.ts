@@ -4,6 +4,8 @@ import type { Measure } from '../draw/text';
 import { keepDrizzle } from '../drizzle/later';
 import { readDrizzle } from '../drizzle/read';
 import { newPage, type Diagram } from '../model';
+import { LATE } from '../more/kinds';
+import { keepLate } from '../more/later';
 import { keepPlant } from '../plant/later';
 import { plantThings } from '../plant/plant';
 import { writtenThings } from './written';
@@ -20,6 +22,7 @@ export type FromTextOptions = {
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
   keepPlant(plantThings);
+  keepLate(LATE);
   keepDrizzle(readDrizzle);
   const page = newPage(options.name ?? 'Page-1');
   const things = writtenThings(text, {
