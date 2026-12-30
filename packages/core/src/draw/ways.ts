@@ -1,6 +1,6 @@
 /** Lines that lie on something as if they were a part of it: on another line, or on the edge of a shape. */
 import { NO_THING, type ThingId } from '../brands';
-import { cornersOf, grow, overlaps, type Box, type Point } from '../canvas/geometry';
+import { cornersOf, distance, grow, overlaps, type Box, type Point } from '../canvas/geometry';
 import { isLane, titleOf } from '../shapes/lanes';
 import type { Placed } from '../shapes/place';
 import { GIVE } from './crossing';
@@ -64,6 +64,35 @@ function edgesOf({ shape, box }: Placed): Piece[] {
   ];
   return [...piecesOf(around), ...piecesOf(below)];
 }
+
+/** Where one ends another begins, so that they look like one that only passes the shape. */
+const isMet = (one: Laid, other: Laid): boolean => {
+  const [end, start] = [one.points.at(-1), other.points[0]];
+  return (
+    one.line.to.thing !== undefined &&
+    one.line.to.thing === other.line.from.thing &&
+    // There and back lie on each other, which is told already
+    one.line.from.thing !== other.line.to.thing &&
+    end !== undefined &&
+    start !== undefined &&
+    distance(end, start) < ON_EDGE
+  );
+};
+
+/** Lines that come in where another goes out. It can be read, only not at once: no reason to put a shape far away. */
+export const linesMet = (lines: readonly Laid[]): Fault[] =>
+  lines.flatMap((one) =>
+    lines.flatMap((other): Fault[] =>
+      one !== other && isMet(one, other)
+        ? [
+            {
+              ids: [one.line.id, other.line.id],
+              text: 'the second line begins where the first ends',
+            },
+          ]
+        : [],
+    ),
+  );
 
 /** `isAsked` says which lines it is about. Two that begin together, or end together, are meant to look like one. */
 export function waysAlike(

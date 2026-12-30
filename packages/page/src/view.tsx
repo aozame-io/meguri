@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from '#jsx';
 
 import type { Told } from '../fill';
 import { Changes } from './changes';
-import { Decisions } from './decisions';
 import { keepWith, type Kept } from './keeping';
+import { Talk } from './talk';
 import type { Language, Words } from './words';
 
 import '@meguri-dev/core/stage.css';
@@ -69,6 +69,7 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
     };
   }, [told, diagram, earlier, kept]);
   const pages = diagram.pages.filter(({ id }) => stage !== undefined && id !== '');
+  const changed = new Set((stage?.commands.changes() ?? []).map(({ page }) => page));
   return (
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['view']}>
@@ -94,7 +95,7 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
         {stage === undefined ? null : (
           <>
             <Changes stage={stage} words={words} earlier={earlier} />
-            <Decisions stage={stage} words={words} />
+            <Talk stage={stage} words={words} />
           </>
         )}
         <div className={s['room']}>
@@ -118,6 +119,9 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
                 onClick={() => stage.commands.openPage(id)}
               >
                 {name}
+                {changed.has(id) ? (
+                  <span className={s['mark']} role="img" aria-label={words.kinds.changed} />
+                ) : null}
               </Tool>
             ))}
           </nav>

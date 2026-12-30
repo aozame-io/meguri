@@ -84,6 +84,16 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
+/* On the name of a page with something in it that has changed */
+.pages .mark {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-start: var(--najimu-space-2xs);
+  background: var(--najimu-accent);
+  border-radius: 50%;
+}
+
 .pages .page {
   flex: none;
   width: auto;
