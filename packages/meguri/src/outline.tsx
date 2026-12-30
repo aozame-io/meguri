@@ -68,6 +68,9 @@ const ownNameOf = (thing: Thing): string => {
   if (thing.kind === 'layer') return plain(thing.text);
   return (thing.kind === 'shape' ? thing.component?.name : undefined) ?? thing.name ?? '';
 };
+/** An id that other elements can point to: a space would end it, and the ids of things in a file may have one. */
+const nameIdOf = (names: string, id: string): string =>
+  `${names}${id.replaceAll(/[\s~]/gu, (sign) => `~${String(sign.codePointAt(0))}`)}`;
 const lineOf = (list: HTMLElement | null, id: string): HTMLElement | undefined =>
   [...(list?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])].find(
     (line) => line.dataset['item'] === id,
@@ -171,7 +174,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         </span>
         {named === id ? (
           <EntryName
-            id={`${names}${id}`}
+            id={nameIdOf(names, id)}
             label={words.nameEntry(item.title)}
             name={ownNameOf(thing)}
             onDone={(name, byKey) => {
@@ -182,7 +185,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
           />
         ) : (
           <Tool
-            id={`${names}${id}`}
+            id={nameIdOf(names, id)}
             className={s['name']}
             tabIndex={-1}
             title={item.title}
@@ -235,7 +238,7 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         expanded={open}
         onExpand={setOpen}
         selected={last}
-        nameId={({ id }) => `${names}${id}`}
+        nameId={({ id }) => nameIdOf(names, id)}
         empty={words.noContents}
       >
         {line}
