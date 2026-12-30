@@ -250,7 +250,8 @@ export function PaintsPart({
   ids,
   look,
 }: SomeProps & { commands: Commands; look: Look }) {
-  const pulled = commands.blended()?.index;
+  const blended = commands.blended()?.index;
+  const pulled = blended === 'widths' ? undefined : blended;
   return (
     <PaintStack
       words={words}

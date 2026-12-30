@@ -106,9 +106,10 @@ function withMarks(
     marked.set(now, drawn);
     return drawn;
   };
+  const drawApart = (page: Page): Scene => sceneOf(page, options);
   let cut: typeof wholeOf | undefined;
   const markOf = (id: ThingId): Mark | undefined => {
-    cut ??= seenIn({ ...laid, wholeOf, colors: options.colors });
+    cut ??= seenIn({ ...laid, wholeOf, colors: options.colors, drawApart });
     return cut(id);
   };
   let all: readonly Mark[] | undefined;

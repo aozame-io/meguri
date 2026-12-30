@@ -95,6 +95,7 @@ export async function brushLine(steps: Steps): Promise<void> {
     'start',
   );
   await canvas.findByRole('spinbutton', { name: /^Width 2/u });
+  await userEvent.click(canvas.getByRole('button', { name: 'Pull it on the drawing' }));
   brush.scrollIntoView();
 }
 

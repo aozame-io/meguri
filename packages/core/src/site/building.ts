@@ -16,6 +16,7 @@ import type { Memory } from './memory';
 import { nameOfShape } from './names';
 import { boxIn, drawnRules, px, type Drawn, type Pictures } from './pictures';
 import type { Variants } from './variants';
+import { BEHIND, fittingOf, videoOf } from './videos';
 import { isForPointer, linkOf, type Wiring } from './wiring';
 import { apart, hasWords, NOTHING, isWritten, worded } from './words';
 
@@ -84,38 +85,24 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     innerOf(shape).some(({ shape: inner }) => inner !== undefined && says(inner));
 
   /** A picture or a video that is all of a shape. */
-  const media = (shape: Shape, name: string): Element | undefined => {
-    const { image: address, film, crop, small, fit, tooltip } = shape;
+  const media = (shape: Shape, name: string, isInButton: boolean): Element | undefined => {
+    const { image: address, film, crop, small, tooltip } = shape;
     if (crop !== undefined || small !== undefined || !isBoxy(shape) || hasWords(shape))
       return undefined;
     if (innerOf(shape).length > 0) return undefined;
-    const src = film === undefined ? files.file(address ?? '', name) : files.file(film.src, name);
+    const video = videoOf(shape, { files, name, isPressed: isInButton });
+    const src = film === undefined ? files.file(address ?? '', name) : video?.attrs['src'];
     if (src === undefined || src === '') return undefined;
     const rules = look.rulesFor({ shape, box: shape.box, rotation: 0 }, false);
-    const poster =
-      film === undefined || address === undefined ? undefined : files.file(address, name);
-    const fitting: Rule[] =
-      film === undefined || address !== undefined ? [] : [['object-fit', fit ?? 'contain']];
+    const fitting = film === undefined ? [] : fittingOf(shape);
     const attrs = {
       id: names.get(shape.id),
       class: look.classFor([...rules, ...fitting], name, shape.motion && shape),
       src,
       title: tooltip,
     };
-    if (film === undefined) return { tag: 'img', attrs: { ...attrs, alt: shape.name ?? '' } };
-    const isAsked = film.waits === true || film.sounds === true;
-    return {
-      tag: 'video',
-      attrs: {
-        ...attrs,
-        poster,
-        playsinline: true,
-        controls: isAsked || undefined,
-        autoplay: !isAsked || undefined,
-        muted: film.sounds !== true || undefined,
-        loop: film.once !== true || undefined,
-      },
-    };
+    if (video !== undefined) return withAttrs(video, attrs);
+    return { tag: 'img', attrs: { ...attrs, alt: shape.name ?? '' } };
   };
 
   const build = (shape: Shape, isInButton: boolean): Element[] => {
@@ -123,7 +110,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
     const doings = doingsAt.get(shape.id) ?? [];
     // What begins with a time of a video, or a while after, needs no button
     if (!doings.some(isForPointer)) {
-      const seen = media(shape, name);
+      const seen = media(shape, name, isInButton);
       if (seen !== undefined) return [seen];
     }
     const inner = innerOf(shape);
@@ -139,7 +126,12 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
       ? { box: { ...shape, text: [] }, words: undefined }
       : apart(shape, inner.length === 0);
     const edges = scene.placed.get(shape.id)?.edges;
-    const isPictured = shape.image !== undefined || shape.film !== undefined;
+    const isPressed = doings.some(isForPointer);
+    const video = isWhole
+      ? undefined
+      : videoOf(shape, { files, name, isPressed: isPressed || isInButton });
+    const isPictured =
+      video === undefined && (shape.image !== undefined || shape.film !== undefined);
     const isDrawn = isWhole || !isBoxy(shape) || isPictured;
     const direct = words === undefined && hasWords(box) ? worded(box, measure) : undefined;
     const placed: Placed = {
@@ -156,7 +148,6 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
           : undefined
         : { ...whole, box: boxIn(whole.box, cornerOf(shape)) };
     const isLink = linkOf(doings);
-    const isPressed = doings.some(isForPointer);
     const isNested = isPressed && (isInButton || hasDoings(shape));
     const tag =
       isLink !== undefined && !isNested
@@ -169,7 +160,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
               ? 'p'
               : 'div';
     const isHeld = isInButton || tag === 'button' || tag === 'a';
-    const hasInner = inner.length > 0 || form !== undefined || words !== undefined;
+    const hasInner = inner.length > 0 || (form ?? video) !== undefined || words !== undefined;
     // What fills it would else make it as wide as a text on one line
     const isFixed =
       shape.sizing?.width === 'content' &&
@@ -196,7 +187,7 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
           ? ([['position', 'relative']] satisfies Rule[])
           : []),
       ...rules,
-      ...(form === undefined ? [] : ([['isolation', 'isolate']] satisfies Rule[])),
+      ...((form ?? video) === undefined ? [] : ([['isolation', 'isolate']] satisfies Rule[])),
       ...(direct?.rules.filter(([, value]) => value !== undefined) ?? []),
       ...(isDragged ? ([['touch-action', 'none']] satisfies Rule[]) : []),
     ];
@@ -210,6 +201,13 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
       ...(form === undefined
         ? []
         : [image(form, `${name}-form`, [['z-index', '-1']], isWhole ? plain(shape.text) : '')]),
+      ...(video === undefined
+        ? []
+        : [
+            withAttrs(video, {
+              class: look.classFor([...BEHIND, ...fittingOf(shape)], `${name}-video`),
+            }),
+          ]),
       ...(words === undefined ? [] : build(words, isHeld)),
       ...(isWhole ? [] : insideOf(shape, isHeld)),
     ];

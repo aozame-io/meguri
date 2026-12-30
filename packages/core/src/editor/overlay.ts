@@ -25,7 +25,7 @@ import { wholeOf } from '../picture';
 import type { Way } from '../shapes/knots';
 import { cornersOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
-import { blendMarks, type Blended } from './blending';
+import { blendMarks, type Pulled } from './blending';
 import { frameMarks } from './columnMarks';
 import { foldSigns } from './foldSigns';
 import { gapMarks, saidBelow, wayMarks, type Gaps } from './gapMarks';
@@ -78,8 +78,8 @@ export type OverlayOptions = {
   shaped: Shaped | undefined;
   /** The picture that is being cut: all of it is seen, and the handles cut. */
   pieced: Pieced | undefined;
-  /** The gradient that is pulled, with handles of its own. */
-  blended?: Blended | undefined;
+  /** The gradient or the line that is pulled, with handles of its own. */
+  blended?: Pulled | undefined;
   cropped: Placed | undefined;
   /** Handles are left out while something is dragged or typed, and for a drawing that is only read. */
   handles: boolean;

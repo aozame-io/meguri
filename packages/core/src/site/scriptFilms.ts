@@ -2,7 +2,9 @@
 export const ON_VIDEO = `
 /** When a video comes to a time, in milliseconds, or to its end where that is null. */
 function onVideo(id, time, act) {
-  const video = byId(id);
+  const own = byId(id);
+  // One that is pressed lies in a button
+  const video = own.querySelector('video') ?? own;
   let last = -1;
   const look = ({ type }) => {
     const { currentTime: now, duration, loop } = video;
@@ -28,7 +30,7 @@ export const DIRECT = `
 /** Does something with a video, or with all on the screen in front. The time is in milliseconds. */
 function direct(id, how, time = 0) {
   const videos = [...document.querySelectorAll('video')];
-  const isMeant = (video) => (id ? video.id === id : byId(way.at(-1).id).contains(video));
+  const isMeant = (video) => byId(id ?? way.at(-1).id).contains(video);
   videos.filter(isMeant).forEach((video) => {
     if (how === 'play' || (how === 'playOrPause' && video.paused)) video.play().catch(() => {});
     else if (how === 'pause' || how === 'playOrPause') video.pause();

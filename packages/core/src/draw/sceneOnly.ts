@@ -1,5 +1,6 @@
 import { cutting } from './cutting';
 import type { Scene } from './scene';
+import { tiledIn } from './seeing';
 
 /**
  * The scene with those things only, and all that lies in them. They stay as they are on the whole page, but a frame that
@@ -14,7 +15,9 @@ export function sceneOfOnly(scene: Scene, ids: readonly string[]): Scene {
     return isShown && kind !== 'layer';
   });
   const isDrawn = ([id]: readonly [string, unknown]): boolean => shown.has(id);
-  const { page, family, wholeOf } = scene;
+  const { page, family } = scene;
+  // What a pattern is made of may be left out
+  const wholeOf = tiledIn(scene);
   const placed = new Map([...scene.placed].filter(isDrawn));
   const markOf = cutting({ family, placed }, wholeOf);
   return {

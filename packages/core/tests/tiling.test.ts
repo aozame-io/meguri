@@ -8,7 +8,7 @@ import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { copyOf } from '../src/editor/copies';
 import { createEditor } from '../src/editor/editor';
-import { patched } from '../src/editor/edits';
+import { patched, removed } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { LOOK } from '../src/look';
 import type { Page, Shape } from '../src/model';
@@ -54,7 +54,6 @@ describe('a pattern of another shape', () => {
   });
   test('is nothing without that shape, and never more than can be drawn', () => {
     expect(drawn(wall())).toEqual([]);
-    expect(drawn(star({ hidden: true }), wall())).toEqual([]);
     const tiny = star({ box: { x: 0, y: 0, width: 0.1, height: 0.1 } });
     expect(drawn(tiny, wall()).length).toBeLessThan(1300);
     expect(drawn(star({ box: { x: 0, y: 0, width: 0, height: 0 } }), wall())).toEqual([]);
@@ -108,6 +107,47 @@ test.each(['drawio', 'json'] as const)('files keep it: %s', async (format) => {
   const text = writeDiagram({ pages: [pageOf(star(), wall(more))], kept: undefined }, format);
   const back = await readDiagram(text);
   expect(paintsOf(back.pages[0])).toEqual(soundPaints([{ ...PAINT, ...more }]));
+});
+
+describe('a pattern whose shape is not seen any more', () => {
+  const inside = shape(thingId('in'), 0, {
+    parent: STAR,
+    box: { x: 0, y: 0, width: 5, height: 5 },
+  });
+  test('stays when that is hidden, or what it lies in', () => {
+    const shown = drawn(star(), wall());
+    expect(drawn(star({ hidden: true }), wall())).toEqual(shown);
+    const box = shape(thingId('box'), 0, { container: true, hidden: true });
+    expect(drawn(box, star({ parent: thingId('box') }), wall())).toEqual(shown);
+    const scene = sceneOf(pageOf(star({ container: true, hidden: true }), inside, wall()), options);
+    const [pattern] = all(scene.markOf(thingId('wall')), 'defs');
+    expect(all(pattern, 'path').length).toBeGreaterThan(1);
+  });
+  test('is a picture of it when that is deleted, and the shape again after undoing', () => {
+    const more = { gap: 10, gapDown: 6, scale: 2, offset: 'rows', angle: 30 } as const;
+    const editor = createEditor(
+      { pages: [pageOf(star(), wall(more))], kept: undefined },
+      { measure: guessed, onChange: () => undefined, onDraw: () => undefined },
+    );
+    editor.edit((page) => removed(page, [STAR]));
+    const [paint] = paintsOf(editor.page()) ?? [];
+    expect(paint).toMatchObject({ as: 'picture', fit: 'tile', scale: 2, angle: 30 });
+    // 20 and half of 10 beside it, and two rows of 10 and half of 6
+    expect(paint).toMatchObject({ wide: 25, high: 26 });
+    expect(paint?.from ?? paint?.gap ?? paint?.offset).toBeUndefined();
+    // With those of the tiles around it, whose lines go over the edge
+    const svg = decodeURIComponent(paint?.image ?? '');
+    expect(svg.match(/<use/gu)).toHaveLength(18);
+    editor.undo();
+    expect(paintsOf(editor.page())?.[0]?.from).toBe(STAR);
+  });
+  test('is in a picture of only the painted one', () => {
+    const only = drawSvg(
+      { pages: [pageOf(star(), wall())], kept: undefined },
+      { ...options, only: [thingId('wall')] },
+    );
+    expect(only).toContain('meguri-tiles-wall-1');
+  });
 });
 
 describe('a copy', () => {
