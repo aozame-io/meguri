@@ -3,6 +3,7 @@
 import type { MarkedToken, Token, Tokens } from 'marked';
 
 import type { Pictures } from './documentPictures';
+import { askIn, isMark } from './drawnMarks';
 import { keyed } from './keyed';
 import type { MdxToken } from './mdx';
 
@@ -78,6 +79,11 @@ function Table({ token, pictures }: { token: Tokens.Table; pictures: Pictures })
 }
 
 function One({ token, pictures }: { token: Token; pictures: Pictures }) {
+  if (isMdx(token) || token.type === 'html') {
+    if (isMark(token.raw)) return null;
+    const ask = askIn(token.raw);
+    if (ask !== undefined) return <p className={s['ask']}>{ask}</p>;
+  }
   // Never run, and never as elements: the file can be from anybody
   if (isMdx(token)) return <code className={s['component']}>{token.text}</code>;
   if (!isKnown(token)) return null;
@@ -134,6 +140,9 @@ function One({ token, pictures }: { token: Token; pictures: Pictures }) {
       );
     }
     case 'image': {
+      const own = pictures.get(token.href);
+      if (own !== undefined)
+        return <img className={s['picture']} src={own.address} alt={own.name} />;
       // It lies beside the file, where the app may not look, or somewhere that would learn who reads this
       return <span className={s['missing']}>{token.text === '' ? token.href : token.text}</span>;
     }

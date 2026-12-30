@@ -94,6 +94,10 @@ When `look` says that lines or texts lie on each other: give the line `leans` or
   - Claude: publish it as an Artifact. After each change publish the same Artifact again, never a new one: the page that a person has open shows the new drawing by itself. It begins private; leave it to the person whom to show it.
   - Codex: write the file and say its path, so that it opens in the preview of the app.
   - Keep the name of the file and the ids, or everything looks as if it were new.
+- `meguri document plan.megu -o docs/design.md` writes a document of the drawing: a design, or with `--kind decisions` what was decided and why, or with `--kind screens` the screens and where they lead. `--lang ja` or `zh` is its language. `.mdx` works too.
+  - Then write what the drawing does not know: put your words in the place of each `<!-- ✎ … -->`, in a few sentences, and only what you know from the code or the person. Leave the comment where you know nothing.
+  - Never write between `<!-- meguri:… -->` and `<!-- /meguri -->`: change the drawing, and run the same command again. All other words stay. Do this in each commit that changes the drawing.
+  - For a document of another form, write it yourself with empty marks, such as `<!-- meguri:page order -->` and `<!-- /meguri -->` on two lines, and run the command on it: they are filled. `meguri document plan.megu` alone lists all that can stand there.
 - `meguri folder docs -o site` makes small pages of all drawings in a folder, for those who only look and for CI to publish. Publish it only where the person said, since others can open it.
 - `meguri link plan.megu` prints a link that opens a copy in the app. The whole drawing is in the link. Nothing is sent to a server.
 - A person who changed that copy gives back a link: `meguri take '<link>' -o plan.megu`, then `meguri changes plan.megu` says what they did.
