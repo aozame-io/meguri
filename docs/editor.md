@@ -559,7 +559,7 @@ connection points” brings back those that every shape has. They are seen while
 as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
-shows with which. A side that you pull stops at the edges of others too.
+shows with which. A side that you pull stops at the edges of others too. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
@@ -987,7 +987,10 @@ it, unless something in it is set.
 
 - The line lies on the edge, inside of it or outside of it. Outside, the shape keeps its size and the line is added around it.
 - The corners of the line are round, pointed or cut off. The ends of dashes are cut off, round or square.
-- With dashes, you choose their length and the gap between them. Round ends with a length of 0 give a row of dots.
+- With dashes, you choose their length and the gap between them, or write a row of both, such as `18 8 2 8`. Round ends with a
+  length of 0 give a row of dots.
+- Pointed corners are cut off when they are sharper than “Pointed from”.
+- “Paints over the line” puts gradients, patterns and pictures over its color, as over the fill.
 - A rectangle can have a width for each side. A width of 0 leaves that side without a line.
 - With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend
   earlier and have no visible start.
@@ -1103,6 +1106,8 @@ and the size is that of the largest. With one shape chosen that lies in a frame 
 Where the chosen shapes stand after each other, “Gap across” or “Gap down” says how far they are apart, and is empty while the
 gaps differ. Type a number there, and the first shape stays where it is and the others follow.
 
+With exactly two shapes chosen, “Swap places” puts each where the other one is. Both keep their size, and the lines stay with them.
+
 The menu “Order and groups” makes a group and takes it apart. A press chooses the whole group, and a second press
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
@@ -1119,6 +1124,9 @@ letters, or of the same form. What is locked or hidden is left out. The menu of 
 With several things chosen, the format panel has the part “Text and names of all”. What you type under “Text” is written on all
 of them. Under “Names” you type what they are called in the list, and “Give names” names them in their order on the page: `#`
 stands for a number from 1 on, `##` for the same as `01`, and `*` for the name that a thing has now.
+
+“Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
+one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
 
 ### Scale with lines and text
 
@@ -1582,6 +1590,32 @@ export const listOf = (diagram: Diagram): string[] =>
     ({ name, columns }) => `${name}: ${columns.map((column) => column.name).join(', ')}`,
   );
 ```
+
+### Tables from a free drawing
+
+You can draw first and decide later what it means. Write the name of the table in a box, and a column in each line below it, such as `id bigint`,
+`mail (UK)` or only `name`. Then choose the box and press “Make a database table” in the format panel, or in the menu of the drawing. Texts that
+lie on a box, one below the other, are read as well. A column that is called `id` becomes the primary key, and a box with only a name gets one.
+
+- Lines between the boxes become relations. With only a line chosen, “Make a relation of tables” makes tables of the boxes at its ends too.
+- Many of the table that the line goes to belong to one of the other, and it gets the column for that. When one of them has the column
+  already (`user_id` for `users`), it is that one that refers. `1:N`, `N:1`, `1:1` or `N:M` on the line says it as well, and “Refer the other way” turns it around.
+- Several things can be chosen at once. Notes stay as they are, and so does a box that has other boxes in it.
+- Tables can be moved as before, and can stand among all other shapes.
+
+“Back to a free drawing” makes them the shapes and lines that they were, with what you have changed since. The file keeps how they were, so this
+works after it was saved, too.
+
+Who writes a `.megu` file without the editor, such as an AI, needs no more than `means`. `readDiagram` makes the table or the relation of it:
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+Leave out `was`, which holds how a thing was before. In a `.drawio` file, `meguriMeans=table` in the style says the same.
 
 ### Only tables
 

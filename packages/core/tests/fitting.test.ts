@@ -176,6 +176,9 @@ test.each([
   [{ type: 'soroe/story-size', width: '100', height: 100 }],
   [{ type: 'soroe/story-size', width: 100, height: Number.NaN }],
   [{ type: 'soroe/story-size', width: Number.POSITIVE_INFINITY, height: 100 }],
+  ['{"context":"iframe.resize","width":10'],
+  ['{"context":"other","about":"iframe.resize","width":10,"height":10}'],
+  ['{"context":"iframe.resize","width":"10","height":10}'],
 ])('%j is no size', (message) => {
   expect(storySize(message)).toBeUndefined();
 });
@@ -183,4 +186,11 @@ test('a size is held within what a box can sensibly be', () => {
   const type = 'soroe/story-size';
   expect(storySize({ type, id: 'a', width: 99.2, height: 40 })).toEqual({ width: 100, height: 40 });
   expect(storySize({ type, width: -5, height: 1e9 })).toEqual({ width: 16, height: 4000 });
+});
+test('Storybook says its size in a text', () => {
+  const message = { src: 'https://a.example/iframe.html', context: 'iframe.resize' };
+  expect(storySize(JSON.stringify({ ...message, width: 131.5, height: 78 }))).toEqual({
+    width: 132,
+    height: 78,
+  });
 });

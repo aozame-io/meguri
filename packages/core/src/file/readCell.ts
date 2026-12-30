@@ -41,6 +41,7 @@ import { jumpOf } from './jumps';
 import { asRead } from './kept';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { labelNumberOf } from './numbers';
 import { paintsOf } from './paints';
 import { leadingOf } from './passages';
 import { portsIn } from './ports';
@@ -71,7 +72,7 @@ function lookOf(find: Find, isLine: boolean): Look {
       ['north', 'east', 'south', 'west', 'radial'],
       'south',
     ),
-    ...(isLine ? {} : { ...paintsOf(find), ...borderOf(find), ...effectsOf(find) }),
+    ...(isLine ? {} : { ...paintsOf(find, 'meguriPaints'), ...borderOf(find), ...effectsOf(find) }),
     body: isLine ? undefined : colorOf(find('swimlaneFillColor')),
     stroke: colorOf(find('strokeColor'), LOOK.stroke),
     strokeWidth: Math.max(0, numberOf(find('strokeWidth'), 1)),
@@ -282,6 +283,7 @@ function thingFrom(kept: Kept): Thing {
     ...asksOf(find),
     ...styledOf(find),
     ...entersOf(find),
+    ...labelNumberOf(find),
     darks: darksOf(kept),
     ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,

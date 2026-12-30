@@ -9,6 +9,7 @@ import { clipping } from './clipping';
 import { copyPicture } from './downloads';
 import type { ItemsProps } from './drawingMenu';
 import { keysOf } from './keyNames';
+import { MeaningItems } from './meaningPart';
 import type { DiagramWords } from './words';
 
 export function PictureItem({ stage, words, onFailed }: ItemsProps) {
@@ -109,6 +110,7 @@ export function EditingItems(props: ItemsProps) {
       {props.onForms !== undefined && commands.canReform() ? (
         <MenuItem title={words.changeForm} onClick={props.onForms} />
       ) : null}
+      <MeaningItems commands={commands} words={words} />
       <MenuItem
         title={words.cut}
         {...keysOf('cut')}

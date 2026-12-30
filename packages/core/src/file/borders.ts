@@ -1,8 +1,9 @@
-import { CAPS, JOINS, PLACES, soundBorder, type Border, type Wide } from '../border';
+import { CAPS, JOINS, PLACES, soundBorder, TIP, type Border, type Wide } from '../border';
 /** The line around a shape in a file, where it is not the usual one. Its style has words of our own for that. */
 import { tidy } from '../canvas/marks';
-import type { Find } from './find';
-import { number, oneOf, partsOf, type Read } from './values';
+import { numberOf, type Find } from './find';
+import { paintsIn, paintsOf, readPaint } from './paints';
+import { list, number, oneOf, partsOf, type Read } from './values';
 
 const oneIn = <T extends string>(all: readonly T[], value: string | undefined): T | undefined =>
   all.find((one) => one === value);
@@ -20,16 +21,20 @@ export function borderOf(find: Find): { border?: Border } {
     cap: oneIn(CAPS, find('meguriLineEnds')),
     join: oneIn(JOINS, find('meguriLineCorners')),
     sides: sidesOf(find('meguriLineSides')),
+    tip: numberOf(find('meguriLineTip'), TIP),
+    ...paintsOf(find, 'meguriLinePaints'),
   });
   return border === undefined ? {} : { border };
 }
-export const borderIn = ({ place, cap, join, sides }: Border = {}): Record<
+export const borderIn = ({ place, cap, join, sides, tip, paints }: Border = {}): Record<
   string,
   string | undefined
 > => ({
   meguriLinePlace: place,
   meguriLineEnds: cap,
   meguriLineCorners: join,
+  meguriLineTip: tip === undefined ? undefined : String(tidy(tip)),
+  ...paintsIn(paints, 'meguriLinePaints'),
   meguriLineSides:
     sides &&
     [sides.top, sides.right, sides.bottom, sides.left].map((one) => String(tidy(one))).join(' '),
@@ -44,12 +49,16 @@ const readSides: Read<Wide> = (value, at) => {
     left: need('left', number),
   };
 };
-export const readBorder: Read<Border> = (value, at) => {
-  const { get } = partsOf(value, at);
-  return {
-    place: get<Border['place']>('place', oneOf(...PLACES), undefined),
-    cap: get<Border['cap']>('cap', oneOf(...CAPS), undefined),
-    join: get<Border['join']>('join', oneOf(...JOINS), undefined),
-    sides: get<Wide | undefined>('sides', readSides, undefined),
+export const readBorder =
+  (image: Read<string | undefined>): Read<Border> =>
+  (value, at) => {
+    const { get } = partsOf(value, at);
+    return {
+      place: get<Border['place']>('place', oneOf(...PLACES), undefined),
+      cap: get<Border['cap']>('cap', oneOf(...CAPS), undefined),
+      join: get<Border['join']>('join', oneOf(...JOINS), undefined),
+      sides: get<Wide | undefined>('sides', readSides, undefined),
+      tip: get<number | undefined>('tip', number, undefined),
+      paints: get('paints', list(readPaint(image)), []),
+    };
   };
-};

@@ -23,6 +23,7 @@ import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
+import { numberIn } from './numbers';
 import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
@@ -44,7 +45,7 @@ const looks = (look: Look): Entries => ({
   fillColor: look.fill ?? 'none',
   gradientColor: look.gradient ?? 'none',
   gradientDirection: look.gradientTo,
-  ...paintsIn(look.paints),
+  ...paintsIn(look.paints, 'meguriPaints'),
   ...borderIn(look.border),
   swimlaneFillColor: look.body ?? 'none',
   strokeColor: look.stroke ?? 'none',
@@ -104,6 +105,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
   ...asksIn(thing.asks),
   ...styledIn(thing.styled),
   ...entersIn(thing.enters),
+  ...numberIn(thing.number),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {
