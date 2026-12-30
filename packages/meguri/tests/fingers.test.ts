@@ -76,6 +76,20 @@ describe('a finger', () => {
     expect(one('.meguri-field').style.fontSize).toBe('16px');
     expect(one('.meguri-field').style.transform).toBe('scale(0.75)');
   });
+  test('writes with another tap on what is chosen already, however late, and not after a drag', async () => {
+    await open({ diagram: pair });
+    const [clientX, clientY] = onScreen(60, 60);
+    const tap = async (): Promise<void> => {
+      await press(thing('a'), 60, 60, touch);
+      canvas().dispatchEvent(new MouseEvent('click', { bubbles: true, clientX, clientY }));
+      await flush();
+    };
+    await tap();
+    await flush(500);
+    expect(all('.meguri-field')).toHaveLength(0);
+    await tap();
+    expect(all('.meguri-field')).toHaveLength(1);
+  });
   test('that stays asks for the menu when it is lifted, or moves what it is on', async () => {
     const editor = await open({ diagram: pair });
     const [from, to] = [onScreen(60, 60), onScreen(160, 60)];

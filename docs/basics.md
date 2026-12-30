@@ -62,15 +62,15 @@ The panel on the right shows only the settings that the chosen shape is likely t
 
 ### Phones, tablets and Apple Pencil
 
-| To do this                   | On the glass                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| Choose                       | Tap it                                                                       |
-| Add something from the list  | Tap it, or hold a finger on it for a moment and drag it to its place         |
-| Move something               | Drag what is chosen, or hold a finger on anything for a moment and then drag |
-| Move the view, zoom          | Drag anything that is not chosen, or an empty place; two fingers zoom        |
-| Write                        | Tap a shape twice, or an empty place for a new text                          |
-| Choose several               | Hold a finger on an empty place for a moment, and drag a frame around them   |
-| See what can be done with it | Hold a finger on it, and lift it                                             |
+| To do this                   | On the glass                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Choose                       | Tap it                                                                                                |
+| Add something from the list  | Tap it, or hold a finger on it for a moment and drag it to its place                                  |
+| Move something               | Drag what is chosen, or hold a finger on anything for a moment and then drag                          |
+| Move the view, zoom          | Drag anything that is not chosen, or an empty place; two fingers zoom                                 |
+| Write                        | Tap a shape twice, or tap once on the one that is chosen. Two taps on an empty place begin a new text |
+| Choose several               | Hold a finger on an empty place for a moment, and drag a frame around them                            |
+| See what can be done with it | Hold a finger on it, and lift it                                                                      |
 
 On a phone, the tools that draw are in the bar at the top, and those that do not fit are under “More tools”. The format panel and the comments open below the drawing, or beside it when the phone is on its side.
 

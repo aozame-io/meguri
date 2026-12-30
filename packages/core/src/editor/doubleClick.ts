@@ -8,6 +8,7 @@ import { toScreen } from '../canvas/view';
 import type { Only } from '../database/only';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
+import { FORMLESS } from './kinds';
 import { nameAt, rename } from './naming';
 import { meant, thingNear } from './picking';
 import type { ScreenLayer } from './screens';
@@ -153,8 +154,56 @@ function onDouble(
   );
 }
 
+/** So long a finger may stay for a tap, before it asks for the menu. */
+const TAP = 450;
+/** Whether another tap on the shape writes in it: it is one thing with a text, and a tap means nothing else there. */
+function isWritten({ editor, commands, only }: Clicks, id: ThingId): boolean {
+  const shape = editor.scene().placed.get(id)?.shape;
+  return (
+    shape !== undefined &&
+    !shape.container &&
+    !FORMLESS.has(shape.shape) &&
+    !editor.state().fixed &&
+    only?.() === undefined &&
+    !commands.canCrop() &&
+    commands.madeBy() === undefined &&
+    commands.shaped() === undefined
+  );
+}
+/** A finger has no keys: a tap on the shape that is chosen already begins to write in it, as two taps do on any other. */
+function onTapAgain(host: HTMLElement, clicks: Clicks): void {
+  const { editor, commands, isOwn, isTouch, pressed, signal } = clicks;
+  let before: { readonly id: ThingId; readonly down: PointerEvent } | undefined;
+  host.addEventListener(
+    'pointerdown',
+    (event) => {
+      const [id, second] = editor.selection();
+      before = id === undefined || second !== undefined ? undefined : { id, down: event };
+    },
+    { signal, capture: true },
+  );
+  host.addEventListener(
+    'click',
+    (event) => {
+      const was = before;
+      before = undefined;
+      if (was === undefined || !isTouch() || isOwn(event.target) || clicks.isDrawing()) return;
+      const [id, second] = editor.selection();
+      const { on, isHeld } = pressed();
+      if (id !== was.id || second !== undefined || on === undefined || isHeld) return;
+      const { down } = was;
+      const isMoved =
+        Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) > NEAR / 2;
+      if (isMoved || event.timeStamp - down.timeStamp > TAP) return;
+      if (meant(editor.scene(), on, [id]) === id && isWritten(clicks, id)) commands.type(id);
+    },
+    { signal },
+  );
+}
+
 export function holdClicks(host: HTMLElement, clicks: Clicks): void {
   const { isOwn, isDrawing, onMenu, pointOf, signal } = clicks;
+  onTapAgain(host, clicks);
   onDouble(host, clicks, (event) => {
     if (isOwn(event.target) || isDrawing()) return;
     const name = clicks.editor.state().fixed ? undefined : nameAt(event);

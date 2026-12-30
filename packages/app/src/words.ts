@@ -39,6 +39,8 @@ export type Words = FolderWords &
     readonly drawings: string;
     /** The drawing of the app was kept. */
     readonly kept: string;
+    /** All of it is in the file. */
+    readonly saved: string;
     /** The name of a drawing. */
     readonly name: string;
     readonly rename: string;
@@ -104,6 +106,7 @@ const en: Words = {
   list: 'All drawings',
   drawings: 'Drawings',
   kept: 'Kept automatically',
+  saved: 'Saved in the file',
   name: 'Name',
   rename: 'Rename',
   copy: 'Duplicate',
@@ -172,6 +175,7 @@ const ja: Words = {
   list: '図の一覧',
   drawings: '図の一覧',
   kept: '自動で保存しました',
+  saved: 'ファイルに保存済み',
   name: '名前',
   rename: '名前を変える',
   copy: '複製',
@@ -239,6 +243,7 @@ const zh: Words = {
   list: '全部图表',
   drawings: '全部图表',
   kept: '已自动保存',
+  saved: '已保存到文件',
   name: '名称',
   rename: '重命名',
   copy: '创建副本',
