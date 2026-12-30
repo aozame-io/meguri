@@ -95,7 +95,8 @@ export function MoreTools(props: DiagramBarProps) {
   const commands = stage?.commands;
   return (
     <Menu label={words.moreTools} icon={<EllipsisIcon />}>
-      {props.isLimited ? null : (
+      {/* Where there is room they lie over the drawing */}
+      {props.isLimited || !props.panels.narrow ? null : (
         <>
           <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
           <HandItems stage={stage} words={words} />
