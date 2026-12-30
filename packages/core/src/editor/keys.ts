@@ -8,6 +8,7 @@ import type { Editor } from './editor';
 import type { ToolName } from './editorState';
 import type { Side } from './edits';
 import type { AlignTo, Axis } from './lineUp';
+import { nudgeOf } from './nudges';
 import type { Pen } from './pen';
 import { piecingKey } from './pieces';
 import { shapingKey } from './shapingHands';
@@ -40,22 +41,17 @@ export type KeyOptions = {
 /** What is left there: nothing gives a table another size or look, and no letter begins to type. */
 function isForTables({ ctrlKey, metaKey, altKey, shiftKey, key }: KeyboardEvent): boolean {
   if (ctrlKey || metaKey)
-    return !altKey && /^[-+=;_0adfsyz]$/iu.test(key) && (!shiftKey || !/[bfuy]/iu.test(key));
+    return !altKey && /^[-+=;_0adfsyz\\¥]$/iu.test(key) && (!shiftKey || !/[bfuy]/iu.test(key));
   if (altKey) return shiftKey && key in ARROWS;
   return key.length > 1 || (shiftKey && !/^\p{L}$/u.test(key));
 }
 
-/** One step of the grid, and with Shift the finest one. */
-function stepOf(editor: Editor, { shiftKey }: KeyboardEvent): number {
-  const { grid, gridSize } = editor.page();
-  return shiftKey || !grid ? 1 : gridSize;
-}
 /** With Ctrl an arrow key moves the right or the lower edge. */
 function growing(editor: Editor, commands: Commands, event: KeyboardEvent): boolean {
   const way = ARROWS[event.key];
   if (way === undefined || event.altKey || editor.state().fixed) return false;
   if (editor.selection().length === 0) return false;
-  const step = stepOf(editor, event);
+  const step = nudgeOf(editor, event.shiftKey);
   commands.growBy({ x: way.x * step, y: way.y * step });
   return true;
 }
@@ -90,7 +86,7 @@ function arrow({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean 
     return true;
   }
   if (commands.stepInTable(way)) return true;
-  const step = stepOf(editor, event);
+  const step = nudgeOf(editor, event.shiftKey);
   commands.nudge({ x: way.x * step, y: way.y * step });
   return true;
 }
@@ -118,6 +114,7 @@ function withCtrl(options: KeyOptions, event: KeyboardEvent): boolean {
     else if (key === 'b') commands.arrange('back');
     else if (key === 'u') commands.ungroup();
     else if (key === 'y' && commands.canFitText()) commands.fitText();
+    else if (key === 'a') commands.selectOthers();
     else return false;
     return true;
   }
@@ -128,6 +125,8 @@ function withCtrl(options: KeyOptions, event: KeyboardEvent): boolean {
   else if (key === 'l') commands.lock();
   else if (key === ']') commands.arrange('forward');
   else if (key === '[') commands.arrange('backward');
+  // On a Japanese keyboard the same key writes a yen sign
+  else if (key === '\\' || key === '¥') editor.set({ bare: !editor.state().bare });
   else if (key === 'f' && search !== undefined) search();
   else if (key === 'r' && !editor.state().fixed && editor.selection().length > 0)
     commands.turnQuarter();

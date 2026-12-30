@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
+import { BareButton } from './bareView';
 import { cx } from './cx';
 import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
@@ -32,6 +33,7 @@ import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
+import { useBare } from './useBare';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useDetails } from './useDetails';
@@ -172,10 +174,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
   const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
+  const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
-      className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
+      className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
       <DiagramBar
@@ -252,6 +255,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           onComment={commenting.write}
           onFailed={setFailed}
         />
+        <BareButton stage={stage} hostRef={hostRef} words={words} />
         <OverCanvas
           stage={stage}
           words={words}

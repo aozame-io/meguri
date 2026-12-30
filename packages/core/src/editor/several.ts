@@ -68,6 +68,10 @@ const isDrawn = (thing: Thing): thing is Drawn => thing.kind !== 'layer';
 const hasText = (thing: Thing): thing is Drawn =>
   isDrawn(thing) && (thing.kind === 'line' || thing.shape !== 'group');
 
+/** Whether it lies in nothing but a layer. */
+const isOnPage = (parent: string | undefined, layers: ReadonlySet<string>): boolean =>
+  parent === undefined || layers.has(parent);
+
 const nameNow = (thing: Drawn): string =>
   (thing.kind === 'shape' ? thing.component?.name : undefined) ??
   thing.name ??
@@ -97,6 +101,28 @@ export function severalCommands(editor: Editor) {
           wanted.has(keyOf(thing)),
       );
       if (found.length > 0) editor.select(found.map(({ id }) => id));
+    },
+    /** Chooses what is not chosen now, of all that lies beside it: in the same frame, or on the page. */
+    selectOthers(): void {
+      const { family, order } = editor.scene();
+      const chosen = new Set<string>(editor.selection());
+      const homes = new Set(
+        editor.chosen().flatMap((thing) => (isDrawn(thing) ? [thing.parent] : [])),
+      );
+      const layers = new Set(order.flatMap(({ kind, id }) => (kind === 'layer' ? [id] : [])));
+      const isBeside = (parent: string | undefined): boolean =>
+        [...homes].some(
+          (home) => home === parent || (isOnPage(home, layers) && isOnPage(parent, layers)),
+        );
+      const others = order.filter(
+        (thing) =>
+          isDrawn(thing) &&
+          !chosen.has(thing.id) &&
+          (homes.size === 0 ? isOnPage(thing.parent, layers) : isBeside(thing.parent)) &&
+          !isLocked(family, thing) &&
+          isShown(family, thing),
+      );
+      editor.select(others.map(({ id }) => id));
     },
     /** What is written on all of the chosen things; nothing when they differ. */
     textOfAll(): string | undefined {

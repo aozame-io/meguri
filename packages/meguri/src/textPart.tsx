@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Shape, TextLook } from '@meguri-dev/core';
+import type { Commands, Shape, TextLook } from '@meguri-dev/core';
 import {
   CELL,
   isLane,
@@ -26,6 +26,7 @@ import { Fold } from './fold';
 import { fontsIn } from './fonts';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
+import { ContrastRow } from './legible';
 import { LetterFormRows, WeightRow } from './letterFormRows';
 import { NumbersIcon } from './numbersIcon';
 import { StrikeIcon } from './strikeIcon';
@@ -68,7 +69,8 @@ export function TextPart({
   ids,
   look,
   shape,
-}: SomeProps & { look: TextLook; shape: Shape | undefined }) {
+  commands,
+}: SomeProps & { commands: Commands; look: TextLook; shape: Shape | undefined }) {
   const set = (change: Partial<TextLook>, group?: string): void => {
     editor.edit((page) => withTableText(page, ids, change), group === undefined ? {} : { group });
   };
@@ -190,6 +192,7 @@ export function TextPart({
           if (color !== undefined) set({ color }, 'color');
         }}
       />
+      <ContrastRow commands={commands} words={words} />
       <Fold
         editor={editor}
         title={words.moreText}

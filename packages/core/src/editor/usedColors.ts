@@ -5,6 +5,7 @@ import { familyOf, withInner } from '../shapes/place';
 import { INHERIT } from '../shapes/tableEdges';
 import type { Editor } from './editor';
 import { patched } from './edits';
+import { readableCommands } from './readable';
 
 const LOOKS = ['fill', 'gradient', 'body', 'stroke'] as const;
 const LETTERS = ['color', 'back'] as const;
@@ -93,6 +94,7 @@ export function colorCommands(editor: Editor) {
   }
 
   return {
+    ...readableCommands(editor),
     /** The colors of what is chosen, in the order of the page. None for a single thing, whose look says them. */
     usedColors(): UsedColor[] {
       const all = grouped();
