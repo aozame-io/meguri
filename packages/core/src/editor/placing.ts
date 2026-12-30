@@ -1,8 +1,9 @@
 /** What is dragged in from outside the drawing: shown where it would land, and put there. */
 import type { Point } from '../canvas/geometry';
-import type { Commands, Stamp } from './commands';
+import type { Commands } from './commands';
 import { containerAt } from './containers';
 import type { DragTools } from './drags';
+import type { Stamp } from './softening';
 
 type Spot = { readonly clientX: number; readonly clientY: number };
 

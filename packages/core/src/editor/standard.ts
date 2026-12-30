@@ -3,6 +3,7 @@ import { CHART } from '../chart';
 import type { Line, Shape, Thing } from '../model';
 import { styledLike } from '../style';
 import type { Editor } from './editor';
+import { asHere, softCommands } from './softening';
 import { lookSeen } from './tableLooks';
 import { lineOnSlide, shapeOnSlide } from './theming';
 
@@ -12,11 +13,15 @@ export type Standard = { readonly shape?: Shape | undefined; readonly line?: Lin
 /** They have no fill and no outline of their own, and new shapes should not lose theirs to them. */
 const BARE: ReadonlySet<string> = new Set(['text', 'line', 'group', 'image', CHART]);
 
+const softened = <T extends Shape | Line>(editor: Editor, thing: T): T => {
+  const [soft] = asHere(editor, [thing]);
+  return soft === undefined || soft.kind === 'layer' ? thing : { ...thing, look: soft.look };
+};
 /** A new shape with that look. Its form, and where its text stands, are what it was chosen for. */
 export function likeStandard(editor: Editor, shape: Shape): Shape {
   const { shape: from } = editor.state().standard;
   if (from === undefined || BARE.has(shape.shape))
-    return shapeOnSlide(shape, editor.page(), editor.diagram().styles);
+    return softened(editor, shapeOnSlide(shape, editor.page(), editor.diagram().styles));
   const { look, textLook, styled } = from;
   const { align, valign, beside, inset, sideways, wraps } = shape.textLook;
   return {
@@ -29,7 +34,8 @@ export function likeStandard(editor: Editor, shape: Shape): Shape {
 /** The same for a new line, which also gets the ends and the way of the other one. */
 export function likeStandardLine(editor: Editor, line: Line): Line {
   const { line: from } = editor.state().standard;
-  if (from === undefined) return lineOnSlide(line, editor.page(), editor.diagram().styles);
+  if (from === undefined)
+    return softened(editor, lineOnSlide(line, editor.page(), editor.diagram().styles));
   const {
     look,
     textLook,
@@ -70,6 +76,7 @@ export function standardCommands(editor: Editor) {
       .filter((thing) => thing.kind !== 'layer')
       .filter((thing) => thing.kind === 'line' || !BARE.has(thing.shape));
   return {
+    ...softCommands(editor),
     canSetStandard: (): boolean => !editor.state().fixed && models().length > 0,
     /** From now on new shapes look like the chosen one, or new lines. */
     setStandard(): void {

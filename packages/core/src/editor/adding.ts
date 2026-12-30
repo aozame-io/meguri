@@ -5,7 +5,6 @@ import { guessed } from '../draw/text';
 import { textAround } from '../draw/textMarks';
 import type { Page, Shape, Thing } from '../model';
 import { around, isLocked, type Placed } from '../shapes/place';
-import type { Stamp } from './commands';
 import { containing, rehomed, takesIn } from './containers';
 import { copyOf, noteCopies, stepOfCopies, topmost } from './copies';
 import { gridOf } from './drags';
@@ -17,6 +16,7 @@ import { APART, freeFrom } from './growing';
 import { SECTION_ROOM } from './newShapes';
 import { sectionAt, withRoom } from './sections';
 import { filledAlone } from './slideRoom';
+import type { Stamp } from './softening';
 import { behindInStack } from './stacks';
 
 type Copies = { readonly page: Page; readonly ids: readonly ThingId[] };

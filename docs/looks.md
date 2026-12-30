@@ -2,6 +2,19 @@
 
 How to change the look of what is on the page: lines and corners, colors, shadows, letters, rules that color by data, formulas and motion.
 
+## Soft colors
+
+In the app, the shapes and lines of a new drawing have soft colors by what they stand for: a step is violet, a choice yellow, a place
+where things are kept green, and a frame around others gray. This holds for shapes from the list, what “Insert from text” draws and templates
+without colors of their own.
+
+- The form of a shape says the same as its color, so nothing is lost in a black-and-white print
+- With nothing chosen, “Soft colors for shapes and lines” in the format panel makes the whole drawing black and white, or soft again.
+  Colors that you chose stay as they are, and undo takes it back. The app keeps the choice for the next drawing
+- A drawing that is there already keeps its colors, and what is added to it looks the same way. Files of `.drawio`, `.mmd` and `.sql`
+  are opened in black and white
+- The text of a drawing says nothing about the soft colors. Colors that a text gives with `style` or `classDef` are used as they are
+
 ## Lines and corners
 
 “Line and corners” in the format panel holds what is less often needed for the line around a shape. It is closed until you open

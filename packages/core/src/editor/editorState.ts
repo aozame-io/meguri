@@ -91,6 +91,8 @@ export type EditorState = {
   readonly layer: string | undefined;
   /** What new things look like. */
   readonly standard: Standard;
+  /** Whether new things have soft colors in a drawing that says nothing about that yet. */
+  readonly soft: boolean;
 };
 
 const FIRST_VIEW: View = { x: -40, y: -40, scale: 1 };
@@ -128,4 +130,5 @@ export const beginning = (moment: Moment): EditorState => ({
   earlier: undefined,
   layer: undefined,
   standard: {},
+  soft: false,
 });

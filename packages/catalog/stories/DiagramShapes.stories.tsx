@@ -32,6 +32,7 @@ import {
   pullTail,
   seeLogos,
 } from './diagramShapes';
+import { inSoftColors } from './diagramSoft';
 import { coverWithCherries } from './diagramTiles';
 import { allForms } from './sampleAllForms';
 import { badge } from './sampleAlong';
@@ -49,6 +50,7 @@ import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
 import { paintedWays } from './samplePaintedWays';
 import { repeats } from './sampleRepeats';
+import { samples } from './samples';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
 import { tiles } from './sampleTiles';
@@ -233,4 +235,10 @@ export const AllForms: Story = {
 export const PictureOfHtml: Story = {
   args: { label: 'A card' },
   play: inEnglish(drawHtmlCard),
+};
+
+/** Soft colors by what a shape stands for: a step, a choice, a place where things are kept. The panel of the page turns them off and on, and colors that somebody chose stay. */
+export const SoftColors: Story = {
+  args: { label: 'From a text', defaultDiagram: samples.fromText, softColors: true },
+  play: inEnglish(inSoftColors),
 };

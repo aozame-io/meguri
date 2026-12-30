@@ -16,7 +16,7 @@ import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
 import { handOn } from './handOn';
 import { HeadEnd, HeadStart, type HeadProps } from './head';
-import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
+import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES, PLAIN } from './kept';
 import { LinkDialog } from './linkDialog';
 import { Files, History, Project } from './overLater';
 import { platform } from './platform';
@@ -70,6 +70,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [explained, setExplained] = useState(false);
   const ofComputer = useCatalogCopies();
   const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
+  const [softColors, setSoftColors] = useState(() => kept(PLAIN)?.includes('on') !== true);
   const [openShapes, setOpenShapes] = useState(() => kept(OPEN_SHAPES));
   const [ownShapes, setOwnShapes] = useOwnShapes();
   /** The file whose note was closed. */
@@ -205,6 +206,11 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               onSave={() => void session.save()}
               formulas={mathjax}
               iconSets={ICON_SETS}
+              softColors={softColors}
+              onSoftColorsChange={(soft) => {
+                setSoftColors(soft);
+                keep(PLAIN, soft ? [] : ['on']);
+              }}
               {...(openShapes && { defaultOpenShapes: openShapes })}
               onOpenShapesChange={(names) => {
                 setOpenShapes(names);

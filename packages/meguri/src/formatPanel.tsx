@@ -30,7 +30,7 @@ import type { Wanted } from './downloads';
 import { EffectsPart } from './effectsPart';
 import { EnterPart } from './enterPart';
 import { ExportPart } from './exportPart';
-import { PagePart, PlacePart, type PanelProps } from './formatParts';
+import { PagePart, PlacePart, type PagePartProps, type PanelProps } from './formatParts';
 import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
@@ -78,6 +78,7 @@ const DesignPart = later(() => import('./designPart'));
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
   math: boolean;
+  onSoft?: PagePartProps['onSoft'];
   screens: readonly ScreenChoice[] | undefined;
   catalogs: readonly Catalog[];
   onDownload: (...wanted: Wanted) => Promise<void>;
@@ -95,6 +96,7 @@ export function FormatPanel({
   commands,
   words,
   math,
+  onSoft,
   screens,
   catalogs,
   onDownload,
@@ -119,7 +121,7 @@ export function FormatPanel({
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
         {designs}
-        <PagePart editor={editor} words={words} math={math} />
+        <PagePart editor={editor} commands={commands} words={words} math={math} onSoft={onSoft} />
         <LoosePart editor={editor} commands={commands} words={words} />
         <FaintPart editor={editor} commands={commands} words={words} />
         <WebFontsPart editor={editor} words={words} />

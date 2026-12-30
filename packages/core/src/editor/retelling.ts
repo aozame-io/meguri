@@ -4,6 +4,7 @@ import { mixedRow, mixedTitle } from '../database/row';
 import type { Measure } from '../draw/text';
 import { plain, richOf, type Line, type Page, type Shape, type Thing } from '../model';
 import { familyOf, withInner } from '../shapes/place';
+import { colorsOf, inSoft } from '../soft';
 import { keyedThings } from '../written/keys';
 import { isInOrder, isScribed, placesAll, tellsEntities, waysIn } from '../written/scribe';
 import { tellsDrizzle, tellsTables } from '../written/written';
@@ -155,11 +156,14 @@ export function retold(
     waysIn(text) === waysIn(old) &&
     isMoved([...onPage.values()], then);
   const areLaidOut = isHeld || placesAll(text) || isLaidOut(now, before);
-  const next = (isHeld ? inPlace(now, before, known) : now).map((thing) => {
+  const laid = isHeld ? inPlace(now, before, known) : now;
+  // What is new looks as the others do
+  const fresh = colorsOf(page.things) === 'soft' ? inSoft(laid) : laid;
+  const next = laid.map((thing, i) => {
     const key = thing.told?.key ?? '';
     const own = known.get(key);
     return own === undefined
-      ? thing
+      ? (fresh[i] ?? thing)
       : merged(own, before.get(key), thing, {
           isLaidOut: areLaidOut,
           areTables,
