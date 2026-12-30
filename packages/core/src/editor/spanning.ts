@@ -4,15 +4,18 @@ import type { Drag, Pressed } from '../canvas/gestures';
 import { pointOnGrid } from '../canvas/grid';
 import { tidy } from '../canvas/marks';
 import { snappedEdges } from '../canvas/snapping';
+import { plainOn, takingIn } from './boards';
 import type { Commands } from './commands';
 import { containerAt } from './containers';
 import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import type { DrawnShape, ToolName } from './editorState';
+import { namedApart } from './frames';
 import { placedAt } from './sizes';
 import { guidesSeen, standing } from './standing';
+import { stampOf } from './templates';
 
 export const isDrawn = (tool: ToolName): tool is DrawnShape =>
-  tool === 'rectangle' || tool === 'ellipse' || tool === 'text';
+  tool === 'rectangle' || tool === 'ellipse' || tool === 'text' || tool === 'frame';
 
 /** As wide as high, to the side where the pointer is. */
 function evened(from: Point, to: Point): Point {
@@ -23,17 +26,27 @@ function evened(from: Point, to: Point): Point {
 
 /** A press that goes nowhere puts the shape there as large as one from the list. */
 export function spanning(
-  { editor, guide }: DragTools,
+  { editor, guide, frameName = () => '' }: DragTools,
   commands: Commands,
   from: Pressed,
   what: DrawnShape,
 ): Drag {
-  const page = editor.page();
+  const sheet = editor.page();
   const scene = editor.scene();
   const before = editor.selection();
   const pressed = sheetAt(editor, from);
-  const start = pointOnGrid(pressed, gridOf(page, from));
-  const fresh = commands.withNew(what, pressed, containerAt(scene, pressed));
+  const start = pointOnGrid(pressed, gridOf(sheet, from));
+  const home = containerAt(scene, pressed);
+  const made = commands.withNew(
+    what === 'frame' ? stampOf(what, frameName()) : what,
+    pressed,
+    home,
+  );
+  // What it looks like by choice comes before how it looks in a screen
+  const isPlain = editor.state().standard.shape === undefined;
+  const page = isPlain ? plainOn(made.page, made.ids, what) : made.page;
+  const fresh = { ids: made.ids, page: what === 'frame' ? namedApart(page, made.ids) : page };
+  const taken = what === 'frame' ? takingIn(scene, home?.shape.id) : undefined;
   const { others } = standing(scene, []);
   const places = guidesSeen(editor);
   let last = fresh.page;
@@ -45,7 +58,7 @@ export function spanning(
   return {
     move(at) {
       if (what === 'text') return;
-      const to = pointOnGrid(sheetAt(editor, at), gridOf(page, at));
+      const to = pointOnGrid(sheetAt(editor, at), gridOf(sheet, at));
       const flat = boxFrom(start, at.shift ? evened(start, to) : to);
       const exact = sheetAt(editor, at);
       const isFree = !at.shift && !at.mod;
@@ -61,6 +74,8 @@ export function spanning(
       };
       if (box.width < 1 || box.height < 1) return;
       last = placedAt(fresh.page, new Map(fresh.ids.map((id) => [id, box])));
+      const [frame] = fresh.ids;
+      if (taken !== undefined && frame !== undefined) last = taken(last, frame, box);
       editor.draft(last);
       editor.select(fresh.ids);
       guide({

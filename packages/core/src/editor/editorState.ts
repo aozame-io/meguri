@@ -16,7 +16,7 @@ import { SKETCHING, type Sketching } from './sketching';
 import type { Standard } from './standard';
 
 /** What is drawn by a drag from corner to corner. A text goes where the press is. */
-export type DrawnShape = 'rectangle' | 'ellipse' | 'text';
+export type DrawnShape = 'rectangle' | 'ellipse' | 'text' | 'frame';
 export type ToolName =
   | 'select'
   | 'scale'

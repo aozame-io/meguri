@@ -36,6 +36,7 @@ import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
+import { NewFramePart } from './newFramePart';
 import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
 import { Parts } from './parts';
@@ -99,6 +100,7 @@ export function FormatPanel({
     return (
       <Parts words={words} isPage>
         <SketchPart editor={editor} words={words} />
+        <NewFramePart editor={editor} commands={commands} words={words} />
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
@@ -133,6 +135,7 @@ export function FormatPanel({
       {editor.state().tool === 'eraser' || editor.state().tool === 'bucket' ? (
         <SketchPart editor={editor} words={words} />
       ) : null}
+      <NewFramePart editor={editor} commands={commands} words={words} />
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}
