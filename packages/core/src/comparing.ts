@@ -48,6 +48,7 @@ const KINDS: Readonly<Record<string, Difference | undefined>> = {
   motion: 'look',
   darks: 'look',
   stack: 'look',
+  ordering: 'look',
   start: 'look',
   end: 'look',
   body: 'look',

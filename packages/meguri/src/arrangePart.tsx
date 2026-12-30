@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { AlignIcon, SwapIcon, type AlignIconName } from './alignIcon';
 import { NumberRow } from './fields';
@@ -33,7 +33,9 @@ export function ArrangePart({ commands, words }: { commands: Commands; words: Di
   );
   return (
     <section className={s['part']} aria-label={words.lineUp}>
-      <h3 className={s['title']}>{words.lineUp}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.lineUp}
+      </Heading>
       {ALIGNS.map((row) => (
         <div key={row[0]} className={s['tools']}>
           {row.map((to) => button(to, () => commands.align(to)))}

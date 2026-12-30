@@ -4,7 +4,7 @@ import { rewrittenMarkdown } from '@meguri-dev/core/internal';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
 
-import { lexer } from './lexer';
+import { lexer, mdxLexer } from './lexer';
 import {
   added,
   blocksOf,
@@ -46,6 +46,8 @@ export type Writing = {
   begin: (at: number, start?: number, end?: number) => void;
   /** Adds a block after that one, or before the first for -1, and writes in it. */
   add: (after: number, text?: string, start?: number, end?: number) => void;
+  /** Another text in a block, without writing in it. */
+  change: (at: number, text: string) => void;
   /** Two blocks instead of the one that is written in. */
   part: (parts: readonly [string, string]) => void;
   /** Joins the block that is written in to the one before it. */
@@ -83,7 +85,7 @@ function putInto(field: HTMLTextAreaElement, { text, start, end }: Field): void 
 
 export function useWriting(stage: Stage, diagram: Diagram): Writing {
   const { editor } = stage;
-  const read = useLater(lexer);
+  const read = useLater(diagram.markdown?.isMdx ? mdxLexer : lexer);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState<Open | undefined>(undefined);
   const openRef = useRef<Open | undefined>(undefined);
@@ -182,6 +184,13 @@ export function useWriting(stage: Stage, diagram: Diagram): Writing {
       const more = added(next, after, text);
       putAtOnce(more);
       turnTo(more, after + 1, start, end);
+    },
+    change(at, text) {
+      const next = nowOrResting();
+      if (next === undefined) return;
+      const more = written(next, at, text);
+      putAtOnce(more);
+      if (openRef.current !== undefined) show({ ...openRef.current, blocks: more });
     },
     part(parts) {
       const next = nowOrResting();

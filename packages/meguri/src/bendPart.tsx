@@ -3,11 +3,12 @@
 import type { Commands, Line } from '@meguri-dev/core';
 
 import { ArrowUpDownIcon, PlusIcon, ResetIcon, TrashIcon } from '#icons';
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { LineTexts } from './lineTextPart';
+import { BundleIcon, UnbundleIcon } from './tiePart';
 
 import s from './panel.module.css';
 
@@ -23,7 +24,9 @@ export function BendPart({
   const corners = commands.corners();
   return (
     <section className={s['part']} aria-label={words.way}>
-      <h3 className={s['title']}>{words.way}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.way}
+      </Heading>
       {corners.map((corner, i) => (
         // They have no name but their number
         // eslint-disable-next-line react/no-array-index-key
@@ -62,6 +65,20 @@ export function BendPart({
           disabled={!commands.isBent()}
           onClick={() => commands.straighten()}
         />
+        {commands.canBundle() ? (
+          <ToolButton
+            icon={<BundleIcon />}
+            label={words.bundle}
+            onClick={() => commands.bundle()}
+          />
+        ) : null}
+        {commands.isBundled() ? (
+          <ToolButton
+            icon={<UnbundleIcon />}
+            label={words.unbundle}
+            onClick={() => commands.unbundle()}
+          />
+        ) : null}
       </div>
       {isOnly ? <LineTexts editor={editor} commands={commands} words={words} line={line} /> : null}
     </section>

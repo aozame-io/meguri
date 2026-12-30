@@ -456,6 +456,10 @@ Markdown のファイルは、読む形で表示されます。段落を押す�
 
 Markdown のファイルの中の Mermaid の図は、1 つずつページになります。ページの名前は、すぐ上の見出しです。図を直すと、図のテキストが変わります。
 
+## diagrams-files--from-mdx
+
+MDX のファイルも、Markdown と同じように書けます。部品のタグなどのコードは書いた文字のまま表示し、実行しません。
+
 ## diagrams-files--whole-document
 
 「ファイル」メニューの「文章全体を直す」では、Markdown のファイルの文章を、書いた形と読む形を並べて直せます。`mermaid` のコードブロックを書き足すと、新しいページになります。
@@ -491,6 +495,10 @@ Markdown のファイルの中の Mermaid の図は、1 つずつページにな
 ## diagrams-lines--kinds-of-lines
 
 線の種類です。二重線、太い矢印、パイプ、縞模様があります。表の間の線のように横へ出てから曲がる線、等角の図に合う傾きの線、図形とすき間を空ける線にもできます。
+
+## diagrams-lines--bundled-lines
+
+「線を束ねる」で、線が 1 本の留め具を並んで通ります。留め具を動かすと、線も付いてきます。先細りの矢印は、始まりが太く、終わりが細くなります。
 
 ## diagrams-lines--organization-chart
 
@@ -559,6 +567,10 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-shapes--ways-to-write
 
 縦書きの文字です。漢字やかなは立ち、英字とかっこは横に倒れます。行は右から始めるのがふつうで、左からにもできます。アラビア語などは右から左へ書けます。
+
+## diagrams-shapes--arranging-container
+
+線のつながりを見て、中の図形の場所を自分で決めるコンテナーです。大きさも中身に合います。
 
 ## diagrams-shapes--numbers-on-shapes
 

@@ -4,7 +4,7 @@ import type { StepChange, WorkflowLine, WorkflowStep } from '@meguri-dev/core';
 import { stepOf } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
-import { Muted, Tool } from '#najimu-ui';
+import { Heading, Muted, Tool } from '#najimu-ui';
 
 import { ArrangePart } from './arrangePart';
 import { TextRow } from './fields';
@@ -32,7 +32,9 @@ function Settings({ chosen, workflow, words, change }: SettingsProps) {
   const settings = workflow.settings && (workflow.settings(chosen, change) ?? null);
   return (
     <section className={s['part']} aria-label={title}>
-      <h3 className={s['title']}>{title}</h3>
+      <Heading level={3} className={s['title']}>
+        {title}
+      </Heading>
       {settings ??
         (settings === null || names.length === 0 ? (
           <Muted>{words.noStepSettings}</Muted>
@@ -59,7 +61,9 @@ function Problems({ editor, commands, words }: FormatPanelProps) {
   if (own.length === 0 || second !== undefined) return null;
   return (
     <section className={s['part']} aria-label={words.problems}>
-      <h3 className={s['title']}>{words.problems}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.problems}
+      </Heading>
       <ul className={s['problems']}>
         {own.map(({ text, on }, at) => (
           // Two may say the same

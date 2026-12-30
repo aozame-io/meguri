@@ -95,6 +95,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           only: options.only?.(),
         }),
         ...commands.notedMarks(seen.has),
+        ...commands.foreseen(),
       ]),
     );
     screens?.draw(scene, view, screen());

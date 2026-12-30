@@ -3,6 +3,8 @@
 import type { Shape } from '@meguri-dev/core';
 import { anchorHome, withAnchor } from '@meguri-dev/core/internal';
 
+import { Heading } from '#najimu-ui';
+
 import { ChooseRow } from './fields';
 import type { SomeProps } from './formatParts';
 
@@ -19,7 +21,9 @@ export function AnchorPart({ editor, words, ids, shape }: SomeProps & { shape: S
   ] as const;
   return (
     <section className={s['part']} aria-label={words.anchor}>
-      <h3 className={s['title']}>{words.anchor}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.anchor}
+      </Heading>
       {rows.map(({ axis, label, names }) => (
         <ChooseRow
           key={axis}

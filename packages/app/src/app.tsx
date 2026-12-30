@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { aws } from '@meguri-dev/aws-icons';
-import { Button, InlineEdit, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import { Button, Heading, InlineEdit, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/pwa';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
@@ -130,7 +130,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         {/* The drawing stays as it is below the history, with all that can be undone */}
         <div className={s['under']} inert={over === 'history'}>
           <header className={s['head']}>
-            <h1 className={s['name']}>
+            <Heading level={1} className={s['name']}>
               {atList || inFile ? (
                 title
               ) : (
@@ -142,7 +142,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                   onSave={(next) => session.rename(next)}
                 />
               )}
-            </h1>
+            </Heading>
             <span className={s['edited']} role="status">
               {statusOf(state, words)}
             </span>

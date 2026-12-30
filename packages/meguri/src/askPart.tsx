@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { Choice, Muted } from '#najimu-ui';
+import { Choice, Heading, Muted } from '#najimu-ui';
 
 import { ChooseRow, TextRow } from './fields';
 import type { DiagramWords } from './words';
@@ -18,7 +18,9 @@ export function AskPart({ commands, words }: AskProps) {
   const { asks, kinds, canBeSlot } = found;
   return (
     <section className={s['part']} aria-label={words.asks}>
-      <h3 className={s['title']}>{words.asks}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.asks}
+      </Heading>
       {kinds.map((kind) => (
         <TextRow
           key={kind}

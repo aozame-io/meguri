@@ -4,6 +4,7 @@ import type { MarkedToken, Token, Tokens } from 'marked';
 
 import type { Pictures } from './documentPictures';
 import { keyed } from './keyed';
+import type { MdxToken } from './mdx';
 
 import s from './document.module.css';
 
@@ -14,6 +15,8 @@ const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 const isSafe = (href: string): boolean => /^(?:https?:|mailto:)/iu.test(href);
 /** Without extensions there are no other kinds. */
 const isKnown = (token: Token): token is MarkedToken => token.type !== 'generic';
+/** Only the type comes from `mdx.ts`: a file of Markdown never needs what reads MDX. */
+const isMdx = (token: Token): token is MdxToken => token.type === 'mdx';
 const signsIn = (text: string): string =>
   text.includes('&')
     ? new DOMParser().parseFromString(text.replaceAll('<', '&lt;'), 'text/html').body.textContent
@@ -75,6 +78,8 @@ function Table({ token, pictures }: { token: Tokens.Table; pictures: Pictures })
 }
 
 function One({ token, pictures }: { token: Token; pictures: Pictures }) {
+  // Never run, and never as elements: the file can be from anybody
+  if (isMdx(token)) return <code className={s['component']}>{token.text}</code>;
   if (!isKnown(token)) return null;
   const inner = (tokens: readonly Token[] = []) => (
     <MarkdownView tokens={tokens} pictures={pictures} />
@@ -118,7 +123,7 @@ function One({ token, pictures }: { token: Token; pictures: Pictures }) {
       return <code>{token.text}</code>;
     }
     case 'checkbox': {
-      return <span>{token.checked ? '☑ ' : '☐ '}</span>;
+      return <span data-check="">{token.checked ? '☑ ' : '☐ '}</span>;
     }
     case 'link': {
       if (!isSafe(token.href)) return <u>{inner(token.tokens)}</u>;

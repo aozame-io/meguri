@@ -95,6 +95,8 @@ export {
 } from './editor/stacks';
 export { isForm } from './editor/kinds';
 export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
+export { laneOf, TIE } from './lines/ties';
+export { type OrderName, ORDERS, type Ordering } from './ordering';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {
@@ -163,7 +165,7 @@ export { type SheetTitles, sheetOf } from './database/tableSheet';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
 export { leftOutOf, tellsTables } from './written/written';
-export { pagesInMarkdown, rewrittenMarkdown } from './file/markdown';
+export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';

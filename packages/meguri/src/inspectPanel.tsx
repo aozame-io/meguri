@@ -5,7 +5,7 @@ import { COLOR_WAYS } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Button, Choice, Muted } from '#najimu-ui';
+import { Button, Choice, Heading, Muted } from '#najimu-ui';
 
 import { ComparePart } from './comparePart';
 import { ChooseRow } from './fields';
@@ -52,7 +52,9 @@ function Css({ css, editor, commands, words }: InspectProps & { css: string }) {
   };
   return (
     <section className={s['part']} aria-label="CSS">
-      <h3 className={s['title']}>CSS</h3>
+      <Heading level={3} className={s['title']}>
+        CSS
+      </Heading>
       <ChooseRow
         label={words.colorsAs}
         value={editor.state().colorWay}
@@ -118,7 +120,9 @@ function Chosen({ read, ...props }: InspectProps & { read: Read }) {
   return (
     <>
       <section className={s['part']} aria-label={words.place}>
-        <h3 className={s['title']}>{words.place}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.place}
+        </Heading>
         <Facts
           facts={[
             [words.x, box.x],
@@ -139,7 +143,9 @@ function Chosen({ read, ...props }: InspectProps & { read: Read }) {
       </section>
       {gaps === undefined ? null : (
         <section className={s['part']} aria-label={words.distances}>
-          <h3 className={s['title']}>{words.distances}</h3>
+          <Heading level={3} className={s['title']}>
+            {words.distances}
+          </Heading>
           {gaps.length === 0 ? (
             <Muted>{words.noGap}</Muted>
           ) : (

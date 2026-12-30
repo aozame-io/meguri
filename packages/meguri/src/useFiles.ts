@@ -1,5 +1,6 @@
 /** What the editor does with files: opens one, saves, and gives one to the reader. */
 import type { Diagram, Stage } from '@meguri-dev/core';
+import { readMarkdown } from '@meguri-dev/core/internal';
 
 import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, openedFile, type Failure, type Wanted } from './downloads';
@@ -27,7 +28,7 @@ export function useFiles(
   stage: Stage | undefined,
   { name, words, onOpen, onSave }: Given,
   { input, setFailed, opened }: Around,
-): { files: Files; choose: (files: readonly File[]) => void } {
+): { files: Files; choose: (files: readonly File[]) => void; write: () => void } {
   const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined || stage === undefined) return;
     const next = await openedFile(file);
@@ -48,5 +49,10 @@ export function useFiles(
       save,
     },
     choose: (chosen) => void open(chosen),
+    write() {
+      if (stage === undefined) return;
+      show(stage, readMarkdown(''));
+      opened(stage.editor.diagram());
+    },
   };
 }

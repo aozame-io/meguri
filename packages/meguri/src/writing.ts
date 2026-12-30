@@ -15,9 +15,9 @@ function lineAt({ text, start }: Field): { from: number; to: number; line: strin
 }
 
 const FENCE = /^ {0,3}(?<fence>`{3,}|~{3,})[^`\n]*$/u;
-/** Where a line is only a line: code, a table, HTML, and what stands at the head of the file. */
+/** Where a line is only a line: code, a table, HTML, components, and what stands at the head of the file. */
 const isLiteral = (text: string): boolean =>
-  /^(?: {0,3}(?:`{3}|~{3}|\||<|\$\$)| {4}|---\n)/u.test(text);
+  /^(?: {0,3}(?:`{3}|~{3}|[<{|]|\$\$)| {4}|---\n|(?:import|export)[ \t].*["'(={])/u.test(text);
 /** How large the letters of a block are: those of a heading, or of code. */
 export const levelOf = (text: string): string =>
   isLiteral(text) ? 'code' : String(/^ {0,3}(?<signs>#{1,3})[ \t]/u.exec(text)?.[1]?.length ?? '');
@@ -129,6 +129,22 @@ export function turnedInto(field: Field, kind: BlockKind): Field {
     : lines.map((line, i) => (line === '' && i > 0 ? line : BEFORE[kind](i) + line)).join('\n');
   // The caret stays before the same words
   return at(now, Math.max(0, now.length - (text.length - end)));
+}
+
+/** Enough of a block to know it by. */
+export const shortened = (text: string): string => {
+  const [line = ''] = text.replace(/^[\s#>*+-]+/u, '').split('\n');
+  return line.length > 30 ? `${line.slice(0, 30)}…` : line;
+};
+
+const BOX = /^((?:[ \t]|>)*(?:[-*+]|\d{1,9}[.)])[ \t]+\[)([ xX])(?=\][ \t])/gmu;
+/** The block with one of its boxes ticked, or no longer. */
+export function ticked(text: string, box: number): string {
+  let count = -1;
+  return text.replaceAll(BOX, (whole, before: string, sign: string) => {
+    count += 1;
+    return count === box ? `${before}${sign === ' ' ? 'x' : ' '}` : whole;
+  });
 }
 
 /**

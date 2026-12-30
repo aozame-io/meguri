@@ -19,7 +19,7 @@ import {
   ListIcon,
   UnderlineIcon,
 } from '#icons';
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
@@ -97,7 +97,9 @@ export function TextPart({
   const { inset } = look;
   return (
     <section className={s['part']} aria-label={words.text}>
-      <h3 className={s['title']}>{words.text}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.text}
+      </Heading>
       <div className={s['tools']}>
         <ToolButton
           icon={<BoldIcon />}

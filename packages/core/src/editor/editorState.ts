@@ -46,6 +46,8 @@ export type EditorState = {
   readonly veils: Veils;
   /** What a link makes stand out for a moment. */
   readonly glows: readonly Glow[];
+  /** Where a layout would put things, as long as only its button is pointed at. */
+  readonly foreseen: { readonly ids: readonly string[]; readonly page: Page } | undefined;
   /** What comes up on a slide right now. */
   readonly arriving: Arriving | undefined;
   /** How long the motions of the page have gone on, in milliseconds. Left out, everything is as it is drawn. */
@@ -96,6 +98,7 @@ export const beginning = (moment: Moment): EditorState => ({
   fixed: false,
   veils: NO_VEILS,
   glows: [],
+  foreseen: undefined,
   arriving: undefined,
   time: undefined,
   records: false,

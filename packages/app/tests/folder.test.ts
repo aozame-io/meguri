@@ -52,13 +52,13 @@ describe('looking for drawings', () => {
     expect(await filesIn(fakeFolder('Disk', many))).toHaveLength(500);
   });
 
-  test('leaves out Markdown without a diagram, and keeps a file that cannot be read', async () => {
+  test('shows the words of Markdown without a diagram, and keeps a file that cannot be read', async () => {
     const files = await filesIn(folder);
     const seen = await Promise.all(files.map(lookAt));
     const of = (path: string) => seen.find((file) => file.path === path);
     expect(of('plan.drawio')?.picture).toContain('One');
     expect(of('docs/flow.md')?.picture).toStartWith('<svg');
-    expect(of('docs/words.md')?.isDrawing).toBe(false);
+    expect(of('docs/words.md')?.picture).toContain('Only words');
     expect(of('docs/10.megu')).toMatchObject({ isDrawing: true, picture: undefined });
   });
 
@@ -131,16 +131,22 @@ describe('in the list', () => {
 
   test('its drawings are there, and one that is opened is shown with its changes', async () => {
     await press('Open a folder');
-    await waitFor(() => cards().length === 4);
+    await waitFor(() => cards().length === 5);
     expect(one('main section h2').textContent).toBe('Work');
-    expect(cards()).toEqual(['plan.drawio', '9.drawiodocs', '10.megudocs', 'flow.mddocs']);
+    expect(cards()).toEqual([
+      'plan.drawio',
+      '9.drawiodocs',
+      '10.megudocs',
+      'flow.mddocs',
+      'words.mddocs',
+    ]);
     all('main section li button')[0]?.click();
     await waitFor(() => document.title.startsWith('plan.drawio'));
     session.edit(await readDrawio(drawing('Two')));
     session.list();
     await waitFor(() => cards()[0]?.includes('Edited') === true);
     // Once in the folder, and not in the list of the app too
-    expect(all('main li')).toHaveLength(4);
+    expect(all('main li')).toHaveLength(5);
     all('main section li button')[0]?.click();
     await waitFor(() => document.title.startsWith('• plan.drawio'));
     expect(JSON.stringify(session.state().opened)).toContain('Two');
@@ -148,7 +154,7 @@ describe('in the list', () => {
 
   test('is closed again', async () => {
     await press('Open a folder');
-    await waitFor(() => cards().length === 4);
+    await waitFor(() => cards().length === 5);
     await press('Close the folder');
     await waitFor(() => all('main section').length === 0);
   });

@@ -497,6 +497,11 @@
     stroke-linejoin: round;
   }
 
+  .meguri-over [data-part="foreseen"] [data-part="glow"] {
+    stroke-width: 1.5px;
+    stroke-dasharray: 5 3;
+  }
+
   .meguri-over [data-part="refused"] {
     fill: none;
     stroke: light-dark(#c62f2f, #ff8f8f);

@@ -3,7 +3,7 @@
 import type { Commands, Editor } from '@meguri-dev/core';
 import { CELL_LINE_KINDS, type CellLines, type TableAxis } from '@meguri-dev/core/internal';
 
-import { ToolButton } from '#najimu-ui';
+import { Heading, ToolButton } from '#najimu-ui';
 
 import { DataTablePart } from './dataTablePart';
 import { NumberRow } from './fields';
@@ -53,7 +53,9 @@ export function TablePart({ editor, commands, words }: TablePartProps) {
   };
   return (
     <section className={s['part']} aria-label={words.table}>
-      <h3 className={s['title']}>{words.table}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.table}
+      </Heading>
       {isPart ? (
         <>
           {lines('row')}

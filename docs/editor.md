@@ -193,10 +193,17 @@ The file is shown as it is read, diagrams included. “Text” and “Diagram”
   it ends that.
 - Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
   out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- Press a box of a list to tick it.
 - The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
   table, a code block, a line, a diagram.
 - “Edit the diagram” below a diagram opens its page.
 - Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+
+“Write a document (Markdown)” on an empty drawing begins a new text.
+
+A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
+are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component
+draws is not shown.
 
 “Edit the whole document” in the File menu opens the whole text of the file with the text as it is read beside it.
 
@@ -928,14 +935,23 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
   straight from point to point
 - **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
   other
-- **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
-  last four have a color of their own, and those with a breadth a field for it
+- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, or a line with another color inside. The
+  last five have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
 - **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
   sizes of the ends, the flow and the crossings are
+- **Corners go along with the shapes**, also there, moves the corners of a line when one of its shapes is moved. Without it they
+  stay where they were put, unless both shapes move
 
 `.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
 `sourcePerimeterSpacing`.
+
+### Bundled lines
+
+With two or more lines chosen, “Bundle the lines” in the format panel puts a tie where they run closest together. From then on they
+run side by side through it, each in its own lane, and still join the same shapes. Drag the tie, and the lines follow. Choose the
+lines again to add a second tie. The panel of a tie has the space between the lines, a button that chooses them, and “Let the
+lines go”. Corners put in by hand do not count while a line is bundled. `.drawio` files say it as `ties` and `tieSpacing`.
 
 ## Where lines cross
 
@@ -1244,6 +1260,8 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 - “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
 - “One circle” puts all of them on a circle.
 - “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
+- “Tidy up where they stand” keeps the drawing as it is, and puts what stands roughly in a row or a column exactly in one.
+  What is too close goes apart.
 - “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
   between them, by as little as it can.
 - “Only find new ways for the lines” leaves the shapes where they are.
@@ -1251,12 +1269,18 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 “Space between” says how far apart they stand, and “The other way round” lets what goes down go up, and what goes to the
 right go to the left. Both are for the next press of a button. What only moves apart has a quarter of the space between.
 
+While you point at one of the buttons, dashed lines show where everything would go.
+
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
 which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
 a line to such a shape counts as a line to the container.
 
 The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
 as they are. One press of “Undo” brings everything back.
+
+A container can do this by itself. Choose it, and pick a way under “Arrange what is in it” in the part “Container” of the format
+panel. From then on, whatever you put into it, take out of it or join in it finds its place, and the container is as large as that
+asks for. “By hand” ends it. `.drawio` files keep it, with the words that diagrams.net has for its own layout containers.
 
 ## Containers
 

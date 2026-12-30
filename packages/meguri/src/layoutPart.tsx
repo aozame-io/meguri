@@ -95,6 +95,15 @@ const DRAWINGS: Readonly<
     ],
     lines: 'M3 4l3.5 5L13 6M6.5 9l4 4',
   },
+  neat: {
+    boxes: [
+      [3.5, 4],
+      [12.5, 4],
+      [3.5, 12],
+      [12.5, 12],
+    ],
+    lines: 'M8 1v14M1 8h14',
+  },
   apart: {
     boxes: [
       [5.5, 5.5],
@@ -143,12 +152,20 @@ export function LayoutPart({ editor, commands, words }: PanelProps & { commands:
       <Fold editor={editor} title={words.layout} isSet={editor.selection().length === 0}>
         <div className={s['tools']}>
           {layoutsHere().map((name) => (
-            <ToolButton
+            <span
               key={name}
-              icon={<LayoutIcon name={name} />}
-              label={words.layouts[name]}
-              onClick={() => commands.layOut(name)}
-            />
+              onPointerEnter={() => commands.foresee(name)}
+              onPointerLeave={() => commands.foresee(undefined)}
+            >
+              <ToolButton
+                icon={<LayoutIcon name={name} />}
+                label={words.layouts[name]}
+                onClick={() => {
+                  commands.foresee(undefined);
+                  commands.layOut(name);
+                }}
+              />
+            </span>
           ))}
         </div>
         <NumberRow
