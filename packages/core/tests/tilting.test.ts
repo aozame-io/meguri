@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { boxAround, type Box } from '../src/canvas/geometry';
-import { after, lensOf, seenAt, tiltedBox } from '../src/draw/lens';
+import { after, backThrough, lensOf, seenAt, tiltedBox } from '../src/draw/lens';
 import { motionRules } from '../src/draw/motionRules';
 import { boundsOfAll, sceneOf } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
@@ -37,6 +37,15 @@ const firstOf = ({ things }: Page): Shape => {
   if (found === undefined) throw new Error('no shape');
   return found;
 };
+
+test('there is a way back to the shape, unless it is seen from its side', () => {
+  const lens = lensOf(placedAs(card(SIDE, { rotation: 20 })), SIDE);
+  const back = backThrough(lens);
+  const at = back && seenAt(back, seenAt(lens, { x: 30, y: 80 }));
+  expect([at?.x, at?.y].map((value) => Math.round((value ?? 0) * 100) / 100)).toEqual([30, 80]);
+  const edge = { ...FLAT, y: 90 };
+  expect(backThrough(lensOf(placedAs(card(edge)), edge))).toBeUndefined();
+});
 
 describe('where it is seen', () => {
   test('is as CSS says it', () => {

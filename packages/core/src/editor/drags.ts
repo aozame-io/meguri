@@ -26,6 +26,7 @@ import { outerOnly } from './boards';
 import type { Commands } from './commands';
 import { topmost } from './copies';
 import type { Editor } from './editor';
+import { underPointer } from './leaning';
 import type { Guides } from './overlay';
 import { meant } from './picking';
 import { scaledWhole } from './scaling';
@@ -57,9 +58,11 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
   const page = editor.page();
   const scene = editor.scene();
   const ids = editor.selection();
-  const start = sheetAt(editor, from);
   const [only] = ids;
   const single = ids.length === 1 && only !== undefined ? scene.placed.get(only) : undefined;
+  // The handles are where they are seen on a shape that is turned in space
+  const placeOf = underPointer(scene, single?.shape.id);
+  const start = placeOf(sheetAt(editor, from));
   const boxes = new Map<string, Box>(
     ids.flatMap((id) => {
       const placed = scene.placed.get(id);
@@ -78,7 +81,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
     move(at) {
       if (whole === undefined) return;
       const grid = gridOf(page, at, frame);
-      const by = minus(sheetAt(editor, at), start);
+      const by = minus(placeOf(sheetAt(editor, at)), start);
       const rotation = single?.rotation ?? 0;
       const keepsRatio = scales || at.shift || single?.shape.shape === 'image';
       const flat = resized(whole, handle, by, {

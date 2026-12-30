@@ -87,3 +87,15 @@ export const shiftedBy = ({ x, y }: Point): Lens => [
   [0, 1, y],
   [0, 0, 1],
 ];
+/** Less than that, a shape is seen from its side, and every point of it at about the same place. */
+const THIN = 0.02;
+/** The way back: from where a point is seen to where it is. Nothing for a shape that is seen from its side. */
+export function backThrough([[a, b, c], [d, e, f], [g, h, i]]: Lens): Lens | undefined {
+  const all = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  if (Math.abs(all) < THIN) return undefined;
+  return [
+    [(e * i - f * h) / all, (c * h - b * i) / all, (b * f - c * e) / all],
+    [(f * g - d * i) / all, (a * i - c * g) / all, (c * d - a * f) / all],
+    [(d * h - e * g) / all, (b * g - a * h) / all, (a * e - b * d) / all],
+  ];
+}

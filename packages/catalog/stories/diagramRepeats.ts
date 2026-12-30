@@ -25,7 +25,7 @@ export async function repeatPetal(steps: Steps): Promise<void> {
     expect(drawing.querySelectorAll('[data-thing="petal"] use')).toHaveLength(11),
   );
 }
-/** Lets the first card lean back as well. */
+/** Lets the first card lean back as well, first by a number and then by its handle. */
 export async function leanBack(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await drawnThings(12)(steps);
@@ -38,4 +38,15 @@ export async function leanBack(steps: Steps): Promise<void> {
   await userEvent.type(field, '30');
   await waitFor(() => expect(field).toHaveValue(30));
   await canvas.findByRole('spinbutton', { name: /^Seen from/u });
+  const ball = drawing.querySelector('[data-lean] > rect');
+  if (ball === null) throw new Error('nothing to turn it by');
+  const { x, y, width, height } = ball.getBoundingClientRect();
+  const at = { clientX: x + width / 2, clientY: y + height / 2 };
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', target: ball, coords: at },
+    // The handle itself is gone while it is dragged
+    { target: drawing, coords: { clientX: at.clientX - 30, clientY: at.clientY + 20 } },
+    { keys: '[/MouseLeft]', target: drawing },
+  ]);
+  await waitFor(() => expect(field).toHaveValue(20));
 }

@@ -90,7 +90,7 @@ export const Repeating: Story = {
   play: inEnglish(repeatPetal),
 };
 
-/** “3D” in the format panel turns a shape in space, with all that lies in it: back, sideways, and nearer. */
+/** “3D” in the format panel turns a shape in space, with all that lies in it: back, sideways, and nearer. The small ball beside it rolls it by hand. */
 export const TurnedInSpace: Story = {
   args: { label: 'Cards', defaultDiagram: tilts },
   play: inEnglish(leanBack),

@@ -630,6 +630,7 @@
   }
 
   .meguri-over [data-turn],
+  .meguri-over [data-lean],
   .meguri-over [data-end] {
     cursor: grab;
   }

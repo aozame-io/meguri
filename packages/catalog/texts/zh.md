@@ -362,7 +362,7 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 ## diagrams-shapes--turned-in-space
 
-用格式面板的“立体”，可以让图形连同其中的内容向后倾斜、向侧面转，或靠近眼前。
+用格式面板的“立体”，可以让图形连同其中的内容向后倾斜、向侧面转，或靠近眼前。也可以拖动旁边出现的小球来转动。
 
 ## diagrams-shapes--line-draws-itself
 
