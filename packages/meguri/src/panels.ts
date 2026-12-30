@@ -63,6 +63,8 @@ export type Panels = {
   narrow: boolean;
   /** Narrow because it is low: a phone on its side. A panel goes beside the drawing there. */
   short: boolean;
+  /** Panels have room beside the drawing, but not every tool has room on the one line of the bar. */
+  tight: boolean;
 };
 export const PANELS: Panels = {
   shapes: true,
@@ -72,17 +74,21 @@ export const PANELS: Panels = {
   text: false,
   narrow: false,
   short: false,
+  tight: false,
 };
 /** Where there is no room they lie over the drawing, and are closed at first. */
 export const NARROW_PANELS: Panels = { ...PANELS, shapes: false, format: false, narrow: true };
 /** Below this width there is no room, and none below this height either. */
 const [NARROW, LOW] = [720, 420];
+/** Below this width the bar puts what is done less often into a menu. */
+const TIGHT = 1040;
 /** From this width on, a low window has a panel beside the drawing. */
 const BESIDE = 560;
-type Room = Pick<Panels, 'narrow' | 'short'>;
+type Room = Pick<Panels, 'narrow' | 'short' | 'tight'>;
 export function roomOf({ width, height }: { width: number; height: number }): Room {
   const short = height > 0 && height < LOW && width >= BESIDE;
-  return { short, narrow: short || width < NARROW };
+  const narrow = short || width < NARROW;
+  return { short, narrow, tight: !narrow && width < TIGHT };
 }
 export const roomAround = (host: Element): Room =>
   roomOf((host.closest('section') ?? host.ownerDocument.documentElement).getBoundingClientRect());
