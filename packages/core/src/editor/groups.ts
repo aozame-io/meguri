@@ -1,29 +1,11 @@
 /** Several things made one that moves as a whole, and taken apart again. Nothing moves on the sheet by either. */
 import type { ThingId } from '../brands';
-import {
-  add,
-  boxAround,
-  middle,
-  minus,
-  turned,
-  turnedCorners,
-  wholeTurn,
-  type Point,
-} from '../canvas/geometry';
+import { add, boxAround, middle, minus, turned, wholeTurn, type Point } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
-import type { End, Line, Page, Shape, Thing } from '../model';
+import type { End, Page, Shape, Thing } from '../model';
 import { around, familyOf, isOnLine, placeOf, withInner, type Family } from '../shapes/place';
 import { topmost } from './copies';
-
-const ZERO: Point = { x: 0, y: 0 };
-const shiftedEnd = (end: End, by: Point): End =>
-  end.point === undefined ? end : { ...end, point: add(end.point, by) };
-export const shiftedLine = (line: Line, by: Point): Line => ({
-  ...line,
-  from: shiftedEnd(line.from, by),
-  to: shiftedEnd(line.to, by),
-  via: line.via.map((point) => add(point, by)),
-});
+import { pointsOf, shiftedLine, ZERO } from './refitting';
 
 /** The corner on the sheet from which the points of a line are counted. */
 function originOf(family: Family, thing: Thing): Point {
@@ -37,32 +19,6 @@ export function onSheet(family: Family, thing: Thing): Thing {
   const { box, rotation } = placeOf(family, thing);
   return { ...thing, box, rotation, placed: undefined };
 }
-function pointsOf(thing: Thing): readonly Point[] {
-  if (thing.kind === 'shape') return turnedCorners(thing.box, thing.rotation);
-  if (thing.kind === 'layer') return [];
-  return [...thing.via, ...[thing.from, thing.to].flatMap((end) => end.point ?? [])];
-}
-
-/** The group just around what lies in it. One that is turned stays as it is. */
-export function refitted(page: Page, id: string): Page {
-  const family = familyOf(page.things);
-  const group = family.byId.get(id);
-  const inside = (family.within.get(id) ?? []).filter(
-    (thing) => thing.kind !== 'shape' || thing.placed === undefined,
-  );
-  const box = boxAround(inside.flatMap(pointsOf));
-  if (group?.kind !== 'shape' || group.rotation !== 0 || box === undefined) return page;
-  const by = minus(ZERO, box);
-  const isInside = new Set(inside);
-  const things = page.things.map((thing): Thing => {
-    if (thing === group) return { ...group, box: { ...box, ...add(group.box, box) } };
-    if (!isInside.has(thing) || thing.kind === 'layer') return thing;
-    if (thing.kind === 'line') return shiftedLine(thing, by);
-    return { ...thing, box: { ...thing.box, ...add(thing.box, by) } };
-  });
-  return { ...page, things };
-}
-
 type Outcome = { page: Page; ids: ThingId[] };
 
 /** Puts things in a group, in `layer` when they come from several places, in front of the one of them that was in front. Fewer than two make none. */

@@ -3,7 +3,7 @@
  * it is and how it looks: each can be changed, and the other one follows.
  */
 import { lettersHere, type Measure } from '../draw/text';
-import { retold } from '../editor/telling';
+import { retold } from '../editor/retelling';
 import { gathered, scopeOf } from '../editor/tellingScope';
 import type { Diagram, Page, Shape } from '../model';
 import { familyOf } from '../shapes/place';

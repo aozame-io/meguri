@@ -6,7 +6,7 @@ import type { Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
 import type { Scope } from '../written/scribe';
 import { tellsTables } from '../written/written';
-import { shiftedLine } from './groups';
+import { shiftedLine } from './refitting';
 
 /** The outermost thing that one lies in, on its layer. */
 const topOf = (family: Family, thing: Thing): Thing =>

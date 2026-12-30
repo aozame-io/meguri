@@ -14,6 +14,7 @@ import { bare } from './lines';
 import { readIdeas } from './mindmap';
 import { ideaThings } from './mindThings';
 import { isPlainList, readPlainList } from './plainList';
+import { planThings } from './planThings';
 import { readSequence } from './sequence';
 import type { Sketch } from './sketch';
 import { isSql, leftOutOfSql, readSql } from './sql';
@@ -34,6 +35,7 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
   [/^erDiagram\b/u, sketched(readEntities)],
   [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
   [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text).ideas, home)],
+  [/^gantt\b/iu, planThings],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */
@@ -102,7 +104,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram or a mind map of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram, a mind map or a Gantt chart of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {

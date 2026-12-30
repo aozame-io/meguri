@@ -7,9 +7,10 @@ import type { AddingOptions } from './adding';
 import { freeName, newRow, widened, withKey, withRows, withSign, written } from './dataRows';
 import type { Editor } from './editor';
 import { patched, removed } from './edits';
-import { isGroup, refitted } from './groups';
+import { isGroup } from './groups';
 import { meaningCommands } from './meaning';
 import { referring } from './referring';
+import { refitted } from './refitting';
 import { relating } from './relating';
 
 export type TableChosen = {
