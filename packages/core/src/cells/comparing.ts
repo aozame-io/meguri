@@ -30,7 +30,40 @@ export function isSo(sign: string, a: Worth, b: Worth): boolean {
   ];
   return SIGNS[sign]?.(compared(one, other)) === true;
 }
-/** What a condition such as `>=10`, `<>done` or `done` holds for. `finds`: words alone need only be a part of it. */
+/** What stands behind a piece in a text, if it is there. */
+function after(text: string | undefined, piece: RegExp): string | undefined {
+  const found = text === undefined ? null : piece.exec(text);
+  return found === null ? undefined : text?.slice(found.index + found[0].length);
+}
+/**
+ * Words with `*` for any letters and `?` for one, as the conditions of spreadsheets have them; `~*` is the sign itself. Each
+ * piece between two `*` is looked for once from the left, so that no words take long.
+ */
+function likeOf(words: string): (text: string) => boolean {
+  const pieces = [''];
+  words.match(/~[*?~]|[\s\S]/gu)?.forEach((sign) => {
+    if (sign === '*') {
+      pieces.push('');
+      return;
+    }
+    const own = sign.length === 2 && sign.startsWith('~') ? sign.slice(1) : sign;
+    pieces.push((pieces.pop() ?? '') + (sign === '?' ? String.raw`[\s\S]` : RegExp.escape(own)));
+  });
+  const [first = '', ...others] = pieces;
+  const last = others.pop();
+  if (last === undefined) {
+    const whole = new RegExp(`^${first}$`, 'iu');
+    return (text) => whole.test(text);
+  }
+  const start = new RegExp(`^${first}`, 'iu');
+  const middle = others.map((piece) => new RegExp(piece, 'iu'));
+  const end = new RegExp(`${last}$`, 'iu');
+  return (text) => {
+    const rest = middle.reduce(after, after(text, start));
+    return rest !== undefined && end.test(rest);
+  };
+}
+/** What a condition such as `>=10`, `<>done`, `done` or `do*` holds for. `finds`: words alone need only be a part of it. */
 export function testOf(condition: string, finds = false): (worth: Worth) => boolean {
   const { sign, rest = '' } =
     /^\s*(?<sign><>|<=|>=|[<>=])?(?<rest>.*)$/su.exec(condition.normalize('NFKC'))?.groups ?? {};
@@ -40,8 +73,17 @@ export function testOf(condition: string, finds = false): (worth: Worth) => bool
     return (worth) => said(worth).normalize('NFKC').toLocaleLowerCase().includes(part);
   }
   if (sign === undefined || sign === '=' || sign === '<>') {
+    if (typeof wanted === 'string' && /[*?]/u.test(wanted)) {
+      const isLike = likeOf(wanted);
+      // Only words are like others
+      return (worth) =>
+        (typeof worth === 'string' && isLike(worth.normalize('NFKC'))) !== (sign === '<>');
+    }
     const isSame = (worth: Worth): boolean =>
-      wanted === '' ? said(worth) === '' : worth !== undefined && compared(worth, wanted) === 0;
+      wanted === ''
+        ? said(worth) === ''
+        : worth !== undefined &&
+          compared(typeof worth === 'boolean' ? said(worth) : worth, wanted) === 0;
     return (worth) => isSame(worth) !== (sign === '<>');
   }
   // `>10` says nothing of words

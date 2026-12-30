@@ -231,7 +231,7 @@ table takes the place of the drawing, and is written in as in a spreadsheet:
 - A text that begins with `=` is a sum: `=B2*C2`, `=SUM(B2:B9)`. While you write one, press a cell to put its name in. A copy moves
   the names along, and `$` before a letter or a number holds it. There are `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`,
   `MEDIAN`, `PRODUCT`, `SUMIF`, `COUNTIF`, `AVERAGEIF`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `ABS`, `MOD`, `IF`, `IFERROR`, `AND`,
-  `OR`, `NOT`, `CONCATENATE` and `LEN`. “Add a sum” in the bar writes the most common ones.
+  `OR`, `NOT`, `CONCATENATE` and `LEN`. In a condition, `*` stands for any letters and `?` for one: `=COUNTIF(A2:A9, "tea*")`. “Add a sum” in the bar writes the most common ones.
 - The bar also adds and deletes rows and columns, puts the rows in order by the column that you are in, and filters them. The row of
   names at the top and the sums at the bottom stay where they are. In a filter, `>10` and `=done` work too.
 - “Make a chart” puts a [chart](#charts) of what is chosen, or of the whole table, on a page beside it. It follows the table.

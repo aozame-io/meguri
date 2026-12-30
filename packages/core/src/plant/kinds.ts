@@ -51,6 +51,9 @@ const FORMS: Readonly<Record<string, Form>> = {
   entity: sign('umlEntity', 40, 40),
   collections: { shape: 'multiDocument' },
   label: { shape: 'text' },
+  port: sign('rectangle', 14, 14),
+  portin: sign('rectangle', 14, 14),
+  portout: sign('rectangle', 14, 14),
 };
 const BOX: Form = { shape: 'rectangle' };
 export const formOf = (kind: string): Form => FORMS[kind] ?? BOX;
@@ -58,4 +61,4 @@ export const formOf = (kind: string): Form => FORMS[kind] ?? BOX;
 /** Words that can hold others in `{ … }`. */
 export const HOLDERS =
   'package|namespace|node|folder|frame|cloud|database|rectangle|component|card|storage|queue|stack|artifact|hexagon|file|agent|process|action|usecase|person';
-export const KINDS = `abstract class|${[...CLASSES].join('|')}|${HOLDERS}|actor|circle|diamond|boundary|control|collections|label`;
+export const KINDS = `abstract class|${[...CLASSES].join('|')}|${HOLDERS}|actor|circle|diamond|boundary|control|collections|label|port|portin|portout`;

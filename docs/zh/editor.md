@@ -183,7 +183,7 @@ MDX 文件（`.mdx`）也可以用同样的方式打开和保存。`import` 和 
 
 - 输入文字后，按 Enter 向下，按 Tab 向右。方向键在单元格之间移动，按住 Ctrl（Mac 上为 ⌘）移到有内容的尽头，按住 Shift 选择多个。按 F2 或双击可修改内容，按 Escape 放弃。
 - 用 Ctrl+C 和 Ctrl+V 可以与 Excel、Google 表格互相复制单元格。Ctrl+D 把所选区域的第一行向下复制。
-- 以 `=` 开头的是公式，例如 `=B2*C2`、`=SUM(B2:B9)`。编写时按一下单元格，就会填入它的名称。复制时名称随之移动，加上 `$` 的列或行保持不变。可用的函数有 `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE` 和 `LEN`。常用的可以用上方的“添加计算”填入。
+- 以 `=` 开头的是公式，例如 `=B2*C2`、`=SUM(B2:B9)`。编写时按一下单元格，就会填入它的名称。复制时名称随之移动，加上 `$` 的列或行保持不变。可用的函数有 `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE` 和 `LEN`。条件中的 `*` 代表任意多个字符，`?` 代表一个字符（`=COUNTIF(A2:A9, "茶*")`）。常用的可以用上方的“添加计算”填入。
 - 上方的按钮还能插入和删除行列、按当前列排序以及筛选。第一行的标题和最下方的合计不会移动。筛选时也可以写 `>10` 或 `=完成`。
 - “制作图表”会把所选部分或整个表格的[图表](#图表)放在旁边的页面上。修改表格后，图表也会变化。
 
