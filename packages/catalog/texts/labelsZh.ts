@@ -123,6 +123,7 @@ export const ZH: Readonly<Record<string, string>> = {
   Repeating: '重复',
   'Drawing A Screen': '绘制页面',
   'Turned In Space': '立体倾斜',
+  'Painted Connectors': '叠加颜色的连线',
   'Words Along A Line': '沿线条排列的文字',
   'Line Draws Itself': '逐渐画出的线',
   'Letters As Shape': '转为图形的文字',

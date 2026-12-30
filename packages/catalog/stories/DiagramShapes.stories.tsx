@@ -19,6 +19,7 @@ import { formLetters } from './diagramLetters';
 import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
 import { orderParts } from './diagramOrdering';
+import { paintWay } from './diagramPaintedWays';
 import { drawHtmlCard } from './diagramPictures';
 import { leanBack, repeatPetal } from './diagramRepeats';
 import {
@@ -42,6 +43,7 @@ import { poster } from './sampleLetters';
 import { journey } from './sampleLineMotion';
 import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
+import { paintedWays } from './samplePaintedWays';
 import { repeats } from './sampleRepeats';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
@@ -88,6 +90,12 @@ export const ShapeAsPattern: Story = {
 export const Repeating: Story = {
   args: { label: 'Poster', defaultDiagram: repeats },
   play: inEnglish(repeatPetal),
+};
+
+/** Lines between shapes with a gradient, which goes over the arrow too, or as from a hand: with chalk, or thinner at one end. “More about the line” has all of it. */
+export const PaintedConnectors: Story = {
+  args: { label: 'Ways', defaultDiagram: paintedWays },
+  play: inEnglish(paintWay),
 };
 
 /** “3D” in the format panel turns a shape in space, with all that lies in it: back, sideways, and nearer. The small ball beside it rolls it by hand. */

@@ -19,6 +19,7 @@ import { Choice, Heading } from '#najimu-ui';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
+import { LineLookRows } from './lineLookRows';
 import type { BodyName, RouteName } from './lineWords';
 
 import s from './panel.module.css';
@@ -81,7 +82,8 @@ const BODY_NAMES = [
 const HOP = 10;
 
 /** Whether a line has something of what few need. */
-const isFine = ({ start, end, apart, flow, jump, follows }: Line): boolean =>
+const isFine = ({ start, end, apart, flow, jump, follows, look }: Line): boolean =>
+  look.border !== undefined ||
   follows === true ||
   flow !== undefined ||
   jump !== undefined ||
@@ -282,6 +284,7 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
             onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
           />
         )}
+        <LineLookRows {...{ editor, words, ids, line }} />
       </Fold>
     </section>
   );

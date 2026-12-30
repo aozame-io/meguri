@@ -13,6 +13,7 @@ import { bodyMarks } from './bodyMarks';
 import { fadedWords } from './fading';
 import { flowingDashes, flowMarks } from './flow';
 import { hopping, linePath } from './hops';
+import { handWay, linePaints } from './lineLook';
 import { numberMarks } from './numberMarks';
 import { lineText } from './textMarks';
 import { dashes, inStyle, linked, pen, tooltipMarks, type DrawOptions } from './thingParts';
@@ -55,16 +56,22 @@ function strokeMarks(now: Drawn, live: boolean): Mark[] {
   const { jump } = line;
   const hops = now.hops ?? [];
   const ink = look.stroke ?? 'none';
-  const way = mark('path', {
-    d: jump === undefined ? d : pathText(hopping(path, hops, jump, look.strokeWidth)),
-    fill: 'none',
-    ...pen(look),
-    ...flowingDashes(line.flow, dashes(look)),
-  });
-  const arrows = [
+  const form = jump === undefined ? path : hopping(path, hops, jump, look.strokeWidth);
+  const formed = jump === undefined ? d : pathText(form);
+  const way = handWay(line, form, formed) ?? [
+    mark('path', {
+      d: formed,
+      fill: 'none',
+      ...pen(look),
+      'stroke-linecap': look.border?.cap,
+      ...flowingDashes(line.flow, dashes(look)),
+    }),
+  ];
+  const signs = [
     { arrow: start, filled: line.start.filled },
     { arrow: end, filled: line.end.filled },
-  ].flatMap(({ arrow, filled }) =>
+  ];
+  const arrows = signs.flatMap(({ arrow, filled }) =>
     arrow === undefined
       ? []
       : [
@@ -92,7 +99,19 @@ function strokeMarks(now: Drawn, live: boolean): Mark[] {
       : []),
     ...inStyle(
       line.body === undefined
-        ? [way, ...arrows]
+        ? [
+            ...way,
+            ...arrows,
+            ...linePaints(
+              line,
+              form,
+              signs.flatMap(({ arrow, filled }) =>
+                arrow === undefined
+                  ? []
+                  : [{ arrow, isInked: fillOf(arrow, filled) === undefined }],
+              ),
+            ),
+          ]
         : [
             ...bodyMarks(line, line.body, isWire ? drawn : points, pen(look)),
             ...(isWire ? arrows : []),
