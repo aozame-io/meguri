@@ -52,6 +52,9 @@ New lines go around shapes. In a drawing that came from a `.drawio` file they ha
 does not know this kind of line: there, a line around shapes is drawn with right angles, straight across what is in
 between. The file keeps the choice, and here the line goes around again.
 
+When a drawing is made from a text, or its shapes are arranged by their lines, lines that would lie on each other are put
+beside each other. “Only find new ways for the lines” does so where the shapes stand as they should.
+
 A line goes across groups and lifelines, and does not avoid what its ends lie in, or what lies in its ends.
 
 ## Where lines cross

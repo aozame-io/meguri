@@ -7,8 +7,9 @@ import { sceneOf, type Scene } from '../draw/scene';
 import { guessed } from '../draw/text';
 import { nameBeside } from '../draw/textBounds';
 import { settled } from '../editor/settling';
+import { parted } from '../lines/parting';
 import { keyOfArrow } from '../looks';
-import { plain, TEXT_LOOK, type Page, type Shape, type Thing } from '../model';
+import { plain, TEXT_LOOK, type End, type Page, type Shape, type Thing } from '../model';
 import { isLane, titleOf } from '../shapes/lanes';
 import { around, familyOf, placeOf, type Family } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
@@ -276,5 +277,9 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
   };
   // From the inside out: how large a container is goes by what lies in it
   homes.toSorted((a, b) => depth(b) - depth(a)).forEach(lay);
-  return { ...page, things };
+  const isNew = ({ thing }: End): boolean => thing !== undefined && open.has(thing);
+  const lines = things.flatMap((one) =>
+    one.kind === 'line' && (isNew(one.from) || isNew(one.to)) ? [one.id] : [],
+  );
+  return parted({ ...page, things }, new Set(lines));
 }
