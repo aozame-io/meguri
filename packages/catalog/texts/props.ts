@@ -35,14 +35,6 @@ export const PROPS_JA: Words = {
     '利用者が開くカタログの URL の初期値。エディター自身が持つときに使います。はじめに何も開かないなら `[]` を渡します。',
   'The reader opened a catalog, or closed one.':
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
-  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
-    'アプリのひな形。「ファイル」メニューから開くウィンドウで、用意してあるひな形より先に並びます。`drawing` は `.drawio` ファイルのテキストです。',
-  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
-    "色を選ぶ欄に最初に並べる色（ブランドの色など）。用意された色の代わりに出ます。`{ value: '#1f5fbf', name: 'Sea' }` のように書きます。ほかの色も選べます。",
-  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
-    '選べるフォントの名前。用意されたものの代わりに出ます。フォントは `@font-face` などでページに読み込んでください。',
-  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
-    '右クリックのメニューで、用意された項目の下に足す項目。メニューを描くたびに、選んでいるものを渡して呼ばれます。項目には `title` と、`onClick` か、変えたあとの図を返す `edit` を書きます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     'アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。',
   'What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays.':

@@ -20,6 +20,7 @@ import { Button, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { PictureRows } from './pictureRows';
 import { StackTools } from './stackTools';
 import { StopRows, type PaintRowsProps } from './stopRows';
 
@@ -73,7 +74,9 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
     onChange((now) => ({ ...now, ...change }), group);
   return (
     <>
-      {isGradient ? (
+      {as === 'picture' ? (
+        <PictureRows words={words} paint={paint} onChange={onChange} />
+      ) : isGradient ? (
         <StopRows words={words} paint={paint} onChange={onChange} />
       ) : (
         <ColorRow
@@ -98,7 +101,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(angle) => set({ angle }, 'angle')}
         />
       )}
-      {isGradient || as === 'color' ? null : (
+      {isGradient || as === 'color' || as === 'picture' ? null : (
         <NumberRow
           label={words.patternGap}
           value={gap}
@@ -108,7 +111,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(next) => set({ gap: next }, 'gap')}
         />
       )}
-      {isGradient || as === 'color' || as === 'checks' ? null : (
+      {isGradient || ['color', 'checks', 'picture'].includes(as) ? null : (
         <NumberRow
           label={words.patternSize}
           value={size}

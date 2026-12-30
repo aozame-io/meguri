@@ -3,6 +3,8 @@
  * the elements as they are now, with the styles of the frame. Fonts and pictures from other files are not in it.
  */
 
+import type { Box } from '../canvas/geometry';
+
 const SHARP = 2;
 /** An SVG file loads nothing and runs nothing. What has come in by moving would be where it began. */
 const STILL = '*,*::before,*::after{animation:none!important;transition:none!important}';
@@ -49,6 +51,8 @@ function keepState(from: Element, to: Element): void {
   }
 }
 
+const rootSize = (page: Document): string => getComputedStyle(page.documentElement).fontSize;
+
 function pageText(page: Document): string {
   const live = page.documentElement;
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a copy is of the same kind
@@ -69,6 +73,8 @@ function pageText(page: Document): string {
   // A page may say that everything is shown
   style.style.setProperty('display', 'none', 'important');
   copy.append(style);
+  // `rem` counts from the outermost element, which is that of the picture there
+  copy.style.setProperty('font-size', rootSize(page), 'important');
   return new XMLSerializer().serializeToString(copy);
 }
 
@@ -77,28 +83,44 @@ const isEmpty = ({ body }: Document): boolean =>
   // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- the text of a script or a style is none that is seen
   body.innerText.trim() === '' && body.querySelector('img,svg,canvas,input,video') === null;
 
+export type FramePictureOptions = {
+  /** How many dots stand for one of the page. */
+  readonly scale?: number;
+  /** The part of the page that is wanted. Left out, all that the frame shows. */
+  readonly part?: Box;
+  /** What is behind the page. Left out, what the frame has there. */
+  readonly behind?: string;
+  /** Whether a page without a text and a picture is worth one, too. */
+  readonly even?: 'empty';
+};
+
 /**
  * As the `data:` address of a PNG file. `undefined` for a frame of another site or in a sandbox, whose page is out of
  * reach, and in a browser that gives no such picture away.
  */
-export async function framePicture(frame: HTMLIFrameElement): Promise<string | undefined> {
+export async function framePicture(
+  frame: HTMLIFrameElement,
+  { scale = SHARP, part, behind, even }: FramePictureOptions = {},
+): Promise<string | undefined> {
   const { contentDocument: page, clientWidth: width, clientHeight: height } = frame;
-  if (page === null || width === 0 || height === 0 || isEmpty(page)) return undefined;
+  if (page === null || width === 0 || height === 0) return undefined;
+  if (even === undefined && isEmpty(page)) return undefined;
   try {
     const size = `width="${String(width)}" height="${String(height)}"`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size}><foreignObject ${size}>${pageText(page)}</foreignObject></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} style="font-size:${rootSize(page)}"><foreignObject ${size}>${pageText(page)}</foreignObject></svg>`;
     const image = frame.ownerDocument.createElement('img');
     // Not a `blob:` address: Chromium does not give a picture away that had one
     image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
     await image.decode();
     const canvas = frame.ownerDocument.createElement('canvas');
-    [canvas.width, canvas.height] = [width * SHARP, height * SHARP];
+    const seen = part ?? { x: 0, y: 0, width, height };
+    [canvas.width, canvas.height] = [seen.width * scale, seen.height * scale];
     const context = canvas.getContext('2d');
     if (context === null) return undefined;
     // What a frame has behind its page
-    context.fillStyle = getComputedStyle(frame).backgroundColor;
+    context.fillStyle = behind ?? getComputedStyle(frame).backgroundColor;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    context.drawImage(image, -seen.x * scale, -seen.y * scale, width * scale, height * scale);
     return canvas.toDataURL();
   } catch {
     return undefined;

@@ -1,9 +1,8 @@
 /** The frameworks that build.ts and pack.ts write for, and the class names in the package. As in `@najimu/ui`. */
 
-/** The condition of `#jsx` in package.json → where the framework's JSX runtime is. */
-export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
-export type Framework = keyof typeof SOURCES;
-export const FRAMEWORKS = ['preact', 'react', 'hono'] as const satisfies Framework[];
+/** Also the conditions of `#jsx` in package.json, and where the JSX runtime is. */
+export const FRAMEWORKS = ['preact', 'react'] as const;
+export type Framework = (typeof FRAMEWORKS)[number];
 
 /** `btn` in button.module.css → `meguri-ui-button-btn`; the file's name is not said twice. Not `najimu-`: Najimu has a `panel` of its own, and `@meguri-dev/core` a `meguri-play` */
 function fixedName(file: string, name: string): string {

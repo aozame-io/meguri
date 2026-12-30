@@ -130,7 +130,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, [stage, readOnly, whitePaper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
-    // hono/jsx runs an effect again though nothing it names has changed
+    // It runs for a new stage too, which has this drawing already
     if (diagram === undefined || stage === undefined || diagram === now.given) return;
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
@@ -168,10 +168,10 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
-  const { onSave, templates: own = [] } = props;
+  const { onSave } = props;
   const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
-  const templates = useTemplateWindow(!isLimitedBy(props) || own.length > 0);
+  const templates = useTemplateWindow(!isLimitedBy(props));
   const Bar = props.only === undefined ? DiagramBar : TableBar;
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
@@ -184,7 +184,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
         words={words}
         locale={locale}
         readOnly={readOnly}
-        templates={own}
         templateWindow={templates}
         screens={catalogs.screens}
         isLimited={isLimitedBy(props)}
@@ -254,7 +253,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
-          items={props.menuItems}
           templates={readOnly ? undefined : templates}
           actions={actions}
           onForms={forms.show}

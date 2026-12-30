@@ -11,9 +11,9 @@ const FONTS = [
   'Comic Sans MS',
 ];
 
-/** The fonts to choose from, with their names: those of the app, or ours. */
-export const fontsIn = ({ fonts, offers }: DiagramWords): (readonly [string, string])[] => [
-  ...(offers?.fonts ?? FONTS).map((family) => [family, family] as const),
+/** The fonts to choose from, with their names. */
+export const fontsIn = ({ fonts }: DiagramWords): (readonly [string, string])[] => [
+  ...FONTS.map((family) => [family, family] as const),
   ['serif', fonts.serif],
   ['monospace', fonts.monospace],
 ];

@@ -17,11 +17,10 @@ import editor from '../packages/meguri/package.json' with { type: 'json' };
 import addon from '../packages/soroe-addon/package.json' with { type: 'json' };
 
 const ROOT = join(import.meta.dir, '..');
-const JSX = { react: 'react', preact: 'preact', hono: 'hono/jsx' } as const;
-type Framework = keyof typeof JSX;
-const FRAMEWORKS = ['react', 'preact', 'hono'] as const satisfies Framework[];
+const FRAMEWORKS = ['react', 'preact'] as const;
+type Framework = (typeof FRAMEWORKS)[number];
 
-const plan = (framework: Framework): string => `/** @jsxImportSource ${JSX[framework]} */
+const plan = (framework: Framework): string => `/** @jsxImportSource ${framework} */
 import { DiagramCanvas, DiagramEditor, diagramFromForm, diagramFromText, DiagramView, FormFields, formOf, StepButton, useCanvas } from 'meguri/${framework}';
 
 const drawing = diagramFromText('flowchart LR\\n  a[Cart] --> b[Pay]');
@@ -54,7 +53,6 @@ const SERVER = `
 import { drawSvg } from '@meguri-dev/core';
 import { DiagramEditor, diagramFromText, DiagramView } from 'meguri/react';
 import 'meguri/preact';
-import 'meguri/hono';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 
@@ -99,7 +97,6 @@ async function install(app: string, ours: Record<string, string>): Promise<void>
       ...ours,
       '@soroe/soroe': addon.devDependencies['@soroe/soroe'],
       '@najimu/ui': tested['@najimu/ui'],
-      hono: tested.hono,
       preact: tested.preact,
       react: tested.react,
       'react-dom': root.devDependencies['react-dom'],

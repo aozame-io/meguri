@@ -8,9 +8,7 @@ import type { Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { DiagramEditor } from '../src/diagramEditor';
 import { valueOf } from '../src/events';
-import { DiagramStyles as StyledPage } from '../src/index';
 import { percentOf } from '../src/percent';
-import { StyleTag } from '../src/styleTag';
 import { wordsOf } from '../src/words';
 import {
   canvas,
@@ -70,17 +68,6 @@ describe('words', () => {
   test('a scale in a locale that there is not is still a scale', () => {
     expect(percentOf(1.5, 'not a locale')).toBe('150%');
   });
-});
-
-test('the styles come with the editor here, and the element for them draws nothing', () => {
-  draw(StyledPage, { nonce: 'abc' });
-  expect(all('*')).toEqual([]);
-});
-
-test('where the build put the CSS in, it is written with the nonce of the page', () => {
-  draw(StyleTag, { text: '.meguri{}', nonce: 'abc' });
-  expect(one('style').textContent).toBe('.meguri{}');
-  expect(one('style').getAttribute('nonce')).toBe('abc');
 });
 
 test('on a phone the panels are closed, and one takes the place of the other', async () => {

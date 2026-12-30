@@ -9,6 +9,7 @@ export default {
     'packages/meguri/package.json': ['subpaths'],
     'packages/app/package.json': ['subpaths'],
     'packages/demo/package.json': ['subpaths'],
+    'packages/page/package.json': ['subpaths'],
     'packages/catalog/package.json': ['subpaths'],
   },
   workspaces: {
@@ -60,6 +61,11 @@ export default {
     },
     // build.ts が src/main.ts をパスで束ねる
     'packages/demo': {
+      entry: ['src/main.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // build.ts が src/main.ts をパスで束ねる
+    'packages/page': {
       entry: ['src/main.ts'],
       project: ['**/*.{ts,tsx}'],
     },

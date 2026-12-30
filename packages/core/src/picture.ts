@@ -84,3 +84,6 @@ export const cropFor = (whole: Box, box: Box): Sides | undefined =>
         right: (whole.x + whole.width - box.x - box.width) / whole.width,
         bottom: (whole.y + whole.height - box.y - box.height) / whole.height,
       });
+
+/** Only a picture that is in the file: an address would be fetched by whoever opens it. */
+export const isPicture = (address: string): boolean => /^data:image\/[\w.+-]+[;,]/u.test(address);

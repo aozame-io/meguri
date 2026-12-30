@@ -1,10 +1,14 @@
 /** Which thing a pointer means. */
 import type { Point } from '../canvas/geometry';
 import { picked, type Selection } from '../canvas/selection';
+import { toSheet } from '../canvas/view';
 import type { Scene } from '../draw/scene';
 import { isForm } from '../form/paper';
+import { awayFromWay } from '../lines/bends';
 import { around, isHit, isLocked, isOn, type Placed } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import type { Editor } from './editor';
+import { isGrip } from './grips';
 import { cellsIn, partOf } from './tableEdits';
 import { wholePart } from './tableMerge';
 
@@ -13,6 +17,27 @@ export function thingAt(target: EventTarget | null): string | undefined {
   if (!(target instanceof Element)) return undefined;
   const { thing, name } = target.closest<SVGElement>('[data-thing],[data-name]')?.dataset ?? {};
   return thing ?? name;
+}
+
+/** So near a line a press is meant for it, in pixels. At its own size the drawn element is as wide. */
+const BESIDE = 6;
+/** The same, and from afar a line that is as near on the screen: there the drawn ones are too thin to be hit. */
+export function thingNear(
+  editor: Editor,
+  target: EventTarget | null,
+  at: Point,
+): string | undefined {
+  const id = thingAt(target);
+  const { view } = editor.state();
+  if (id !== undefined || view.scale >= 1 || isGrip(target)) return id;
+  const { order, lines } = editor.scene();
+  const spot = toSheet(view, at);
+  const near = order.flatMap((thing) => {
+    const points = lines.get(thing.id)?.points ?? [];
+    const away = awayFromWay(points, spot) * view.scale;
+    return away <= BESIDE ? [{ id: thing.id, away }] : [];
+  });
+  return near.toSorted((a, b) => a.away - b.away)[0]?.id;
 }
 
 /**
