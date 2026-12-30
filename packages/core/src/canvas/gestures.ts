@@ -2,6 +2,7 @@
  * The pointer, the wheel and two fingers on a sheet that can be moved and zoomed. What a drag does to the things on
  * the sheet is not known here: `press` gets the first touch and may answer with a `Drag`, which then gets the rest.
  */
+import { goingOn } from './edge';
 import { between, distance, type Point } from './geometry';
 import { holdTrackpad } from './trackpad';
 import { pushed, zoomedAt, type View } from './view';
@@ -22,6 +23,8 @@ export type Drag = {
   end: (at: Pressed, moved: boolean) => void;
   /** Escape, a second finger, or the browser took the pointer: nothing may stay of the drag. */
   cancel: () => void;
+  /** Its end is at the edge of the sight, so the sheet does not come along there. */
+  isAtEdge?: boolean;
 };
 
 export type GestureOptions = {
@@ -35,6 +38,8 @@ export type GestureOptions = {
    * the answer goes on in its place.
    */
   hold?: (at: Pressed) => Drag | undefined;
+  /** Whether the space bar is one for the sheet there. Left out, only at the element itself. */
+  hears?: (target: EventTarget | null) => boolean;
   /** Something on the sheet that scrolls by itself. */
   leaves?: (target: EventTarget | null) => boolean;
 };
@@ -48,7 +53,7 @@ export type Gestures = {
 export function watched(drag: Drag, tell: (isHeld: boolean) => void): Drag {
   tell(true);
   return {
-    move: drag.move,
+    ...drag,
     end(at, moved) {
       drag.end(at, moved);
       tell(false);
@@ -65,7 +70,14 @@ const [STILL, STILL_TOUCH] = [3, 8];
 /** So many milliseconds make a long press, about as long as phones take. */
 const LONG = 500;
 
-type Held = { drag: Drag; from: Point; moved: boolean; pointer: number; kind: string };
+type Held = {
+  drag: Drag;
+  from: Point;
+  moved: boolean;
+  pointer: number;
+  kind: string;
+  last?: Pressed;
+};
 
 export function holdGestures(element: HTMLElement, options: GestureOptions): Gestures {
   const { view, setView } = options;
@@ -74,6 +86,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
   let pinch: { apart: number; at: Point } | undefined;
   let isSpaceDown = false;
   let waiting: ReturnType<typeof setTimeout> | undefined;
+  const page = element.ownerDocument;
 
   const placeOf = (event: Pick<MouseEvent, 'clientX' | 'clientY'>): Point => {
     const box = element.getBoundingClientRect();
@@ -105,10 +118,15 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
       cancel: stop,
     };
   };
+  const edge = goingOn(element, {
+    held: () => (held?.moved === true && held.drag.isAtEdge !== true ? held : undefined),
+    push: (by) => setView(pushed(view(), by)),
+  });
   const cancel = (): boolean => {
     if (held === undefined) return false;
     const { drag } = held;
     held = undefined;
+    edge.stay();
     clearTimeout(waiting);
     drag.cancel();
     return true;
@@ -183,7 +201,10 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     }
     if (event.pointerId !== held.pointer) return;
     held.moved ||= distance(held.from, pressed.at) > (pressed.touch ? STILL_TOUCH : STILL);
-    if (held.moved) held.drag.move(pressed);
+    held.last = pressed;
+    if (!held.moved) return;
+    held.drag.move(pressed);
+    edge.go();
   };
   const up = (event: PointerEvent): void => {
     fingers.delete(event.pointerId);
@@ -192,6 +213,7 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
     if (held === undefined || event.pointerId !== held.pointer) return;
     const { drag, moved } = held;
     held = undefined;
+    edge.stay();
     clearTimeout(waiting);
     drag.end(pressedOf(event), moved);
   };
@@ -212,15 +234,32 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
       setView(zoomedAt(view(), placeOf(event), view().scale * by));
     } else setView(pushed(view(), event.shiftKey && x === 0 ? { x: -y, y: 0 } : { x: -x, y: -y }));
   };
+  const isForSheet = options.hears ?? ((target: EventTarget | null) => target === element);
   const key = (event: KeyboardEvent): void => {
-    if (event.key !== ' ' || event.target !== element) return;
+    // An input method says another key, or none
+    if ((event.key !== ' ' && event.code !== 'Space') || event.isComposing) return;
+    // Let go anywhere, it is up
+    if (event.type === 'keydown' && !isForSheet(event.target)) return;
+    if (event.type === 'keyup' && !isSpaceDown) return;
     isSpaceDown = event.type === 'keydown';
     element.toggleAttribute('data-hand', isSpaceDown);
     event.preventDefault();
   };
-  const blur = (): void => {
+  const blur = (event: FocusEvent): void => {
+    if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
     isSpaceDown = false;
     delete element.dataset['hand'];
+  };
+  /** Shift, Ctrl and Alt say what a drag does, also while the pointer rests. */
+  const modify = (event: KeyboardEvent): void => {
+    const last = held?.last;
+    if (held?.moved !== true || last === undefined) return;
+    if (!['Shift', 'Control', 'Meta', 'Alt'].includes(event.key)) return;
+    // Else Alt would go on to the menu of the browser
+    event.preventDefault();
+    const { shiftKey: shift, altKey: alt } = event;
+    held.last = { ...last, shift, alt, mod: event.ctrlKey || event.metaKey };
+    held.drag.move(held.last);
   };
 
   const stop = new AbortController();
@@ -232,7 +271,9 @@ export function holdGestures(element: HTMLElement, options: GestureOptions): Ges
   element.addEventListener('wheel', wheel, { signal, passive: false });
   element.addEventListener('keydown', key, { signal });
   element.addEventListener('keyup', key, { signal });
-  element.addEventListener('blur', blur, { signal });
+  element.addEventListener('blur', blur, { signal, capture: true });
+  page.addEventListener('keydown', modify, { signal });
+  page.addEventListener('keyup', modify, { signal });
   holdTrackpad(element, {
     leaves: (target) => options.leaves?.(target) === true,
     isTouched: () => fingers.size > 0,

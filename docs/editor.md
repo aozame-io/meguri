@@ -347,21 +347,6 @@ common architectures are there too.
 
 A page with nothing on it shows a button for this too, until the first shape is there.
 
-With `templates` the app adds its own, which come first. `drawing` is the text of a `.drawio` file, of which the first
-page is taken:
-
-```tsx file=src/OurTemplates.tsx
-import { DiagramEditor, diagramFromText, writeDiagram } from 'meguri/react';
-
-const answer = diagramFromText(`flowchart LR
-  ask[Question] --> look[Look it up] --> tell[Answer]`);
-const templates = [{ name: 'Answering a customer', drawing: writeDiagram(answer, 'drawio') }];
-
-export default function OurTemplates() {
-  return <DiagramEditor label="New diagram" templates={templates} />;
-}
-```
-
 ## From a text
 
 “Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
@@ -566,6 +551,7 @@ Some of it looks different here than in the program the file comes from:
 | Move freely                     | Hold Ctrl or ⌘ while you drag: past the grid and the guide lines                            |
 | Keep the proportions of a shape | Hold Shift while you drag a corner; with Alt its middle stays                               |
 | Move the view                   | The wheel, the middle button, or Space and drag                                             |
+| Go on past the edge             | Hold what you drag at the edge of the view, and the drawing comes along                     |
 | Go back to the drawing          | “Back to the drawing”, which is there while nothing of it is in sight                       |
 | Zoom                            | Ctrl or ⌘ and the wheel, or a pinch; what is under the pointer stays there                  |
 | See what can be done with it    | Press the right button, or hold a finger on it                                              |
@@ -580,7 +566,7 @@ connection points” brings back those that every shape has. They are seen while
 as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
-shows with which. A side that you pull stops at the edges of others too.
+shows with which. A side that you pull stops at the edges of others too. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
@@ -649,7 +635,13 @@ and making an auto layout or a component of it, and choosing the frame around it
 ## The pages
 
 The pages are below the drawing. Press one to show it, and press it twice to give it another name. The menu with the three
-dots duplicates the page, with everything on it but the comments, or moves it to the left or the right.
+dots duplicates the page, with everything on it but the comments, or moves it to the left or the right. With a mouse, you can
+drag a page to another place. “Sort the pages by name” puts “Page 2” before “Page 10”.
+
+With many pages, “Put in a new page group” in the same menu begins a group, and the other pages can be moved to it from there
+or by dragging them beside its pages. Press the name of the group to fold it: then only the page that is shown is seen. Drag
+the name to move all of its pages. Groups are saved in both forms of files. Other programs that open the `.drawio` file show
+all pages without them.
 
 ## The list of shapes
 
@@ -809,6 +801,8 @@ export function WithIconSet() {
 A chosen line can be taken by the dots on it. Drag the dot on a piece of a line with right angles to move that piece
 across, and the dot in the middle of a straight piece to make a corner there. A corner that you drag back to the
 straight way is gone. The dot below its text moves the text along the line, or beside it.
+
+A line between two shapes need not be chosen first: drag it where you want it to bend. Its text can be dragged the same way.
 
 A line can have more texts than its own, such as `1` and `0..*` at its ends. Choose the line and press “At the start”, “In the
 middle” or “At the end” under “Write on the line” in the format panel, or double-click the line away from its text. Such a
@@ -1000,7 +994,10 @@ it, unless something in it is set.
 
 - The line lies on the edge, inside of it or outside of it. Outside, the shape keeps its size and the line is added around it.
 - The corners of the line are round, pointed or cut off. The ends of dashes are cut off, round or square.
-- With dashes, you choose their length and the gap between them. Round ends with a length of 0 give a row of dots.
+- With dashes, you choose their length and the gap between them, or write a row of both, such as `18 8 2 8`. Round ends with a
+  length of 0 give a row of dots.
+- Pointed corners are cut off when they are sharper than “Pointed from”.
+- “Paints over the line” puts gradients, patterns and pictures over its color, as over the fill.
 - A rectangle can have a width for each side. A width of 0 leaves that side without a line.
 - With “Rounded corners”, a rectangle can have a radius for each corner, and corners can be made smooth, so that they start to bend
   earlier and have no visible start.
@@ -1596,6 +1593,32 @@ export const listOf = (diagram: Diagram): string[] =>
   );
 ```
 
+### Tables from a free drawing
+
+You can draw first and decide later what it means. Write the name of the table in a box, and a column in each line below it, such as `id bigint`,
+`mail (UK)` or only `name`. Then choose the box and press “Make a database table” in the format panel, or in the menu of the drawing. Texts that
+lie on a box, one below the other, are read as well. A column that is called `id` becomes the primary key, and a box with only a name gets one.
+
+- Lines between the boxes become relations. With only a line chosen, “Make a relation of tables” makes tables of the boxes at its ends too.
+- Many of the table that the line goes to belong to one of the other, and it gets the column for that. When one of them has the column
+  already (`user_id` for `users`), it is that one that refers. `1:N`, `N:1`, `1:1` or `N:M` on the line says it as well, and “Refer the other way” turns it around.
+- Several things can be chosen at once. Notes stay as they are, and so does a box that has other boxes in it.
+- Tables can be moved as before, and can stand among all other shapes.
+
+“Back to a free drawing” makes them the shapes and lines that they were, with what you have changed since. The file keeps how they were, so this
+works after it was saved, too.
+
+Who writes a `.megu` file without the editor, such as an AI, needs no more than `means`. `readDiagram` makes the table or the relation of it:
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+Leave out `was`, which holds how a thing was before. In a `.drawio` file, `meguriMeans=table` in the style says the same.
+
 ### Only tables
 
 With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL beside the drawing (“Edit as SQL”), and the check of the
@@ -2146,47 +2169,6 @@ With nothing chosen, the format panel has “White paper in the dark theme”, w
 one. `paper="white"` does the same from the app. Downloads and prints are always on white; for a picture on a dark page, use
 `drawSvg(diagram, { theme: 'dark' })` or the same with `drawPng`. For an SVG that you put into the HTML of a page, `theme: 'auto'` follows the theme of that page.
 
-## Colors, fonts and menu items of your app
-
-- `colors` are the colors that every color field offers first, in place of ours. The first eight are also beside a text
-  that is being written. Any other color can still be chosen.
-- `fonts` are the names of the fonts to choose from, in place of ours. Load them on the page, as with `@font-face`.
-- `menuItems` adds to the [menu of the right button](#the-menu-of-the-right-button). It is a function, so that the items can depend on what is chosen.
-  `onClick` does something in your app. `edit` returns the drawing as it is to be, which is one step to undo; with `readOnly`
-  such an item is not there. Ctrl+K finds the items too.
-
-```tsx file=src/Branded.tsx
-import { DiagramEditor, type ColorChoice, type MenuItemsOf } from 'meguri/react';
-
-const colors: ColorChoice[] = [
-  { value: '#0b3954', name: 'Night' },
-  { value: '#bfd7ea', name: 'Mist' },
-  { value: '#ff5a5f', name: 'Coral' },
-];
-const menuItems: MenuItemsOf = ({ chosen }) =>
-  chosen.length === 0
-    ? []
-    : [
-        { title: 'Copy the ids', onClick: () => void navigator.clipboard.writeText(chosen.join()) },
-        {
-          title: 'Hide it',
-          edit: (diagram) => ({
-            ...diagram,
-            pages: diagram.pages.map((page) => ({
-              ...page,
-              things: page.things.map((thing) =>
-                chosen.includes(thing.id) ? { ...thing, hidden: true } : thing,
-              ),
-            })),
-          }),
-        },
-      ];
-
-export function Branded() {
-  return <DiagramEditor label="Plan" colors={colors} fonts={['Inter']} menuItems={menuItems} />;
-}
-```
-
 ## Large drawings
 
 From 300 shapes and lines on, only those in and around the part in sight are put on the page. The others follow as
@@ -2253,10 +2235,6 @@ Working on a drawing together.
 | `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.                                                                                                                                                     |
 | `defaultOpenShapes`   | `readonly string[]`                     | The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.                                                                                                                                                                                                                                                                                      |
 | `onOpenShapesChange`  | `(names: readonly string[]) => void`    | A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.                                                                                                                                                                                                                                                                                                  |
-| `templates`           | `readonly OwnShape[]`                   | Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.                                                                                                                                                                                                                                                                                                |
-| `colors`              | `readonly ColorChoice[]`                | The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.                                                                                                                                                                                                                                                           |
-| `fonts`               | `readonly string[]`                     | The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.                                                                                                                                                                                                                                                                                                           |
-| `menuItems`           | `MenuItemsOf`                           | More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.                                                                                                                                                                                                   |
 | `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                                                                                                                                                                           |
 | `only`                | `"database"`                            | What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays. |
 | `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                                                                                                                                                                    |

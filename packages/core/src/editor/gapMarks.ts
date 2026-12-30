@@ -5,8 +5,10 @@ import { mark, tidy, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
 
 /** How long something is, on a sign with its middle there. */
-export function numberMarks(at: Point, length: number): Mark[] {
-  const said = String(tidy(length));
+export const numberMarks = (at: Point, length: number): Mark[] =>
+  signMarks(at, String(tidy(length)));
+/** The same for a few letters. */
+function signMarks(at: Point, said: string): Mark[] {
   const width = said.length * 7 + 10;
   return [
     mark('rect', {
@@ -19,6 +21,13 @@ export function numberMarks(at: Point, length: number): Mark[] {
     }),
     mark('text', { x: at.x, y: at.y + 4, 'data-part': 'number' }, [said]),
   ];
+}
+
+/** A few letters below what is dragged. */
+export function saidBelow(box: Box | undefined, said: string | undefined, view: View): Mark[] {
+  if (box === undefined || said === undefined) return [];
+  const { x, y } = toScreen(view, { x: box.x + box.width / 2, y: box.y + box.height });
+  return signMarks({ x, y: y + 18 }, said);
 }
 
 /** What is measured to, and the ways there. */

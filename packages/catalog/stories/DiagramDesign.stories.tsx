@@ -233,6 +233,12 @@ export const PicturesAsPaints: Story = {
   play: inEnglish(plays.showTiles),
 };
 
+/** Lines with gradients and patterns over their color, also in dashes, on one side of the edge or with a width for each side. */
+export const PaintedLines: Story = {
+  args: { label: 'Lines', defaultDiagram: samples.paintedLines },
+  play: inEnglish(plays.paintLine),
+};
+
 /** Lines inside or outside of the edge, on one side only or with round dashes, and a radius for each corner. */
 export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },
@@ -243,21 +249,4 @@ export const LinesAndCorners: Story = {
 export const Effects: Story = {
   args: { label: 'Effects', defaultDiagram: samples.effects },
   play: inEnglish(plays.addEffect),
-};
-
-/** An app gives the colors and fonts of its brand to choose from, and items of its own for the menu of the right button. */
-export const OwnOffers: Story = {
-  args: {
-    label: 'Sign-in flow',
-    defaultDiagram: samples.signIn,
-    colors: [
-      { value: '#0b3954', name: 'Night' },
-      { value: '#bfd7ea', name: 'Mist' },
-      { value: '#ff5a5f', name: 'Coral' },
-      { value: '#fdf5df', name: 'Sand' },
-    ],
-    fonts: ['Inter'],
-    menuItems: ({ chosen }) => (chosen.length === 0 ? [] : [{ title: 'Ask the team' }]),
-  },
-  play: inEnglish(plays.takeOffers),
 };

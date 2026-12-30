@@ -3,7 +3,9 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { mark, svgText } from './canvas/marks';
-export { catalogAddress, codeOf, partWith } from './catalog/catalog';
+export { catalogAddress } from './catalog/catalog';
+export { copyName } from './catalog/copy';
+export { codeOf, partWith } from './catalog/source';
 export {
   catalogsIn,
   type FromCatalog,
@@ -127,6 +129,8 @@ export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';
 export { hasStyles, stylesFor } from './style';
+export { MOST_HTML_WIDTH } from './draw/htmlKept';
+export type { HtmlLeftOut, HtmlPicture } from './draw/htmlPicture';
 export { pictureIn, picturesOf } from './editor/pictures';
 export { type TableAxis } from './editor/tableEdits';
 export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';
@@ -192,7 +196,7 @@ export {
 export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
-export { soundBorder, type Border } from './border';
+export { soundBorder, TIP, type Border } from './border';
 export { cornerRadius, isRectangle, radiiOf, withRadii, withRadius } from './shapes/corners';
 export { CORNER_SMOOTH, hasOwnRadii } from './shapes/form';
 export { canRound, formOf, isBare, radiusOf } from './shapes/forms';
@@ -220,6 +224,7 @@ export {
   withChartColor,
 } from './chart';
 export { cellTextsOf } from './editor/cellTexts';
+export type { PageRun, PageSpot } from './editor/pageFolders';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
 export { THEME_NAMES } from './theme';

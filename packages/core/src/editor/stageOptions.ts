@@ -1,6 +1,7 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
 import type { CommentPlace } from '../comment';
 import type { Only } from '../database/only';
+import type { HtmlLeftOut } from '../draw/htmlPicture';
 import type { ScreenPictures } from '../draw/standIns';
 import type { Diagram, Page } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
@@ -27,6 +28,8 @@ export type StageOptions = {
   onMenu?: (asked: MenuAsked) => void;
   /** Files were let go or pasted, and none of them is a picture or a video that can be shown: it may be a video that is too large. */
   noPicture?: (isTooLarge: boolean) => void;
+  /** HTML came to the page as a picture: what of it is not in that, which can be nothing. */
+  onHtml?: (left: readonly HtmlLeftOut[]) => void;
   /** Ctrl+F: the field to look for a text in. */
   search?: () => void;
   /** The tool `comment` was pressed on the drawing: where a new comment belongs. */

@@ -12,6 +12,7 @@ import {
 import type { Drag, Pressed } from '../canvas/gestures';
 import { onGrid } from '../canvas/grid';
 import { follows, HANDLES, resized, type Handle } from '../canvas/handles';
+import { tidy } from '../canvas/marks';
 import { framed, without } from '../canvas/selection';
 import { snappedEdges } from '../canvas/snapping';
 import { toSheet } from '../canvas/view';
@@ -94,7 +95,8 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
         ...(onto.axes.includes('x') ? { x: onto.box.x, width: onto.box.width } : {}),
         ...(onto.axes.includes('y') ? { y: onto.box.y, height: onto.box.height } : {}),
       };
-      guide({ lines: onto.lines });
+      const said = [to.width, to.height].map((size) => String(tidy(size))).join(' × ');
+      guide({ lines: onto.lines, says: said });
       last = scales
         ? scaledWhole(page, scene, ids, { from: whole, to })
         : placedAt(
@@ -120,7 +122,7 @@ export function resizing({ editor, guide }: DragTools, from: Pressed, handle: Ha
 }
 
 /** Turns the chosen shape around its middle. */
-export function turning({ editor }: DragTools, from: Pressed): Drag | undefined {
+export function turning({ editor, guide }: DragTools, from: Pressed): Drag | undefined {
   const page = editor.page();
   const [id] = editor.selection();
   const placed = id === undefined ? undefined : editor.scene().placed.get(id);
@@ -131,13 +133,17 @@ export function turning({ editor }: DragTools, from: Pressed): Drag | undefined 
   return {
     move(at) {
       const angle = placed.rotation + bearing(center, sheetAt(editor, at)) - start;
-      last = turnedTo(page, [id], onGrid(angle, at.shift ? 15 : 1));
+      const turn = onGrid(angle, at.shift ? 15 : 1);
+      last = turnedTo(page, [id], turn);
+      guide({ says: `${String(((turn % 360) + 360) % 360)}°` });
       editor.draft(last);
     },
     end(_, hasMoved) {
+      guide({});
       if (hasMoved) editor.edit(() => last);
     },
     cancel() {
+      guide({});
       editor.draft(undefined);
     },
   };

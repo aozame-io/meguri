@@ -122,7 +122,7 @@ export function TextRow({ label, value, onChange, mayBeEmpty = false, list }: Te
   );
 }
 
-type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor' | 'offers'>;
+type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor'>;
 export type ColorChooserProps = {
   label: string;
   value: string;

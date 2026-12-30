@@ -108,3 +108,16 @@ export async function relateOnce({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.selectOptions(relation.getByRole('combobox', { name: 'How many' }), 'one');
   await waitFor(() => expect(drawing).toHaveTextContent('FK, UK, NN'));
 }
+
+/** Makes tables of the boxes that somebody drew, and relations of the lines between them. */
+export async function giveMeaning({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveTextContent('customers'));
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{/Control}');
+  await openFormat(canvas, userEvent);
+  await userEvent.click(await canvas.findByRole('button', { name: 'Make a database table' }));
+  // A line brings the column that it needs
+  await waitFor(() => expect(drawing).toHaveTextContent('customer_id'));
+  await expect(drawing).toHaveTextContent('Later: coupons?');
+}
