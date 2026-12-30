@@ -79,10 +79,13 @@ is a drawing of its own, saved as `.megu`.
 “All files” beside the name of the folder shows everything in it as a tree, with the chosen file beside it.
 
 - PDFs, page by page, with text that can be selected. One with a password is not shown.
-- Pictures, and texts such as code, CSV and JSON. Of a very long text, only the first part is shown.
+- Texts such as code, CSV and JSON. They are changed in place, and “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet.
+- Pictures.
 - Drawings and Markdown. “Edit” opens them in the editor.
 
-A PDF, a picture or a text is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
+When you leave, or when another program changed the file in the meantime, the app asks first. Marks at the start of a file and the ends of its lines stay as they were. A text of more than 1 MB is only shown, up to that length, and so is one in Shift_JIS. In Safari and Firefox, which cannot write into a folder, all texts are only shown.
+
+A PDF or a picture is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
 
 ### The documents of a project
 
