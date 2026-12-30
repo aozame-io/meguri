@@ -8,7 +8,7 @@ import { Button, Muted, Notice, Tool } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { OPENED, openedFile, type Failure } from './downloads';
-import { filesOf, type FieldEvent } from './events';
+import { FilePick } from './filePick';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
 
@@ -60,15 +60,7 @@ export function ComparePart({
               </Button>
             )}
           </div>
-          <input
-            ref={ref}
-            type="file"
-            accept={OPENED}
-            hidden
-            onChange={(event: FieldEvent) => {
-              void take(filesOf(event));
-            }}
-          />
+          <FilePick inputRef={ref} accept={OPENED} onFiles={(files) => void take(files)} />
         </>
       )}
     </section>

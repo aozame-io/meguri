@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
-import { filesOf, type ClickEvent, type FieldEvent, type OnAdded, type PressEvent } from './events';
+import type { ClickEvent, OnAdded, PressEvent } from './events';
+import { FilePick } from './filePick';
 import { NOTHING, opened, type Read } from './keptDrawing';
 import { askFile, saveText } from './save';
 import type { DiagramWords } from './words';
@@ -145,14 +146,10 @@ export function OwnShapes(props: OwnShapesProps) {
           ))}
         </ul>
       )}
-      <input
-        ref={fileRef}
-        type="file"
+      <FilePick
+        inputRef={fileRef}
         accept=".xml,.drawio,.vssx,.vssm,.vsdx"
-        hidden
-        onChange={(event: FieldEvent) => {
-          void open(filesOf(event));
-        }}
+        onFiles={(files) => void open(files)}
       />
     </section>
   );

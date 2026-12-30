@@ -14,7 +14,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Button, Choice, Dialog, DialogActions, TextField } from '#najimu-ui';
+import { Button, Choice, Dialog, DialogActions, Table, TextField } from '#najimu-ui';
 
 import { valueOf, type FieldEvent, type KeyEvent } from './events';
 import { ChooseRow, ColorRow } from './fields';
@@ -72,7 +72,7 @@ function Numbers({
   words: DiagramWords;
   onCells: (cells: Cells) => void;
 }) {
-  const ref = useRef<HTMLTableElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const width = Math.max(1, ...cells.map(({ length }) => length)) + 1;
   const textAt = (row: number, column: number): string => cells[row]?.[column] ?? '';
   const nameOf = (row: number, column: number): string => {
@@ -94,11 +94,11 @@ function Numbers({
   const goDown = (event: KeyEvent, row: number, column: number): void => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
-    ref.current?.rows[row + 1]?.cells[column]?.querySelector('input')?.focus();
+    ref.current?.querySelectorAll('tr')[row + 1]?.cells[column]?.querySelector('input')?.focus();
   };
   return (
-    <div className={s['table']}>
-      <table ref={ref}>
+    <div ref={ref} className={s['table']}>
+      <Table label={words.chartNumbers}>
         <tbody>
           {Array.from({ length: cells.length + 1 }, (_, row) => (
             <tr key={row}>
@@ -120,7 +120,7 @@ function Numbers({
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
     </div>
   );
 }
