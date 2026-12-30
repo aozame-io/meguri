@@ -1,6 +1,7 @@
 /** What begins something on a screen beside a press: the pointer that comes, goes, holds or drags, a key, and time. */
 import { distance, holds, type Point } from '../canvas/geometry';
 import { pressOf } from '../trigger';
+import { watchFilms } from './directing';
 import type { Doing } from './doings';
 import { isOfPad, watchPads } from './pads';
 
@@ -22,7 +23,7 @@ type CueTools = {
   /** Whether a screen is on its way: things pass under the pointer then, and nobody means them. */
   readonly isMoving: () => boolean;
 };
-type Hand = Exclude<NonNullable<Doing['trigger']>['on'], 'key' | 'wait'>;
+type Hand = Exclude<NonNullable<Doing['trigger']>['on'], 'key' | 'wait' | 'moment' | 'end'>;
 
 /** As far as a hand shakes. */
 const STILL = 8;
@@ -166,6 +167,10 @@ export function createCues(stand: HTMLElement, { front, run, isMoving }: CueTool
     if (doing === undefined) return;
     event.preventDefault();
     start(doing);
+  });
+
+  watchFilms(stand, signal, (id, isMeant) => {
+    start(front()?.doings.find(({ at, trigger }) => at === id && isMeant(trigger)));
   });
 
   let pads: (() => void) | undefined;

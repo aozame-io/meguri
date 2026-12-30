@@ -1,8 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Commands, Deed, Shape, Styles } from '@meguri-dev/core';
+import type { Commands, Deed, Shape, Styles, Worth } from '@meguri-dev/core';
 import {
   DEEDS,
+  filmsFrom,
   isOnScreen,
   isWholeScreen,
   isPlayable,
@@ -19,7 +20,9 @@ import { Choice, Heading, Muted, ToolButton } from '#najimu-ui';
 
 import { CheckRows, WorthRow } from './checkRows';
 import { ChooseRow, NumberRow } from './fields';
+import { FilmRows, type Films } from './filmRows';
 import type { SomeProps } from './formatParts';
+import { TermRow } from './termRow';
 import { TriggerRows } from './triggerRows';
 import type { DiagramWords } from './words';
 
@@ -30,25 +33,36 @@ type Kind = Deed['does'];
 const MOST = 100_000;
 
 /** What a kind begins with; nothing where the drawing has no style for it. */
-function deedFor(styles: Styles, does: Kind, before?: string): Deed | undefined {
+function deedFor(styles: Styles, does: Kind, films: Films, before?: string): Deed | undefined {
   const { lengths = [], switches = [], modes = [] } = styles;
   if (does === 'back') return { does };
+  if (does === 'film') return films.length === 0 ? undefined : { does, how: 'playOrPause' };
   if (does === 'mode') {
     const mode = modes.find(({ id }) => id !== styles.mode)?.id;
     return modes.length === 0 ? undefined : { does, mode };
   }
-  const all = does === 'set' ? valuedIn(styles) : does === 'add' ? lengths : switches;
+  const all =
+    does === 'set' || does === 'work' ? valuedIn(styles) : does === 'add' ? lengths : switches;
   const style = (all.find(({ id }) => id === before) ?? all[0])?.id;
   if (style === undefined) return undefined;
   if (does === 'turn') return { does, style };
   if (does === 'add') return { does, style, by: 1 };
   const to = worthOf(styles, style);
+  if (does === 'work') {
+    const own = `{${encodeURIComponent(style)}}`;
+    return { does, style, term: typeof to === 'number' ? `${own} + 1` : own };
+  }
   return to === undefined ? undefined : { does, style, to };
 }
+
+const kindOf = (worth: Worth | undefined): 'string' | 'number' | 'boolean' =>
+  typeof worth === 'number' ? 'number' : typeof worth === 'boolean' ? 'boolean' : 'string';
 
 type DeedProps = {
   deed: Deed;
   styles: Styles;
+  /** The videos on the same screen. */
+  films: Films;
   words: DiagramWords;
   /** What begins it, and when, stays. */
   set: (deed: Deed, group?: string) => void;
@@ -57,12 +71,13 @@ type DeedProps = {
   removes: string;
 };
 /** What a deed does, and to which style. */
-function DoesRows({ deed, styles, words, set, onRemove, removes }: DeedProps) {
+function DoesRows({ deed, styles, films, words, set, onRemove, removes }: DeedProps) {
   const kinds = DEEDS.filter(
-    (does) => does === deed.does || deedFor(styles, does) !== undefined,
+    (does) => does === deed.does || deedFor(styles, does, films) !== undefined,
   ).map((does) => [does, words.deeds[does]] as const);
   const { modes = [], lengths = [], switches = [] } = styles;
-  const all = deed.does === 'set' ? valuedIn(styles) : deed.does === 'add' ? lengths : switches;
+  const isAny = deed.does === 'set' || deed.does === 'work';
+  const all = isAny ? valuedIn(styles) : deed.does === 'add' ? lengths : switches;
   const value = 'style' in deed ? all.find(({ id }) => id === deed.style)?.id : undefined;
   return (
     <>
@@ -72,12 +87,13 @@ function DoesRows({ deed, styles, words, set, onRemove, removes }: DeedProps) {
           value={deed.does}
           options={kinds}
           onChange={(does) => {
-            const next = deedFor(styles, does, 'style' in deed ? deed.style : undefined);
+            const next = deedFor(styles, does, films, 'style' in deed ? deed.style : undefined);
             if (next !== undefined) set(next);
           }}
         />
         <ToolButton icon={<TrashIcon />} label={removes} onClick={onRemove} />
       </div>
+      {deed.does === 'film' ? <FilmRows deed={deed} films={films} words={words} set={set} /> : null}
       {deed.does === 'mode' ? (
         <ChooseRow
           label={words.mode}
@@ -96,7 +112,7 @@ function DoesRows({ deed, styles, words, set, onRemove, removes }: DeedProps) {
             ...all.map(({ id, name }) => [id, name] as const),
           ]}
           onChange={(style) => {
-            const next = deedFor(styles, deed.does, style);
+            const next = deedFor(styles, deed.does, films, style);
             if (next !== undefined && style !== '') set(next);
           }}
         />
@@ -108,6 +124,15 @@ function DoesRows({ deed, styles, words, set, onRemove, removes }: DeedProps) {
           min={-MOST}
           max={MOST}
           onChange={(by) => set({ ...deed, by }, 'deed by')}
+        />
+      ) : null}
+      {deed.does === 'work' && value !== undefined ? (
+        <TermRow
+          styles={styles}
+          words={words}
+          term={deed.term}
+          kind={kindOf(worthOf(styles, value))}
+          onChange={(term) => set({ ...deed, term }, 'deed term')}
         />
       ) : null}
       {deed.does === 'set' && value !== undefined ? (
@@ -136,6 +161,7 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
   // With lines among them, that part is about where the lines lead
   if (!isShown || ids.some((id) => scene.lines.has(id))) return null;
   const styles = commands.styles();
+  const films = filmsFrom(scene, shape.id);
   const screens = isWholeScreen(scene, shape.id) ? [] : screensFrom(scene, shape.id);
   /** Two fields can change before the panel is drawn again, so each is told of the deeds as they are by then. */
   const put = (change: (now: readonly Deed[]) => readonly Deed[], group?: string): void => {
@@ -206,6 +232,7 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
             <DoesRows
               deed={deed}
               styles={styles}
+              films={films}
               words={words}
               set={(next, group) => set(({ trigger, when }) => ({ ...next, trigger, when }), group)}
               onRemove={() => put((now) => now.toSpliced(i, 1))}
@@ -214,6 +241,7 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
             <TriggerRows
               words={words}
               trigger={deed.trigger}
+              isFilm={shape.film !== undefined}
               onChange={(trigger, group) => set((now) => ({ ...now, trigger }), group)}
             />
             <CheckRows

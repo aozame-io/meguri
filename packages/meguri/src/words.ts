@@ -103,6 +103,8 @@ export type DiagramWords = AboutWords &
     offers?: Offers;
     /** The name of the bar of buttons. */
     tools: string;
+    /** The bar over the drawing, with what is drawn by hand. */
+    drawTools: string;
     select: string;
     hand: string;
     line: string;

@@ -201,3 +201,50 @@ test('words in the drawing are only words in the page', () => {
   expect(site.css).not.toContain('*/<');
   expect(whole).not.toContain(ADDRESS);
 });
+
+test('videos begin something, and buttons control them', () => {
+  const film = { src: 'data:video/webm;base64,ZG90cw==' };
+  const { js } = built(
+    drawn(
+      screen('One', 0),
+      screen('Two', 300),
+      { ...button('clip', 'One', 0), text: [], film },
+      leads('clip', 'Two', { trigger: { on: 'end' } }),
+      {
+        ...button('b', 'One', 100),
+        deeds: [
+          { does: 'film', how: 'by', time: -5000, film: 'clip' },
+          { does: 'film', how: 'playOrPause', trigger: { on: 'down' } },
+        ],
+      },
+    ),
+  );
+  expect(js).toMatch(/onVideo\('(?<name>[\w-]+)', null, \(\) => go\('two'\)\);/u);
+  expect(js).toMatch(/onPress\('b', \(\) => direct\('[\w-]+', 'by', -5000\)\);/u);
+  expect(js).toContain("onPointer('b', 'pointerdown', () => direct(null, 'playOrPause'));");
+  expect(js).toContain('function onVideo');
+  expect(js).toContain('function direct');
+});
+
+test('sums and conditions are said in the words of the script', () => {
+  const [first, ...others] = cart.pages;
+  if (first === undefined) throw new Error('no page');
+  const all = button('All', 'Cart', 10, {
+    deeds: [
+      { does: 'work', style: 'packs', term: '({packs} + 1) * 2' },
+      { does: 'work', style: 'packs', term: '{packs} / 2 - 1' },
+      { does: 'work', style: 'wrapped', term: 'not {wrapped} and {packs} == 2' },
+      { does: 'work', style: 'packs', term: '"many"' },
+      { does: 'back', trigger: { on: 'down' }, when: { term: '{packs} > 1 or {wrapped}' } },
+    ],
+  });
+  const { js } = built({
+    ...cart,
+    pages: [{ ...first, things: [...first.things, all] }, ...others],
+  });
+  expect(js).toContain('set({ packs: (state.packs + 1) * 2 });');
+  expect(js).toContain('set({ packs: Math.max(0, Number((state.packs / 2 - 1).toFixed(6))) });');
+  expect(js).toMatch(/: !state\S+ && state\.packs === 2 \}\);/u);
+  expect(js).not.toContain('many');
+  expect(js).toMatch(/if \(state\.packs > 1 \|\| state\S+\) back\(\);/u);
+});

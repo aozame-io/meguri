@@ -2,6 +2,7 @@
 import { easeRule } from '../ease';
 import type { Passage } from '../passage';
 import type { Move } from '../play/moves';
+import { scriptOfTerm, workedOut } from '../term';
 import type { Check, Setting } from '../trigger';
 import type { Happening, SiteAct } from './events';
 import type { Memory } from './memory';
@@ -55,9 +56,23 @@ type Names = (id: string) => string | undefined;
 /** A property of an object, by any name. */
 const at = (object: string, name: string): string =>
   /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(name) ? `${object}.${name}` : `${object}[${said(name)}]`;
+/** A sum or a condition in the script. What nothing changes is written as it is. */
+const termOf = (term: string, memory: Memory, object: string): string | undefined =>
+  scriptOfTerm(term, (leaf) => {
+    if ('worth' in leaf) return said(leaf.worth);
+    return memory.isLive(leaf.style)
+      ? at(object, memory.nameOf(leaf.style))
+      : said(memory.worthOf(leaf.style) ?? null);
+  });
 const WAYS = { is: '===', isNot: '!==', more: '>', less: '<' } as const;
 /** A check as it is asked in the script, of `state` or of what that was before something changed it. */
-function askedOf({ style, how, than }: Check, memory: Memory, object: string): string {
+function askedOf(check: Check, memory: Memory, object: string): string {
+  if ('term' in check) {
+    // What is no condition always holds
+    const isOne = typeof workedOut(check.term, memory.worthOf) === 'boolean';
+    return (isOne ? termOf(check.term, memory, object) : undefined) ?? 'true';
+  }
+  const { style, how, than } = check;
   const now = at(object, memory.nameOf(style));
   if (typeof than !== 'boolean') return `${now} ${WAYS[how]} ${said(than)}`;
   return (how === 'is') === than ? now : `!${now}`;
@@ -74,6 +89,16 @@ function setOf(setting: Setting, memory: Memory): string | undefined {
   if (setting.does === 'turn') return typeof worth === 'boolean' ? put(`!${now}`) : undefined;
   if (setting.does === 'set')
     return typeof setting.to === typeof worth ? put(said(setting.to)) : undefined;
+  if (setting.does === 'work') {
+    // The kinds of the styles stay, so what is worth something at first always is
+    const first = workedOut(setting.term, memory.worthOf);
+    const text = termOf(setting.term, memory, 'state');
+    if (typeof first !== typeof worth || text === undefined) return undefined;
+    if (typeof first !== 'number') return put(text);
+    const isWhole = !/[/.]/u.test(text.replaceAll('state.', '')) && Number.isInteger(first);
+    const sum = isWhole ? text : `Number((${text}).toFixed(6))`;
+    return put(text.includes('-') ? `Math.max(0, ${sum})` : sum);
+  }
   if (typeof worth !== 'number') return undefined;
   const { by } = setting;
   const sum = `${now} ${by < 0 ? '-' : '+'} ${String(Math.abs(by))}`;
@@ -87,10 +112,16 @@ type Told = {
   readonly nameOf: Names;
   readonly memory: Memory;
 };
-function actOf(act: SiteAct, { memory }: Told): string | undefined {
+function actOf(act: SiteAct, { memory, nameOf }: Told): string | undefined {
   if ('back' in act) return 'back()';
   if ('become' in act) return `become(${said(act.become.of)}, ${said(act.become.is)})`;
   if ('visit' in act) return `window.open(${said(act.visit)}, '_blank', 'noopener')`;
+  if ('film' in act) {
+    const { how, time, film } = act.film;
+    const video = film === undefined ? undefined : nameOf(film);
+    const parts = [video ?? null, how, ...(time === undefined ? [] : [time])];
+    return `direct(${parts.map(said).join(', ')})`;
+  }
   return 'set' in act ? setOf(act.set, memory) : undefined;
 }
 function goOf({ to, passage }: Move, from: string, { nameOf }: Told): string | undefined {
@@ -137,8 +168,8 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   const { screen, at: from, doing } = wired;
   const act = functionOf(wired, told);
   if (act === undefined) return undefined;
-  const uses = (['bringIntoSight', 'become', 'set', 'changeMode'] as const).filter((name) =>
-    act.includes(`${name}(`),
+  const uses = (['bringIntoSight', 'become', 'set', 'changeMode', 'direct'] as const).filter(
+    (name) => act.includes(`${name}(`),
   );
   const { trigger } = doing;
   const call = (name: PartName, first: string, ...more: unknown[]) => ({
@@ -150,6 +181,8 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   if (trigger === undefined) return call('onPress', from);
   if (trigger.on === 'key') return call('onKey', screen, trigger.key);
   if (trigger.on === 'wait') return call('onWait', screen, trigger.time);
+  if (trigger.on === 'moment') return call('onVideo', from, trigger.time);
+  if (trigger.on === 'end') return call('onVideo', from, null);
   if (trigger.on === 'drag') return call('onDrag', from);
   if (trigger.on === 'hover') return call('whileOver', from);
   if (trigger.on === 'hold') return call('whilePressed', from);

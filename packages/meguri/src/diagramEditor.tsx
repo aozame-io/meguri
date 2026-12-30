@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 import { Notice, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
+import { BarHead } from './barHead';
 import { cx } from './cx';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
@@ -33,6 +34,7 @@ import {
   roomAround,
   shownOf,
   toggled,
+  toolsOver,
   type Panels,
 } from './panels';
 import { ShapesPanel } from './shapesPanel';
@@ -187,9 +189,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
       className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
+      <BarHead props={props} isShown={panels.narrow || view.isRead} />
       {view.isRead ? null : (
         <DiagramBar
           {...files}
+          barStart={props.barStart}
+          barEnd={props.barEnd}
           stage={stage}
           words={words}
           locale={locale}
@@ -197,23 +202,14 @@ export function DiagramEditor(props: DiagramEditorProps) {
           templateWindow={templates}
           screens={catalogs.screens}
           isLimited={isLimitedBy(props)}
-          narrow={panels.narrow}
-          shapes={panels.shapes}
-          format={panels.format}
           map={mapped}
           onMap={() => setMapped(!mapped)}
           onSearch={() => setSearches((times) => times + 1)}
           onFind={actions.find}
-          onShapes={() => toggle('shapes')}
-          onFormat={() => toggle('format')}
           commented={props.author !== undefined}
-          comments={panels.comments}
-          onComments={() => toggle('comments')}
-          inspect={panels.inspect}
-          onInspect={() => toggle('inspect')}
-          text={panels.text}
-          onText={() => toggle('text')}
           view={view}
+          panels={panels}
+          toggle={toggle}
         />
       )}
       <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
@@ -259,6 +255,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
+          tools={toolsOver(props, panels)}
           templates={readOnly ? undefined : templates}
           onWrite={write}
           actions={actions}

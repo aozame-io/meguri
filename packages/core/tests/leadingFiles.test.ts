@@ -39,6 +39,8 @@ const TRIGGERS: readonly Trigger[] = [
   { on: 'key', key: ',' },
   { on: 'key', key: 'あ' },
   { on: 'wait', time: 1500 },
+  { on: 'moment', time: 2500 },
+  { on: 'end' },
 ];
 const WORTHS: readonly Worth[] = ['', 'Hello, you; and = @ ? %', 'あ', 0, -1.5, true, false];
 const MORE: Check = { style: 'n', how: 'more', than: 3 };
@@ -63,8 +65,13 @@ describe.each(FORMS)('%s', (form) => {
       ]),
       { does: 'add', style: 'n', by: -2.5, trigger: { on: 'down' }, when: MORE },
       { does: 'turn', style: 's' },
+      { does: 'work', style: 'n', term: '({a%2Fb} + 1.5) * 2 @ ? ; , = "x"' },
+      { does: 'back', when: { term: '{n} == 2 and not {if}' } },
+      { does: 'back', when: { style: 'if', how: 'is', than: 2 } },
       { does: 'mode', mode: 'night' },
       { does: 'mode', mode: undefined },
+      { does: 'film', how: 'playOrPause' },
+      { does: 'film', how: 'by', time: -10_000, film: 'a b' },
     ];
     expect(shapeIn(await again(pageOf(shape('a', 0, { deeds })), form))?.deeds).toEqual(deeds);
   });

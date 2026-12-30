@@ -62,7 +62,8 @@ export default function OpenPlan() {
 ```
 
 With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call it. The same menu opens a file from the
-device; with `onOpen`, the app opens one in a way of its own instead.
+device; with `onOpen`, the app opens one in a way of its own instead. `fileItems` adds items of the app, such as “New”. With
+`barStart` and `barEnd`, the name of the drawing and the buttons of the app stand in the bar of the editor, so that one bar is enough.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
 compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
@@ -299,12 +300,13 @@ Not everything has to begin with a press. “Begins” in the same part of the p
 | When it is dragged                                            | It is pulled a little way, in any direction                                                                                       |
 | With a key                                                    | Press the key in the field, also with Ctrl, Alt or Shift, or a button of a game controller. It works while no field has the focus |
 | After a while                                                 | The screen goes on by itself                                                                                                      |
+| When the video comes to a time, when the video ends           | For a video, and for a line that begins at one                                                                                    |
 
 What begins with a key or after a while is a button below the screen too. A finger is over nothing before it presses, so a
 tap does what the pointer would. With the Tab key and Enter, every place on a screen can be pressed.
 
 A shape on a screen, or the screen itself, can go back without a line: choose it, press the plus sign beside “While you try the
-screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. A press on a shape with a link opens that link in a new tab,
+screens”, and it “Goes back to the last screen”. With “After a while”, a word of thanks goes by itself. “Controls a video” plays or pauses a video on the screen, turns its sound on or off, goes to a time in it, or skips on or back. A press on a shape with a link opens that link in a new tab,
 unless a line begins there with a press.
 
 ### Screens that remember
@@ -326,6 +328,10 @@ A shape can do several things, one after the other, and then go on where its lin
 “Only if” the cart is 0: it goes there as long as the cart is empty, and where the other one leads after that. Of several lines, the first one whose
 condition holds is taken, before those without a condition. A place where nothing would happen is no button.
 In a drawing without styles the panel says how to add a value, in the place of “Only if”.
+
+“Works out a value” gives a style the worth of a sum that you write with the names of the styles: `(price + 5) * count`, or `"Hello, " + name` for a text.
+“A condition you write”, at the end of the list of “Only if”, takes a whole condition: `count > 3 and not agreed`. The signs are `+ - * / ( )`, `= != < <= > >=`, and
+`and`, `or`, `not`. A name with a space or a sign in it can stand in braces: `{count of all}`. Below the field you see what it is worth now.
 
 “Start again” gives all styles their first values again. The drawing itself does not change while you try it.
 
@@ -601,7 +607,9 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too, and where the shape is as wide or as high as another one. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
-Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
+The tools that draw (choosing, shapes, texts, lines, the pen) lie over the drawing, at the middle of its lower edge. The bar above it has the File menu, what is done with the chosen shapes, the zoom, and the panels.
+
+Where there is little room, as on a phone, the bar has the drawing tools too, and some others under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
 as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
@@ -848,7 +856,7 @@ buttons that add a corner, turn the line around, and let it find its own way aga
 
 ## Drawing with the pen
 
-“Pen” in the toolbar draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
+“Pen” below the drawing draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
 press on the first point closes the form. A press on the last one, Enter or Esc ends it open. Shift keeps the next
 point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z takes back the last one.
 
@@ -2379,6 +2387,9 @@ Working on a drawing together.
 | `onChange`            | `(diagram: Diagram) => void`                                        | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
 | `onSave`              | `(diagram: Diagram) => void`                                        | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |
 | `onOpen`              | `() => void`                                                        | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                   |
+| `fileItems`           | `readonly FileItem[]`                                               | What the app does with the file besides, such as “New” or “Save as”: more items for the File menu, after “Open” and “Save”.                                                                                                                                           |
+| `barStart`            | `ReactNode`                                                         | Parts of the app at the start of the bar, such as the name of the drawing, so that there is only one bar above it. On a phone they have a line of their own.                                                                                                          |
+| `barEnd`              | `ReactNode`                                                         | Parts of the app at the end of the bar, such as a button that shares the drawing.                                                                                                                                                                                     |
 | `ownShapes`           | `readonly OwnShape[]`                                               | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
 | `defaultOwnShapes`    | `readonly OwnShape[]`                                               | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void`                             | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |

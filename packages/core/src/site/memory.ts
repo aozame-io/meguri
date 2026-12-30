@@ -59,6 +59,7 @@ export function memoryOf(page: Page, styles: Styles) {
   const hasModes = deeds.some(({ does }) => does === 'mode');
   return {
     nameOf,
+    worthOf: (id: string): Worth | undefined => worthOf(styles, id),
     isLive: (id: string): boolean => live.has(id),
     /** The page with all that may be shown at some time. */
     page: {
