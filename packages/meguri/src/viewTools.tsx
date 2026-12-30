@@ -51,7 +51,9 @@ export function ViewTools(props: DiagramBarProps & { short: boolean }) {
           />
         </>
       )}
-      <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+      {short && props.panels.narrow ? null : (
+        <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
+      )}
       {short ? null : (
         <ToolButton
           icon={<MapIcon />}
@@ -98,11 +100,30 @@ export function MoreTools(props: DiagramBarProps) {
       {/* Where there is room they lie over the drawing */}
       {props.isLimited || !props.panels.narrow ? null : (
         <>
+          <MenuItem
+            title={words.freehand}
+            onClick={() => stage?.editor.set({ tool: 'freehand' })}
+          />
           <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
           <HandItems stage={stage} words={words} />
           <MenuSeparator />
         </>
       )}
+      {props.panels.narrow ? (
+        <>
+          <MenuItem title={words.line} onClick={() => stage?.editor.set({ tool: 'line' })} />
+          <MenuItem
+            title={words.redo}
+            disabled={stage?.editor.canRedo() !== true}
+            onClick={() => stage?.editor.redo()}
+          />
+          <MenuItem title={words.fit} onClick={() => commands?.fit()} />
+          {props.commented ? (
+            <MenuItem title={words.comments} onClick={() => props.toggle('comments')} />
+          ) : null}
+          <MenuSeparator />
+        </>
+      ) : null}
       <MenuItem title={words.findAction} onClick={props.onFind} />
       <MenuItem title={words.search} onClick={props.onSearch} />
       <MenuItem title={words.map} onClick={props.onMap} />
