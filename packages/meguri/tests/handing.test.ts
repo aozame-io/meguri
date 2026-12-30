@@ -7,7 +7,7 @@ import { writeOwn } from '../../core/src/file/ownWrite';
 import { richOf, type Diagram, type Shape } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
-import { canvas, clear, click, give, open, press, shape, thing } from './editorStage';
+import { canvas, clear, click, give, open, press, shape, thing, tool } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -44,7 +44,7 @@ const compareWith = async (diagram: Diagram | string): Promise<void> => {
 
 test('a shape is marked as ready, and the list goes to it', async () => {
   const editor = await open({ defaultDiagram: pair });
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   expect(has('Ready to build')).toBeFalse();
   await press(thing('b'), 180, 20);
   await tick('Ready to build');
@@ -63,7 +63,7 @@ test('a shape is marked as ready, and the list goes to it', async () => {
 test('a note is written, and seen on the drawing while the panel is open', async () => {
   const editor = await open({ defaultDiagram: pair });
   await press(thing('a'), 50, 20);
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   const field = part('For whoever builds it').querySelector('textarea');
   if (field === null) throw new Error('no field');
   await write(field, 'Opens the menu');
@@ -75,13 +75,13 @@ test('a note is written, and seen on the drawing while the panel is open', async
   expect(part('For whoever builds it').querySelector('textarea')?.value).toBe('');
   await press(thing('a'), 50, 20);
   expect(part('For whoever builds it').querySelector('textarea')?.value).toBe('Opens the menu');
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   await waitFor(() => signs('note').length === 0);
 });
 
 test('a distance stays on the drawing, and is taken away again', async () => {
   const editor = await open({ defaultDiagram: pair });
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   await press(thing('a'), 50, 20);
   await press(thing('b'), 180, 20, { shiftKey: true });
   await tick('Keep on the drawing');
@@ -97,7 +97,7 @@ test('a distance stays on the drawing, and is taken away again', async () => {
 test('the colors of the CSS are written in another way, also after the panel was closed', async () => {
   await open({ defaultDiagram: pair });
   await press(thing('a'), 50, 20);
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   expect(one('pre').textContent).toContain('background: #ffffff;');
   const choice = part('CSS').querySelector('select');
   if (choice === null) throw new Error('no choice');
@@ -105,8 +105,8 @@ test('the colors of the CSS are written in another way, also after the panel was
   choice.dispatchEvent(new Event('change', { bubbles: true }));
   await flush();
   expect(one('pre').textContent).toContain('background: hsl(0 0% 100%);');
-  await click('Measures and CSS');
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
+  await tool('Measures and CSS');
   expect(one('pre').textContent).toContain('background: hsl(0 0% 100%);');
 });
 
@@ -116,7 +116,7 @@ test('with `readOnly` the note and the mark are read, and nothing can be changed
     at('b', 130),
   ];
   await open({ defaultDiagram: drawing(things), readOnly: true });
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   await press(thing('a'), 50, 20);
   expect(part('For whoever builds it').textContent).toContain('Mind the gap');
   expect(part('For whoever builds it').querySelectorAll('input, textarea')).toHaveLength(0);
@@ -131,7 +131,7 @@ describe('an earlier file', () => {
   const was = drawing([at('a', 0, { text: richOf('Old') }), at('c', 300, { text: richOf('Bye') })]);
   test('what is not the same is listed, and a press goes to it', async () => {
     const editor = await open({ defaultDiagram: pair });
-    await click('Measures and CSS');
+    await tool('Measures and CSS');
     await compareWith(was);
     await waitFor(() => part('What has changed').textContent.includes('3 changes'));
     const items = [
@@ -149,7 +149,7 @@ describe('an earlier file', () => {
   });
   test('one change at a time goes back, and each has a button for that', async () => {
     const editor = await open({ defaultDiagram: pair });
-    await click('Measures and CSS');
+    await tool('Measures and CSS');
     await compareWith(was);
     await waitFor(() => part('What has changed').textContent.includes('3 changes'));
     const pick = async (text: string): Promise<void> => {
@@ -171,7 +171,7 @@ describe('an earlier file', () => {
   });
   test('the same drawing has no changes, and what is no drawing says so', async () => {
     await open({ defaultDiagram: pair });
-    await click('Measures and CSS');
+    await tool('Measures and CSS');
     await compareWith(pair);
     await waitFor(() => part('What has changed').textContent.includes('Nothing has changed.'));
     await compareWith('no drawing');

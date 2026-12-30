@@ -5,11 +5,11 @@ import { flowDown } from '../layout/layered';
 import { TEXT_LOOK } from '../model';
 import { lanesOf } from './lanes';
 import { breaksIn } from './lines';
-import { roomOf, sizeOf, type Size } from './sizes';
+import { BESIDE_TITLE, roomOf, sizeOf, type Size } from './sizes';
 import type { Direction, Sketch, SketchEdge } from './sketch';
 
-/** Around what lies in a group. */
-const PAD = 20;
+/** Around what lies in a group: more than a line goes straight before it turns, which would else run along the edge. */
+const PAD = 30;
 export const TITLE = 30;
 /** The room for lines that go against the flow. */
 const BACK = 30;
@@ -46,7 +46,7 @@ export function placing(sketch: Sketch, measure: Measure) {
           const title = measure(label, { ...TEXT_LOOK, bold: true });
           return {
             id,
-            width: Math.ceil(Math.max(width + 2 * PAD, title + 20)),
+            width: Math.ceil(Math.max(width + 2 * PAD, title + BESIDE_TITLE)),
             height: height + TITLE + 2 * PAD,
           };
         }),

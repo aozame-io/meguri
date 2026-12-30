@@ -218,7 +218,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
       {entries.some(({ place }) => place === undefined) ? (
         <div className={s['note']}>
           <p>{words.whereKept}</p>
-          <Button busy={isBusy} onClick={() => void pack()}>
+          <Button size="s" busy={isBusy} onClick={() => void pack()}>
             {words.saveAll}
           </Button>
         </div>

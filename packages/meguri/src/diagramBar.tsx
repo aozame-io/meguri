@@ -143,7 +143,7 @@ export function DiagramBar(props: DiagramBarProps) {
         </>
       )}
       {narrow || readOnly ? null : <span className={s['space']} />}
-      <ViewTools {...props} short={isShort} {...(narrow && !readOnly && { explored })} />
+      <ViewTools {...props} short={isShort} {...(!readOnly && { explored })} />
       {readOnly ? <span className={s['space']} /> : null}
       {isShort ? null : between}
       {isShort || !mayDraw || !(panels.text || hasText(stage)) ? null : (
@@ -154,7 +154,7 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={() => toggle('text')}
         />
       )}
-      {isShort ? null : (
+      {isShort || !(readOnly || panels.inspect) ? null : (
         <ToolButton
           icon={<RulerIcon />}
           label={words.inspect}
@@ -178,9 +178,11 @@ export function DiagramBar(props: DiagramBarProps) {
             pressed={panels.format}
             onClick={() => toggle('format')}
           />
-          {isShort ? (
-            <MoreTools {...props} onExplore={() => setExplored((times: number) => times + 1)} />
-          ) : null}
+          <MoreTools
+            {...props}
+            short={isShort}
+            onExplore={() => setExplored((times: number) => times + 1)}
+          />
           {stage === undefined ? null : (
             <>
               {props.templateWindow === undefined ? null : (

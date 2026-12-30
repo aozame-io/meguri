@@ -4,6 +4,7 @@ import type { Stage } from '@meguri-dev/core';
 import type { ToolName } from '@meguri-dev/core/internal';
 
 import { LineIcon, MoveIcon, PencilIcon, PointerIcon } from '#icons';
+import { useLayoutEffect, useRef } from '#jsx';
 import { ToolButton, ToolSeparator } from '#najimu-ui';
 
 import { FreehandIcon } from './handIcon';
@@ -59,8 +60,15 @@ export function DrawTools({ stage, words, readOnly, mayDraw, narrow }: DrawTools
 
 /** The same over the drawing, at the middle of its lower edge. */
 export function ToolsOver({ stage, words, mayDraw }: Omit<DrawToolsProps, 'readOnly' | 'narrow'>) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const [own, host] = [ref.current, ref.current?.offsetParent];
+    if (stage === undefined || own === null || !(host instanceof HTMLElement)) return undefined;
+    stage.commands.cover(host.clientHeight - own.offsetTop);
+    return () => stage.commands.cover(0);
+  }, [stage]);
   return (
-    <div className={s['over']} role="group" aria-label={words.drawTools}>
+    <div ref={ref} className={s['over']} role="group" aria-label={words.drawTools}>
       <DrawTools stage={stage} words={words} readOnly={false} mayDraw={mayDraw} narrow={false} />
     </div>
   );

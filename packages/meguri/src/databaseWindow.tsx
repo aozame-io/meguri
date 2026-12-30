@@ -9,6 +9,7 @@ import { Button, Dialog, DialogActions, FormField, Muted, Select, TextArea } fro
 import { valueOf, type FieldEvent } from './events';
 import { saveText } from './save';
 import { useLater } from './useLater';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 import d from './diagram.module.css';
@@ -111,7 +112,7 @@ type DatabaseWindowProps = Omit<DatabaseProps, 'of'> & { of: Databased | undefin
 /** The window with the tables of the page as SQL or as a schema of Drizzle. */
 export function DatabaseWindow({ id, of, words }: DatabaseWindowProps) {
   return (
-    <Dialog id={id} title={words.asDatabase} wide>
+    <Dialog id={id} title={windowTitle(words.asDatabase)} wide>
       {of === undefined ? null : <DatabaseText id={id} of={of} words={words} />}
     </Dialog>
   );

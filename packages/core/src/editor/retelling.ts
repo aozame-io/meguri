@@ -20,7 +20,7 @@ const entriesOf = (value: object): Map<string, unknown> =>
   new Map<string, unknown>(Object.entries(value));
 
 /** What says where a thing is. */
-const PLACE = new Set(['parent', 'box', 'rotation', 'placed', 'via', 'textAt', 'textBy']);
+const PLACE = new Set(['parent', 'box', 'rotation', 'placed', 'via', 'shifts', 'textAt', 'textBy']);
 /** `own` with what the text says differently now. All else is as somebody may have made it by hand. */
 function mixed<T extends object>(own: T, was: object, is: object, isLaidOut: boolean): T {
   const [mine, before] = [entriesOf(own), entriesOf(was)];
@@ -50,7 +50,9 @@ function merged(
 ): Thing {
   // What is of another kind now has nothing in common with it but its name
   if (own.kind !== is.kind || (was !== undefined && was.kind !== is.kind)) return is;
-  const told = mixed(own, was ?? {}, is, isLaidOut);
+  // One that has the whole way for itself now does not say so
+  const place = is.kind === 'line' ? { ...is, shifts: is.shifts } : is;
+  const told = mixed(own, was ?? {}, place, isLaidOut);
   const next =
     areTables && was !== undefined && own.kind === 'shape'
       ? { ...told, text: mixedText(own, was, is) }

@@ -53,6 +53,16 @@ function isOnlyName({ byId, within }: Family, id: string): boolean {
   return thing?.kind === 'shape' && isDraft(thing) && (within.get(id)?.length ?? 0) === 0;
 }
 
+/** The empty screen that was given its name with Enter, until the next key. */
+const named = new WeakMap<Editor, ThingId>();
+/** Whether Tab comes right after the name of an empty screen, though Enter was pressed in between: it goes on to the next one then. */
+export function isJustNamed(editor: Editor, { key, shiftKey }: KeyboardEvent): boolean {
+  const id = named.get(editor);
+  named.delete(editor);
+  const [only, second] = editor.selection();
+  return key === 'Tab' && !shiftKey && only !== undefined && only === id && second === undefined;
+}
+
 /** Whether a key ends the typing. Enter does so in the name of an empty screen, and is a new line elsewhere. */
 export function endsTyping(
   editor: Editor,
@@ -60,7 +70,10 @@ export function endsTyping(
   { key, shiftKey, ctrlKey, metaKey }: KeyboardEvent,
 ): boolean {
   if (key !== 'Enter') return key === 'Escape';
-  return ctrlKey || metaKey || (!shiftKey && isOnlyName(editor.scene().family, id));
+  if (ctrlKey || metaKey) return true;
+  if (shiftKey || !isOnlyName(editor.scene().family, id)) return false;
+  named.set(editor, id);
+  return true;
 }
 /** Where Tab goes on from a text: from the name of a screen to the next screen. */
 export const nextAfter =

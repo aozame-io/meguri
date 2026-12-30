@@ -9,7 +9,7 @@ export async function makePicture({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)' }));
   // Only the kind is asked for at first
   await userEvent.click(await window.findByText('More settings'));
   await userEvent.selectOptions(
@@ -26,7 +26,7 @@ export async function makeLiveSvg({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)' }));
   await userEvent.selectOptions(await window.findByRole('combobox', { name: 'File' }), 'SVG');
   await userEvent.click(window.getByText('More settings'));
   await userEvent.selectOptions(
@@ -42,7 +42,7 @@ export async function buildScreens({ canvas, userEvent }: Steps): Promise<void> 
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)' }));
   await userEvent.selectOptions(
     await window.findByRole('combobox', { name: 'File' }),
     'HTML/CSS/JS',
@@ -58,7 +58,7 @@ export async function layOnPaper({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Print or save as PDF…' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Print or save as PDF…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Print or save as PDF' }));
   await userEvent.selectOptions(await window.findByRole('combobox', { name: 'Paper' }), 'A3');
   await userEvent.selectOptions(
     await window.findByRole('combobox', { name: 'Size' }),
@@ -105,7 +105,7 @@ export async function writeDocument({ canvas, userEvent }: Steps): Promise<void>
 export async function writeLook(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   const drawing = await askFirst(steps, 'Edit the look as text…');
-  const window = within(await canvas.findByRole('dialog', { name: 'Edit the look as text…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Edit the look as text' }));
   const field = await window.findByRole<HTMLTextAreaElement>('textbox', { name: 'Look' });
   await waitFor(() => expect(field.value).toContain('ellipse;'));
   await userEvent.type(field, '{Control>}{End}{/Control}{Enter}fillColor=#f8cecc;');

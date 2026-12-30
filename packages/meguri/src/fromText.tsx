@@ -7,6 +7,7 @@ import { useRef, useState, type ReactNode } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, Heading, Muted, TextArea } from '#najimu-ui';
 
 import { absentIn, othersIn } from './leftOut';
+import { isBare } from './ours';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -120,12 +121,15 @@ export function FromText({ id, stage, words }: FromTextProps) {
         action={words.insert}
         unknown={words.unknownText}
         take={(text) => {
-          const before = editor.diagram();
+          const [before, wasBare] = [editor.diagram(), isBare(stage)];
           commands.tell(text);
           if (editor.diagram() === before) throw new DiagramError('nothing of it may come here');
+          const isPartly = leftOutOf(text).length > 0;
+          // What did not come in is told in the panel of the chosen drawing
+          if (wasBare && !isPartly) editor.select([]);
           commands.fit();
           setLast(text);
-          setIsLeft(leftOutOf(text).length > 0);
+          setIsLeft(isPartly);
         }}
         words={words}
       />

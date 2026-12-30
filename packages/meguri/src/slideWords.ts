@@ -34,8 +34,6 @@ export type SlideWords = {
   shownPage: string;
   shownPageHint: string;
   openShownPage: string;
-  /** The window for the text of a whole talk. */
-  slidesFrom: string;
   theme: string;
   /** All that are offered, for screen readers. */
   themes: string;
@@ -82,7 +80,6 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
     shownPage: 'A page of this drawing',
     shownPageHint: 'It is drawn anew when that page is changed.',
     openShownPage: 'Open the page',
-    slidesFrom: 'Write a talk',
     theme: 'Theme',
     themes: 'Colors and fonts',
     themeNames: {
@@ -138,7 +135,6 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
     shownPage: 'この図のページ',
     shownPageHint: '元のページを直すと、ここも変わります。',
     openShownPage: '元のページを開く',
-    slidesFrom: '発表を書く',
     theme: 'テーマ',
     themes: '色とフォント',
     themeNames: {
@@ -199,7 +195,6 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
     shownPage: '此图的页面',
     shownPageHint: '修改原页面后，这里也会随之更新。',
     openShownPage: '打开原页面',
-    slidesFrom: '撰写演示',
     theme: '主题',
     themes: '颜色和字体',
     themeNames: {

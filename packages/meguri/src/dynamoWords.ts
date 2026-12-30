@@ -123,7 +123,7 @@ export const DYNAMO_WORDS: Readonly<
       partial: (read, index) =>
         `「${read}」: 「${index}」には全部の属性が無いので、1 件ずつ読み直します。`,
     },
-    addRow: { table: '索引を足す', item: '属性を足す', reads: 'アクセスパターンを足す' },
+    addRow: { table: '索引を追加', item: '属性を追加', reads: 'アクセスパターンを追加' },
     newRow: {
       table: 'GSI: GSIPK, GSISK',
       item: 'attribute: S',
@@ -137,7 +137,7 @@ export const DYNAMO_WORDS: Readonly<
       reads:
         '名前: 注文 by customerId で、分かっている値を書きます。orderedAt.. は範囲、sorted orderedAt desc は並び順、顧客 + 注文 はまとめて読む形です。',
     },
-    addCard: '項目の種類を足す',
+    addCard: '項目の種類を追加',
     newCard: '項目',
     from: '読む所',
     keys: 'キーの条件',

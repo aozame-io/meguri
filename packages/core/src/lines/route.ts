@@ -1,5 +1,4 @@
 /** The way of a line on the sheet: from what it begins at to what it ends at, through the points in between. */
-import type { ThingId } from '../brands';
 import { between, distance, holds, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { End, Line } from '../model';
 import { isSlanted, type Leaning } from '../routing';
@@ -8,9 +7,11 @@ import { around, type Walls } from './around';
 import { fixedOn, leaves, meets, sideOf, wayOf, type Way } from './edge';
 import { besides, isLevel, isSquare, levelWay, meetsSquarely, sideTo, type Reach } from './levels';
 import { JETTY, withoutStraight, type Port } from './orthogonal';
+import { besideRows, type Find } from './rows';
+import { shiftedBy } from './shifts';
 import { entityWay, isometricCorner, keptApart, uprightAims } from './slants';
 
-export type Find = (id: ThingId) => Placed | undefined;
+export type { Find } from './rows';
 
 const SIDES: readonly Way[] = ['n', 'e', 's', 'w'];
 const NO_WALLS: Walls = () => [];
@@ -240,9 +241,15 @@ function wayBetween(line: Line, find: Find, walls: Walls): Point[] {
   const isLoose = line.via.length === 0 && line.from.at === undefined && line.to.at === undefined;
   if (from.placed !== undefined && from.placed === to.placed && isLoose) return looped(from.placed);
   const { route, leans, via } = line;
+  if (leans === 'across' && isLoose) {
+    const beside = besideRows([from.placed, to.placed], find);
+    if (beside !== undefined) return beside;
+  }
   if (leans !== undefined && isSlanted(leans))
     return via.length === 0 ? slanted(from, to, leans) : straight(from, to, line);
-  return route === 'straight' ? straight(from, to, line) : squared([from, to], line, walls);
+  if (route === 'straight') return straight(from, to, line);
+  const points = squared([from, to], line, walls);
+  return via.length > 0 ? points : shiftedBy(points, line.shifts, walls);
 }
 
 /** The room that a shape keeps free around itself. */

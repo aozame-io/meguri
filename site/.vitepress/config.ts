@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
 
 import { firstLanguageScript } from '../firstLanguage';
-import { joinCjkLines, siteHref, slugify } from '../links';
-import { ENGLISH, languageOf, LOCALES } from '../locales';
+import { joinCjkLines, pageHref, siteHref, slugify } from '../links';
+import { CONTENTS, ENGLISH, languageOf, LOCALES } from '../locales';
 import { APP_DIR, BASE, DEMO_DIR, LICENSES, REPO, SITE } from '../meta';
 
 const icon =
@@ -32,31 +32,17 @@ const footer = (message: string, licenses: string): DefaultTheme.Footer => ({
 });
 
 const nav = ({ nav: text, pages }: Labels, base = '/'): DefaultTheme.NavItem[] => [
-  { text: text.guide, link: `${base}start`, activeMatch: `^${base}(?!examples|$)` },
+  { text: text.guide, link: `${base}first`, activeMatch: `^${base}(?!examples|$)` },
   { text: pages.examples, link: `${base}examples` },
   { text: text.catalog, link: `/${DEMO_DIR}/catalog/`, target: '_self' },
   { text: text.app, link: `/${APP_DIR}/`, target: '_self' },
 ];
 
-const sidebar = ({ pages, groups }: Labels, base = '/'): DefaultTheme.SidebarItem[] => [
-  {
-    text: groups.look,
-    items: [
-      { text: pages.examples, link: `${base}examples` },
-      { text: pages.install, link: `${base}install` },
-      { text: pages.ai, link: `${base}ai` },
-    ],
-  },
-  {
-    text: groups.use,
-    items: [
-      { text: pages.start, link: `${base}start` },
-      { text: pages.editor, link: `${base}editor` },
-      { text: pages.workflow, link: `${base}workflow` },
-      { text: pages.forms, link: `${base}forms` },
-    ],
-  },
-];
+const sidebar = ({ pages, groups }: Labels, base = '/'): DefaultTheme.SidebarItem[] =>
+  CONTENTS.map(({ group, pages: names }) => ({
+    text: groups[group],
+    items: names.map((name) => ({ text: pages[name], link: `${base}${name}` })),
+  }));
 
 /**
  * 検索の索引と検索語を単語に分ける。VitePress の既定は空白と記号で切るだけなので、日本語・中国語は
@@ -139,8 +125,12 @@ export default defineConfig({
             // `style={{ … }}` のようなコードを Vue の式として読ませない
             if (token.type === 'code_inline') token.attrSet('v-pre', '');
             const href = token.type === 'link_open' ? token.attrGet('href') : null;
-            const to = typeof href === 'string' ? siteHref(href) : undefined;
-            if (to === undefined) return;
+            if (typeof href !== 'string') return;
+            const to = siteHref(href);
+            if (to === undefined) {
+              token.attrSet('href', pageHref(href));
+              return;
+            }
             token.attrSet('href', to);
             // ガイドのページではないので、サイト内の画面遷移に乗せない
             token.attrSet('target', '_self');

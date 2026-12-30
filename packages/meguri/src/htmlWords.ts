@@ -50,7 +50,7 @@ export const HTML_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HtmlWords>> = {
       '見た目がそのまま画像になります。CSS は <style> に入れてください。スクリプトは動かず、ほかのサイトからは何も読み込みません。',
     htmlWidth: '幅',
     asItNeeds: '中身に合わせる',
-    editHtml: 'HTML を直す',
+    editHtml: 'HTML を編集',
     drawAgain: '描き直す',
     noHtml: 'この HTML には、見えるものがありません。スクリプトで作る中身は出ません。',
     htmlLeft: (...what) => `画像に入らなかったもの: ${what.join('、')}`,

@@ -141,7 +141,7 @@ export const CELLS_WORDS: Readonly<Record<Language, CellsWords>> = {
     copy: 'コピー',
     clear: 'セルを空にする',
     fill: '1 行目を下までコピー',
-    edit: 'セルを直す',
+    edit: 'セルを編集',
     sum: '合計',
     average: '平均',
     count: '個数',

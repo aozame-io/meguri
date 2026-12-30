@@ -77,7 +77,7 @@ export const CAST_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CastWords>> = {
   },
   ja: {
     effects: '効果と混ぜ方',
-    addEffect: '効果を足す',
+    addEffect: '効果を追加',
     effect: (number) => `効果 ${String(number)}`,
     removeEffect: (number) => `効果 ${String(number)} を外す`,
     hideEffect: (number) => `効果 ${String(number)} を隠す`,

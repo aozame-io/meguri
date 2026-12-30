@@ -108,7 +108,7 @@ export const MONGO_WORDS: Readonly<
       noReference: (read, collection) =>
         `「${read}」: 「${collection}」とのつながりが分かりません。「customerId: objectId -> customers」のように参照を書きます。`,
     },
-    addRow: { collection: '行を足す', reads: 'アクセスパターンを足す' },
+    addRow: { collection: '行を追加', reads: 'アクセスパターンを追加' },
     newRow: { collection: 'field: string', reads: '新しい読み方' },
     rowText: '行',
     hint: {
@@ -117,7 +117,7 @@ export const MONGO_WORDS: Readonly<
       reads:
         '名前: orders by customerId で、分かっている値を書きます。orderedAt.. は範囲、sorted orderedAt desc は並び順、orders + customers は $lookup でつなげて読む形です。',
     },
-    addCard: 'コレクションを足す',
+    addCard: 'コレクションを追加',
     newCard: 'collection',
     from: '読み方',
     keys: 'コマンド',

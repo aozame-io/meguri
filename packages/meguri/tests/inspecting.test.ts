@@ -5,7 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
-import { canvas, clear, click, onScreen, open, pointer, press, thing } from './editorStage';
+import { canvas, clear, click, onScreen, open, pointer, press, thing, tool } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -34,7 +34,7 @@ const alt = async (name: 'keydown' | 'keyup'): Promise<void> => {
 describe.each([true, false])('read only: %p', (readOnly) => {
   test('the panel has the size and the CSS of what is chosen', async () => {
     const editor = await open({ defaultDiagram: pair, readOnly });
-    await click('Measures and CSS');
+    await tool('Measures and CSS');
     expect(panel()).toContain('Choose a shape');
     await press(thing('a'), 50, 20);
     expect(panel()).toContain('100 px');
@@ -73,7 +73,7 @@ test('the button copies the CSS', async () => {
   });
   await open({ defaultDiagram: pair });
   await press(thing('a'), 50, 20);
-  await click('Measures and CSS');
+  await tool('Measures and CSS');
   await click('Copy CSS');
   expect(taken).toEqual([one('pre').textContent]);
   await waitFor(() => panel().includes('Copied'));

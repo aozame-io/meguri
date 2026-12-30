@@ -1,6 +1,6 @@
-# Diagram app
+# The app
 
-The [diagram editor](./editor.md) is also an app for a Mac or a Windows PC: a window of its own, a place in the
+meguri runs in the browser, and can be installed on a Mac or a Windows PC: a window of its own, a place in the
 Dock or the Start menu, and `.megu` and `.drawio` files that open with a double-click. It is free, needs no account,
 and your files stay on your computer.
 
@@ -30,7 +30,7 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
 - A drawing is open in one window at a time.
 - With more than six drawings there is a field above them. It finds a drawing by its name and by the text on its first page, also in the
   folder that is open. Of a very large drawing, only the name is looked at.
-- [Shapes of your own](./editor.md#shapes-of-your-own) are kept too, the same for all drawings.
+- [Shapes of your own](shapes.md#shapes-of-your-own) are kept too, the same for all drawings.
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
 
@@ -61,10 +61,10 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 ## A folder of drawings
 
 “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, the [files of Markdown and MDX](./editor.md#files-of-markdown), and [tables](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
+computer, those in the folders within it, the [files of Markdown and MDX](documents.md#files-of-markdown), and [tables](tables.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`) and [MongoDB](./editor.md#designs-for-mongodb) (`.mongo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](database.md#designs-for-dynamodb) (`.dynamo`) and [MongoDB](database.md#designs-for-mongodb) (`.mongo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
 - In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
@@ -87,22 +87,9 @@ When you leave, or when another program changed the file in the meantime, the ap
 
 A PDF or a picture is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
 
-### The documents of a project
-
-“Project documents” beside the name of the folder is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are, and `プロジェクト.md` says how all of it is written. The pictures and the list of screens in the basic design come from the drawing `設計の図.megu` that is put in with it: draw there, then choose “Make a document of the drawing…”. Only Chrome and Edge can write into a folder.
-
-Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. One that is given up stays, with `状態: 取り下げ`: in its row, or in a line below its heading. From that, the app shows:
-
-- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart. Pull a bar to move its task, or one of its ends for only that day: it is written into the row in `WBS.csv`. With the keyboard, go to a bar, press the left and right arrow keys, with Shift for the last day alone, and then Enter. No other task moves with it. Only Chrome and Edge can write into the file
-- what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing
-- what was made of each requirement, up to the tests and their results
-- how many tests went well, and how many bugs they found
-
-A step that nobody has begun is not told as a gap. Press a number or a place to open its file; a table opens with that row chosen, so that you can put it right and save. Changes by other programs show when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
-
 ## Files of SQL and Mermaid
 
-A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](./editor.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
+A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](text.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](text.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
 into it.
 
 - Only what you changed is written. `.dynamo` and `.mongo` files are the exception: they are written anew, with the same rows. Comments, indents and all other statements stay as they are.
@@ -136,12 +123,12 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
 
 - A new drawing is saved as a `.megu` file. A `.drawio` file stays a `.drawio` file, so draw.io can still open it. To
   change from one to the other, choose the other kind in “Save as”.
-- “Open” also takes a [screen flow](./editor.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
-- “Open” also takes a [file of Visio](./editor.md#files-of-visio) (`.vsdx`), [of PowerPoint](./editor.md#files-of-powerpoint) (`.pptx`), and [of Gliffy or Lucidchart](./editor.md#files-of-gliffy-and-lucidchart). It is saved as a new
+- “Open” also takes a [screen flow](screens.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
+- “Open” also takes a [file of Visio](files.md#files-of-visio) (`.vsdx`), [of PowerPoint](files.md#files-of-powerpoint) (`.pptx`), and [of Gliffy or Lucidchart](files.md#files-of-gliffy-and-lucidchart). It is saved as a new
   `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
-- “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
+- “Open” also takes a [file of Markdown](documents.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
-- “Open” also takes a [table](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
+- “Open” also takes a [table](tables.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
   such as a chart, is not kept there. A workbook of Excel (`.xlsx`) is only read, and is saved as a new file.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
@@ -163,7 +150,7 @@ where you are.
 ## On an iPhone or an iPad
 
 Open the address of the app in Safari, press the share button, and choose “Add to Home Screen”. From then on it opens in a
-window of its own, also without a network. [What the fingers do](./editor.md#phones-tablets-and-apple-pencil) is in the
+window of its own, also without a network. [What the fingers do](basics.md#phones-tablets-and-apple-pencil) is in the
 guide of the editor.
 
 - Your drawings are kept in the app, and the last one is there again at the next start. In a tab of Safari they go when you do not open

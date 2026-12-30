@@ -6,7 +6,7 @@ import { all, named, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { clear, click, key, open, press, thing } from './editorStage';
+import { clear, click, key, open, press, thing, tool } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -30,7 +30,7 @@ const three = (): Promise<Diagram> =>
 const near = (): string[] =>
   all('dialog [data-thing]').map((found) => found.dataset['thing'] ?? '');
 const shown = async (label: string): Promise<void> => {
-  await click(label);
+  await tool(label);
   await waitFor(() => near().length > 0);
   await flush();
 };

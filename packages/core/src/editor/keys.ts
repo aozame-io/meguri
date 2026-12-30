@@ -5,6 +5,7 @@ import { isOnBoards } from './boards';
 import type { Commands } from './commands';
 import { isComposing } from './composing';
 import { croppingKey } from './cropping';
+import { isJustNamed } from './drafts';
 import type { Editor } from './editor';
 import type { ToolName } from './editorState';
 import type { Side } from './edits';
@@ -238,6 +239,10 @@ function branch({ editor, commands }: KeyOptions, { key, shiftKey }: KeyboardEve
 export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   const { editor, commands, pen } = options;
   if (isComposing(event) || (options.isOfTables() && !isForTables(event))) return false;
+  if (isJustNamed(editor, event)) {
+    commands.addChild();
+    return true;
+  }
   if (pen.key(event) || shapingKey(editor, commands, event)) return true;
   if (piecingKey(editor, commands, event)) return true;
   if (blendingKey(editor, event)) return true;

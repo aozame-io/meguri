@@ -45,7 +45,7 @@ export function StartHint({ stage, words, templates, onWrite, onTable }: StartHi
           {pages.length > 1 || format !== undefined ? null : (
             <>
               <Button onClick={onWrite}>{words.documentNew}</Button>
-              <Button onClick={() => setTalks(true)}>{words.slidesFrom}</Button>
+              <Button onClick={() => setTalks(true)}>{words.makeSlides}</Button>
             </>
           )}
         </div>

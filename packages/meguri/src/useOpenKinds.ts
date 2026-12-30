@@ -20,10 +20,12 @@ export function useOpenKinds(
     let before = firstRef.current.join('\n');
     const toggled = (): void => {
       const { names: all, tell } = latestRef.current;
-      // A set has groups of its own, which are folds in a fold
-      const folds = [...(panel?.querySelectorAll('details') ?? [])].filter(
-        (fold) => fold.parentElement?.closest('details') === null,
-      );
+      // A set has groups of its own, which are folds in a fold. So are the kinds that few need, but each is one by itself
+      const folds = [...(panel?.querySelectorAll('details') ?? [])].filter((fold) => {
+        const within = fold.parentElement?.closest('details, [data-kinds]') ?? null;
+        const holdsKinds = fold.querySelector('[data-kinds]') !== null;
+        return !holdsKinds && (within === null || within.matches('[data-kinds]'));
+      });
       const open = all.filter((_, at) => folds[at]?.open === true);
       if (open.join('\n') === before) return;
       before = open.join('\n');

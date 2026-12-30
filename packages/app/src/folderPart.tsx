@@ -33,7 +33,9 @@ export function FolderPart({ of, files, words, session }: FolderPartProps) {
     return (
       <div className={s['note']}>
         <p>{words.aboutFolder}</p>
-        <Button onClick={() => void trying(of.open)}>{words.openFolder}</Button>
+        <Button size="s" onClick={() => void trying(of.open)}>
+          {words.openFolder}
+        </Button>
       </div>
     );
   }

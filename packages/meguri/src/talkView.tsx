@@ -44,7 +44,7 @@ export function View({ stage, words, onClose }: TalkProps) {
     onClose();
   };
   return (
-    <Dialog open title={words.slidesFrom} wide onClose={onClose}>
+    <Dialog open title={words.makeSlides} wide onClose={onClose}>
       <div ref={ref}>
         <FormField label={own.slidesText} hint={own.slidesTextHint} error={wrong}>
           {(control) => (
@@ -59,6 +59,7 @@ export function View({ stage, words, onClose }: TalkProps) {
         </FormField>
       </div>
       <DialogActions>
+        <Button onClick={onClose}>{words.cancel}</Button>
         <Button
           onClick={() => {
             commands.addSlide(words.slideName(1), 'cover');

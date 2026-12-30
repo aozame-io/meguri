@@ -9,6 +9,8 @@ export type Size = { readonly width: number; readonly height: number };
 
 /** The height of a title and of a row in a table. */
 export const ROW = 26;
+/** The room on both sides of a title: the sign that folds what is below it stands at its beginning. */
+export const BESIDE_TITLE = 48;
 /** The room for the rule between two blocks of rows. */
 export const RULE = 8;
 /** Longer texts go on in the next line. */
@@ -52,7 +54,7 @@ export function sizeOf(node: SketchNode, measure: Measure): Size {
     const title = textSize(label, { ...TEXT_LOOK, bold: true }, measure).width;
     const widths = rows.flat().map((row) => textSize(row, TEXT_LOOK, measure).width);
     return {
-      width: up(Math.max(100, title + 20, ...widths.map((width) => width + 16))),
+      width: up(Math.max(100, title + BESIDE_TITLE, ...widths.map((width) => width + 16))),
       height: titleHeight(label) + rows.flat().length * ROW + Math.max(0, rows.length - 1) * RULE,
     };
   }
