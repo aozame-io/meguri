@@ -90,7 +90,10 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   nothing: {
     opened: () => read(PAIR),
     choose: () => key('Escape'),
-    sameAs: ['Arrange by the lines / Move apart what overlaps'],
+    sameAs: [
+      'Arrange by the lines / Tidy up where they stand',
+      'Arrange by the lines / Move apart what overlaps',
+    ],
   },
 };
 

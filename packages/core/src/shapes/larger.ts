@@ -91,6 +91,7 @@ export const shapeBy = (shape: Shape, by: number): Shape => ({
   ...change('sizing', shape.sizing, (sizing) =>
     times(sizing, by, 'leastWidth', 'mostWidth', 'leastHeight', 'mostHeight'),
   ),
+  ...change('ordering', shape.ordering, (ordering) => times(ordering, by, 'gap')),
   ...change('columns', shape.columns, (columns) => times(columns, by, 'gap', 'margin')),
   ...change('rows', shape.rows, (rows) => times(rows, by, 'gap', 'margin')),
   ...change('squares', shape.squares, (size) => tidy(size * by)),
