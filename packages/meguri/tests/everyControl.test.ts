@@ -175,6 +175,7 @@ const OPENING: ReadonlySet<string> = new Set([
   'Chart / Edit the numbers…',
   'Chart / Close',
   'Motion / Edit the times…',
+  'Make one shape / Build by drawing over',
 ]);
 /** A button with a color on it opens what that is chosen with. */
 const isColor = (name: string): boolean => /: #[\da-f]{6}$/u.test(name);

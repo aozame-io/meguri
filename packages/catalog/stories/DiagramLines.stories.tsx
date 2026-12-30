@@ -56,6 +56,18 @@ export const RubbingOut: Story = {
   play: inEnglish(plays.rubOut),
 };
 
+/** The bucket fills a place up to the lines around it: here where the round forms lie on each other. */
+export const FillingBetween: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.fillBetween),
+};
+
+/** A stroke over the pieces that shapes cut each other into makes one shape of them. */
+export const BuildingShapes: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.buildForms),
+};
+
 /** The tools for a rectangle, an ellipse and a text draw from corner to corner. R, O and T take them while nothing is chosen. With Shift the shape is as wide as high, and a single press puts one of the usual size. */
 export const DrawnByHand: Story = {
   args: { label: 'New drawing', defaultDiagram: samples.empty },

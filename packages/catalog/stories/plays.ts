@@ -21,6 +21,7 @@ import {
   writeDocument,
   writeLook,
 } from './diagramFiles';
+import { buildForms, fillBetween } from './diagramFilling';
 import { askInFlow } from './diagramFlow';
 import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
@@ -170,6 +171,8 @@ export const plays = {
   ringShape,
   paintWave,
   rubOut,
+  buildForms,
+  fillBetween,
   scrollShop,
   settleComment,
   formLine,

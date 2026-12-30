@@ -149,6 +149,7 @@ export { partsAt } from './editor/styles';
 export type { Stray } from './editor/strays';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
+export { Color } from './brands';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';

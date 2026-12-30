@@ -22,6 +22,8 @@ export const ZH: Readonly<Record<string, string>> = {
   Freehand: '自由绘制',
   Painting: '用画笔绘制',
   'Rubbing Out': '橡皮擦',
+  'Filling Between': '填充围起来的区域',
+  'Building Shapes': '划过来构建形状',
   'Drawn By Hand': '拖动绘制图形',
   'Kinds Of Lines': '线的种类',
   'Organization Chart': '组织结构图',

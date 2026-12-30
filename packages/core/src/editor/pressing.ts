@@ -8,11 +8,13 @@ import { endAt } from '../model';
 import { isHit } from '../shapes/place';
 import { bending, bendNear, movingText } from './bending';
 import { blendingAt } from './blending';
+import { buildAt } from './building';
 import type { Commands } from './commands';
 import { croppingAt } from './cropping';
 import { framing, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
 import { eraseAt } from './erasing';
+import { fillAt } from './filling';
 import { strokeAt } from './freehand';
 import { HELD } from './grips';
 import { lassoAt } from './lassoing';
@@ -146,6 +148,13 @@ export function beginPress(
   const draws = tool === 'freehand' ? strokeAt : tool === 'eraser' ? eraseAt : undefined;
   if (!fixed && draws !== undefined)
     return at.touch && sketching.onlyPen ? { pan: true } : draws(tools, at);
+  if (!fixed && tool === 'bucket') return fillAt(tools, at);
+  if (!fixed && tool === 'builder') {
+    const drag = buildAt(tools, at);
+    if (drag !== undefined) return drag;
+    // Beside the pieces it is over
+    editor.set({ tool: 'select' });
+  }
   if (!fixed && tool === 'lasso') return lassoAt(tools, commands, at);
   const note = onNote(commands, at);
   if (note !== undefined) return note;

@@ -48,6 +48,7 @@ const KEYS = {
   lock: 'Ctrl+L',
   lasso: 'Q',
   eraser: 'Shift+E',
+  bucket: 'Shift+B',
 } as const;
 
 /** `Ctrl+Shift+F`, or `⇧⌘F` on a Mac. */
