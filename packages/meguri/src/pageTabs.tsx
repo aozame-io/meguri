@@ -30,10 +30,7 @@ const pageEntry = (id: string): string => `${PAGE}${id}`;
 const folderEntry = (name: string): string => `${FOLDER}${name}`;
 
 /** The pages of the drawing, below it. */
-export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
-  // The tables of a database stand on one page. Others in the file can be seen
-  const isOfTables = words.offers?.only !== undefined;
-  const readOnly = rest.readOnly || isOfTables;
+export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
   const { editor, commands } = stage;
   const { pages } = editor.diagram();
   const now = editor.drawn();
@@ -86,7 +83,6 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
     const next = pages[at + by];
     if (next !== undefined) commands.openPage(next.id);
   };
-  if (isOfTables && pages.length < 2) return null;
   const nameField = (
     <TextField
       key="name"

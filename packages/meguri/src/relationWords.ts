@@ -12,9 +12,6 @@ export type RelationWords = {
     needed: string;
     remove: string;
   };
-  /** What stands beside a table while none of its columns is chosen, and what leads back from one without room for both. */
-  chooseColumn: string;
-  toTable: string;
 };
 
 export const RELATION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', RelationWords>> = {
@@ -31,8 +28,6 @@ export const RELATION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', RelationWords>>
       needed: 'Always refers to one (required)',
       remove: 'Delete the relation',
     },
-    chooseColumn: 'Press a column to change it here.',
-    toTable: 'Back to the table',
   },
   ja: {
     dataRelation: 'リレーション',
@@ -47,8 +42,6 @@ export const RELATION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', RelationWords>>
       needed: '必ず参照先を選ぶ（必須）',
       remove: 'リレーションを削除',
     },
-    chooseColumn: '列を押すと、ここで設定できます。',
-    toTable: 'テーブルの設定に戻る',
   },
   zh: {
     dataRelation: '关系',
@@ -63,7 +56,5 @@ export const RELATION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', RelationWords>>
       needed: '必须引用一行（必填）',
       remove: '删除关系',
     },
-    chooseColumn: '按下一列后，可以在这里设置。',
-    toTable: '返回表的设置',
   },
 };

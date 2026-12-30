@@ -1,11 +1,17 @@
 /** The line around a shape, where it is not the usual one. */
-import type { Wide } from '../border';
-import { mark, type Mark } from '../canvas/marks';
+import { longestTip, type Wide } from '../border';
+import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
+import { shownOf } from '../layered';
 import type { Look } from '../model';
+import { combined } from '../shapes/combine';
+import { waysOfPath } from '../shapes/dividing';
 import type { Radii } from '../shapes/form';
+import { boundsOfWay, pathOfWay, wayAt, type Way } from '../shapes/knots';
+import { lineForm } from '../shapes/lineForm';
 import { CLOSE, curve, jump, line, open, pathText, ROUND, type Path } from '../shapes/path';
 import { BORDER } from './fading';
+import { paintMarks } from './paintMarks';
 import { cutTo } from './pictureMarks';
 import { pen } from './thingParts';
 
@@ -14,6 +20,7 @@ export const nibOf = (look: Look): Mark['attrs'] => ({
   ...pen(look),
   'stroke-linecap': look.border?.cap,
   'stroke-linejoin': look.border?.join ?? 'round',
+  'stroke-miterlimit': longestTip(look.border),
 });
 /** All of the sheet around a shape but the form itself. A line is never as wide as that. */
 const FAR = '10000';
@@ -88,15 +95,15 @@ function dashed(size: Size, look: Look, sides: Wide): Mark[] {
       mark('path', { d: pathText(path), fill: 'none', ...nibOf({ ...look, strokeWidth }) }),
     );
 }
-/** A width for each side of a rectangle: what lies between two of them. */
-function sided(size: Size, radii: Radii, look: Look, sides: Wide): Mark[] {
-  if (look.dash.length > 0) return dashed(size, look, sides);
+/** What lies between two rectangles, where the line has a width for each side. */
+function between(size: Size, radii: Radii, look: Look, sides: Wide): [Path, Path] {
   const [out, inwards] = REACH[look.border?.place ?? 'center'];
   const all = { ...NONE, ...sides };
-  const d = pathText([
-    ...grown(size, radii, times(all, out)),
-    ...grown(size, radii, times(all, -inwards)),
-  ]);
+  return [grown(size, radii, times(all, out)), grown(size, radii, times(all, -inwards))];
+}
+function sided(size: Size, radii: Radii, look: Look, sides: Wide): Mark[] {
+  if (look.dash.length > 0) return dashed(size, look, sides);
+  const d = pathText(between(size, radii, look, sides).flat());
   return [mark('path', { d, fill: look.stroke, 'fill-rule': 'evenodd' }, [], BORDER)];
 }
 
@@ -115,4 +122,29 @@ export function borderMarks({ d, size, radii }: Outline, look: Look): Mark[] | u
   // An open line has no inside
   if (border.place === undefined || strokeWidth === 0 || !d.endsWith('Z')) return undefined;
   return onSide(d, look);
+}
+
+/** The whole line as a filled form. */
+function formed(form: Path, { size, radii }: Omit<Outline, 'd'>, look: Look): Way | undefined {
+  const sides = look.border?.sides;
+  if (sides !== undefined && radii !== undefined)
+    return combined(between(size, radii, look, sides), 'subtract');
+  const way = waysOfPath(form);
+  return way && lineForm(way, look);
+}
+/** What lies over the color of the line. It goes through the box of the line, not only through that of the shape. */
+export function borderPaints(form: Path, outline: Omit<Outline, 'd'>, look: Look): Mark[] {
+  const paints = shownOf(look.border?.paints);
+  if (paints === undefined || look.stroke === undefined || look.strokeWidth === 0) return [];
+  const way = formed(form, outline, look);
+  if (way === undefined) return [];
+  const { x, y, ...size } = boundsOfWay(way);
+  const d = pathText(pathOfWay(wayAt(way, (at) => ({ x: at.x - x, y: at.y - y }))));
+  return [
+    mark(
+      'g',
+      { transform: `translate(${String(tidy(x))} ${String(tidy(y))})` },
+      paintMarks(paints, size, d),
+    ),
+  ];
 }

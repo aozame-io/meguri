@@ -15,7 +15,7 @@ const [LETTERS, BYTES, NAME] = [2_000_000, 50_000_000, 200];
 export const [CUT, LONGEST] = [4000, 60_000];
 
 /** Where the app is for everybody. */
-const PUBLIC = 'https://aozame-io.github.io/meguri/app/';
+export const PUBLIC = 'https://aozame-io.github.io/meguri/app/';
 /** The address of the app that a link opens: this one, or in a window of its own, which has no address, the public one. */
 export function pageOf({ protocol, hostname, port, href }: Location | URL): string {
   const isOwn = !/^https?:$/u.test(protocol) || (hostname.endsWith('localhost') && port === '');

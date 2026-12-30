@@ -5,6 +5,7 @@ import { drawSvg } from '../src/draw/svg';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, newPage, type Diagram, type Shape } from '../src/model';
+import type { Paint } from '../src/paint';
 import { radiiOf, radiusRule, withRadii, withRadius } from '../src/shapes/corners';
 import { CORNER_RADII, CORNER_SMOOTH } from '../src/shapes/form';
 
@@ -51,6 +52,36 @@ describe('the line', () => {
     );
     expect(svg).toContain('stroke-linecap="round"');
     expect(svg).toContain('stroke-linejoin="miter"');
+  });
+});
+
+describe('paints over the line', () => {
+  const paints: Paint[] = [
+    {
+      as: 'linear',
+      stops: [
+        { at: 0, color: '#ff0000' },
+        { at: 1, color: '#0000ff' },
+      ],
+    },
+  ];
+  const look = { ...LOOK, strokeWidth: 10, border: { paints, tip: 40, join: 'miter' as const } };
+  test('are cut to the form of the line, over its color', () => {
+    const svg = drawSvg(holding({ look }));
+    expect(svg).toContain('linearGradient');
+    expect(svg).toContain('translate(-5 -5)');
+    expect(svg).toContain('stroke-width="10"');
+    const inside = drawSvg(holding({ look: { ...look, border: { paints, place: 'inside' } } }));
+    expect(inside).toContain('translate(0 0)');
+    expect(drawSvg(holding({ look: { ...look, strokeWidth: 0 } }))).not.toContain('linearGradient');
+  });
+  test('both kinds of files keep them, and the sharpest corner', async () => {
+    await Promise.all(
+      (['json', 'drawio'] as const).map(async (format) => {
+        const read = await readDiagram(writeDiagram(holding({ look }), format));
+        expect(shapeIn(read).look.border).toEqual(look.border);
+      }),
+    );
   });
 });
 

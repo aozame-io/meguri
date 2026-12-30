@@ -64,6 +64,8 @@ type Common = About & {
   readonly darks?: Darks | undefined;
   /** When it comes up on a slide that is shown to others. Left out, it is there from the beginning. */
   readonly enters?: Entrance | undefined;
+  /** The number on its label. An empty one is counted: from 1 on, from the back to the front. */
+  readonly number?: string | undefined;
   readonly hidden: boolean;
   readonly locked: boolean;
   /** Whether the rules of the page leave it as it is. */

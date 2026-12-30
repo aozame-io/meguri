@@ -106,6 +106,7 @@ function withTwin(
     text: [],
     via: [],
     told: undefined,
+    means: undefined,
     role: undefined,
     to: { ...line.to, thing: copy.id },
   };

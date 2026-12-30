@@ -168,45 +168,32 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
   );
 }
 
-/** Gradients and patterns over the fill of the chosen shapes, the uppermost first. */
-export function PaintsPart({
-  editor,
-  commands,
-  words,
-  ids,
-  look,
-}: SomeProps & { commands: Commands; look: Look }) {
-  const { paints = [] } = look;
-  const set = (change: (now: readonly Paint[]) => readonly Paint[], group?: string): void => {
-    editor.edit(
-      (page) =>
-        patched(page, ids, (thing) =>
-          thing.kind === 'shape'
-            ? {
-                ...thing,
-                look: { ...thing.look, paints: soundPaints(change(thing.look.paints ?? [])) },
-              }
-            : thing,
-        ),
-      group === undefined ? {} : { group: `paint ${group}` },
-    );
-  };
+type PaintStackProps = Pick<SomeProps, 'words'> & {
+  title: string;
+  paints: readonly Paint[];
+  /** What the first one begins with. */
+  color: string | undefined;
+  onChange: (change: (now: readonly Paint[]) => readonly Paint[], group?: string) => void;
+  /** Which of them is pulled on the drawing, and what the button for that does. Left out, there is none. */
+  pull?: { pulled: number | undefined; onPull: (at: number) => void } | undefined;
+};
+/** Paints one over the other, the uppermost first. */
+export function PaintStack({ words, title, paints, color, onChange, pull }: PaintStackProps) {
   const setOne = (i: number, change: (now: Paint) => Paint, group?: string): void =>
-    set(
+    onChange(
       (now) => now.map((paint, j) => (i === j ? change(paint) : paint)),
       group === undefined ? undefined : `${String(i)} ${group}`,
     );
   const { paintKinds } = words;
-  const pulled = commands.blended()?.index;
   return (
-    <section className={s['part']} aria-label={words.paints}>
+    <section className={s['part']} aria-label={title}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.paints}</h3>
+        <h3 className={s['title']}>{title}</h3>
         {paints.length >= MOST_PAINTS ? null : (
           <ToolButton
             icon={<PlusIcon />}
             label={words.addPaint}
-            onClick={() => set((now) => [...now, begun(look.fill)])}
+            onClick={() => onChange((now) => [...now, begun(color)])}
           />
         )}
       </div>
@@ -223,7 +210,7 @@ export function PaintsPart({
                 label={words.paintKind}
                 value={paint.as}
                 options={PAINT_KINDS.map((kind) => [kind, paintKinds[kind]] as const)}
-                onChange={(as) => setOne(i, (now) => turnedInto(now, as, look.fill))}
+                onChange={(as) => setOne(i, (now) => turnedInto(now, as, color))}
               />
               <StackTools
                 one={paint}
@@ -234,18 +221,11 @@ export function PaintsPart({
                   up: words.raisePaint(i + 1),
                   remove: words.removePaint(i + 1),
                 }}
-                onChange={set}
+                onChange={onChange}
               />
             </div>
-            {isBlend(paint) && ids.length === 1 ? (
-              <Button
-                size="s"
-                aria-pressed={pulled === i}
-                onClick={() => {
-                  if (pulled === i) commands.endBlending();
-                  else commands.blend(i);
-                }}
-              >
+            {isBlend(paint) && pull !== undefined ? (
+              <Button size="s" aria-pressed={pull.pulled === i} onClick={() => pull.onPull(i)}>
                 {words.pullPaint}
               </Button>
             ) : null}
@@ -266,5 +246,49 @@ export function PaintsPart({
         ))
         .toReversed()}
     </section>
+  );
+}
+
+/** Gradients, patterns and pictures over the fill of the chosen shapes. */
+export function PaintsPart({
+  editor,
+  commands,
+  words,
+  ids,
+  look,
+}: SomeProps & { commands: Commands; look: Look }) {
+  const pulled = commands.blended()?.index;
+  return (
+    <PaintStack
+      words={words}
+      title={words.paints}
+      paints={look.paints ?? []}
+      color={look.fill}
+      onChange={(change, group) => {
+        editor.edit(
+          (page) =>
+            patched(page, ids, (thing) =>
+              thing.kind === 'shape'
+                ? {
+                    ...thing,
+                    look: { ...thing.look, paints: soundPaints(change(thing.look.paints ?? [])) },
+                  }
+                : thing,
+            ),
+          group === undefined ? {} : { group: `paint ${group}` },
+        );
+      }}
+      pull={
+        ids.length === 1
+          ? {
+              pulled,
+              onPull: (at) => {
+                if (pulled === at) commands.endBlending();
+                else commands.blend(at);
+              },
+            }
+          : undefined
+      }
+    />
   );
 }
