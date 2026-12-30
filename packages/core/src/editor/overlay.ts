@@ -1,4 +1,5 @@
 /** What lies over the drawing while it is edited: frames, handles and guides. In pixels of the screen, at every zoom. */
+import type { Gap } from '../canvas/gaps';
 import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
@@ -17,7 +18,7 @@ import { spotOf } from '../shapes/tables';
 import { blendMarks, type Blended } from './blending';
 import { frameMarks } from './columnMarks';
 import { foldSigns } from './foldSigns';
-import { gapMarks, type Gaps } from './gapMarks';
+import { gapMarks, saidBelow, wayMarks, type Gaps } from './gapMarks';
 import { glowMarks, type Glow } from './glowMarks';
 import { grip, reachOf } from './grips';
 import { knotMarks } from './knotMarks';
@@ -34,6 +35,10 @@ import type { Prompts } from './slotMarks';
 export type Guides = {
   /** The guide line that is held now, and the pointer on the screen. */
   readonly ruled?: { axis: GuideAxis; to: number; at: Point } | undefined;
+  /** The same gaps on both sides of what is dragged, or in a row with it. */
+  readonly spaces?: readonly Gap[] | undefined;
+  /** How large what is dragged is now, or how far it is turned: said below it. */
+  readonly says?: string | undefined;
   /** How far something is from what is chosen. */
   readonly gaps?: Gaps | undefined;
   /** What is being drawn with the pen, on the sheet. */
@@ -270,6 +275,8 @@ export function overlayOf(options: OverlayOptions): Mark {
     ),
     ...(handles ? handlesOf(options) : []),
     ...(gaps === undefined ? [] : gapMarks(gaps, view)),
+    ...wayMarks(guides.spaces ?? [], view),
+    ...saidBelow(boundsOfAll(scene, selection), guides.says, view),
     ...(pen === undefined
       ? []
       : knotMarks(pen, { view, touch, knot: pen.knots.length - 1, divides: false })),
