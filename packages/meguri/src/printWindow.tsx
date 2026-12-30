@@ -6,6 +6,7 @@ import { later } from './later';
 import type { Pictured } from './pictureWindow';
 import type { PrintFormProps } from './printForm';
 import type { PrintLook } from './printing';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 export type PrintWindowProps = {
@@ -25,7 +26,7 @@ const PrintForm = later<PrintFormProps>(async () => {
 export function PrintWindow({ of, ...rest }: PrintWindowProps) {
   const { id, words } = rest;
   return (
-    <Dialog id={id} title={words.print} wide>
+    <Dialog id={id} title={windowTitle(words.print)} wide>
       {of === undefined ? null : <PrintForm {...rest} of={of} />}
     </Dialog>
   );

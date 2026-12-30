@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
+import { endsTyping, isJustNamed } from '../src/editor/drafts';
 import { createEditor } from '../src/editor/editor';
 import { freshShape, NAMED_SCREEN } from '../src/editor/newShapes';
 import { stampOf } from '../src/editor/templates';
@@ -72,6 +73,18 @@ describe('screens that are drawn one after another', () => {
     expect(next.box.x).toBeGreaterThan(first.box.x + first.box.width + 100);
     const lines = editor.page().things.flatMap((thing) => (thing.kind === 'line' ? [thing] : []));
     expect(lines.map(({ from, to }) => [from.thing, to.thing])).toEqual([[first.id, next.id]]);
+  });
+  test('Tab goes on to the next one after the name was ended with Enter, and only right after it', () => {
+    const { editor, first } = start();
+    const press = (key: string): boolean =>
+      isJustNamed(editor, new KeyboardEvent('keydown', { key }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter' });
+    expect(endsTyping(editor, first.id, enter)).toBe(true);
+    expect(press('Tab')).toBe(true);
+    expect(press('Tab')).toBe(false);
+    endsTyping(editor, first.id, enter);
+    expect(press('ArrowUp')).toBe(false);
+    expect(press('Tab')).toBe(false);
   });
   test('the name stands in the middle, and above as soon as something comes in', () => {
     const { editor, first } = start();

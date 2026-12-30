@@ -93,25 +93,29 @@ fn least(exits: &[Exit], from: Point, way: Option<Way>) -> f64 {
     found
 }
 
+/// How far a place lies outside of a shape, by the axis on which that is more.
+fn outside(wall: &Wall, at: Point) -> f64 {
+    let across = (wall.left - at.x).max(at.x - wall.right);
+    let down = (wall.top - at.y).max(at.y - wall.bottom);
+    across.max(down).max(0.0)
+}
+
 /// A little for a corner that is close to a shape, so that the middle between two is taken.
 fn closeness(walls: [Option<Wall>; 2], at: Point) -> f64 {
-    let near = walls.iter().flatten().fold(1000.0_f64, |near, wall| {
-        near.min((at.x - wall.left).abs())
-            .min((at.x - wall.right).abs())
-            .min((at.y - wall.top).abs())
-            .min((at.y - wall.bottom).abs())
-    });
+    let near = walls
+        .iter()
+        .flatten()
+        .fold(1000.0_f64, |near, wall| near.min(outside(wall, at)));
     10.0 / (1.0 + near)
 }
 
 /// More for a corner that is closer to a shape than a line should go straight before it, where there would be no room
 /// for an arrow.
 fn crowding(walls: [Option<Wall>; 2], at: Point) -> f64 {
-    let missing = walls.iter().flatten().map(|wall| {
-        let across = (wall.left - at.x).max(at.x - wall.right);
-        let down = (wall.top - at.y).max(at.y - wall.bottom);
-        (JETTY - across.max(down)).clamp(0.0, JETTY)
-    });
+    let missing = walls
+        .iter()
+        .flatten()
+        .map(|wall| (JETTY - outside(wall, at)).max(0.0));
     CROWDED * missing.sum::<f64>()
 }
 

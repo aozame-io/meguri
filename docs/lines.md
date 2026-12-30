@@ -76,7 +76,7 @@ stand still on the line.
 
 ## Following the lines
 
-In a large drawing, “Follow the lines” in the bar opens a window with one shape and only what the lines join it with. It
+In a large drawing, “Follow the lines” in “More tools” of the bar opens a window with one shape and only what the lines join it with. It
 begins with the chosen shape, or else with the one that has the most lines. What leads to it stands on the left, and what
 it leads to on the right, as the arrows of the lines say.
 

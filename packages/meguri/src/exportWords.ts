@@ -18,7 +18,7 @@ export const EXPORT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ExportWords>> = {
   },
   ja: {
     exports: '書き出し',
-    addExport: '書き出す画像を足す',
+    addExport: '書き出す画像を追加',
     exportAs: (number) => `画像 ${String(number)}`,
     removeExport: (number) => `画像 ${String(number)} を外す`,
     downloadExports: 'ダウンロード',

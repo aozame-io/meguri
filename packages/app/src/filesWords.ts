@@ -25,7 +25,7 @@ export type FilesWords = {
 };
 
 const en: FilesWords = {
-  back: 'Back',
+  back: 'Back to the list',
   files: 'Files',
   choose: 'Choose a file',
   chooseText: 'PDFs, pictures, texts and drawings are shown here.',
@@ -44,7 +44,7 @@ const en: FilesWords = {
   page: (page, count) => `Page ${String(page)} of ${String(count)}`,
 };
 const ja: FilesWords = {
-  back: '戻る',
+  back: '一覧に戻る',
   files: 'ファイル',
   choose: 'ファイルを選んでください',
   chooseText: 'PDF、画像、テキスト、図がここに表示されます。',
@@ -63,7 +63,7 @@ const ja: FilesWords = {
   page: (page, count) => `${String(count)} ページ中 ${String(page)} ページ`,
 };
 const zh: FilesWords = {
-  back: '返回',
+  back: '返回列表',
   files: '文件',
   choose: '请选择文件',
   chooseText: 'PDF、图片、文本和图表会显示在这里。',

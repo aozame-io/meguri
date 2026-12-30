@@ -4,7 +4,7 @@ Make a talk of a text or of single slides, show it, and take it to PowerPoint. A
 
 ## Slides
 
-“Make slides” in the File menu, or “Write a talk” on an empty drawing, opens a window for [the text of the talk](#a-talk-as-a-text).
+“Make slides” in the File menu or on an empty drawing opens a window for [the text of the talk](#a-talk-as-a-text).
 “Begin with an empty slide” there makes the page a slide of 16 to 9. The panel on the left gets a list of all slides. An
 empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slides come after it.
 

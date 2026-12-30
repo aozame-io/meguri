@@ -8,7 +8,6 @@ import { settledLetters, type Letters, type LetterSign } from '../runs';
 import { familyOf, isOnLine } from '../shapes/place';
 import { axesRule, formsRule, isVertical } from '../textFlow';
 import { isComposing } from './composing';
-import { withRoom } from './diamonds';
 import { endsTyping } from './drafts';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
@@ -16,6 +15,7 @@ import { alignRule, caseRule } from './flowRules';
 import { createLetterField } from './letterField';
 import type { LetterField } from './letterFieldTypes';
 import { firstWriting } from './lineTexts';
+import { roomFor } from './strayLetters';
 import { placeOf, putBeside, topOf } from './typingPlace';
 import { hasKeys, isByHand, WAITING } from './waiting';
 
@@ -147,7 +147,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
         if (thing.kind === 'layer') return page;
         const settled = settledLetters(text, thing.textLook);
         const next = withTextLook(withText(page, id, settled.text), [id], settled.look);
-        return withRoom(next, [id], editor.measure);
+        return roomFor(next, id, editor.measure);
       }, step);
     if (hadFocus) options.done();
   };

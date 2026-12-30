@@ -203,7 +203,7 @@ export function FormatPanel({
         />
       )}
       <MeaningPart commands={commands} words={words} isRest={chosen.length === 1} />
-      <KindPart commands={commands} words={words} forms={forms} />
+      <KindPart key={`kind ${ids.join(' ')}`} commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       <CombinePart

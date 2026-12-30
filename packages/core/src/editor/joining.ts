@@ -15,7 +15,7 @@ import { newLine } from '../file/fresh';
 import { newId } from '../id';
 import { endAt, type Line, type Page } from '../model';
 import { familyOf } from '../shapes/place';
-import { BETWEEN_ROWS } from '../written/things';
+import { BETWEEN_ROWS, WITHIN_ROWS } from '../written/things';
 import {
   freeName,
   newRow,
@@ -53,7 +53,7 @@ export function joiningOf({ database, measure, layer, route }: JoiningOptions) {
     );
     return {
       ...line,
-      ...BETWEEN_ROWS,
+      ...(parent.id === child.id ? WITHIN_ROWS : BETWEEN_ROWS),
       start: signOf(isNeeded ? 'ERmandOne' : 'ERzeroToOne'),
       end: signOf(column === undefined ? 'ERzeroToMany' : signOfChild(column, child)),
     } satisfies Line;

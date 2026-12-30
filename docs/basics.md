@@ -154,7 +154,7 @@ and making an auto layout or a component of it, and choosing the frame around it
 ## The pages
 
 The pages are at the top of “Layers” in the panel on the left. The plus sign adds one. Press a page to show it, and press it twice to give it another name. The menu with the three
-dots duplicates the page, with everything on it but the comments, or moves it before or after its neighbor (“Move to the left”, “Move to the right”). With a mouse, you can
+dots duplicates the page, with everything on it but the comments, or moves it before or after its neighbor (“Move up”, “Move down”). With a mouse, you can
 drag a page to another place. “Sort the pages by name” puts “Page 2” before “Page 10”.
 
 With many pages, “Put in a new page group” in the same menu begins a group, and the other pages can be moved to it from there
@@ -177,7 +177,7 @@ the name, such as `front` or `png`, and press Enter. A part of the panel opens a
 is in it, and by other names too: `variable` finds “Styles”, and `gradient` finds “Paints over the fill”. What fits to
 the chosen shapes is only there while they are chosen. On a phone, “Find an action…” is in “More tools”.
 
-“Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
+“Overview” in “More tools” of the bar shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
 ## The list of what is on the page

@@ -66,7 +66,7 @@ export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: 
       {short && props.panels.narrow ? null : (
         <ToolButton icon={<ExpandIcon />} label={words.fit} onClick={() => commands?.fit()} />
       )}
-      {short ? null : (
+      {short || !(props.readOnly || props.map) ? null : (
         <ToolButton
           icon={<MapIcon />}
           label={words.map}
@@ -108,8 +108,8 @@ export function ViewTools(props: DiagramBarProps & { short: boolean; explored?: 
   );
 }
 
-/** The tools that a phone has no room for beside the others. Two fingers zoom there, but a keyboard cannot. */
-export function MoreTools(props: DiagramBarProps & { onExplore: () => void }) {
+/** The tools that few need, and with little room (`short`) those that have none beside the others. Two fingers zoom on a phone, but a keyboard cannot. */
+export function MoreTools(props: DiagramBarProps & { short: boolean; onExplore: () => void }) {
   const { stage, words } = props;
   const commands = stage?.commands;
   return (
@@ -135,20 +135,24 @@ export function MoreTools(props: DiagramBarProps & { onExplore: () => void }) {
             onClick={() => stage?.editor.redo()}
           />
           <MenuItem title={words.fit} onClick={() => commands?.fit()} />
-          {stage !== undefined && hasJoins(stage.editor.page()) ? (
-            <MenuItem title={words.explore} onClick={props.onExplore} />
-          ) : null}
           <MenuSeparator />
         </>
       ) : null}
       <MenuItem title={words.findAction} onClick={props.onFind} />
-      <MenuItem title={words.search} onClick={props.onSearch} />
+      {props.short ? <MenuItem title={words.search} onClick={props.onSearch} /> : null}
       <MenuItem title={words.map} onClick={props.onMap} />
+      {stage !== undefined && hasJoins(stage.editor.page()) ? (
+        <MenuItem title={words.explore} onClick={props.onExplore} />
+      ) : null}
       <MenuItem title={words.inspect} onClick={() => props.toggle('inspect')} />
-      <MenuSeparator />
-      <MenuItem title={words.zoomIn} onClick={() => commands?.zoomBy(1)} />
-      <MenuItem title={words.zoomOut} onClick={() => commands?.zoomBy(-1)} />
-      <MenuItem title={words.actualSize} onClick={() => commands?.zoomTo(1)} />
+      {props.short ? (
+        <>
+          <MenuSeparator />
+          <MenuItem title={words.zoomIn} onClick={() => commands?.zoomBy(1)} />
+          <MenuItem title={words.zoomOut} onClick={() => commands?.zoomBy(-1)} />
+          <MenuItem title={words.actualSize} onClick={() => commands?.zoomTo(1)} />
+        </>
+      ) : null}
     </Menu>
   );
 }

@@ -133,7 +133,7 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     paintAngle: '角度',
     patternGap: '間隔',
     patternSize: '太さ',
-    addStop: '色を足す',
+    addStop: '色を追加',
     stop: (number) => `色 ${String(number)}`,
     removeStop: (number) => `色 ${String(number)} を外す`,
     pullPaint: '図の上で動かす',

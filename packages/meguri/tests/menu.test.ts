@@ -224,9 +224,9 @@ test('a page is duplicated behind itself, and moved', async () => {
   await click('Duplicate this page');
   expect(names()).toEqual(['Page-1', 'Page-1 (copy)']);
   expect(textsOf(editor.now())).toEqual(['a', 'b', '']);
-  await click('Move to the left');
+  await click('Move up');
   expect(names()).toEqual(['Page-1 (copy)', 'Page-1']);
-  await click('Move to the right');
+  await click('Move down');
   expect(names()).toEqual(['Page-1', 'Page-1 (copy)']);
 });
 

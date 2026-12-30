@@ -1,8 +1,10 @@
-/* The drawings that the app knows, in place of the editor */
+/* The drawings that the app knows, in place of the editor. In a wide window they stay together in the middle */
 .list {
+  --column: 72rem;
+
   flex: 1;
   min-height: 0;
-  padding: var(--najimu-space-l) var(--najimu-space-m);
+  padding: var(--najimu-space-xl) max(var(--najimu-space-m), (100% - var(--column)) / 2);
   overflow-y: auto;
   border-top: 1px solid var(--najimu-border);
 }
@@ -55,10 +57,20 @@
 
 .about {
   flex-wrap: nowrap;
+  padding-inline: var(--najimu-space-m) var(--najimu-space-xs);
 }
 
 .note {
+  padding-top: var(--najimu-space-m);
   margin-top: var(--najimu-space-l);
+  border-top: 1px solid var(--najimu-border);
+}
+
+/* Several of them are one part of the page */
+.note + .note {
+  padding-top: 0;
+  margin-top: var(--najimu-space-s);
+  border-top: 0;
 }
 
 /* A folder of the computer, apart from what is in the app */

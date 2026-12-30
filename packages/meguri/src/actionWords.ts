@@ -101,7 +101,7 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
     styleKey: '変えるもの',
     styleValue: '新しい値',
     withBefore: '前の動作と同時に',
-    addStep: '動作を足す',
+    addStep: '動作を追加',
     stepUp: (number) => `動作 ${String(number)} を上へ`,
     removeStep: (number) => `動作 ${String(number)} を削除`,
   },

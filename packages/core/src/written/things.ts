@@ -82,6 +82,8 @@ const arrow = (key: string): Arrow => {
 };
 /** A line between rows leaves a table on its left or right, where the row is. */
 export const BETWEEN_ROWS = { leans: 'across' } as const;
+/** Within one table it goes out and comes back on the same side. */
+export const WITHIN_ROWS = { leans: 'entity' } as const;
 export function linesOf(
   edge: SketchEdge,
   { layer, route }: Home,
@@ -92,7 +94,7 @@ export function linesOf(
   const isInRows = edge.fromRow !== undefined || edge.toRow !== undefined;
   const made: Line = {
     ...line,
-    ...(isInRows ? BETWEEN_ROWS : {}),
+    ...(isInRows ? (edge.from === edge.to ? WITHIN_ROWS : BETWEEN_ROWS) : {}),
     ...(edge.data === undefined ? {} : { data: edge.data }),
     text: richOf(edge.label),
     start: arrow(edge.start),

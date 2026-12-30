@@ -7,6 +7,7 @@ import { Dialog } from '#najimu-ui';
 import type { Wanted } from './downloads';
 import { later } from './later';
 import type { PictureFormProps } from './pictureForm';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 /** What there was when the window was opened. */
@@ -36,7 +37,7 @@ const PictureForm = later<PictureFormProps>(async () => {
 export function PictureWindow({ of, ...rest }: PictureWindowProps) {
   const { id, words } = rest;
   return (
-    <Dialog id={id} title={words.exportWith} wide>
+    <Dialog id={id} title={windowTitle(words.exportWith)} wide>
       {of === undefined ? null : <PictureForm {...rest} of={of} />}
     </Dialog>
   );

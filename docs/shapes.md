@@ -6,13 +6,15 @@ What can be put on a page: the list of shapes, templates to begin with, icons of
 
 The list has the shapes in fifteen kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, clouds, Kubernetes, floor plans, circuits,
-value streams, arrows, and figures and signs.
+value streams, arrows, and figures and signs. “More kinds” at the end holds those that few need: BPMN, Kubernetes, floor plans,
+circuits, value streams, arrows, and figures and signs.
 “On this page” at the top has the shapes that the page uses already, to take one more.
 
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
-added without the mouse.
+added without the mouse. A new box gets a little wider when only a letter or two would be left in its last line. One that was
+given another size keeps it.
 
 A shape that you drag from the list onto a line comes between the two that it joins: the line becomes two, and what is
 written on it stays with the first. Where the two stand too near, what comes after them makes room. With Alt, a press in the list joins the new shape with the chosen one, on the side
@@ -68,7 +70,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 
 ## A process in BPMN
 
-“BPMN” in the list has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
+“BPMN”, under “More kinds” in the list, has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
 panel changes what it says:
 
 - **Event**: where it stands (start, intermediate, on the edge of a task, end) and its sign, such as a message or a

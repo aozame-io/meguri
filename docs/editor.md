@@ -129,8 +129,8 @@ does not put them together.
 ## Size, words and theme
 
 The editor is 640 pixels high unless `className` gives it another height. Below a width of 720 pixels the list of
-shapes and the format panel lie over the drawing, and are closed at first. Below 1040 pixels the zoom, “Overview”, the search and
-“Measures and CSS” are under “More tools”, so that the bar keeps to one line.
+shapes and the format panel lie over the drawing, and are closed at first. Below 1040 pixels the zoom and the search
+go under “More tools” as well, so that the bar keeps to one line.
 
 The colors follow `UiProvider` too, such as its `tokens={{ accent: '#5b5bd6' }}`. Text and buttons in the editor are smaller than
 those of Najimu around it, so that the drawing keeps the room, and `fontSize` and `controlHeight` do not change them.

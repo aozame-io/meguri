@@ -120,7 +120,7 @@ export const BORDER_WORDS: Readonly<Record<'en' | 'ja' | 'zh', BorderWords>> = {
     },
     widthPlace: (at) => `場所 ${String(at)}`,
     widthThere: (at) => `太さ ${String(at)}`,
-    addWidth: '場所を足す',
+    addWidth: '場所を追加',
     removeWidth: '場所を減らす',
     waver: 'ゆらぐ',
     waverFar: 'ゆれる幅',

@@ -41,7 +41,7 @@ export const CHART_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ChartWords>> = {
     chartKinds: { column: '縦棒', bar: '横棒', line: '折れ線', pie: '円' },
     chartStacked: '積み上げる',
     chartNumbers: '数字を表示',
-    editNumbers: '数字を直す…',
+    editNumbers: '数字を編集…',
     toTable: '元の表を開く',
     editNumbersHint:
       '表計算ソフトのセルを貼り付けられます。何も入っていない行と列は、グラフに出ません。',

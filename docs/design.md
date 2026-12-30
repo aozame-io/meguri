@@ -224,7 +224,7 @@ not pictures of them. There are two ways to one:
 
 ## Measures and CSS
 
-“Measures and CSS” in the toolbar opens a panel for whoever reviews or builds what was drawn. It is also there where
+“Measures and CSS” in “More tools” of the bar opens a panel for whoever reviews or builds what was drawn. It is also there where
 the drawing is only looked at.
 
 - The panel has the place and the size of the chosen shape, and its place in the container that it lies in.

@@ -26,9 +26,10 @@ import {
 } from './events';
 import { HtmlButton } from './htmlPart';
 import { IconSetList, Later, PartList } from './iconSetList';
-import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
+import { areSetsFirst, goesBy, type OFFERED, partsFor, shapesFor } from './offered';
 import { templatesFor, useOurs } from './ours';
 import { FoundTemplates } from './ourTemplates';
+import { OFTEN, SELDOM } from './seldom';
 import { ShapeIcon } from './shapeIcon';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
@@ -116,7 +117,9 @@ export function Palette({ stage, words, used, onAdded, onPictures, hasTemplates 
   const foundRef = useRef<HTMLDivElement>(null);
   const opensAtFirst = useOpenKinds(
     ref,
-    [...OFFERED.map(([kind]) => kind), ...sets.all.map(({ set }) => set.name)],
+    [OFTEN, sets.all.map(({ set }) => [set.name] as const), SELDOM].flatMap((some) =>
+      some.map(([name]) => name),
+    ),
     words.offers,
   );
   const isFinding = wanted.trim() !== '';
@@ -162,6 +165,23 @@ export function Palette({ stage, words, used, onAdded, onPictures, hasTemplates 
         {hasHtml ? html : null}
       </div>
     );
+  const kindOf = ([kind, shapes]: (typeof OFFERED)[number]) => (
+    <Later key={kind} title={words.shapeKinds[kind]} level={3} open={opensAtFirst(kind)}>
+      {() => (
+        <div className={s['kind']}>
+          {shapes.map((shape) => (
+            <OfferedShape key={shape} shape={shape} {...offer} />
+          ))}
+          {kind === 'general' ? (
+            <>
+              <PictureButton words={words} onPictures={onPictures} />
+              {html}
+            </>
+          ) : null}
+        </div>
+      )}
+    </Later>
+  );
   const logos = inSets.map(({ set, parts, shown }) =>
     shown.length === 0 || typeof parts === 'string' ? null : (
       <section key={set.name} className={s['found']} aria-label={set.name}>
@@ -210,23 +230,7 @@ export function Palette({ stage, words, used, onAdded, onPictures, hasTemplates 
       {/* It stays, so that what was open in it still is after a search */}
       <div ref={ref} className={s['kinds']} hidden={found !== undefined}>
         <Accordion>
-          {OFFERED.map(([kind, shapes]) => (
-            <Later key={kind} title={words.shapeKinds[kind]} level={3} open={opensAtFirst(kind)}>
-              {() => (
-                <div className={s['kind']}>
-                  {shapes.map((shape) => (
-                    <OfferedShape key={shape} shape={shape} {...offer} />
-                  ))}
-                  {kind === 'general' ? (
-                    <>
-                      <PictureButton words={words} onPictures={onPictures} />
-                      {html}
-                    </>
-                  ) : null}
-                </div>
-              )}
-            </Later>
-          ))}
+          {OFTEN.map(kindOf)}
           {sets.all.map((one) => (
             <IconSetList
               key={one.set.name}
@@ -236,6 +240,19 @@ export function Palette({ stage, words, used, onAdded, onPictures, hasTemplates 
               onOpen={() => sets.read(one.set)}
             />
           ))}
+        </Accordion>
+        <Accordion>
+          <Later
+            title={words.otherKinds}
+            level={3}
+            open={SELDOM.some(([kind]) => opensAtFirst(kind))}
+          >
+            {() => (
+              <div className={s['others']} data-kinds>
+                <Accordion>{SELDOM.map(kindOf)}</Accordion>
+              </div>
+            )}
+          </Later>
         </Accordion>
       </div>
     </div>
