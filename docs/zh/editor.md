@@ -1567,7 +1567,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 `drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动、图形会动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
 
-`buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
+`await buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
 
