@@ -11,7 +11,7 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addEffect, makeGlass } from './diagramEffects';
 import { addPicture } from './diagramExports';
-import { fixFaint, hidePanels, seeDots, seeOutlines, useStyles } from './diagramFaint';
+import { askForFont, fixFaint, hidePanels, seeDots, seeOutlines, useStyles } from './diagramFaint';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import {
   buildScreens,
@@ -33,6 +33,7 @@ import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
 import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
+import { openFileMenu } from './diagramOneBar';
 import { liftByFinger, putBetween } from './diagramOntoLine';
 import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
@@ -78,8 +79,8 @@ import { growTree, makeChart } from './diagramTrees';
 import { playVideo } from './diagramVideo';
 import { ways } from './diagramWays';
 import { writeXml } from './diagramXml';
-
 export const plays = {
+  openFileMenu,
   buildScreens,
   liftByFinger,
   putBetween,
@@ -99,6 +100,7 @@ export const plays = {
   fixFaint,
   hidePanels,
   seeDots,
+  askForFont,
   seeOutlines,
   useStyles,
   makeGlass,

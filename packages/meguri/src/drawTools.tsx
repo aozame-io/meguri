@@ -3,45 +3,63 @@
 import type { Stage } from '@meguri-dev/core';
 import type { ToolName } from '@meguri-dev/core/internal';
 
-import { Menu, MenuItem } from '#najimu-ui';
+import { LineIcon, MoveIcon, PencilIcon, PointerIcon } from '#icons';
+import { ToolButton, ToolSeparator } from '#najimu-ui';
 
-import { HandIcon } from './handIcon';
-import { keysOf } from './keyNames';
+import { FreehandIcon } from './handIcon';
+import { HandTools } from './handTools';
+import { ShapeTools } from './shapeTools';
 import type { DiagramWords } from './words';
 
 import s from './drawTools.module.css';
 
-type DrawProps = { stage: Stage | undefined; words: DiagramWords };
-const TOOLS = ['eraser', 'lasso'] as const satisfies ToolName[];
-
-/** The tools to draw with that are needed less often. */
-export function DrawItems({ stage, words }: DrawProps) {
+export type DrawToolsProps = {
+  stage: Stage | undefined;
+  words: DiagramWords;
+  readOnly: boolean;
+  /** Whether there is more to draw than the steps of the app. */
+  mayDraw: boolean;
+  /** Without room for all: a finger is a hand already, and the shapes come from the list. */
+  narrow: boolean;
+};
+/** What a press on the drawing does. */
+export function DrawTools({ stage, words, readOnly, mayDraw, narrow }: DrawToolsProps) {
+  const now = stage?.editor.state().tool ?? 'select';
+  const tool = (name: ToolName, label: string, icon: typeof MoveIcon | typeof FreehandIcon) => {
+    const Icon = icon;
+    return (
+      <ToolButton
+        icon={<Icon />}
+        label={label}
+        pressed={now === name}
+        onClick={() => stage?.editor.set({ tool: name })}
+      />
+    );
+  };
   return (
     <>
-      {TOOLS.map((tool) => (
-        <MenuItem
-          key={tool}
-          title={words[tool]}
-          {...keysOf(tool)}
-          checked={tool === stage?.editor.state().tool}
-          onClick={() => stage?.editor.set({ tool })}
-        />
-      ))}
+      {tool('select', words.select, PointerIcon)}
+      {narrow ? null : tool('hand', words.hand, MoveIcon)}
+      {mayDraw && !narrow ? (
+        <>
+          <ToolSeparator />
+          <ShapeTools stage={stage} words={words} />
+          <ToolSeparator />
+        </>
+      ) : null}
+      {readOnly ? null : tool('line', words.line, LineIcon)}
+      {!mayDraw || (narrow && now !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
+      {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
+      {mayDraw && !narrow ? <HandTools stage={stage} words={words} /> : null}
     </>
   );
 }
 
-/** The menu with them, which shows the one that is taken now. */
-export function DrawTools({ stage, words }: DrawProps) {
-  const now = TOOLS.find((tool) => tool === stage?.editor.state().tool);
+/** The same over the drawing, at the middle of its lower edge. */
+export function ToolsOver({ stage, words, mayDraw }: Omit<DrawToolsProps, 'readOnly' | 'narrow'>) {
   return (
-    <span className={now === undefined ? undefined : s['on']}>
-      <Menu
-        label={now === undefined ? words.drawTools : `${words.drawTools}: ${words[now]}`}
-        icon={<HandIcon of={now ?? 'eraser'} />}
-      >
-        <DrawItems stage={stage} words={words} />
-      </Menu>
-    </span>
+    <div className={s['over']} role="group" aria-label={words.drawTools}>
+      <DrawTools stage={stage} words={words} readOnly={false} mayDraw={mayDraw} narrow={false} />
+    </div>
   );
 }

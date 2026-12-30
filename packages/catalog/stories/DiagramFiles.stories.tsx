@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { Button } from '@najimu/ui/preact';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
@@ -113,4 +114,18 @@ export const FromPlantUml: Story = {
 export const AsXml: Story = {
   args: { label: 'Greenhouse', defaultDiagram: samples.foreign },
   play: inEnglish(plays.writeXml),
+};
+
+/** The name of the drawing and a button of the app in the bar of the editor, and an item of it in the File menu. So there is only one bar, as in a tool for design. */
+export const OneBar: Story = {
+  args: {
+    barStart: <strong>Sign-in flow</strong>,
+    barEnd: (
+      <Button size="s" emphasis="strong">
+        Share
+      </Button>
+    ),
+    fileItems: [{ title: 'New', onClick: () => undefined }],
+  },
+  play: inEnglish(plays.openFileMenu),
 };

@@ -9,6 +9,7 @@ import type { ActionSearch } from './actionSearch';
 import { BackToDrawing } from './backToDrawing';
 import { clipping } from './clipping';
 import type { Failure } from './downloads';
+import { ToolsOver } from './drawTools';
 import { EditingItems, LinkItem, PictureItem } from './editingItems';
 import { TextWindow } from './fromText';
 import { keysOf } from './keyNames';
@@ -36,6 +37,8 @@ export type DrawingProps = {
   onComment: (() => void) | undefined;
   /** The window with the drawings to begin with, when there is one. */
   templates: TemplateWindow | undefined;
+  /** Whether the tools that draw lie over it, and which. */
+  tools: 'all' | 'steps' | undefined;
   /** Makes a text of a drawing that is still empty. */
   onWrite: () => void;
   /** The window that finds an action by its name. */
@@ -90,6 +93,9 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
         />
         <BackToDrawing stage={stage} title={words.toDrawing} />
         <StartHint stage={stage} words={words} templates={rest.templates} onWrite={rest.onWrite} />
+        {rest.tools === undefined ? null : (
+          <ToolsOver stage={stage} words={words} mayDraw={rest.tools === 'all'} />
+        )}
       </ContextMenu>
       {pointing.told}
       {rest.actions.actionWindow}

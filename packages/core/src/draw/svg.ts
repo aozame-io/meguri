@@ -16,6 +16,7 @@ import { sceneOfOnly } from './sceneOnly';
 import { withStandIns, type ScreenPictures } from './standIns';
 import { lettersHere, measureOn, withFormulas, type Measure } from './text';
 import { boundsWithTexts } from './textBounds';
+import { fontRules } from './webFonts';
 
 export type SvgOptions = {
   /** Which page, from 0. Left out, the first. */
@@ -92,6 +93,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
   const { x, y, width, height } =
     options.area ?? grow(bounds, Math.max(options.margin ?? room, hasButtons ? RING_ROOM : 0));
   const flows = [...scene.lines.values()].some(({ line }) => line.flow !== undefined);
+  const fonts = fontRules(page);
   const background = options.background ?? paperOf(page, colors);
   const things = withButtons(scene, options.buttons ?? {});
   const isMixed = [...scene.placed.values()].some(({ shape }) => shape.look.mix !== undefined);
@@ -113,6 +115,7 @@ export function drawSvg(diagram: Diagram, options: SvgOptions = {}): string {
           : [mark('rect', { x, y, width, height, fill: background })]),
         ...(back?.marks ?? []),
         ...(options.grid === true ? gridMarks(page.gridSize, { x, y, width, height }, colors) : []),
+        ...(fonts === undefined ? [] : [mark('style', {}, [fonts])]),
         ...(flows ? [mark('style', {}, [FLOW_STYLE])] : []),
         // Colors mix with those of other things, and not with the paper
         ...(isMixed && background !== undefined

@@ -62,7 +62,8 @@ export default function OpenPlan() {
 ```
 
 With `onSave`, Ctrl+S (⌘S) on the drawing and “Save” in the File menu call it. The same menu opens a file from the
-device; with `onOpen`, the app opens one in a way of its own instead.
+device; with `onOpen`, the app opens one in a way of its own instead. `fileItems` adds items of the app, such as “New”. With
+`barStart` and `barEnd`, the name of the drawing and the buttons of the app stand in the bar of the editor, so that one bar is enough.
 
 `readDiagram` takes the text of a file or the file itself (a `Blob`): one of our own, a `.drawio` file, also with
 compressed pages, a page alone (`<mxGraphModel>`), an SVG, PNG or HTML file that carries its drawing, a
@@ -606,7 +607,9 @@ as `points`.
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
 shows with which. A side that you pull stops at the edges of others too, and where the shape is as wide or as high as another one. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
-Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
+The tools that draw (choosing, shapes, texts, lines, the pen) lie over the drawing, at the middle of its lower edge. The bar above it has the File menu, what is done with the chosen shapes, the zoom, and the panels.
+
+Where there is little room, as on a phone, the bar has the drawing tools too, and some others under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
 as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
@@ -853,7 +856,7 @@ buttons that add a corner, turn the line around, and let it find its own way aga
 
 ## Drawing with the pen
 
-“Pen” in the toolbar draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
+“Pen” below the drawing draws a form of your own. Press to put a point, or press and drag to bend the way through it. A
 press on the first point closes the form. A press on the last one, Enter or Esc ends it open. Shift keeps the next
 point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z takes back the last one.
 
@@ -1124,6 +1127,11 @@ lines break. A text that you paste gets a width right away when its lines are lo
 Under “Text” in the format panel, make the text of the chosen things bold, italic, underlined or struck through, and choose
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
+
+“Another font…” takes a font by its name: one of your device, one of Google Fonts, or one whose CSS or font file is at a web
+address. The drawing keeps the address, so the font is the same for others, and a PNG or an SVG has its letters in it. To load a
+font, the browser connects to that site. The editor therefore names the site and asks first when a drawing that you open has
+such a font, and remembers your answer on this device. In a `.drawio` file, it is the `fontSource` of the style, as in diagrams.net.
 
 “Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
 texts. “Room at the sides” and “Room above and below” keep a text away from the edges of its shape, as in a field or a cell. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Line height and letter spacing are part of a text
@@ -2386,6 +2394,9 @@ Working on a drawing together.
 | `onChange`            | `(diagram: Diagram) => void`                                        | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
 | `onSave`              | `(diagram: Diagram) => void`                                        | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |
 | `onOpen`              | `() => void`                                                        | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                   |
+| `fileItems`           | `readonly FileItem[]`                                               | What the app does with the file besides, such as “New” or “Save as”: more items for the File menu, after “Open” and “Save”.                                                                                                                                           |
+| `barStart`            | `ReactNode`                                                         | Parts of the app at the start of the bar, such as the name of the drawing, so that there is only one bar above it. On a phone they have a line of their own.                                                                                                          |
+| `barEnd`              | `ReactNode`                                                         | Parts of the app at the end of the bar, such as a button that shares the drawing.                                                                                                                                                                                     |
 | `ownShapes`           | `readonly OwnShape[]`                                               | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
 | `defaultOwnShapes`    | `readonly OwnShape[]`                                               | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
 | `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void`                             | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |

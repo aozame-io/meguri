@@ -16,8 +16,8 @@ import {
 import { Menu, MenuItem, MenuSeparator, Tool, ToolButton } from '#najimu-ui';
 
 import type { DiagramBarProps } from './diagramBar';
-import { DrawItems } from './drawTools';
 import { ExploreButton } from './exploreWindow';
+import { HandItems } from './handTools';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
 import { PresentButton } from './presentWindow';
@@ -98,14 +98,14 @@ export function MoreTools(props: DiagramBarProps) {
       {props.isLimited ? null : (
         <>
           <MenuItem title={words.pen} onClick={() => stage?.editor.set({ tool: 'pen' })} />
-          <DrawItems stage={stage} words={words} />
+          <HandItems stage={stage} words={words} />
           <MenuSeparator />
         </>
       )}
       <MenuItem title={words.findAction} onClick={props.onFind} />
       <MenuItem title={words.search} onClick={props.onSearch} />
       <MenuItem title={words.map} onClick={props.onMap} />
-      <MenuItem title={words.inspect} onClick={props.onInspect} />
+      <MenuItem title={words.inspect} onClick={() => props.toggle('inspect')} />
       <MenuSeparator />
       <MenuItem title={words.zoomIn} onClick={() => commands?.zoomBy(1)} />
       <MenuItem title={words.zoomOut} onClick={() => commands?.zoomBy(-1)} />

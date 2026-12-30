@@ -74,7 +74,7 @@ test('it takes away from another shape while that is chosen', async () => {
   await press(thing('c'), 200, 330);
   // With something chosen the letters belong to it, so the menu takes the tool
   await click('More to draw with');
-  all('[role="menuitem"]')
+  all('[role="menuitemcheckbox"]')
     .find((el) => titleOf(el) === 'Eraser')
     ?.click();
   await flush();

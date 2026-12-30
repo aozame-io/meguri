@@ -109,3 +109,12 @@ export const toggled = (before: Panels, which: Exclude<keyof Panels, keyof Room>
 export function listsPages({ narrow, shapes }: Panels, stage: Stage | undefined): boolean {
   return shapes && !narrow && stage?.commands.hasSlides() !== true;
 }
+
+/** The tools that lie over the drawing, where there is room. Else the bar has them. */
+export const toolsOver = (
+  { workflow, readOnly = false }: { workflow?: unknown; readOnly?: boolean },
+  { narrow }: Panels,
+): 'all' | 'steps' | undefined => {
+  if (narrow || readOnly) return undefined;
+  return workflow === undefined ? 'all' : 'steps';
+};

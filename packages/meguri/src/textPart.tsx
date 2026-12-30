@@ -23,7 +23,7 @@ import { Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
-import { fontsIn } from './fonts';
+import { FontRows } from './fontRows';
 import type { SomeProps } from './formatParts';
 import { JustifyIcon } from './justifyIcon';
 import { ContrastRow } from './legible';
@@ -92,7 +92,6 @@ export function TextPart({
         ids.includes(thing.id) &&
         thing.text.some((run) => run.underline === true),
     );
-  const fonts = fontsIn(words);
   const { top, middle, bottom } = words.valigns;
   const { inset } = look;
   return (
@@ -169,16 +168,7 @@ export function TextPart({
           onChange={(valign) => set({ valign })}
         />
       )}
-      <ChooseRow
-        label={words.font}
-        value={look.family}
-        options={
-          fonts.some(([family]) => family === look.family)
-            ? fonts
-            : [...fonts, [look.family, look.family]]
-        }
-        onChange={(family) => set({ family })}
-      />
+      <FontRows look={look} words={words} set={set} />
       <NumberRow
         label={words.fontSize}
         value={look.size}

@@ -5,7 +5,7 @@ export type WayWords = {
   /** The tool that draws the way the pointer goes. */
   freehand: string;
   /** The menu of the tools beside it, each with what it does. */
-  drawTools: string;
+  handTools: string;
   eraser: string;
   eraserWidth: string;
   lasso: string;
@@ -42,7 +42,7 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   en: {
     pen: 'Pen',
     freehand: 'Freehand',
-    drawTools: 'More to draw with',
+    handTools: 'More to draw with',
     eraser: 'Eraser',
     eraserWidth: 'Width of the eraser',
     lasso: 'Lasso (choose by drawing around)',
@@ -68,7 +68,7 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   ja: {
     pen: 'ペン',
     freehand: 'フリーハンド',
-    drawTools: 'ほかの描く道具',
+    handTools: 'ほかの描く道具',
     eraser: '消しゴム',
     eraserWidth: '消しゴムの幅',
     lasso: '投げ縄（囲んで選ぶ）',
@@ -94,7 +94,7 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
   zh: {
     pen: '钢笔',
     freehand: '自由绘制',
-    drawTools: '更多绘制工具',
+    handTools: '更多绘制工具',
     eraser: '橡皮擦',
     eraserWidth: '橡皮擦的宽度',
     lasso: '套索（圈选）',
