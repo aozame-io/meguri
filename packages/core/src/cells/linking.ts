@@ -1,3 +1,4 @@
+/** Charts of a table: made from a part of it, and changed with it. */
 import type { PageId, ThingId } from '../brands';
 import {
   CHART,
@@ -13,7 +14,6 @@ import { amountText } from './amount';
 import { bodyOf } from './arranging';
 import { spotName, widthOf, type Cells, type Span } from './cells';
 import { movedRange, rangeIn, type Range } from './formula';
-/** Charts of a table: made from a part of it, and changed with it. */
 import { trimmed } from './rows';
 import { worthsOf } from './worth';
 

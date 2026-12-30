@@ -142,7 +142,7 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
 - “Open” also takes a [table](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
-  such as a chart, is not kept there.
+  such as a chart, is not kept there. A workbook of Excel (`.xlsx`) is only read, and is saved as a new file.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
   another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.

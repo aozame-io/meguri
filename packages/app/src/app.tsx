@@ -167,6 +167,9 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
             <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
           ) : null}
+          {opened === noted || opened.unread === undefined ? null : (
+            <Notice onClose={() => setNoted(opened)}>{words.unread(opened.unread)}</Notice>
+          )}
           {atList && shelf !== undefined ? (
             <DrawingList
               entries={entries}
