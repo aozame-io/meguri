@@ -1,6 +1,7 @@
 /** Broad arrows of several ways, after the numbers that files have for them: `mxgraph.arrows2.…`. Drawn by us. */
 import { lengthOf, type Form, type Params } from './form';
-import { closed, type Path } from './path';
+import { closed, CLOSE, jump, line, type Path } from './path';
+import { around } from './turns';
 
 /** `dy` is how much of the height the shaft leaves free, and `dx` how long the head is. */
 const shaft = (h: number, params: Params): number =>
@@ -104,22 +105,25 @@ export const ARROW_FORMS = {
   },
   uTurnArrow: {
     outline(w, h, params) {
-      const long = lengthOf(params, 'dx', 38, h);
-      const { wide, half } = measures({ arrowHead: 43, dy: 11, ...params }, long, w);
-      const [x, neck, thick] = [w - wide / 2, h - long, Math.min(2 * half, h - long)];
-      return closed(
-        [0, 0],
-        [x + half, 0],
-        [x + half, neck],
-        [w, neck],
-        [x, h],
-        [w - wide, neck],
-        [x - half, neck],
-        [x - half, thick],
-        [Math.min(2 * half, x - half), thick],
-        [Math.min(2 * half, x - half), h],
-        [0, h],
-      );
+      const long = lengthOf(params, 'dx2', 25, w);
+      const { wide, half } = measures({ arrowHead: 43, dy: 11, ...params }, long, h);
+      const top = wide / 2 - half;
+      // From the lower right corner back to the left, around, and to the right again
+      const outer = Math.max(half, Math.min((h - top) / 2, w - long));
+      const inner = Math.max(0, outer - 2 * half);
+      const y = top + outer;
+      return [
+        jump(w, h),
+        line(outer, h),
+        ...around([outer, y, outer, h - y], 0.5, 1),
+        line(outer, 0),
+        line(Math.min(w, outer + long), wide / 2),
+        line(outer, wide),
+        line(outer, y - inner),
+        ...around([outer, y, inner, h - y - 2 * half], 1, 0.5),
+        line(w, h - 2 * half),
+        CLOSE,
+      ];
     },
   },
   quadArrow: { outline: (w, h, params) => spread(w, h, params, true) },

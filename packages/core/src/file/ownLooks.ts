@@ -52,6 +52,8 @@ const run: Read<Run> = (value, at) => {
     level: get('level', maybe(oneOf('sub', 'sup')), undefined),
     list: get('list', oneOf(...LISTS), undefined),
     depth: get('depth', number, undefined),
+    above: get('above', number, undefined),
+    below: get('below', number, undefined),
     cell: get('cell', color, undefined),
     cellBack: get('cellBack', color, undefined),
     merged: get('merged', flag, undefined),

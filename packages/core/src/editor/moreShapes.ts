@@ -2,6 +2,7 @@
 import type { Size } from '../canvas/view';
 import type { Look, TextLook } from '../model';
 import type { Params } from '../shapes/form';
+import { SIGN_SHAPES } from './signShapes';
 
 type More = {
   /** The name of the form in the files. */
@@ -26,6 +27,8 @@ const arrow = (name: string, width: number, height: number, params: Params): Mor
 const BLACK: Partial<Look> = { fill: '#000000' };
 /** Too small or too dark to write on. */
 const BELOW: Partial<TextLook> = { beside: { x: 0, y: 1 }, valign: 'top' };
+/** Signs with room for their text in them. */
+const ROOMY: ReadonlySet<string> = new Set(['planRoom', 'leanProcess', 'leanFactory']);
 const FROM_LEFT: Partial<TextLook> = { align: 'left' };
 
 export const MORE_SHAPES: Readonly<Record<string, More>> = {
@@ -34,6 +37,13 @@ export const MORE_SHAPES: Readonly<Record<string, More>> = {
     look: { fill: undefined, stroke: undefined },
     textLook: { valign: 'top', bold: true },
   }),
+  // Too small, or with too much on them, to write on
+  ...Object.fromEntries(
+    SIGN_SHAPES.map(([shape, form, width, height]) => [
+      shape,
+      of(`mxgraph.${form}`, width, height, { textLook: ROOMY.has(shape) ? {} : BELOW }),
+    ]),
+  ),
   // Figures and signs
   pentagon: sign('pentagon'),
   octagon: sign('octagon2'),
@@ -98,7 +108,7 @@ export const MORE_SHAPES: Readonly<Record<string, More>> = {
   slimArrow: arrow('arrow', 100, 60, { dy: 0.6, dx: 40, notch: 0 }),
   notchedArrow: arrow('arrow', 100, 60, { dy: 0.6, dx: 40, notch: 15 }),
   bendArrow: arrow('bendArrow', 100, 80, { dy: 15, dx: 38, arrowHead: 55 }),
-  uTurnArrow: arrow('uTurnArrow', 100, 100, { dy: 11, dx: 38, arrowHead: 43 }),
+  uTurnArrow: arrow('uTurnArrow', 100, 100, { dy: 11, dx2: 25, arrowHead: 43 }),
   arrowOfThree: arrow('triadArrow', 100, 70, { dy: 10, dx: 20, arrowHead: 40 }),
   arrowOfFour: arrow('quadArrow', 100, 100, { dy: 10, dx: 20, arrowHead: 40 }),
 };

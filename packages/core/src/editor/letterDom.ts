@@ -1,7 +1,7 @@
 /** A text with its letters as elements of the page: written there, read back, and chosen. */
 import { darkOf } from '../draw/dark';
 import { familyOf, sizeOf } from '../draw/text';
-import { isInList, SIGN_GAP, signsOf, STEP, type LineLook } from '../lists';
+import { saysLine, SIGN_GAP, signsOf, STEP, type LineLook } from '../lists';
 import { plain, type RichText, type Run, type TextLook } from '../model';
 import { joined, sliced, type Letters } from '../runs';
 import { lettersLines } from '../textFlow';
@@ -47,13 +47,15 @@ export function letterDom(element: HTMLElement, look: TextLook) {
     return span;
   };
   /** A line of a list has an element of its own, which keeps all of it as far in as its first letter. */
-  const lineOf = (line: RichText, end: Run | undefined, sign: Signed): HTMLElement => {
+  const lineOf = (line: RichText, end: Run | undefined, sign: Signed & LineLook): HTMLElement => {
     const { text: _, ...letters } = end ?? line[0] ?? { text: '' };
+    const { above = 0, below = 0 } = sign;
     const { size = look.size, color } = line[0] ?? letters;
     const div = page.createElement('div');
     const { paragraphGap = 0 } = look;
-    if (known.length > 0 && paragraphGap > 0)
-      div.style.marginTop = `${String(paragraphGap / look.size)}em`;
+    const room = (known.length > 0 ? paragraphGap : 0) + above;
+    if (room > 0) div.style.marginTop = `${String(room / look.size)}em`;
+    if (below > 0) div.style.marginBottom = `${String(below / look.size)}em`;
     div.dataset['line'] = String(known.push(letters) - 1);
     div.append(...(line.length === 0 ? [page.createElement('br')] : line.map(styled)));
     if (sign.steps > 0) div.style.paddingInlineStart = `${String(sign.steps * STEP)}em`;
@@ -74,18 +76,19 @@ export function letterDom(element: HTMLElement, look: TextLook) {
       .split('\n')
       .map((line, i) => {
         const end = at + line.length;
-        const made = lineOf(
-          sliced(now, at, end),
-          sliced(now, end, end + 1)[0],
-          signs[i] ?? { steps: 0, sign: undefined },
-        );
+        const made = lineOf(sliced(now, at, end), sliced(now, end, end + 1)[0], {
+          steps: 0,
+          sign: undefined,
+          ...signs[i],
+          ...looks[i],
+        });
         at = end + 1;
         return made;
       });
   };
   const write = (now: RichText, looks: readonly LineLook[]): void => {
     known.length = 0;
-    if (looks.some(isInList) || look.paragraphGap !== undefined || look.firstIndent !== undefined) {
+    if (looks.some(saysLine) || look.paragraphGap !== undefined || look.firstIndent !== undefined) {
       element.replaceChildren(...linesOf(now, looks));
       return;
     }
