@@ -86,6 +86,12 @@ describe('in a screen', () => {
       ).size,
     ).toBe(1);
   });
+  test('what begins just beside its corner lies in it too', async () => {
+    const editor = await screened();
+    await draw('r', [-2, -2], [100, 400]);
+    expect(last(editor).parent).toBe(shapes(editor)[0]?.id);
+    expect(last(editor).box).toEqual({ x: 0, y: 0, width: 100, height: 400 });
+  });
   test('a letter that takes no tool writes nothing', async () => {
     await screened();
     await draw('r', [20, 20], [120, 80]);

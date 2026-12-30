@@ -8,6 +8,7 @@ import type { Page, RichText, Run, TextLook } from '../model';
 import { cased, endsInWord, fontStyle } from '../textFlow';
 import { inColumns } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
+import { letterWidth } from './letterWidths';
 import { rowsApart } from './rows';
 import { isInCell, isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
 import { fontsAge } from './webFonts';
@@ -36,19 +37,12 @@ export function withFormulas(measure: Measure, formulas: Formulas | undefined): 
 export const measureOn = (page: Page, measure: Measure): Measure =>
   page.math === true ? measure : withFormulas(measure, undefined);
 
-/** About how wide a text is, where there is no canvas to ask: on a server. */
+/** About how wide a text is, where there is no canvas to ask: on a server. In Arial, it is exact. */
 export const guessed: Measure = (text, { size, bold }) => {
   let ems = 0;
   // oxlint-disable-next-line no-restricted-syntax -- measures every letter of every text
-  for (const char of text)
-    ems += WIDE.test(char)
-      ? 1
-      : /[iljtfrI.,:;'|!()[\] ]/u.test(char)
-        ? 0.3
-        : /[A-ZmwMW@%]/u.test(char)
-          ? 0.72
-          : 0.54;
-  return ems * size * (bold ? 1.06 : 1);
+  for (const char of text) ems += WIDE.test(char) ? 1 : letterWidth(char, bold);
+  return ems * size;
 };
 
 /** The fonts asked for, and what every device has after them. */

@@ -164,7 +164,8 @@ describe('what they say', () => {
     const left = named(all, 'left').box;
     expect(left.x + left.width).toBeLessThan(middle('A'));
     expect(middle('both of them')).toBe((middle('A') + middle('B')) / 2);
-    expect(middle('one')).toBeCloseTo(middle('B'), 0);
+    // Places are whole numbers
+    expect(Math.abs(middle('one') - middle('B'))).toBeLessThan(1);
   });
 });
 

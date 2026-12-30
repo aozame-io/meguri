@@ -14,7 +14,7 @@ import { lettersLines } from '../textFlow';
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import { tiltRule } from '../tilt';
 import { effectRules } from './effectRules';
-import { alignRule, caseRule, cutRules, letterRules } from './flowRules';
+import { alignRule, caseRule, cutRules, letterRules, wayRules } from './flowRules';
 import { backgroundOf, framedBackground } from './paintRules';
 import { NO_EDGES, placeRules, px, type Rule, sides, sizeRules, within } from './placeRules';
 import { stackAround } from './stackParts';
@@ -182,7 +182,7 @@ const textRules = (thing: Shape | Line, { named, as }: Words): Rule[] => {
     ...letterRules(look),
     ...cutRules(look),
     ['white-space', look.wraps ? undefined : 'nowrap'],
-    ['writing-mode', look.sideways ? 'sideways-lr' : undefined],
+    ...wayRules(look),
   ];
 };
 

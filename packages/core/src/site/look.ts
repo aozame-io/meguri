@@ -1,11 +1,13 @@
 /** The look of the elements: one class for each look, however many have it, and the values of the styles by their names. */
-import type { Wide } from '../border';
+import { isByHand, type Wide } from '../border';
 import type { StyleId } from '../brands';
 import { tidy } from '../canvas/marks';
 import { motionRules } from '../draw/motionRules';
 import { isBox, rulesOfShape, written } from '../editor/css';
 import type { Rule } from '../editor/placeRules';
+import { shownOf } from '../layered';
 import type { Shape } from '../model';
+import type { PaintKind } from '../paint';
 import { CORNER_SMOOTH } from '../shapes/form';
 import type { Family, Placed } from '../shapes/place';
 import { CELL } from '../shapes/tables';
@@ -89,7 +91,12 @@ const GROUP = `.group {
   display: contents;
 }
 `;
-const PARTS = { cut: CUT, scroll: SCROLL, group: GROUP } as const;
+/** As the cells of a text are drawn. */
+const TABLE = `td {
+  padding: 0.15em 0.5em;
+}
+`;
+const PARTS = { table: TABLE, cut: CUT, scroll: SCROLL, group: GROUP } as const;
 
 /** What nobody has to say, as the page says it already. */
 const USUAL: ReadonlyMap<string, string> = new Map([
@@ -104,11 +111,32 @@ const FORMED =
 /** The words of a font, with what every device has after it. */
 export const withFallback = (family: string): string => `${family}, Arial, sans-serif`;
 
-/** Patterns and corners that CSS has no words for, or only about. */
-const isOdd = ({ look: { paints = [] }, params }: Shape): boolean =>
-  paints.some(({ as }) => as === 'grain' || as === 'dots' || as === 'checks') ||
+/** A line in the middle of the edge that is wider would be seen to lie elsewhere, as CSS has it inside. */
+const THICK = 4;
+/** Lines that CSS has no words for, or only about. */
+function isOddLine({ look }: Shape): boolean {
+  const { border, dash, fill, stroke, strokeWidth, paints } = look;
+  if (stroke === undefined) return false;
+  const { place, sides, paints: over } = border ?? {};
+  const isPainted = shownOf(over) !== undefined;
+  const isFilled = fill !== undefined || shownOf(paints) !== undefined;
+  return (
+    isByHand(border) ||
+    (isPainted && (!isFilled || dash.length > 0 || place === 'outside' || sides !== undefined)) ||
+    (place === undefined && sides === undefined && strokeWidth > THICK)
+  );
+}
+const ODD_PAINTS = new Set<PaintKind>(['grain', 'dots', 'checks', 'picture', 'shape']);
+/** Patterns, edges and corners that CSS has no words for, or only about. */
+const isOdd = (shape: Shape): boolean => hasOddLook(shape) || isOddLine(shape);
+const hasOddLook = ({ look: { paints, effects }, params }: Shape): boolean =>
+  shownOf(paints)?.some(({ as }) => ODD_PAINTS.has(as)) === true ||
+  shownOf(effects)?.some(
+    ({ as, until }) => as === 'texture' || (as === 'blur' && until !== undefined),
+  ) === true ||
   (params[CORNER_SMOOTH] ?? 0) > 0 ||
-  params['double'] === 1;
+  params['double'] === 1 ||
+  params['glass'] === 1;
 /** Whether CSS can draw the shape itself. */
 export const isBoxy = (shape: Shape): boolean =>
   !isOdd(shape) &&

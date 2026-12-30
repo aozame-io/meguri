@@ -6,7 +6,7 @@ import { quoted } from '../fontFile';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
 import { settledLetters, type Letters, type LetterSign } from '../runs';
 import { familyOf, isOnLine } from '../shapes/place';
-import { axesRule, formsRule } from '../textFlow';
+import { axesRule, formsRule, isVertical } from '../textFlow';
 import { isComposing } from './composing';
 import { withRoom } from './diamonds';
 import type { Editor } from './editor';
@@ -94,7 +94,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       fontFamily: quoted(look.family),
       fontWeight: look.bold ? 'bold' : String(look.weight ?? 'normal'),
       fontStyle: look.italic ? 'italic' : 'normal',
-      textAlign: alignRule(look),
+      textAlign: isVertical(look) ? look.align : alignRule(look),
       textTransform: caseRule(look.letterCase) ?? 'none',
       lineHeight: String(look.lineHeight),
       letterSpacing: `${String(look.letterSpacing * view.scale * grown)}px`,

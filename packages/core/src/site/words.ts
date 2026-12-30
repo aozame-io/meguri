@@ -2,16 +2,17 @@
 import { splitAtFormulas } from '../draw/formulas';
 import { GIVE, type Measure } from '../draw/text';
 import { linesInRoom, roomIn, shrunk } from '../draw/textRoom';
+import { standRule } from '../editor/flowRules';
 import type { Rule } from '../editor/placeRules';
 import { writeHtml } from '../file/htmlWrite';
 import { plain, type Shape, type TextLook } from '../model';
 import { textBox } from '../shapes/place';
+import { isVertical } from '../textFlow';
 import { linesOf } from './look';
 import { textIdOf } from './memory';
 
 /** Lines that fill the room up to this part would break in a browser that has the letters a little wider. */
 const TIGHT = 0.96;
-const STANDS = { top: 'start', middle: 'center', bottom: 'end' } as const;
 /** The look of what is there and not seen. */
 export const NOTHING = {
   fill: undefined,
@@ -140,9 +141,19 @@ export function worded(shape: Shape, measure: Measure): Wording {
   const { inset } = look;
   const give = isLong ? Math.ceil(room.width * (GIVE - 1)) : 0;
   const lined = asked.long === 'cut' ? lines.length : undefined;
+  // CSS lets a line without room begin at the left edge, and not stand over both. One without other elements can be put in the middle
+  const html = paragraphed(writeHtml(text), look);
+  const isOver =
+    !isVertical(look) &&
+    !look.wraps &&
+    lined === undefined &&
+    look.align !== 'left' &&
+    lines.some(({ width }) => width > room.width) &&
+    !html.includes('<');
   const { back, edge } = look;
+  const stand = standRule(look);
   return {
-    html: paragraphed(writeHtml(text), look),
+    html,
     // What cuts it is said of the lines and not of the box, in which they have a place
     shape: {
       ...shape,
@@ -158,7 +169,9 @@ export function worded(shape: Shape, measure: Measure): Wording {
       },
     },
     rules: [
-      ['align-content', look.valign === 'top' ? undefined : STANDS[look.valign]],
+      ['display', isOver ? 'grid' : undefined],
+      ['justify-content', isOver ? look.align : undefined],
+      ['align-content', stand === 'start' ? undefined : stand],
       [
         'white-space',
         look.wraps && isAsTyped && isTight && lined === undefined ? 'nowrap' : undefined,
