@@ -2,7 +2,7 @@
  * What a kind of Mermaid is to the one engine that reads and mends all of them (`mending.ts`). A reader draws the things and
  * says which words of the text each of them comes from. What is changed on the page is then changed in these words.
  */
-import type { Shape, Thing } from '../model';
+import type { Line, Shape, Thing } from '../model';
 import type { Home } from '../written/things';
 import type { Side } from './side';
 
@@ -22,13 +22,20 @@ export type Statement = {
   readonly words?: Readonly<Record<string, Range>> | undefined;
   /** What other statements call it. */
   readonly name?: string | undefined;
+  /** Where it names others. Without `least` of them it says nothing, and goes. */
+  readonly refs?: readonly { readonly at: Range; readonly name: string }[] | undefined;
+  readonly least?: number | undefined;
+  /** The one that ends here: all that is in it comes before this. */
+  readonly closes?: string | undefined;
   /** What stands there without it, where all around it is still needed. */
   readonly stays?: string | undefined;
 };
-type Telling = {
+export type Telling = {
   readonly things: readonly Thing[];
   /** In the order of the text, and none in another. The first one is how it begins. */
   readonly says: readonly Statement[];
+  /** The names of things that no statement is about, only the lines between them, by the ids of these. */
+  readonly names?: ReadonlyMap<string, string> | undefined;
 };
 
 /** A part of a thing that has a statement of its own, such as a row of a chart. */
@@ -48,6 +55,8 @@ type New = {
   /** How many it lies in. */
   readonly depth: number;
   readonly parent: Thing | undefined;
+  /** What that is called, or nothing. */
+  readonly home: string;
   readonly side: Side;
 };
 export type Kind = {
@@ -66,10 +75,20 @@ export type Kind = {
   readonly anew?: ((one: New) => string | undefined) | undefined;
   /** Whether a new one goes on in the line of the one before it. */
   readonly isInline?: ((parent: Thing | undefined) => boolean) | undefined;
+  /** Whether each one says itself what it lies in, wherever it stands. Only frames come before what is in them. */
+  readonly isFlat?: boolean | undefined;
   /** Whether it shows by the spaces before it what one belongs to. */
   readonly isIndented?: boolean | undefined;
   /** The statement for a new line between two that have names. */
-  readonly edge?: ((from: string, to: string, label: string, line: Thing) => string) | undefined;
+  readonly edge?:
+    | ((from: string, to: string, label: string, line: Line, side: Side) => string | undefined)
+    | undefined;
+  /** What a thing is called now, where that is written on it. Left out, it keeps its name. */
+  readonly nameIn?: ((thing: Shape) => string | undefined) | undefined;
+  /** Whether a new shape is there as soon as a line names it. */
+  readonly isNamed?: ((thing: Shape) => boolean) | undefined;
+  /** The same text with more statements that say less each, for a change that has no place in the ones before. */
+  readonly plainer?: ((text: string) => string | undefined) | undefined;
   readonly isName?: ((text: string) => boolean) | undefined;
   readonly rows?: ((was: Side, now: Side) => readonly Row[]) | undefined;
   readonly isPlotted?: boolean | undefined;
