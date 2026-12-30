@@ -26,6 +26,8 @@ export const MOST = {
   name: 100_000,
   /** The entries of a list, and the things in a drawing. */
   list: 2_000_000,
+  /** The files of a folder or an archive that is taken in as a whole, such as a catalog. */
+  files: 50_000,
   /** The largest number: all whole ones up to there are exact. */
   number: Number.MAX_SAFE_INTEGER,
   /** How far out a place on the sheet can be. Beyond this nothing can be drawn, and a file with it is broken. */

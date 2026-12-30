@@ -1,4 +1,5 @@
 /** Opens a `*.flow.json` file: the screens of an app and the moves between them. */
+import { isRaw } from '../loose';
 import type { Datum, Diagram, Line, Page, Shape, Thing } from '../model';
 import { DiagramError } from './error';
 import { nodeUnder } from './flowNodes';
@@ -14,11 +15,7 @@ export const OWN = 'x-meguri';
 
 /** Whether it is such a file: it has `nodes`, and does not say that it is one of our own form. */
 export const isFlow = (file: unknown): file is Entry =>
-  typeof file === 'object' &&
-  file !== null &&
-  'nodes' in file &&
-  Array.isArray(file.nodes) &&
-  !('type' in file);
+  isRaw(file) && Array.isArray(file['nodes']) && !('type' in file);
 
 const others = (data: readonly Datum[] | undefined): readonly Datum[] =>
   (data ?? []).filter(({ name }) => !NATIVE.has(name));

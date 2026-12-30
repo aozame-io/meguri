@@ -5,7 +5,7 @@ import { MOST } from '../outside';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
 import { isMermaid, tellsTables } from '../written/written';
-import { DiagramError } from './error';
+import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
 import { isMarkdown, readMarkdown, writeMarkdown } from './markdown';
@@ -90,11 +90,10 @@ export async function readDiagram(
   source: string | Blob,
   { name = nameOf(source) }: { name?: string | undefined } = {},
 ): Promise<Diagram> {
-  if ((typeof source === 'string' ? source.length : source.size) > MOST.file)
-    throw new DiagramError('the file is too large', { isTooLarge: true });
+  refuseTooLarge(source);
   const diagram = await readAny(source, name);
   if (diagram.pages.reduce((sum, { things }) => sum + things.length, 0) > MOST.list)
-    throw new DiagramError('too many things in the drawing', { isTooLarge: true });
+    throw tooLarge('too many things in the drawing');
   return diagram;
 }
 async function readAny(source: string | Blob, name: string): Promise<Diagram> {

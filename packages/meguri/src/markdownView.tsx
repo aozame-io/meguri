@@ -123,7 +123,7 @@ function One({ token, pictures }: { token: Token; pictures: Pictures }) {
       return <code>{token.text}</code>;
     }
     case 'checkbox': {
-      return <span>{token.checked ? '☑ ' : '☐ '}</span>;
+      return <span data-check="">{token.checked ? '☑ ' : '☐ '}</span>;
     }
     case 'link': {
       if (!isSafe(token.href)) return <u>{inner(token.tokens)}</u>;

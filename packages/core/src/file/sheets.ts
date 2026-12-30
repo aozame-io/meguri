@@ -1,6 +1,7 @@
 /** The paper of a page and what lies behind the drawing, in a file. */
 import type { Box } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
+import { jsonIn, rawIn, textIn, wordIn } from '../loose';
 import type { Page } from '../model';
 import { soundPaper, type Backdrop } from '../sheet';
 import { numberOf } from './find';
@@ -44,26 +45,16 @@ export function paperIn({ attrs }: XmlElement, isSlide: boolean): Size | undefin
   });
 }
 
-function parsed(text: string | undefined): Readonly<Record<string, unknown>> | undefined {
-  if (text === undefined) return undefined;
-  try {
-    const value: unknown = JSON.parse(text);
-    return typeof value === 'object' && value !== null ? { ...value } : undefined;
-  } catch {
-    return undefined;
-  }
-}
 /** Only what the file has in it: a picture from elsewhere would tell its server who opens the drawing. */
 export function backdropIn({ attrs }: XmlElement): Backdrop | undefined {
-  const found = parsed(attrs['backgroundImage']);
-  const src = found?.['src'];
-  if (found === undefined || typeof src !== 'string') return undefined;
+  const found = rawIn(jsonIn(attrs['backgroundImage']));
+  const src = textIn(found['src']);
+  if (src === undefined) return undefined;
   if (src.startsWith(PAGE)) return { page: src.slice(PAGE.length) };
   if (!/^data:image\/[\w.+-]+[;,]/u.test(src)) return undefined;
-  const [x = 0, y = 0, width = 0, height = 0] = ['x', 'y', 'width', 'height'].map((name) => {
-    const side = found[name];
-    return typeof side === 'number' || typeof side === 'string' ? numberOf(String(side), 0) : 0;
-  });
+  const [x = 0, y = 0, width = 0, height = 0] = ['x', 'y', 'width', 'height'].map((name) =>
+    numberOf(wordIn(found[name]), 0),
+  );
   return width > 0 && height > 0 ? { image: src, box: { x, y, width, height } } : undefined;
 }
 

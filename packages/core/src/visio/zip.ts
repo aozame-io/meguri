@@ -1,5 +1,5 @@
 /** Reads the files in a ZIP archive, which a `.vsdx` file is. */
-import { DiagramError } from '../file/error';
+import { DiagramError, tooLarge } from '../file/error';
 
 const END = 0x06_05_4b_50;
 const ENTRY = 0x02_01_4b_50;
@@ -75,7 +75,7 @@ export function readZip(bytes: Uint8Array<ArrayBuffer>): Zip {
       left -= value.length;
       if (left < 0) {
         void reader.cancel();
-        throw new DiagramError('the archive is too large');
+        throw tooLarge('the archive is too large');
       }
       pieces.push(value);
     }

@@ -1,27 +1,22 @@
 /** The props of a part of a catalog, as a drawing keeps them and as the address of a story takes them. */
+import { boolean, is, union } from 'valibot';
+
+import { jsonIn, rawIn } from '../loose';
+import { MOST, numberUpTo, textUpTo } from '../outside';
+
 export type PropValue = string | number | boolean;
 export type Props = Readonly<Record<string, PropValue>>;
 
-export const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-export const isPropValue = (value: unknown): value is PropValue =>
-  typeof value === 'string' ||
-  typeof value === 'boolean' ||
-  (typeof value === 'number' && Number.isFinite(value));
+const PropValueOf = union([textUpTo(MOST.text), numberUpTo(MOST.number), boolean()]);
+export const isPropValue = (value: unknown): value is PropValue => is(PropValueOf, value);
 
 /** What is no value for a prop is left out: the text comes from a file. */
 export function propsFrom(text: string | undefined): Props {
-  if (text === undefined) return {};
-  try {
-    const read: unknown = JSON.parse(text);
-    return Object.fromEntries(
-      Object.entries(isRecord(read) ? read : {}).flatMap(([name, value]) =>
-        isPropValue(value) ? [[name, value]] : [],
-      ),
-    );
-  } catch {
-    return {};
-  }
+  return Object.fromEntries(
+    Object.entries(rawIn(jsonIn(text))).flatMap(([name, value]) =>
+      isPropValue(value) ? [[name, value]] : [],
+    ),
+  );
 }
 /** The same props give the same text, in whatever order they were set. */
 export function propsText(props: Props): string | undefined {
