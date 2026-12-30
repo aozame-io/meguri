@@ -14,7 +14,7 @@ import {
   strictTuple,
 } from 'valibot';
 
-import { Color, Coordinate, Length, PageId, ThingId } from '../brands';
+import { Color, CommentId, Coordinate, Length, ModeId, PageId, StyleId, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { easeOf, type Ease } from '../ease';
 import { isRaw, type Raw } from '../loose';
@@ -54,6 +54,13 @@ export const thingId = by(ThingId, 'a text');
 /** The same for an attribute that may be missing. */
 export const idIn = (text: string | undefined): ThingId | undefined =>
   text === undefined ? undefined : thingId(text, 'an id');
+export const styleId = by(StyleId, 'a text');
+export const styleIn = (text: string | undefined): StyleId | undefined =>
+  text === undefined ? undefined : styleId(text, 'a style');
+export const modeId = by(ModeId, 'a text');
+export const modeIn = (text: string | undefined): ModeId | undefined =>
+  text === undefined ? undefined : modeId(text, 'a mode');
+export const commentId = by(CommentId, 'a text');
 export const pageId = by(PageId, 'a text');
 export const oneOf =
   <T extends string>(...names: readonly T[]): Read<T> =>

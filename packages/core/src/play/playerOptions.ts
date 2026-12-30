@@ -1,5 +1,5 @@
 /** What a player is told, and what it can be asked. */
-import type { ThingId } from '../brands';
+import type { Address, ThingId } from '../brands';
 import type { Screens } from '../editor/screens';
 import type { Page } from '../model';
 import type { Move } from './moves';
@@ -20,7 +20,7 @@ export type PlayerOptions = {
   /** Another screen is shown, or something on it was pressed. */
   readonly onChange?: () => void;
   /** Opens the link of a shape that is pressed. Left out, it opens in a new tab. */
-  readonly visit?: ((address: string) => void) | undefined;
+  readonly visit?: ((address: Address) => void) | undefined;
 };
 export type Player = {
   /** What is shown now; `undefined` when the page has no screens. */

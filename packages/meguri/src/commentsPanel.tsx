@@ -1,7 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { openComments, type Comment, type Editor, type Remark } from '@meguri-dev/core';
-import { newId } from '@meguri-dev/core/internal';
+import {
+  openComments,
+  type Comment,
+  type Editor,
+  type Remark,
+  CommentId,
+  freshId,
+} from '@meguri-dev/core';
 
 import { useEffect, useRef } from '#jsx';
 import { Button, Choice, CopyButton, Heading, Muted, TextField } from '#najimu-ui';
@@ -16,7 +22,7 @@ import type { DiagramWords } from './words';
 import s from './comments.module.css';
 
 const remarkOf = (by: string, text: string): Remark => ({
-  id: newId(),
+  id: freshId(CommentId),
   by,
   at: new Date().toISOString(),
   text,

@@ -1,4 +1,5 @@
 /** Sums and conditions over the values of styles, as somebody writes them: `count * 2 + 1`, `count > 3 and not agreed`. */
+import { StyleId, sure } from './brands';
 import type { Compared, Worth } from './trigger';
 
 /** From what binds least to what binds most. */
@@ -6,7 +7,7 @@ const LEVELS = [['or'], ['and'], ['==', '!=', '<', '<=', '>', '>='], ['+', '-'],
 type Tree =
   | { readonly worth: Worth }
   /** The id of a style. */
-  | { readonly style: string }
+  | { readonly style: StyleId }
   | { readonly not: Tree }
   | { readonly minus: Tree }
   | { readonly sign: string; readonly left: Tree; readonly right: Tree };
@@ -33,11 +34,11 @@ function partsOf(term: string): Part[] | undefined {
     return word === 'true' || word === 'false' ? { leaf: { worth: word === 'true' } } : { sign };
   });
 }
-const idIn = (text: string): string => {
+const idIn = (text: string): StyleId => {
   try {
-    return decodeURIComponent(text);
+    return sure(StyleId, decodeURIComponent(text));
   } catch {
-    return text;
+    return sure(StyleId, text);
   }
 };
 
@@ -99,7 +100,7 @@ const RECKON: Readonly<Record<string, (a: number, b: number) => number>> = {
   '*': (a, b) => a * b,
   '/': (a, b) => a / b,
 };
-type WorthOf = (style: string) => Worth | undefined;
+type WorthOf = (style: StyleId) => Worth | undefined;
 function joined(sign: string, a: Worth, b: Worth): Worth | undefined {
   if (sign === '==' || sign === '!=') return (a === b) === (sign === '==');
   if (sign === 'and' || sign === 'or') {
@@ -135,7 +136,7 @@ export function workedOut(term: string | Tree | undefined, worthOf: WorthOf): Wo
   return a === undefined || b === undefined ? undefined : joined(tree.sign, a, b);
 }
 /** The ids of the styles in it. */
-export const stylesInTerm = (term: string): readonly string[] =>
+export const stylesInTerm = (term: string): readonly StyleId[] =>
   (partsOf(term) ?? []).flatMap((part) =>
     'leaf' in part && 'style' in part.leaf ? [part.leaf.style] : [],
   );
@@ -144,7 +145,7 @@ const SCRIPT: Readonly<Record<string, string>> = { '==': '===', '!=': '!==', and
 /** The same in JavaScript. `leafOf` says a value, or a style. */
 export function scriptOfTerm(
   term: string,
-  leafOf: (leaf: { readonly worth: Worth } | { readonly style: string }) => string,
+  leafOf: (leaf: { readonly worth: Worth } | { readonly style: StyleId }) => string,
 ): string | undefined {
   const written = (tree: Tree, least = 0): string => {
     if ('not' in tree) return `!${written(tree.not, LEVELS.length)}`;

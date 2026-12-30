@@ -2,7 +2,7 @@
  * Themes of slides: a few colors and two fonts that go together. The colors are styles of the drawing with ids of their
  * own, so that they are changed like every other style, and everything that goes by them follows.
  */
-import type { Color } from './brands';
+import { type Color, StyleId, sure } from './brands';
 import type { ColorStyle, Styles } from './style';
 
 /** The paper, what is written on it, its titles, and four colors for shapes. The first of them is the paper of covers. */
@@ -49,7 +49,7 @@ export const THEME_NAMES = [
   'graphite',
 ] as const satisfies readonly ThemeName[];
 
-export const themeStyle = (color: ThemeColor): string => `theme-${color}`;
+export const themeStyle = (color: ThemeColor): StyleId => sure(StyleId, `theme-${color}`);
 const IDS: ReadonlySet<string> = new Set(THEME_COLORS.map((color) => themeStyle(color)));
 export const isThemeStyle = (id: string | undefined): boolean => id !== undefined && IDS.has(id);
 

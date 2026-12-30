@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { ModeId, sure } from '../../core/src/brands';
 import { plain, type Diagram } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
@@ -98,7 +99,7 @@ test('a mode has its own values, for the drawing or for one frame', async () => 
   name.value = 'German';
   name.dispatchEvent(new Event('input', { bubbles: true }));
   await flush();
-  expect(editor.now().styles?.modes).toEqual([{ id: mode, name: 'German' }]);
+  expect(editor.now().styles?.modes).toEqual([{ id: sure(ModeId, mode), name: 'German' }]);
   await give('Words', 'Kaufen');
   expect(textsOf(editor.now())).toEqual(['Kaufen', 'Kaufen']);
   await give('Mode', '');

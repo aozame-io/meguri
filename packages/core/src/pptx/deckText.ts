@@ -1,5 +1,5 @@
 /** The texts of a PowerPoint file. What a text does not say of itself, its place on the layout and the master say. */
-import type { Color } from '../brands';
+import type { Color, StyleId } from '../brands';
 import type { XmlElement } from '../file/xml';
 import type { Run, TextLook } from '../model';
 import { joined } from '../runs';
@@ -35,7 +35,7 @@ export type Told = {
   readonly look: Omit<TextLook, 'back' | 'beside'>;
   /** How much of the letters is there. */
   readonly alpha: number;
-  readonly style: string | undefined;
+  readonly style: StyleId | undefined;
   readonly link: string | undefined;
 };
 

@@ -1,0 +1,48 @@
+/** What the tool is given is looked at before it is read. */
+import { afterAll, expect, test } from 'bun:test';
+import { mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { MOST } from '@meguri-dev/core';
+
+import { checked, opened } from '../src/files';
+
+const folder = await mkdtemp(join(tmpdir(), 'meguri-cli-'));
+afterAll(() => rm(folder, { recursive: true }));
+const put = async (name: string, text: string): Promise<string> => {
+  const file = join(folder, name);
+  await writeFile(file, text);
+  return file;
+};
+
+const HEAD = { type: 'meguri', version: 1 };
+
+test('says that a file is too large without reading it', async () => {
+  const file = await put('large.megu', '{}');
+  await truncate(file, MOST.file + 1);
+  await expect(checked(file)).rejects.toThrow('is too large: a drawing has up to 500 MB');
+});
+test('says that there is no such file', async () => {
+  await expect(checked(join(folder, 'none.megu'))).rejects.toThrow('cannot be read');
+});
+test('says where a broken file with logos is wrong', async () => {
+  const file = await put('broken.megu', '{ "icon": "aws:lambda", ');
+  const { diagram, findings } = await checked(file);
+  expect(diagram).toBeUndefined();
+  expect(findings).toHaveLength(1);
+});
+test('puts a logo in, and tells the one that it does not know', async () => {
+  const thing = (id: string, icon: string) => ({ id, kind: 'shape', icon, box: [0, 0] });
+  const pages = [{ id: 'p', name: 'P', things: [thing('a', 'aws:lambda'), thing('b', 'aws:zzz')] }];
+  const file = await put('logos.megu', JSON.stringify({ ...HEAD, pages }));
+  const { findings } = await checked(file);
+  expect(findings.map(({ text }) => text).join(' ')).toContain('there is no icon “aws:zzz”');
+  expect(findings.map(({ text }) => text).join(' ')).not.toContain('aws:lambda');
+  const good = await put(
+    'good.megu',
+    JSON.stringify({ ...HEAD, pages: [{ ...pages[0], things: [thing('a', 'aws:lambda')] }] }),
+  );
+  const { pages: read } = await opened(good);
+  expect(read[0]?.things.some(({ id }) => id === 'a')).toBe(true);
+});

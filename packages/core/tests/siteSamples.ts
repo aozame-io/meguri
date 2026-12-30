@@ -1,5 +1,5 @@
 /** Small prototypes for the tests of the pages that are built from them. */
-import type { Color, ThingId } from '../src/brands';
+import { type Color, ModeId, StyleId, type ThingId, sure } from '../src/brands';
 import type { Component } from '../src/component';
 import { newLine, newShape } from '../src/file/fresh';
 import {
@@ -61,25 +61,34 @@ export const shop: Diagram = drawn(
 /** A cart: a count, a ribbon that may be seen, a greeting that changes at night, and an order that needs something in it. */
 const counted = drawn(
   screen('Cart', 0, { box: { x: 0, y: 0, width: 200, height: 420 } }),
-  button('More', thingId('Cart'), 10, { deeds: [{ does: 'add', style: 'packs', by: 1 }] }),
-  button('Less', thingId('Cart'), 60, { deeds: [{ does: 'add', style: 'packs', by: -1 }] }),
-  button('Wrap', thingId('Cart'), 110, { deeds: [{ does: 'turn', style: 'wrapped' }] }),
-  button('Night', thingId('Cart'), 160, { deeds: [{ does: 'mode', mode: 'night' }] }),
+  button('More', thingId('Cart'), 10, {
+    deeds: [{ does: 'add', style: sure(StyleId, 'packs'), by: 1 }],
+  }),
+  button('Less', thingId('Cart'), 60, {
+    deeds: [{ does: 'add', style: sure(StyleId, 'packs'), by: -1 }],
+  }),
+  button('Wrap', thingId('Cart'), 110, {
+    deeds: [{ does: 'turn', style: sure(StyleId, 'wrapped') }],
+  }),
+  button('Night', thingId('Cart'), 160, { deeds: [{ does: 'mode', mode: sure(ModeId, 'night') }] }),
   button('Order', thingId('Cart'), 210),
   button('Count', thingId('Cart'), 260, {
     text: richOf('0'),
-    styled: { words: 'packs', fill: 'paper' },
+    styled: { words: sure(StyleId, 'packs'), fill: sure(StyleId, 'paper') },
   }),
-  button('Ribbon', thingId('Cart'), 310, { hidden: true, styled: { shown: 'wrapped' } }),
+  button('Ribbon', thingId('Cart'), 310, {
+    hidden: true,
+    styled: { shown: sure(StyleId, 'wrapped') },
+  }),
   button('Greeting', thingId('Cart'), 360, {
     text: richOf('Hello'),
-    styled: { words: 'hello' },
+    styled: { words: sure(StyleId, 'hello') },
   }),
   screen('Empty', 300),
   screen('Thanks', 600),
   leads('Order', 'Empty', {
     id: thingId('none'),
-    when: { style: 'packs', how: 'is', than: 0 },
+    when: { style: sure(StyleId, 'packs'), how: 'is', than: 0 },
   }),
   leads('Order', 'Thanks'),
 );
@@ -88,14 +97,24 @@ export const cart: Diagram = {
   styles: {
     texts: [],
     colors: [
-      { id: 'paper', name: 'Paper', color: '#ffffff', modes: { night: { color: '#112233' } } },
+      {
+        id: sure(StyleId, 'paper'),
+        name: 'Paper',
+        color: '#ffffff',
+        modes: { [sure(ModeId, 'night')]: { color: '#112233' } },
+      },
     ],
-    lengths: [{ id: 'packs', name: 'Packs', length: 0 }],
-    switches: [{ id: 'wrapped', name: 'As a gift', on: false }],
+    lengths: [{ id: sure(StyleId, 'packs'), name: 'Packs', length: 0 }],
+    switches: [{ id: sure(StyleId, 'wrapped'), name: 'As a gift', on: false }],
     words: [
-      { id: 'hello', name: 'Hello', words: 'Hello', modes: { night: { words: 'Good night' } } },
+      {
+        id: sure(StyleId, 'hello'),
+        name: 'Hello',
+        words: 'Hello',
+        modes: { [sure(ModeId, 'night')]: { words: 'Good night' } },
+      },
     ],
-    modes: [{ id: 'night', name: 'Night' }],
+    modes: [{ id: sure(ModeId, 'night'), name: 'Night' }],
   },
 };
 

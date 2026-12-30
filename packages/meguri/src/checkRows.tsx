@@ -1,6 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Check, Compared, Styles, Worth } from '@meguri-dev/core';
+import {
+  type Check,
+  type Compared,
+  type Styles,
+  type Worth,
+  sure,
+  StyleId,
+} from '@meguri-dev/core';
 import { CHECKS, termOfCheck, valuedIn, worthOf } from '@meguri-dev/core/internal';
 
 import { Muted } from '#najimu-ui';
@@ -64,7 +71,7 @@ export function CheckRows({ styles, words, check, onChange }: CheckProps) {
   const now = all.find(({ id }) => id === compared?.style);
   if (all.length === 0) return <Muted>{words.checkNeeds}</Muted>;
   const worth = compared && worthOf(styles, compared.style);
-  const begin = (id: string): Compared | undefined => {
+  const begin = (id: StyleId): Compared | undefined => {
     const than = worthOf(styles, id);
     return than === undefined ? undefined : { style: id, how: 'is', than };
   };
@@ -79,8 +86,8 @@ export function CheckRows({ styles, words, check, onChange }: CheckProps) {
           [TERM, words.termCheck],
         ]}
         onChange={(style) => {
-          const first = compared ?? begin(all[0]?.id ?? '');
-          if (style !== TERM) onChange(begin(style));
+          const first = compared ?? begin(all[0]?.id ?? sure(StyleId, ''));
+          if (style !== TERM) onChange(begin(sure(StyleId, style)));
           else if (first !== undefined) onChange({ term: termOfCheck(first) });
         }}
       />

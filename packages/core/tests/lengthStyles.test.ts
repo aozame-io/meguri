@@ -1,6 +1,7 @@
 /** Styles of lengths: the room in a stack and the corners of a shape go by them. */
 import { expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { cssOfShape } from '../src/editor/css';
@@ -34,10 +35,10 @@ function spaced() {
   commands.addLengthStyle('Space', 16);
   const id = commands.styles().lengths?.[0]?.id ?? '';
   editor.select(thingIds('frame'));
-  commands.applyStyle('gap', id);
-  commands.applyStyle('across', id);
+  commands.applyStyle('gap', sure(StyleId, id));
+  commands.applyStyle('across', sure(StyleId, id));
   editor.select(thingIds('a'));
-  commands.applyStyle('radius', id);
+  commands.applyStyle('radius', sure(StyleId, id));
   return { ...all, id };
 }
 
@@ -57,7 +58,7 @@ test('a length changes the gap, the padding and the corners that go by it, and w
 test('what gets another length by hand, or has none any more, goes by the style no longer', () => {
   const { editor, shape, id } = spaced();
   editor.edit((page) => withStack(page, ['frame'], { gap: 3 }));
-  expect(shape('frame').styled).toEqual({ across: id });
+  expect(shape('frame').styled).toEqual({ across: sure(StyleId, id) });
   editor.edit((page) => withWay(page, ['frame'], undefined));
   expect(shape('frame').styled).toBeUndefined();
   editor.edit((page) => withLook(page, ['a'], { rounded: false }));
@@ -66,7 +67,7 @@ test('what gets another length by hand, or has none any more, goes by the style 
 test('nothing without a stack goes by a gap', () => {
   const { commands, editor, shape, id } = spaced();
   editor.select(thingIds('b'));
-  commands.applyStyle('gap', id);
+  commands.applyStyle('gap', sure(StyleId, id));
   expect(shape('b').styled).toBeUndefined();
 });
 test('a style is made of what is seen, also of corners in percent', () => {
@@ -124,7 +125,7 @@ test('a shape can say one as its number', async () => {
   const said = (one: string): string => plain(shape(one).text);
   editor.select(thingIds('b'));
   const before = said('a');
-  commands.applyStyle('words', id);
+  commands.applyStyle('words', sure(StyleId, id));
   expect(said('b')).toBe('16');
   commands.changeLengthStyle(id, { length: 2.5 });
   expect([said('a'), said('b')]).toEqual([before, '2.5']);

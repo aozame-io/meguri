@@ -1,6 +1,7 @@
 /** Reading a drawing: how far boxes are apart, and the CSS of things. */
 import { describe, expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import { gapsBetween } from '../src/canvas/gaps';
 import type { Box } from '../src/canvas/geometry';
 import { sceneOf } from '../src/draw/scene';
@@ -92,11 +93,11 @@ describe('CSS', () => {
   });
   test('a style is named, and its name cannot end the comment', () => {
     const styles: Styles = {
-      colors: [{ id: 'm', name: 'Main */ x', color: '#ff0000' }],
+      colors: [{ id: sure(StyleId, 'm'), name: 'Main */ x', color: '#ff0000' }],
       texts: [],
     };
     const css = cssOf(
-      [one({ look: { ...look, fill: '#ff0000' }, styled: { fill: 'm' } })],
+      [one({ look: { ...look, fill: '#ff0000' }, styled: { fill: sure(StyleId, 'm') } })],
       'one',
       styles,
     );
