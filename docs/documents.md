@@ -4,51 +4,90 @@ Write Markdown with its diagrams in place, make a document of a drawing, and kee
 
 ## Files of Markdown
 
-“Open” also takes a text of Markdown (`.md`, `.markdown`). Each code block of `mermaid` in it that can be drawn
-becomes a page, called as the heading above it. The file stays a file of Markdown when it is saved:
+“Open” takes a text of Markdown (`.md`, `.markdown`), and shows it as it is read, diagrams included. To begin a new one, press “Write a document (Markdown)” on an empty drawing.
 
-- Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
-  changes: words, spaces, line ends and other code blocks.
-- Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from the diagram is not saved either. Only a flowchart takes it in.
-- A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
-- A diagram with a line that cannot be read gets no page. It stays in the file as it is, and the line is told below it. Mend it there, and it becomes a page.
-- The file has to be in UTF-8. Any other is not opened, because it could not be written back.
+### Changing the text
 
-The file is shown as it is read, diagrams included. “Text” and “Diagram” in the bar change between that and the drawing.
+Press a paragraph, a heading, a list, a table or a code block to write in it, right there and in Markdown. Escape or a press beside it ends that.
 
-- Press a paragraph, a heading, a list, a table or a code block to write in it, right there and in Markdown. Escape or a press beside
-  it ends that.
-- Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
-  out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
-- Press a box of a list to tick it.
-- The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
-  table, a code block, a line, a diagram.
-- “Edit the diagram” below a diagram opens its page.
-- Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+- **Another paragraph or item**: press Enter. For only a new line, press Shift+Enter.
+- **Move an item of a list in or out**: press Tab or Shift+Tab.
+- **Tick a box**: press it.
+- **Bold and the like**: use the bar, or Ctrl (⌘ on a Mac) with B (bold), I (italic), E (code) or K (link).
+- **Add a table, a code block, a line or a diagram**: use the bar.
+- **The whole file at once**: “Edit the whole document” in the File menu shows the text beside what is read.
 
-“Write a document (Markdown)” on an empty drawing begins a new text.
+### Changing a diagram
 
-A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
-are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component
-draws is not shown.
+Each code block of `mermaid` becomes a page with a drawing. “Edit the diagram” below a diagram opens it, and “Text” and “Diagram” in the bar change between the two. “Save” writes only the diagrams that changed, each into its own block. Not a letter of the rest changes.
 
-“Edit the whole document” in the File menu opens the whole text of the file with the text as it is read beside it.
+::: warning Places and sizes are not kept in Markdown
+Mermaid has no words for places, sizes and shadows, so they are not saved, and neither is a shape that stands apart from the diagram. Save the drawing as `.megu` to keep them.
+:::
+
+A diagram with a line that cannot be read gets no page. The line is told below it. Mend it there, and it becomes a page.
 
 ## Documents of a drawing
 
 “Make a document of the drawing…” in the File menu writes a text of Markdown or MDX, and shows how it reads. There are three:
 
-- **Design**: each page as a picture, with the tables of a database, the list of its screens, or what leads where. Then what was
-  [decided in the comments](review.md#comments), and what is still open.
-- **Decisions and their reasons** (ADR): one part for each, with the reason, the objections and what else was said.
+- **Design**: each page as a picture, with the tables of a database, the list of its screens, or what leads where. Then what was [decided in the comments](review.md#comments), and what is still open.
+- **Decisions and their reasons** (ADR): for each, the reason, the objections and what else was said.
 - **Screens and where they lead**: the list of the screens, and for each what is pressed, when that holds, and what comes next.
 
-With pictures in it, the download is a `.zip` that has them in a folder beside the text. A grey line in the document says what a person should write there; a press on it
-in the app begins to write, and it is not seen on GitHub.
+Write into the document wherever you like. A grey line says what a person should write there.
 
-Write into the document wherever you like. When the drawing has changed, open the window again and press “Renew one made before…”:
-only what was made of the drawing is made anew, and your words stay as they are. What was made stands between two marks:
+### After the drawing has changed
+
+Open the window again, press “Renew one made before…” and choose the file. Only what was made of the drawing is made anew, and your words stay.
+
+In the [app](app.md), with a folder open, the document is saved beside the drawing. The next time, the window finds it by itself.
+
+## The documents of a project
+
+This is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. Open it with “Project documents” beside the name of the folder.
+
+In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are. How all of it is written is in `プロジェクト.md`, which comes with them.
+
+### What it shows
+
+- **How far each step is**, compared with what was planned by today, with the tasks as a Gantt chart.
+- **What has to be put right**: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing.
+- **What was made of each requirement**, up to the tests and their results.
+- **How many tests went well**, and how many bugs they found.
+
+Press a number or a place to open its file. A table opens with that row chosen, so that you can put it right and save.
+
+### How numbers are written
+
+Each requirement, design and test has a number and says what it comes from:
+
+- **In a table**: one in each row.
+- **In a design**: a heading such as `## BD-001 注文画面`, with a line `元: REQ-001` below it.
+- **One that is given up** stays, with `状態: 取り下げ` in its row, or in a line below its heading.
+
+The pictures and the list of screens in the basic design come from the drawing `設計の図.megu`, which is put in too. Draw there, then choose “Make a document of the drawing…”.
+
+### Moving a task in the Gantt chart
+
+Pull a bar to move its task, or one of its ends for only that day. It is written into the row in `WBS.csv`. With the keyboard, go to a bar, press the left and right arrow keys, with Shift for the last day alone, and then Enter. No other task moves with it.
+
+## Fine points
+
+### Markdown and MDX
+
+- A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes. A page is called as the heading above it.
+- Only a flowchart takes in shapes that stand apart from it.
+- Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- Pictures are shown as their names only, and HTML as its text. Nothing in a file is run.
+- A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they are written, and not what a component draws.
+- The file has to be in UTF-8. Any other is not opened, because it could not be written back.
+
+### Documents made of a drawing
+
+- With pictures in it, the download is a `.zip` that has them in a folder beside the text.
+- A press on a grey line in the app begins to write there. It is not seen on GitHub.
+- What was made of the drawing stands between two marks:
 
 ```md
 <!-- meguri:page order 3f2a91bc -->
@@ -62,24 +101,15 @@ only what was made of the drawing is made anew, and your words stay as they are.
 Your own words.
 ```
 
-In the [app](app.md), with a folder open, the document is saved into it, beside the drawing. The next time the window finds it there by itself, also when it has
-another name or place by then: its first line has the way to the drawing. Only when the drawing itself was moved or renamed, choose the document once more.
-
 - Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
 - When a page is gone but somebody wrote about it, its heading stays with a line that says so.
 - A part that you take out does not come back.
-- In a text of your own, a mark without the number, such as `<!-- meguri:page order -->` with `<!-- /meguri -->` below it, is filled
-  in the same way. An AI does the same with [`meguri document`](./ai.md).
+- The first line of a document has the way to the drawing, so the document is found also with another name or place. Only when the drawing itself was moved or renamed, choose the document once more.
+- In a text of your own, a mark without the number, such as `<!-- meguri:page order -->` with `<!-- /meguri -->` below it, is filled in the same way. An AI does the same with [`meguri document`](./ai.md).
 
-## The documents of a project
+### In a project
 
-“Project documents” beside the name of the folder is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are, and `プロジェクト.md` says how all of it is written. The pictures and the list of screens in the basic design come from the drawing `設計の図.megu` that is put in with it: draw there, then choose “Make a document of the drawing…”. Only Chrome and Edge can write into a folder.
-
-Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. One that is given up stays, with `状態: 取り下げ`: in its row, or in a line below its heading. From that, the app shows:
-
-- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart. Pull a bar to move its task, or one of its ends for only that day: it is written into the row in `WBS.csv`. With the keyboard, go to a bar, press the left and right arrow keys, with Shift for the last day alone, and then Enter. No other task moves with it. Only Chrome and Edge can write into the file
-- what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing
-- what was made of each requirement, up to the tests and their results
-- how many tests went well, and how many bugs they found
-
-A step that nobody has begun is not told as a gap. Press a number or a place to open its file; a table opens with that row chosen, so that you can put it right and save. Changes by other programs show when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
+- Only Chrome and Edge can write into a folder.
+- A step that nobody has begun is not told as a gap.
+- Changes by other programs show when you come back to the window.
+- An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
