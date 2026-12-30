@@ -157,6 +157,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Masks: '角の数とマスク',
     Repeating: 'くり返し',
     'Words Along A Line': '線に沿う文字',
+    'Letters As Shape': '図形にした文字',
     'Shape As Pattern': '図形を模様にする',
     'Grid Of Cards': '升目に並べたカード',
     'Asking Copies': 'コピーで変えられる項目',

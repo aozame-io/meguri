@@ -1201,6 +1201,8 @@ text of a line between shapes. “Place on the line” says where: a closed outl
 also choose the distance, which may be less than 0, and the other side of the line. For words on the inside at the bottom of a circle, choose the other side and
 0 %. The text is one line then, and goes on straight where an open line ends. diagrams.net shows it in the shape as usual.
 
+“Make the letters a shape” under “More about the text” turns the letters into a shape whose points can be pulled, painted and combined like those of any other. It looks the same where the font is missing. A text on its own becomes that shape; in a shape with a fill or a line, the letters lie in it as one of their own. They can no longer be typed into, so keep a copy, or undo. All of them get one color, that of most of the letters.
+
 ### Room for the text
 
 More things under “Text” say how a text goes with its shape:
