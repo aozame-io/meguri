@@ -2,14 +2,17 @@
 import type { Diagram, Stage } from '@meguri-dev/core';
 import { readMarkdown } from '@meguri-dev/core/internal';
 
-import type { DiagramEditorProps } from './diagramEditorProps';
+import type { DiagramEditorProps, FileItem } from './diagramEditorProps';
 import { download, openedFile, type Failure, type Wanted } from './downloads';
 import { show } from './opening';
 import { printStage, type PrintLook } from './printing';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
 
-type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave'> & { name: string; words: DiagramWords };
+type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems'> & {
+  name: string;
+  words: DiagramWords;
+};
 type Around = {
   input: { current: HTMLInputElement | null };
   setFailed: (what: Failure | undefined) => void;
@@ -17,6 +20,7 @@ type Around = {
   opened: (diagram: Diagram) => void;
 };
 export type Files = {
+  fileItems: readonly FileItem[] | undefined;
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -26,7 +30,7 @@ export type Files = {
 };
 export function useFiles(
   stage: Stage | undefined,
-  { name, words, onOpen, onSave }: Given,
+  { name, words, onOpen, onSave, fileItems }: Given,
   { input, setFailed, opened }: Around,
 ): { files: Files; choose: (files: readonly File[]) => void; write: () => void } {
   const open = async ([file]: readonly File[]): Promise<void> => {
@@ -42,6 +46,7 @@ export function useFiles(
   };
   return {
     files: {
+      fileItems,
       onOpen: onOpen ?? (() => askFile(input.current)),
       onSave: onSave && (() => stage && onSave(stage.editor.diagram())),
       onDownload: (...wanted) => void save(...wanted),

@@ -49,6 +49,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Read Only': '仅供显示',
   'Around Shapes': '绕过图形的线',
   'Dark Paper': '深色纸张',
+  'One Bar': '应用的名称和按钮放在同一栏',
   'From Text': '从文本生成',
   'Edited By Text': '用文本修改',
   'Change Of Shape': '更改形状',

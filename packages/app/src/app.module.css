@@ -28,20 +28,21 @@
   padding: var(--najimu-space-xs) var(--najimu-space-m);
 }
 
-/* All in one row on a phone */
-@media (width <= 480px) {
-  .head {
-    gap: 0;
-    padding-inline: var(--najimu-space-xs);
-  }
+/* In the bar of the editor, or at the start of the line above the list */
+.start,
+.end {
+  display: flex;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  min-width: 0;
+}
 
-  .head .name {
-    font-size: var(--najimu-text-s);
-  }
+.head .start {
+  flex: 1;
+}
 
-  .head .wide {
-    display: none;
-  }
+.end {
+  margin-inline-start: auto;
 }
 
 /* What can be done with the link, below it */
@@ -53,7 +54,9 @@
 }
 
 /* The keyboard on the glass leaves room for the drawing only */
-:root[data-keyboard] .head {
+:root[data-keyboard] .head,
+:root[data-keyboard] .start,
+:root[data-keyboard] .end {
   display: none;
 }
 
@@ -62,13 +65,16 @@
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--najimu-text-m);
+  font-size: var(--najimu-text-s);
   font-weight: var(--najimu-weight-bold);
   white-space: nowrap;
 }
 
+.head .name {
+  font-size: var(--najimu-text-m);
+}
+
 .edited {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

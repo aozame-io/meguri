@@ -25,6 +25,12 @@ export const PROPS_JA: Words = {
     'アプリの部品集。部品とスタイルをこの図でも使えるようにする図です。使ったものはファイルに残ります。別の版を渡すと、使う人に更新のボタンが出ます。`id` はどの版でも同じにしてください。',
   'Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.':
     'ほかの人が描いた絵の集まり。クラウドのロゴと、その囲みと、よくある構成などです。図形の一覧の下に並び、「図形を探す」でも見つかります。使う人が初めて開くか、何かを探したときに読み込みます。',
+  'What the app does with the file besides, such as “New” or “Save as”: more items for the File menu, after “Open” and “Save”.':
+    '「ファイル」メニューに足すアプリの項目。「新規」や「名前を付けて保存」などで、「開く」と「保存」のあとに並びます。',
+  'Parts of the app at the start of the bar, such as the name of the drawing, so that there is only one bar above it. On a phone they have a line of their own.':
+    'バーの始めに置くアプリの部品。図の名前などを入れると、図の上のバーが 1 段で済みます。スマホでは別の段になります。',
+  'Parts of the app at the end of the bar, such as a button that shares the drawing.':
+    'バーの終わりに置くアプリの部品。図を共有するボタンなどに使います。',
   'The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.':
     '図形の一覧で、はじめに開いておく分類。`onOpenShapesChange` が渡した名前で指定します。省略すると `general` だけが開きます。',
   'A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.':
@@ -94,6 +100,12 @@ export const PROPS_ZH: Words = {
     '应用的组件集：其组件和样式可在此图中使用的图表。使用过的组件集会保存在文件中；应用提供其他版本时，使用者会看到更新按钮。所有版本请使用相同的 `id`。',
   'Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.':
     '由他人绘制的图片集，例如云服务的徽标，以及围住它们的分组框和可作为起点的架构。它们列在图形下方，也可以用“查找图形”找到。使用者首次打开或查找时才会读取。',
+  'What the app does with the file besides, such as “New” or “Save as”: more items for the File menu, after “Open” and “Save”.':
+    '应用加到“文件”菜单中的项目，例如“新建”或“另存为”，排在“打开”和“保存”之后。',
+  'Parts of the app at the start of the bar, such as the name of the drawing, so that there is only one bar above it. On a phone they have a line of their own.':
+    '放在工具栏开头的应用部件，例如图的名称，这样图的上方只需要一栏。在手机上单独占一行。',
+  'Parts of the app at the end of the bar, such as a button that shares the drawing.':
+    '放在工具栏末尾的应用部件，例如分享图的按钮。',
   'The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.':
     '图形列表中一开始展开的分类，使用 `onOpenShapesChange` 给出的名称。省略时只展开 `general`。',
   'A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.':

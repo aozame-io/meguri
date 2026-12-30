@@ -82,6 +82,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Read Only': '見せるだけ',
     'Around Shapes': '図形をよける線',
     'Dark Paper': '暗い紙',
+    'One Bar': 'アプリの名前とボタンを同じ段に',
     'From Text': 'テキストから',
     'Edited By Text': 'テキストで直す',
     'Change Of Shape': '形を変える',

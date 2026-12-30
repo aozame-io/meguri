@@ -49,6 +49,7 @@ import { WORKFLOW_WORDS } from './workflowWords';
 
 export const en: DiagramWords = {
   tools: 'Diagram tools',
+  drawTools: 'Drawing tools',
   select: 'Select',
   hand: 'Move the view',
   line: 'Draw a line',

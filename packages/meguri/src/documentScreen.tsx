@@ -15,7 +15,7 @@ const page = () => import('./documentPage');
 
 export type DocumentScreenProps = Pick<
   FileMenuProps,
-  'readOnly' | 'screens' | 'onOpen' | 'onSave' | 'onDownload' | 'onPrint'
+  'readOnly' | 'screens' | 'fileItems' | 'onOpen' | 'onSave' | 'onDownload' | 'onPrint'
 > & {
   stage: Stage;
   words: DiagramWords;
