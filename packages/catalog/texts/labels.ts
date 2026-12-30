@@ -156,6 +156,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Scale With Lines': '線ごと拡大・縮小',
     Masks: '角の数とマスク',
     Repeating: 'くり返し',
+    'Turned In Space': '立体に傾ける',
     'Words Along A Line': '線に沿う文字',
     'Line Draws Itself': '描かれていく線',
     'Letters As Shape': '図形にした文字',

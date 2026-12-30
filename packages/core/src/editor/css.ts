@@ -1,4 +1,3 @@
-/** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import type { Wide } from '../border';
 import type { StyleId } from '../brands';
 import { tidy } from '../canvas/marks';
@@ -12,6 +11,8 @@ import { asRuled, type Family, type Placed } from '../shapes/place';
 import type { Stack } from '../stack';
 import { stylesFor, type StyledPart, type Styles } from '../style';
 import { lettersLines } from '../textFlow';
+/** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
+import { tiltRule } from '../tilt';
 import { effectRules } from './effectRules';
 import { alignRule, caseRule, cutRules, letterRules } from './flowRules';
 import { backgroundOf, framedBackground } from './paintRules';
@@ -246,6 +247,7 @@ export function rulesOfShape(placed: Placed, about: Around): Rule[] {
   const hasText = shape.text.length > 0;
   return [
     ...(home === undefined || stack !== undefined ? [] : placeRules(shape, home, edgesOf(home))),
+    ['transform', shape.tilt && tiltRule(shape.tilt)],
     ...sizeRules(shape, home, stack),
     [
       'grid-column',

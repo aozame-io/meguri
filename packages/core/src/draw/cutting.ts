@@ -5,10 +5,12 @@ import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Shape } from '../model';
 import { pathText } from '../shapes/path';
 import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
+import { after, lensOf, shiftedBy, tiltedBox, type Lens } from './lens';
 import { doesMask, isMask, maskOf } from './masks';
 import { repeated, repeatedBox } from './repeating';
 import type { Scene } from './scene';
 import { shapePath, transformOf } from './thingMarks';
+import { tilted, tiltedEdge } from './tilting';
 
 type Standing = Pick<Scene, 'family' | 'placed'>;
 
@@ -24,10 +26,10 @@ export type Cutting = {
 const clipsIn = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
 /** Whether something else is seen only in part because of it, or more than once. */
 export const cuts = (shape: Shape): boolean =>
-  shape.repeats !== undefined || clipsIn(shape) || isMask(shape);
+  shape.repeats !== undefined || shape.tilt !== undefined || clipsIn(shape) || isMask(shape);
 
 /** What cuts a thing, or draws it again and again, from the nearest outwards. */
-type Around = { readonly placed: Placed; readonly does: 'cut' | 'repeat' };
+type Around = { readonly placed: Placed; readonly does: 'cut' | 'repeat' | 'tilt' };
 function aroundOf({ family, placed }: Standing, id: string, { counts }: Cutting = {}): Around[] {
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
@@ -40,6 +42,7 @@ function aroundOf({ family, placed }: Standing, id: string, { counts }: Cutting 
       does('cut', isFrame ? frame : undefined),
       does('repeat', frame?.shape.repeats === undefined ? undefined : frame),
       does('cut', mask),
+      does('tilt', frame?.shape.tilt === undefined ? undefined : frame),
     ].filter((found) => found !== undefined);
   });
 }
@@ -49,10 +52,11 @@ export const framesOf = (scene: Standing, id: string, how: Cutting = {}): Placed
 
 /** A box with all places where it is drawn again, whether it is cut there or not. */
 export const boxWithRepeats = (scene: Standing, id: ThingId, box: Box): Box =>
-  aroundOf(scene, id).reduce(
-    (sum, { placed, does }) => (does === 'repeat' ? repeatedBox(sum, placed) : sum),
-    box,
-  );
+  aroundOf(scene, id).reduce((sum, { placed, does }) => {
+    const { tilt } = placed.shape;
+    if (does === 'tilt') return tilt === undefined ? sum : tiltedBox(sum, placed, tilt);
+    return does === 'repeat' ? repeatedBox(sum, placed) : sum;
+  }, box);
 
 /** What is left of a box on the sheet; nothing when all of it is cut off. With all places where it is drawn again. */
 export function cutBox(
@@ -66,6 +70,11 @@ export function cutBox(
   for (const { placed: frame, does } of aroundOf(scene, id, how)) {
     if (does === 'repeat') {
       left &&= repeatedBox(left, frame);
+      continue;
+    }
+    if (does === 'tilt') {
+      const { tilt } = frame.shape;
+      left &&= tilt === undefined ? left : tiltedBox(left, frame, tilt);
       continue;
     }
     const edge = boxAround(cornersOn(frame));
@@ -93,6 +102,56 @@ function windowOf(frame: Placed): { readonly id: string; readonly made: Mark } {
   return now;
 }
 
+/** All that is done to a thing, from the nearest frame outwards. */
+function framed(
+  whole: Mark,
+  frames: readonly Around[],
+  id: ThingId,
+  shiftIn: (frame: Placed) => Point,
+): Mark {
+  const isTilted = frames.some(({ does }) => does === 'tilt');
+  /** How it is seen from this one on, up to where it is drawn again: once for all, as each time makes more pieces. */
+  const seenFrom = (first: number): Lens | undefined => {
+    if (!isTilted) return undefined;
+    const rest = frames.slice(first);
+    const end = rest.findIndex(({ does }) => does === 'repeat');
+    return rest
+      .slice(0, end === -1 ? undefined : end)
+      .map(({ placed, does }) => {
+        const { tilt } = placed.shape;
+        return does === 'tilt' && tilt !== undefined
+          ? lensOf(placed, tilt)
+          : shiftedBy(shiftIn(placed));
+      })
+      .reduce<Lens | undefined>(
+        (one, next) => (one === undefined ? next : after(one, next)),
+        undefined,
+      );
+  };
+  const seen = (one: Mark, first: number): Mark => {
+    const lens = seenFrom(first);
+    return lens === undefined ? one : tilted(one, lens, `${id}-${String(first)}`);
+  };
+  return frames.reduce(
+    (made, { placed: frame, does }, i) => {
+      if (does === 'tilt') return made;
+      if (does === 'repeat') return seen(repeated(made, frame, id), i + 1);
+      const { id: name, made: edge } = windowOf(frame);
+      const lens = seenFrom(i + 1);
+      if (isTilted) {
+        const key = `${id}-${String(i)}`;
+        const at = lens === undefined ? edge : tiltedEdge(edge, lens, key);
+        return mark('g', { 'clip-path': `url(#${String(at.attrs['id'])})` }, [at, made], id);
+      }
+      const { x, y } = shiftIn(frame);
+      const transform = `translate(${String(tidy(x))} ${String(tidy(y))})`;
+      const shifted = x === 0 && y === 0 ? made : mark('g', { transform }, [made], id);
+      return mark('g', { 'clip-path': `url(#${name})` }, [edge, shifted], id);
+    },
+    seen(whole, 0),
+  );
+}
+
 /** The last one of each: a mark that is the same as before is not looked into again. */
 const cutBefore = new WeakMap<Mark, { readonly frames: readonly Around[]; readonly made: Mark }>();
 
@@ -117,23 +176,10 @@ export function cutting(
       )
     )
       return before.made;
-    let made = whole;
-    frames.forEach(({ placed: frame, does }) => {
-      if (does === 'repeat') {
-        made = repeated(made, frame, id);
-        return;
-      }
-      const { id: name, made: edge } = windowOf(frame);
-      const { x, y } = shiftOf?.(frame.shape.id, id) ?? ZERO;
-      if (x !== 0 || y !== 0) {
-        const transform = `translate(${String(tidy(x))} ${String(tidy(y))})`;
-        made = mark('g', { transform }, [made], id);
-      }
-      made = mark('g', { 'clip-path': `url(#${name})` }, [edge, made], id);
-    });
+    const seen = framed(whole, frames, id, (frame) => shiftOf?.(frame.shape.id, id) ?? ZERO);
     // What it mixes with is outside of the frames
     const { style } = whole.attrs;
-    if (style !== undefined) made = mark('g', { style }, [made], id);
+    const made = style === undefined ? seen : mark('g', { style }, [seen], id);
     if (shiftOf === undefined) cutBefore.set(whole, { frames, made });
     return made;
   };

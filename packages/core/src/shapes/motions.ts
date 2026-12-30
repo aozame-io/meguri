@@ -16,6 +16,7 @@ import {
   type Moved,
   type MotionWay,
 } from '../motion';
+import { FLAT, soundTilt, type Tilt } from '../tilt';
 import { lineBy, lineThrough, shapeBy } from './larger';
 import { around, familyOf, withInner } from './place';
 import { changedAt, placesOf } from './things';
@@ -121,7 +122,25 @@ function changed(thing: Thing, change: Change): Thing {
     return fainter(large);
   }
   const large = scale === 1 ? thing : shapeBy(thing, scale);
-  return fainter({ ...large, box: boxOf(thing.box, change), rotation: thing.rotation + own.turn });
+  const tilt = tiltBy(thing.tilt, own, 1);
+  return fainter({
+    ...large,
+    ...(tilt !== thing.tilt && { tilt }),
+    box: boxOf(thing.box, change),
+    rotation: thing.rotation + own.turn,
+  });
+}
+
+/** How it is turned in space, and by its motion as well. */
+function tiltBy(tilt: Tilt | undefined, { tiltX, tiltY, depth }: Moved, by: 1 | -1) {
+  if (tiltX === 0 && tiltY === 0 && depth === 0) return tilt;
+  const now = tilt ?? FLAT;
+  return soundTilt({
+    ...now,
+    x: now.x + tiltX * by,
+    y: now.y + tiltY * by,
+    depth: now.depth + depth * by,
+  });
 }
 
 const pageWith = (page: Page, changes: ReadonlyMap<string, Change>): Page =>
@@ -201,6 +220,7 @@ export function drawnFrom({ drawn, seen, time, next, records }: Edited): Page {
       textLook: text,
       box: drawnBox({ was: was.box, at: at.box, next: thing.box }, change),
       rotation: thing.rotation === at.rotation ? was.rotation : thing.rotation - own.turn,
+      ...(thing.tilt !== at.tilt && { tilt: tiltBy(thing.tilt, own, -1) }),
     };
     return records && thing.parent === was.parent
       ? recorded(
@@ -214,10 +234,14 @@ export function drawnFrom({ drawn, seen, time, next, records }: Edited): Page {
   const recorded = (shape: Shape, was: Shape, faded: number | undefined): Shape => {
     const { box, look } = shape;
     const isAsLarge = box.width === was.box.width && box.height === was.box.height;
+    const [flat, tilt] = [was.tilt ?? FLAT, shape.tilt ?? FLAT];
     const ways: [MotionWay, number][] = [
       ['x', isAsLarge ? box.x - was.box.x : 0],
       ['y', isAsLarge ? box.y - was.box.y : 0],
       ['turn', shape.rotation - was.rotation],
+      ['tiltX', tilt.x - flat.x],
+      ['tiltY', tilt.y - flat.y],
+      ['depth', tilt.depth - flat.depth],
     ];
     const start = shape.motion ?? { length: longest === 0 ? MOTION_TIME : longest, keys: {} };
     const clock = clockOf(start, time);
@@ -240,6 +264,7 @@ export function drawnFrom({ drawn, seen, time, next, records }: Edited): Page {
       motion: soundMotion(motion),
       box: isAsLarge ? was.box : box,
       rotation: was.rotation,
+      ...(shape.tilt !== was.tilt && { tilt: was.tilt && { ...was.tilt, camera: tilt.camera } }),
       look: { ...look, opacity: was.look.opacity },
     };
   };

@@ -57,6 +57,7 @@ import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
 import { TextPart } from './textPart';
 import { TiePart } from './tiePart';
+import { TiltPart } from './tiltPart';
 import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 import { WebFontsPart } from './webFontsPart';
@@ -187,6 +188,7 @@ export function FormatPanel({
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
       {shape === undefined ? null : <RepeatPart {...some} commands={commands} shape={shape} />}
+      {shape === undefined ? null : <TiltPart {...some} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
       {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />

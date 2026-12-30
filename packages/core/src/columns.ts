@@ -8,6 +8,7 @@ import type { Ordering } from './ordering';
 import type { Repeat } from './repeat';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
+import type { Tilt } from './tilt';
 import type { Deed } from './trigger';
 
 export type Columns = {
@@ -30,6 +31,8 @@ export type Arranged = Handed & {
   readonly floats?: boolean | undefined;
   /** Drawn again and again with all that lies in it, though only the first one is there. */
   readonly repeats?: Repeat | undefined;
+  /** How it is turned in space. */
+  readonly tilt?: Tilt | undefined;
   readonly anchors?: Anchors | undefined;
   /** The mode that the styles have for it and for what lies in it. */
   readonly mode?: ModeId | undefined;

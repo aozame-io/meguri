@@ -98,7 +98,8 @@ export {
 export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
-export { canRepeat, withRepeat } from './editor/repeating';
+export { canRepeat, withRepeat, withTilt } from './editor/repeating';
+export { FARTHEST_TILT, FLAT, type Tilt } from './tilt';
 export { FARTHEST_REPEAT, MOST_REPEATS, type Repeat } from './repeat';
 export { withColumns, withSquares } from './editor/frameColumns';
 export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';

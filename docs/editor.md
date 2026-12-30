@@ -967,6 +967,18 @@ changing it changes them all, and pressing any of them chooses it.
 There are at most 100 in a row or a ring, and 1000 in all. When a group repeats, a shape of it lies in front of all repeats of the shapes
 behind it. A `.drawio` file keeps the repeat, but diagrams.net shows only the first one.
 
+### Turning a shape in space
+
+“3D” in the format panel turns a shape with all that lies in it, as a card that is held aslant. It stays flat itself.
+
+- “Tip back” turns it around the line across its middle, and “Turn sideways” around the one down its middle.
+- “Nearer” brings it closer, or farther away with less than 0. It is only seen with perspective.
+- “Seen from” is how far away the eye is: the nearer, the more its sides run together. With 0 there is no perspective.
+
+Under “Motion” the same three can change over time, and “Turns to the front” is there for a card that turns up. “Copy as CSS” writes `perspective`, `rotateX`
+and `rotateY`. The frame around a chosen shape and the ends of lines stay where the shape lies flat, and what is in front goes by the order of the
+shapes, not by how near they are. A `.drawio` file keeps it, but diagrams.net shows the shape flat.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the

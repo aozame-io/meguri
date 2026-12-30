@@ -158,6 +158,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
     span: thing.span,
     floats: set(thing.floats === true),
     repeats: thing.repeats,
+    tilt: thing.tilt,
     mode: thing.mode,
     anchors: thing.anchors,
     ports: thing.ports?.map(pair),

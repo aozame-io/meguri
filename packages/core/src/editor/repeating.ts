@@ -7,6 +7,7 @@ import { againOf, soundRepeat, type Repeat } from '../repeat';
 import { lineBy, lineThrough, shapeBy } from '../shapes/larger';
 import { cornersOn } from '../shapes/place';
 import { CELL } from '../shapes/tables';
+import { soundTilt, type Tilt } from '../tilt';
 import type { Editor } from './editor';
 import { copied, inserted, movedApart, patched, renamed } from './edits';
 
@@ -17,6 +18,12 @@ export const canRepeat = (shape: Shape): boolean =>
 export const withRepeat = (page: Page, ids: readonly string[], repeat: Repeat | undefined): Page =>
   patched(page, ids, (thing) =>
     thing.kind === 'shape' && canRepeat(thing) ? { ...thing, repeats: soundRepeat(repeat) } : thing,
+  );
+
+/** The page with these turned in space; flat for nothing. */
+export const withTilt = (page: Page, ids: readonly string[], tilt: Tilt): Page =>
+  patched(page, ids, (thing) =>
+    thing.kind === 'shape' && canRepeat(thing) ? { ...thing, tilt: soundTilt(tilt) } : thing,
   );
 
 /** A thing with all that lies in it, larger around its middle. */
