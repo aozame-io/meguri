@@ -416,6 +416,14 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 
 何もないページには、ひな形への入り口が出ます。「アプリの試作」は小さなお店のアプリで、すぐに画面を試せます。自分で作った画面は、ボタンを選び、「押すと進む画面」で行き先を選ぶとつながります。
 
+## diagrams-screens
+
+アプリの画面のつながりを描くときの `DiagramEditor` です。
+
+## diagrams-screens--screens-by-name
+
+画面遷移図は、画面の名前から描き始められます。図形の一覧の「画面」を押して名前を打ち、Tab を押すと、次の画面が線でつながって出ます。線には、することと、かっこの中にどんなときかを書きます。同じ図をそのまま試せます。
+
 ## diagrams-design--frame-sizes
 
 1 ページに、大きさの違うフレームを並べています。書式のパネルの「フレームの大きさ」で、A4 や B4、スマホの画面、SNS の画像などを名前で選べます。下のボタンで、縦と横を入れ替えられます。
@@ -638,11 +646,11 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 
 ## diagrams-shapes--database-tables
 
-データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
 
 ## diagrams-shapes--tables-as-drizzle
 
-同じテーブルを、Drizzle のスキーマ（TypeScript）にしたものです。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。スキーマをページに貼り付けると、テーブルになります。
+同じテーブルを、Drizzle のスキーマ（TypeScript）にしたものです。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。スキーマをページに貼り付けると、テーブルになります。
 
 ## diagrams-shapes--relation-of-tables
 
@@ -779,3 +787,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-workflow--filling-in
 
 `FormFields` は、組み立てた入力欄を、入力する画面に並べます。幅が狭いと、列の数が減ります。
+
+## diagrams-reading--document-of-a-drawing
+
+図の中身から、設計書、決めたことの記録、画面の一覧を Markdown で作れます。図を直してからもう一度作っても、書き足した文章は残ります。

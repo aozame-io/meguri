@@ -17,24 +17,25 @@ AI 用一个小工具检查自己写的内容、查看图片，并确认改动�
 
 ## AI 使用的命令
 
-| 命令                                       | 作用                                                                                           |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `guide`                                    | 说明图的写法和工作步骤                                                                         |
-| `tidy plan.megu`                           | 为没有位置的内容安排位置，检查后写入文件                                                       |
-| `check plan.megu`                          | 指出错误、重叠和放不下的文字                                                                   |
-| `draw plan.megu -o plan.png`               | 生成图片（PNG 或 SVG）                                                                         |
-| `slides talk.md -o talk.megu`              | 用文字制作幻灯片。文字或其中的图修改后，再执行一次                                             |
-| `changes plan.megu --since main`           | 列出与某次提交相比改动的地方                                                                   |
-| `comments plan.megu`                       | 列出人在图上写的、尚未解决的评论                                                               |
-| `answer plan.megu <评论> "已修改"`         | 回复评论，加上 `--done` 则标记为已解决                                                         |
-| `decisions plan.megu`                      | 列出已决定的内容、理由和反对意见                                                               |
-| `comment plan.megu <id> "…" --as decision` | 在图形上写评论，此例为决定                                                                     |
-| `page plan.megu -o plan.html`              | 生成一个 HTML 文件，可在 Claude 或 Codex 的应用中查看图，并列出未解决的评论、决定与理由        |
-| `folder docs -o site`                      | 为只看图的人制作[页面文件夹](#把图给别人看)                                                    |
-| `link plan.megu`                           | 生成链接，在[应用](./app.md)中打开图的副本                                                     |
-| `take <链接> -o plan.megu`                 | 把你在应用中修改并以链接交回的图写入文件                                                       |
-| `shapes`、`icons lambda, sqs`              | 列出图形名称，查找 AWS 图标                                                                    |
-| `project docs/shop`                        | 说明[项目文档](./app.md#项目文档与进度)的进度和遗漏。`project new docs/shop "商店"` 会创建模板 |
+| 命令                                       | 作用                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `guide`                                    | 说明图的写法和工作步骤                                                                                                       |
+| `tidy plan.megu`                           | 为没有位置的内容安排位置，检查后写入文件                                                                                     |
+| `check plan.megu`                          | 指出错误、重叠和放不下的文字                                                                                                 |
+| `draw plan.megu -o plan.png`               | 生成图片（PNG 或 SVG）                                                                                                       |
+| `slides talk.md -o talk.megu`              | 用文字制作幻灯片。文字或其中的图修改后，再执行一次                                                                           |
+| `changes plan.megu --since main`           | 列出与某次提交相比改动的地方                                                                                                 |
+| `comments plan.megu`                       | 列出人在图上写的、尚未解决的评论                                                                                             |
+| `answer plan.megu <评论> "已修改"`         | 回复评论，加上 `--done` 则标记为已解决                                                                                       |
+| `decisions plan.megu`                      | 列出已决定的内容、理由和反对意见                                                                                             |
+| `comment plan.megu <id> "…" --as decision` | 在图形上写评论，此例为决定                                                                                                   |
+| `document plan.megu -o design.md`          | 用 Markdown 生成设计文档、决定记录（`--kind decisions`）或界面一览（`--kind screens`）；再次运行时更新内容，并保留人写的文字 |
+| `page plan.megu -o plan.html`              | 生成一个 HTML 文件，可在 Claude 或 Codex 的应用中查看图，并列出未解决的评论、决定与理由                                      |
+| `folder docs -o site`                      | 为只看图的人制作[页面文件夹](#把图给别人看)                                                                                  |
+| `link plan.megu`                           | 生成链接，在[应用](./app.md)中打开图的副本                                                                                   |
+| `take <链接> -o plan.megu`                 | 把你在应用中修改并以链接交回的图写入文件                                                                                     |
+| `shapes`、`icons lambda, sqs`              | 列出图形名称，查找 AWS 图标                                                                                                  |
+| `project docs/shop`                        | 说明[项目文档](./app.md#项目文档与进度)的进度和遗漏。`project new docs/shop "商店"` 会创建模板                               |
 
 工具不会向任何地方发送内容，整张图都在链接里。
 
@@ -131,6 +132,8 @@ AI 只需写出有什么、什么与什么相连，位置会自动决定：
 ```
 
 已有位置的内容不会移动。AI 往你排好的图里添加图形时，只会安排新的图形。文件中每个内容占一行，在拉取请求里也容易看清改动。
+
+应用的页面也可以写得很短：页面写成 `{ "id": "login", "shape": "screen", "text": "登录" }`，通向下一页面的线写成 `"text": "点按登录 [正确时]"`，说明做什么、在什么情况下。这样写出的[页面流程图](editor.md#页面流程图)可以直接在应用中试用。
 
 ## 幻灯片
 

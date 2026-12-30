@@ -214,6 +214,39 @@ draws is not shown.
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
 
+## Documents of a drawing
+
+“Make a document of the drawing…” in the File menu writes a text of Markdown or MDX, and shows how it reads. There are three:
+
+- **Design**: each page as a picture, with the tables of a database, the list of its screens, or what leads where. Then what was
+  [decided in the comments](#comments), and what is still open.
+- **Decisions and their reasons** (ADR): one part for each, with the reason, the objections and what else was said.
+- **Screens and where they lead**: the list of the screens, and for each what is pressed, when that holds, and what comes next.
+
+With pictures in it, the download is a `.zip` that has them in a folder beside the text. A grey line in the document says what a person should write there; a press on it
+in the app begins to write, and it is not seen on GitHub.
+
+Write into the document wherever you like. When the drawing has changed, open the window again and press “Renew one made before…”:
+only what was made of the drawing is made anew, and your words stay as they are. What was made stands between two marks:
+
+```md
+<!-- meguri:page order 3f2a91bc -->
+
+## Order
+
+![Order](design-pictures/order.svg)
+
+<!-- /meguri -->
+
+Your own words.
+```
+
+- Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
+- When a page is gone but somebody wrote about it, its heading stays with a line that says so.
+- A part that you take out does not come back.
+- In a text of your own, a mark without the number, such as `<!-- meguri:page order -->` with `<!-- /meguri -->` below it, is filled
+  in the same way. An AI does the same with [`meguri document`](./ai.md).
+
 ## Screen flows
 
 A `*.flow.json` file lists the screens of an app and the moves between them, in the form of
@@ -251,6 +284,22 @@ is what `screens` is asked for.
 To begin a prototype, put “Prototype of an app” from the [templates](#templates) on a page and press “Try”: it is a small shop to
 go through. For screens of your own, take “Phone screen” from the list of shapes twice, put a button on the first one, and
 choose the second one from “A press leads to” in the format panel. That draws the line, which can be drawn by hand as well.
+
+### From names to a flow
+
+A flow can begin with only the names of the screens:
+
+1. Take “Screen” from the list of shapes and type its name. Enter ends the name.
+2. Press Tab. The next screen stands to the right and is joined already, so type its name. Alt+Shift+Enter puts another one beside it from
+   the same screen, for a second way.
+3. Choose a line and write “What is done” and “Only when” in the format panel, such as “Press Sign in” and “wrong password”. Both are the
+   text of the line, `Press Sign in [wrong password]`, and can be typed there as well.
+
+“Try the screens” goes through the same drawing: a line leads on by itself, and nothing is joined twice. Where several lines begin at one
+place, a press asks which way to go. Put shapes, pictures or a real screen on a screen whenever you like. Its name then goes above it.
+
+With nothing chosen, “Check the ways through” in the format panel lists the screens that no line leads to, and the ones that nothing leads on
+from. The [template](#templates) “Screen flow” has the way from signing in to an order.
 
 ### Drawing a screen
 
@@ -394,7 +443,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 
 ## Templates
 
-“Insert a template” in the File menu has sixteen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
+“Insert a template” in the File menu has seventeen drawings to begin with: the screens of an app to try, flows, the parts and steps of software, and
 ideas and plans, such as a mind map, a board of tasks and a timeline. The one you press goes on the page below what is
 there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
 common architectures are there too.
@@ -1806,8 +1855,8 @@ With nothing chosen, “Tables of this page” in the format panel lists all tab
 “Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
-“Export the tables (SQL, Drizzle, document)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite, or as a
-document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
+“Export the tables (SQL, Drizzle)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite. For a text that lists the
+columns of each table, [make a document](#documents-of-a-drawing). Types that a database does not have get the name that they have there. Indexes get names of their own.
 
 The schema of Drizzle is for version 0.45 and for 1.0. It has no `relations`, as those are written another way in each of the two. A type
 that Drizzle has no function for gets a `customType`, and a type for SQLite becomes one of the five that Drizzle has there.

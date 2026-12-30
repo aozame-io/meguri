@@ -123,6 +123,7 @@ export {
   iconParams,
   isRounded,
   isScreen,
+  NAMED_SCREEN,
   LANE_ON_SIDE,
   PLAIN_FRAME,
   SECTION,
@@ -185,7 +186,6 @@ export type { DatabaseProblem } from './database/checks';
 export { type ColumnKey, COUNTS_UP } from './database/row';
 export { databaseIn } from './database/tables';
 export { showsOnlyTables } from './file/mermaid';
-export { type SheetTitles, sheetOf } from './database/tableSheet';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
 export { leftOutOf, tellsTables } from './written/written';

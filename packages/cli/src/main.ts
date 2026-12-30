@@ -6,6 +6,7 @@ import { linkTo } from '@meguri-dev/app/link';
 import {
   decisions,
   DiagramError,
+  DOCUMENT_KINDS,
   findingsIn,
   formNames,
   openComments,
@@ -18,6 +19,7 @@ import {
 
 import { pageWith } from '../../page/fill';
 import { answered, commentedOn, standingOf } from './comments';
+import { makeDocument } from './documents';
 import { draw, pageIn } from './drawing';
 import {
   changesSince,
@@ -53,6 +55,8 @@ const OPTIONS = {
   app: { type: 'string' },
   icon: { type: 'string' },
   as: { type: 'string' },
+  kind: { type: 'string' },
+  lang: { type: 'string' },
   dark: { type: 'boolean' },
   done: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -165,6 +169,13 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       const [name = '', id = '', ...words] = names;
       const answer = { text: words.join(' '), by, as: standingOf(as), isDone: done === true };
       await save(name, answered(await opened(name), id, answer));
+    },
+  },
+  document: {
+    takes: `<file> [-o design.md|.mdx] [--kind ${DOCUMENT_KINDS.join('|')}] [--lang en|ja|zh]: writes a document of the drawing, or renews one and leaves what people wrote; without -o, says what can be put into one`,
+    run: async (names, { out, kind, lang }) => {
+      const name = one(names);
+      say(await makeDocument(await opened(name), { name, out, kind, lang }));
     },
   },
   page: {

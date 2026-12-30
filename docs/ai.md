@@ -18,24 +18,25 @@ Now ask for what you want: “draw how an order goes through our services”, or
 
 ## What the AI does with it
 
-| Command                                    | What it does                                                                                                                     |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `guide`                                    | says how a drawing is written, and how to work on one                                                                            |
-| `tidy plan.megu`                           | gives places to what has none, checks, and writes the file                                                                       |
-| `check plan.megu`                          | says what is wrong, what lies on something else, and what does not fit                                                           |
-| `draw plan.megu -o plan.png`               | makes a picture, as PNG or SVG                                                                                                   |
-| `slides talk.md -o talk.megu`              | makes slides of a text, and again when the text or a diagram in them changes                                                     |
-| `changes plan.megu --since main`           | says what is not as it was at a commit                                                                                           |
-| `comments plan.megu`                       | lists what people wrote on the drawing and is not settled                                                                        |
-| `answer plan.megu <comment> "Done."`       | answers a comment, and settles it with `--done`                                                                                  |
-| `decisions plan.megu`                      | lists what was decided and why, with the objections                                                                              |
-| `comment plan.megu <id> "…" --as decision` | writes a comment on a shape, here with what was decided                                                                          |
-| `page plan.megu -o plan.html`              | makes one HTML file to watch the drawing in the app of Claude or Codex, and to read the open comments and the decisions          |
-| `folder docs -o site`                      | makes a [folder of pages](#show-drawings-to-others) for those who only look                                                      |
-| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](./app.md)                                                             |
-| `take <link> -o plan.megu`                 | writes the drawing that you changed in the app and gave back as a link                                                           |
-| `shapes`, `icons lambda, sqs`              | lists the shapes, and finds logos of AWS                                                                                         |
-| `project docs/shop`                        | says how far a [project](./app.md#the-documents-of-a-project) is, and what is missing. `project new docs/shop "Shop"` begins one |
+| Command                                    | What it does                                                                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guide`                                    | says how a drawing is written, and how to work on one                                                                                                     |
+| `tidy plan.megu`                           | gives places to what has none, checks, and writes the file                                                                                                |
+| `check plan.megu`                          | says what is wrong, what lies on something else, and what does not fit                                                                                    |
+| `draw plan.megu -o plan.png`               | makes a picture, as PNG or SVG                                                                                                                            |
+| `slides talk.md -o talk.megu`              | makes slides of a text, and again when the text or a diagram in them changes                                                                              |
+| `changes plan.megu --since main`           | says what is not as it was at a commit                                                                                                                    |
+| `comments plan.megu`                       | lists what people wrote on the drawing and is not settled                                                                                                 |
+| `answer plan.megu <comment> "Done."`       | answers a comment, and settles it with `--done`                                                                                                           |
+| `decisions plan.megu`                      | lists what was decided and why, with the objections                                                                                                       |
+| `comment plan.megu <id> "…" --as decision` | writes a comment on a shape, here with what was decided                                                                                                   |
+| `document plan.megu -o design.md`          | writes a design, the decisions (`--kind decisions`) or the screens (`--kind screens`) as Markdown, and renews it later without touching what people wrote |
+| `page plan.megu -o plan.html`              | makes one HTML file to watch the drawing in the app of Claude or Codex, and to read the open comments and the decisions                                   |
+| `folder docs -o site`                      | makes a [folder of pages](#show-drawings-to-others) for those who only look                                                                               |
+| `link plan.megu`                           | makes a link that opens a copy of the drawing in the [app](./app.md)                                                                                      |
+| `take <link> -o plan.megu`                 | writes the drawing that you changed in the app and gave back as a link                                                                                    |
+| `shapes`, `icons lambda, sqs`              | lists the shapes, and finds logos of AWS                                                                                                                  |
+| `project docs/shop`                        | says how far a [project](./app.md#the-documents-of-a-project) is, and what is missing. `project new docs/shop "Shop"` begins one                          |
 
 The tool sends nothing anywhere: the whole drawing is in the link itself.
 
@@ -144,6 +145,9 @@ The AI says what there is and what is joined. The places are found:
 
 What has a place keeps it. When the AI adds a shape to a drawing that you arranged, only the new one is put somewhere. Each
 thing has a line of its own in the file, so a change is easy to read in a pull request.
+
+Screens of an app are short too: `{ "id": "login", "shape": "screen", "text": "Sign in" }`, and on the line to the next one
+`"text": "Press Sign in [it worked]"`, what is done and when. Such a [flow](editor.md#screen-flows) can be tried in the app as it is.
 
 ## Slides
 
