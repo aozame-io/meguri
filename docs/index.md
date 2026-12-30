@@ -24,7 +24,7 @@ hero:
       target: _self
 features:
   - title: In your own app
-    details: One component for React, Preact or hono/jsx. It opens a drawing, and gives back what was changed.
+    details: One component for React or Preact. It opens a drawing, and gives back what was changed.
     link: /start
   - title: Diagrams
     details: Flowcharts, entity diagrams, BPMN and networks. A Mermaid text becomes a drawing, too.
