@@ -2,6 +2,8 @@
 export type PictureLookWords = {
   /** The item of the menu, and the name of the window. It names some kinds, so that a search for them finds it. */
   exportWith: string;
+  /** Holds the kinds of files that a drawing can be opened from again. */
+  downloadAs: string;
   /** What is in a file of that kind. */
   htmlHolds: string;
   /** The same for the screens as a page of the web. */
@@ -40,6 +42,7 @@ export type PictureLookWords = {
 export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLookWords>> = {
   en: {
     exportWith: 'Export (PNG, SVG, HTML)…',
+    downloadAs: 'Download as a file',
     htmlHolds:
       'A small file for those who only look: it opens in any browser, with all pages, zoom, search and links.',
     siteHolds:
@@ -71,6 +74,7 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   },
   ja: {
     exportWith: '書き出す（PNG、SVG、HTML など）…',
+    downloadAs: 'ファイルでダウンロード',
     htmlHolds:
       '見てもらうだけの軽いファイルです。どのブラウザーでも開けて、拡大、文字の検索、ページの切り替え、リンクが使えます。',
     siteHolds:
@@ -102,6 +106,7 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   },
   zh: {
     exportWith: '导出（PNG、SVG、HTML 等）…',
+    downloadAs: '下载为文件',
     htmlHolds: '供查看用的小文件，可用任何浏览器打开，包含所有页面，支持缩放、查找文字和链接。',
     siteHolds:
       '本页的界面会打包成 ZIP。打开 index.html，点按即可切换界面。代码清晰易读，可以在此基础上继续开发。',

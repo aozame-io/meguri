@@ -124,7 +124,7 @@ export function FormatPanel({
         <SheetPart editor={editor} words={words} />
         <OpeningPart editor={editor} commands={commands} words={words} toPresent={toPresent} />
         <GuidesPart editor={editor} commands={commands} words={words} />
-        <StylesPart commands={commands} words={words} />
+        <StylesPart commands={commands} words={words} isRest={editor.page().slide !== undefined} />
         <StrayPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />

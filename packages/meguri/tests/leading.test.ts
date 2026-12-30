@@ -12,7 +12,17 @@ import { drawnAlone } from '../../core/src/templates/drawnAlone';
 import { TEMPLATES } from '../../core/src/templates/templates';
 import { thingId, thingIds } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { clear, click, open, press, thing, thingsOf, type Opened } from './editorStage';
+import {
+  canvas,
+  clear,
+  click,
+  key,
+  open,
+  press,
+  thing,
+  thingsOf,
+  type Opened,
+} from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -114,6 +124,10 @@ describe('the prototype to begin with', () => {
     // The drawings are read when the window is opened
     await waitFor(() => all('dialog li img').length > 0);
     await click('Prototype of an app');
+    // Alone on the page nothing of it is chosen
+    expect(all('section[aria-label="While you try the screens"]')).toHaveLength(0);
+    canvas().focus();
+    await key('a', { ctrlKey: true });
     // Shapes and lines are chosen: what happens while they are tried stands there once, for the lines
     const parts = all('section').map((part) => part.getAttribute('aria-label'));
     expect(parts.filter((name) => name === 'While you try the screens')).toHaveLength(1);

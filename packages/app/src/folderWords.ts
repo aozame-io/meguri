@@ -25,7 +25,7 @@ const en: FolderWords = {
   notFound: 'No drawing has this in its name or its text.',
   openFolder: 'Open a folder',
   aboutFolder:
-    'Shows the drawings in a folder on your computer here, and files of Markdown and MDX, and Mermaid and SQL that a drawing can be made of. “All files” also has the PDFs, pictures and texts.',
+    'Open a folder on your computer to edit its drawings and texts from here, and to see its PDFs and pictures. It can hold the documents of a project and their progress too.',
   allFiles: 'All files',
   project: 'Project documents',
   otherFolder: 'Open another',
@@ -41,7 +41,7 @@ const ja: FolderWords = {
   notFound: '名前にも中の文字にも、当てはまる図はありません。',
   openFolder: 'フォルダーを開く',
   aboutFolder:
-    'パソコンのフォルダーにある図と Markdown・MDX の文章、図にできる Mermaid と SQL のファイルを、ここに並べます。「すべてのファイル」では、PDF や画像、テキストも見られます。',
+    'パソコンのフォルダーを開くと、中の図や文章をここから直せて、PDF や画像も見られます。開発の資料と進み具合もまとめられます。',
   allFiles: 'すべてのファイル',
   project: '開発の資料と進み具合',
   otherFolder: 'ほかのフォルダー',
@@ -57,7 +57,7 @@ const zh: FolderWords = {
   notFound: '没有名称或文字匹配的图表。',
   openFolder: '打开文件夹',
   aboutFolder:
-    '在这里列出电脑文件夹中的图表、Markdown 和 MDX 文档，以及可以生成图的 Mermaid 和 SQL 文件。“所有文件”中还可以查看 PDF、图片和文本。',
+    '打开电脑上的文件夹后，可以在这里编辑其中的图和文档，也能查看 PDF 和图片，还可以汇总项目文档与进度。',
   allFiles: '所有文件',
   project: '项目文档与进度',
   otherFolder: '其他文件夹',

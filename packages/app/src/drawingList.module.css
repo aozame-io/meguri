@@ -83,8 +83,8 @@
 }
 
 .head h2 {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 8rem;
+  min-width: min(8rem, 100%);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;

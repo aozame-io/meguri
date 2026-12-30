@@ -86,7 +86,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   /** Nobody else keeps it. */
   const isOwn = inFile || state.kept === false;
   const isWaiting = edited && isOwn;
-  const ofFolder = useFolder(entries, atList);
+  const ofFolder = useFolder(entries, atList && !isCovered);
   const title = atList ? words.drawings : (name ?? words.untitled);
 
   useEffect(() => {

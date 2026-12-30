@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Screens, Stage } from '@meguri-dev/core';
+import { isPlayable } from '@meguri-dev/core/internal';
 
 import {
   CopyIcon,
@@ -55,6 +56,11 @@ export type DiagramBarProps = Omit<Files, 'save'> & {
   commented: boolean;
   view: DocumentView;
 } & Pick<DiagramEditorProps, 'barStart' | 'barEnd'>;
+
+/** Whether the bar has a button that tries the screens or presents the slides. */
+const isShown = (stage: Stage | undefined): boolean =>
+  stage !== undefined &&
+  (stage.commands.hasSlides() || isPlayable(stage.editor.diagram(), stage.editor.page()));
 
 /** The bar above the drawing. */
 export function DiagramBar(props: DiagramBarProps) {
@@ -130,7 +136,8 @@ export function DiagramBar(props: DiagramBarProps) {
                 disabled={nothing}
                 onClick={() => commands?.remove()}
               />
-              <ArrangeMenu stage={stage} words={words} />
+              {/* The button that tries the screens takes its room there, and a long press has the same */}
+              {narrow && isShown(stage) ? null : <ArrangeMenu stage={stage} words={words} />}
             </>
           )}
         </>

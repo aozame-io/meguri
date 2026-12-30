@@ -12,9 +12,15 @@ import type { DiagramWords } from './words';
 
 import bar from './diagram.module.css';
 
-type PresentButtonProps = { stage: Stage; words: DiagramWords; screens: Screens | undefined };
+type PresentButtonProps = {
+  stage: Stage;
+  words: DiagramWords;
+  screens: Screens | undefined;
+  /** Without the word on it. */
+  isBrief: boolean;
+};
 /** Shows the slides from the one that is open. There is none without slides: other pages are presented from the File menu. */
-export function PresentButton({ stage, words, screens }: PresentButtonProps) {
+export function PresentButton({ stage, words, screens, isBrief }: PresentButtonProps) {
   const [began, setBegan] = useState<Presented | undefined>(undefined);
   if (!stage.commands.hasSlides()) return null;
   return (
@@ -32,7 +38,7 @@ export function PresentButton({ stage, words, screens }: PresentButtonProps) {
         }}
       >
         <PlayIcon />
-        {words.presentShort}
+        {isBrief ? null : words.presentShort}
       </Tool>
       {began === undefined ? null : (
         <PresentLater began={began} words={words} onClose={() => setBegan(undefined)} />

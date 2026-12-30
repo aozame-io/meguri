@@ -1,6 +1,6 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { itemOf } from './asking';
+import { byText, itemOf } from './asking';
 import { openFormat, unfold, type Steps } from './diagramPanels';
 /** What the stories of following lines and of looking for shapes do. */
 import { changeForm } from './diagramReform';
@@ -40,7 +40,7 @@ async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   const count = (): number => drawing.querySelectorAll('[data-thing]').length;
   await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert from text' }));
+  await byText({ canvas, userEvent }, 'Insert from text');
   const first = await canvas.findByRole('dialog', { name: 'Insert from text' });
   await userEvent.type(
     within(first).getByRole('textbox', { name: 'Text' }),

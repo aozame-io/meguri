@@ -1,7 +1,7 @@
 /** What the stories of slides do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, showAll, type Steps } from './diagramPanels';
 
 /**
  * A phone has the list in a panel that is closed, and the button below the drawing. Anywhere else the list only comes a moment
@@ -83,6 +83,7 @@ export async function dressSlides({ canvas, userEvent }: Steps): Promise<void> {
   const dusk = await canvas.findByRole('button', { name: 'Dusk' });
   await userEvent.click(dusk);
   await waitFor(() => expect(dusk).toHaveAttribute('aria-pressed', 'true'));
+  await showAll(canvas, userEvent);
   await expect(await canvas.findByRole('group', { name: 'Accent 1' })).toBeInTheDocument();
 }
 
