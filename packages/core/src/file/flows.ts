@@ -48,6 +48,9 @@ export const textFlowOf = (find: Find): TextFlow =>
     fontSource: heard(find('fontSource')),
     long: oneIn(LONG_TEXTS, find('meguriLongText')),
     maxLines: numberOf(find('meguriMaxLines'), 0),
+    along: lengthOf(find('meguriAlong')),
+    alongAway: lengthOf(find('meguriAlongAway')),
+    alongOther: flag(find('meguriAlongOther')),
   });
 const length = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : String(tidy(value));
@@ -72,6 +75,9 @@ export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
     fontSource: said(more.fontSource),
     meguriLongText: long,
     meguriMaxLines: length(maxLines),
+    meguriAlong: length(more.along),
+    meguriAlongAway: length(more.alongAway),
+    meguriAlongOther: more.alongOther === true ? '1' : undefined,
   };
 }
 const forms: Read<string> = (value, at) => soundForms(string(value, at));
@@ -100,5 +106,8 @@ export const readTextFlow: Read<TextFlow> = (value, at) => {
     trimmed: get('trimmed', yes, false),
     long: get<TextFlow['long']>('long', oneOf(...LONG_TEXTS), undefined),
     maxLines: get('maxLines', number, 0),
+    along: get('along', number, undefined),
+    alongAway: get('alongAway', number, undefined),
+    alongOther: get('alongOther', yes, false),
   });
 };

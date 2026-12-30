@@ -5,6 +5,7 @@ import { castReach } from '../effects';
 import { besideLine } from '../lines/route';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
 import { isVertical } from '../textFlow';
+import { alongRoom } from './alongText';
 import { cutBox } from './cutting';
 import { boundsOfAll, type Laid, type Scene } from './scene';
 import { broken, guessed, type Measure } from './text';
@@ -16,6 +17,10 @@ export function lineTextBox(laid: Laid, measure: Measure): Box | undefined {
   const line = laid.ruled ?? laid.line;
   const text = said?.text ?? line.text;
   if (text.length === 0) return undefined;
+  if (line.textLook.along !== undefined) {
+    const around = boxAround(points);
+    return around && alongRoom(text, line.textLook, around);
+  }
   const lines = broken(text, line.textLook, measure);
   const width = Math.max(0, ...lines.map((one) => one.width));
   const height = heightOf(lines);
@@ -34,6 +39,10 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
   const { shape, box, rotation, said } = asRuled(placed);
   // One that is turned mostly stays within the box of its shape
   const text = said?.text ?? shape.text;
+  if (text.length > 0 && shape.textLook.along !== undefined && shape.textLook.unseen !== true) {
+    const around = boxAround(cornersOn({ shape, box, rotation }));
+    return around && alongRoom(text, shape.textLook, around);
+  }
   if (
     text.length === 0 ||
     shape.textLook.unseen === true ||

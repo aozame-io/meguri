@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { writeAround } from './diagramAlong';
 import {
   beginWithSql,
   giveEntities,
@@ -27,6 +28,7 @@ import {
 } from './diagramShapes';
 import { coverWithCherries } from './diagramTiles';
 import { allForms } from './sampleAllForms';
+import { badge } from './sampleAlong';
 import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
 import { lending } from './sampleDatabase';
@@ -51,6 +53,12 @@ const meta: Meta<DiagramEditorProps> = {
 export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
+
+/** The text of a shape can go along its line, on either side of it, and the text of a line between shapes along that. */
+export const WordsAlongALine: Story = {
+  args: { label: 'Badge', defaultDiagram: badge },
+  play: inEnglish(writeAround),
+};
 
 /** A paint of the kind “Another shape” covers a shape with another one of the page, again and again. “Choose on the drawing” waits for a press on it. */
 export const ShapeAsPattern: Story = {

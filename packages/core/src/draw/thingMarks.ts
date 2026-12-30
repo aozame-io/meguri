@@ -13,6 +13,8 @@ import { isLane, paramsOf } from '../shapes/lanes';
 import { pathText, rounded, type Path } from '../shapes/path';
 import { asRuled, drawnSize, settled, textBox, type Placed } from '../shapes/place';
 import { TABLE } from '../shapes/tables';
+import { guideAround } from './along';
+import { alongText } from './alongText';
 import { borderMarks, borderPaints, nibOf } from './borderMarks';
 import { chartMarks } from './chartMarks';
 import { blurredWhole, withEffects } from './effectMarks';
@@ -197,7 +199,14 @@ export function shapeMark(at: Placed, { measure, live }: DrawOptions): Mark {
     ...(shape.image === undefined ? [] : framed(shape, box, { d, fill, live })),
     ...chartMarks({ ...shape, text: said?.text ?? shape.text }, box, measure),
     ...fadedWords(
-      boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure),
+      shape.textLook.along === undefined
+        ? boxText(said?.text ?? shape.text, shape.textLook, textBox(placed), measure)
+        : alongText(
+            said?.text ?? shape.text,
+            shape.textLook,
+            guideAround(edge ?? outline, box),
+            measure,
+          ),
       look.fade,
     ),
     ...numberMarks(said, { x: 0, y: 0 }, false, measure),

@@ -1196,6 +1196,11 @@ set in the format panel is for the whole text, and takes the place of what its p
 “Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
 A lane has its title in its head, so it has no place to choose.
 
+“Along the line” under “Direction” lets the text of a shape go along its outline, as on a badge, and a check mark there does the same for the
+text of a line between shapes. “Place on the line” says where: a closed outline begins at the middle of its lower side, so 50 % is at the top. You
+also choose the distance, which may be less than 0, and the other side of the line. For words on the inside at the bottom of a circle, choose the other side and
+0 %. The text is one line then, and goes on straight where an open line ends. diagrams.net shows it in the shape as usual.
+
 ### Room for the text
 
 More things under “Text” say how a text goes with its shape:
