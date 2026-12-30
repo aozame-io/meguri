@@ -91,7 +91,7 @@ A PDF or a picture is only shown, not changed. “Open” also takes a single PD
 
 “Project documents” beside the name of the folder is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are, and `プロジェクト.md` says how all of it is written. The pictures and the list of screens in the basic design come from the drawing `設計の図.megu` that is put in with it: draw there, then choose “Make a document of the drawing…”. Only Chrome and Edge can write into a folder.
 
-Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. From that, the app shows:
+Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. One that is given up stays, with `状態: 取り下げ`: in its row, or in a line below its heading. From that, the app shows:
 
 - how far each step is, compared with what was planned by today, and the tasks as a Gantt chart
 - what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing

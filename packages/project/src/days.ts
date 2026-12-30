@@ -1,11 +1,13 @@
 /** Days of the calendar, as `2027-01-31`: they can be compared as they are, and no time zone moves them. */
+import { narrow } from './wide';
+
 const DAY = 86_400_000;
 
 /** A day as a person or Excel writes it. Nothing for one that is not in the calendar. */
 export function dayIn(text: string): string | undefined {
   const { y, m, d } =
-    /^(?<y>\d{4})[-/.年](?<m>\d{1,2})[-/.月](?<d>\d{1,2})日?$/u.exec(text.normalize('NFKC').trim())
-      ?.groups ?? {};
+    /^(?<y>\d{4})[-/.年](?<m>\d{1,2})[-/.月](?<d>\d{1,2})日?$/u.exec(narrow(text).trim())?.groups ??
+    {};
   if (y === undefined || m === undefined || d === undefined) return undefined;
   const day = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
   const time = Date.parse(day);

@@ -88,9 +88,11 @@ export function boxesOf(root: Block, measure: Measure): Map<Block, Box> {
         block.form,
       );
       const height = Math.max(40, highFor(measure, block.label, text1 - 16) + 20);
-      size = isRound
-        ? { width: Math.max(LEAST, text1 + 24), height: height + 24 }
-        : { width: Math.max(LEAST, text1), height };
+      size = isCircle(block)
+        ? { width: Math.max(height, text1), height: Math.max(height, text1) }
+        : isRound
+          ? { width: Math.max(LEAST, text1 + 24), height: height + 24 }
+          : { width: Math.max(LEAST, text1), height };
     }
     sizes.set(block, size);
     return size;
@@ -115,8 +117,20 @@ export function boxesOf(root: Block, measure: Measure): Map<Block, Box> {
   lay(root, { x: 0, y: 0, ...sizeOf(root) });
   return boxes;
 }
+const isCircle = ({ form }: Block): boolean => form === 'circle' || form === 'doubleCircle';
+/** A circle is as wide as it is high, however much room there is. */
+export function boxFor(block: Block, box: Box): Box {
+  if (!isCircle(block)) return turned(box, block.turn);
+  const size = Math.min(box.width, box.height);
+  return {
+    x: box.x + (box.width - size) / 2,
+    y: box.y + (box.height - size) / 2,
+    width: size,
+    height: size,
+  };
+}
 /** The box that fills this one when it is turned. */
-export const turned = (box: Box, by: number): Box =>
+const turned = (box: Box, by: number): Box =>
   by % 180 === 0
     ? box
     : {

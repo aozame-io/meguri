@@ -4,9 +4,9 @@ import { minus, overlaps, type Box, type Point } from '../canvas/geometry';
 import { databaseIn } from '../database/tables';
 import type { Page, Shape, Thing } from '../model';
 import { around, familyOf, placeOf, withInner, type Family } from '../shapes/place';
+import { shiftedLine } from '../shapes/shift';
 import type { Scope } from '../written/scribe';
 import { tellsTables, writesDrizzle } from '../written/written';
-import { shiftedLine } from './refitting';
 
 /** The outermost thing that one lies in, on its layer. */
 const topOf = (family: Family, thing: Thing): Thing =>

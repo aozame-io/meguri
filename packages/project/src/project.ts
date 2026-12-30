@@ -13,6 +13,7 @@ import {
   type Result,
   type Task,
 } from './items';
+import { narrow } from './wide';
 
 /** The file that makes a folder a project. */
 export const PROJECT_FILE = 'プロジェクト.md';
@@ -138,9 +139,11 @@ export function readProject(files: readonly ProjectFile[], day: string): Project
   const planned = plannedBy(day);
   const names = [...new Set(tasks.map(({ phase }) => phase))];
   const about = files.find(({ path }) => path === PROJECT_FILE)?.text ?? '';
-  const size = Number(/^規模\s*[:：]\s*(?<size>[\d.]+)/mu.exec(about)?.groups?.['size']);
+  const size = Number(
+    /^規模[^\S\n]*:[^\S\n]*(?<size>[\d.]+)/mu.exec(narrow(about))?.groups?.['size'],
+  );
   return {
-    name: /^#\s+(?<name>.*?)\s*$/mu.exec(about)?.groups?.['name'] ?? '',
+    name: /^#[^\S\n]+(?<name>.*?)[^\S\n]*$/mu.exec(about)?.groups?.['name'] ?? '',
     day,
     paths: new Set(files.map(({ path }) => path)),
     items,

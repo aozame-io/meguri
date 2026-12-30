@@ -78,12 +78,14 @@ const STEPS = ['BD', 'DD', ...TESTS] as const;
 function Results({ items, words }: { items: readonly Item[]; words: ProjectViewWords }) {
   const of = (wanted: ReturnType<typeof resultOf>): number =>
     items.filter((item) => resultOf(item) === wanted).length;
-  const [ok, ng] = [of('ok'), of('ng')];
-  const rest = items.length - ok - ng;
+  // Those that are left out are no work that is still to be done
+  const [ok, ng, held, aside] = [of('ok'), of('ng'), of('held'), of('aside')];
+  const rest = items.length - ok - ng - held - aside;
   return (
     <span className={s['results']} title={items.map(({ id }) => id).join(', ')}>
       {ok === 0 ? null : <Badge tone="success">{`OK ${String(ok)}`}</Badge>}
       {ng === 0 ? null : <Badge tone="danger">{`NG ${String(ng)}`}</Badge>}
+      {held === 0 ? null : <Badge tone="warning">{`${words.held} ${String(held)}`}</Badge>}
       {rest === 0 ? null : <Badge>{`${words.notRun} ${String(rest)}`}</Badge>}
     </span>
   );

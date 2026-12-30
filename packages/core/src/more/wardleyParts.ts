@@ -19,9 +19,13 @@ export type Drawing = EmptyMap & {
   readonly nameOf: (name: string) => string;
   readonly dot: (key: string, at: Point, label: string, look: Parameters<Sheet['draw']>[4]) => Spot;
   readonly wrong: (line: TextLine) => Error;
+  /** Where the words of the marks stand, one below the other. */
+  readonly list: Point;
   /** How many marks there are so far. */
   marks: number;
 };
+/** The words of one mark. */
+export const MARK = { width: 220, height: 22 } as const;
 const HEAVY = { none: NO_ARROW, arrow: arrowOf('classic', NO_ARROW) };
 
 function tellEvolving(
@@ -93,7 +97,7 @@ function tellForce(line: TextLine, { says, spotOf, nameOf, sheet }: Drawing): bo
 }
 
 function tellMark(line: TextLine, drawing: Drawing): boolean {
-  const { says, spotOf, nameOf, sheet, wide, top } = drawing;
+  const { says, spotOf, nameOf, sheet, list } = drawing;
   const mark = foundIn(line, ANNOTATION);
   if (mark === undefined) return false;
   const own = nameOf(`mark ${mark.words['number'] ?? ''}`);
@@ -112,7 +116,7 @@ function tellMark(line: TextLine, drawing: Drawing): boolean {
   const beside = sheet.draw(
     `about ${own}`,
     'text',
-    { x: wide + 16, y: top + 8 + drawing.marks * 22, width: 220, height: 20 },
+    { x: list.x, y: list.y + drawing.marks * MARK.height, ...MARK },
     `${number}. ${unquoted(label)}`,
     {
       look: NO_LOOK,
@@ -131,7 +135,7 @@ function tellMark(line: TextLine, drawing: Drawing): boolean {
   return true;
 }
 
-function tellLink(line: TextLine, { says, later, spots, nameOf, sheet, wrong }: Drawing): boolean {
+function tellLink(line: TextLine, { says, later, spots, nameOf, sheet }: Drawing): boolean {
   const link = foundIn(line, LINK);
   if (link === undefined) return false;
   const { from = '', to = '', arrow = '', label = '', out = '', into = '' } = link.words;
@@ -141,7 +145,8 @@ function tellLink(line: TextLine, { says, later, spots, nameOf, sheet, wrong }: 
   says.push({ at: line.at, words: { from: link.at('from'), to: link.at('to'), label: place } });
   later.push(() => {
     const [a, b] = [spots.get(unquoted(from)), spots.get(unquoted(to))];
-    if (a === undefined || b === undefined) throw wrong(line);
+    // Somebody may be about to write what it goes to
+    if (a === undefined || b === undefined) return;
     const flow = `${out}${arrow}${into}`;
     const isFlow = flow.includes('+');
     const shown =

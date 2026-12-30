@@ -1,22 +1,22 @@
 /** Flowcharts of Mermaid: `A[Start] --> B{Is it?}`. */
 import type { Chain, FlowText, Item } from './flowItems';
 import { parseFlow } from './flowText';
-import { drafting, type Draft, type Sketch } from './sketch';
+import { drafting, type Draft, type Sketch, type SketchGroup } from './sketch';
 import { classes, labelOf, lookIn, type Classes } from './words';
 
 type Drawing = {
   readonly draft: Draft;
   readonly looks: Classes;
-  /** Those that lie in no group, wherever they are named. */
-  readonly free: ReadonlySet<string>;
+  /** What each lies in. Nothing for those that lie in no group, wherever they are named. */
+  readonly homes: ReadonlyMap<string, string | undefined>;
 };
-function drawChain({ lists, links }: Chain, { draft, looks, free }: Drawing): void {
+function drawChain({ lists, links }: Chain, { draft, looks, homes }: Drawing): void {
   lists.flat().forEach(({ id, wears, isAside, label, shape, flipped }) => {
     if (isAside !== true)
       draft.node(id, {
         ...(label === undefined ? {} : { label }),
         ...(shape === undefined ? {} : { shape, flipped }),
-        ...(free.has(id) ? { group: undefined } : {}),
+        group: homes.get(id),
       });
     if (wears !== '') looks.wear(id, wears.slice(3));
   });
@@ -47,19 +47,69 @@ function restyled(draft: Draft, styles: readonly (readonly [string, string])[]):
   });
 }
 
+/**
+ * The group that each lies in: of all that name it, the first one that ends. So one that is named in a group and again in
+ * another one inside of that lies in the inner one. A group can be named in another one too, and lies there then.
+ */
+function homesIn(all: readonly Item[], free: readonly string[]): Map<string, string | undefined> {
+  const homes = new Map<string, string | undefined>(free.map((id) => [id, undefined]));
+  const visit = (items: readonly Item[], open: readonly string[]): void => {
+    items.forEach((item) => {
+      if (item.kind === 'block')
+        visit(item.items, item.word === 'global' ? open : [...open, item.id]);
+    });
+    const home = open.at(-1);
+    if (home === undefined) return;
+    items.forEach((item) => {
+      const named =
+        item.kind === 'block'
+          ? [item.id]
+          : item.kind === 'chain'
+            ? item.lists.flat().flatMap(({ id, isAside }) => (isAside === true ? [] : [id]))
+            : [];
+      named.forEach((id) => {
+        // None comes to lie in itself
+        if (homes.has(id) || open.includes(id) || isAround(homes, id, home)) return;
+        homes.set(id, home);
+      });
+    });
+  };
+  visit(all, []);
+  return homes;
+}
+/** Whether `id` is what the other one lies in, or further out. */
+function isAround(
+  homes: ReadonlyMap<string, string | undefined>,
+  id: string,
+  other: string | undefined,
+): boolean {
+  return other !== undefined && (other === id || isAround(homes, id, homes.get(other)));
+}
+
 const freeIn = (items: readonly Item[], isFree = false): string[] =>
   items.flatMap((item) => {
     if (item.kind === 'block') return freeIn(item.items, item.word === 'global');
     return isFree && item.kind === 'chain' ? item.lists.flat().map(({ id }) => id) : [];
   });
 
+const groupIn = (one: SketchGroup, group: string | undefined): SketchGroup => ({ ...one, group });
+/** Each group behind the one that it lies in. */
+const outerFirst = (
+  groups: readonly SketchGroup[],
+  homes: ReadonlyMap<string, string | undefined>,
+  home?: string,
+): SketchGroup[] =>
+  groups
+    .filter(({ id }) => homes.get(id) === home)
+    .flatMap((one) => [[one], outerFirst(groups, homes, one.id)].flat());
+
 function sketchOfFlow({ kind, direction, items }: FlowText): Sketch {
   const draft = drafting();
   const looks = classes();
-  const free = new Set(kind === 'agents' ? freeIn(items) : []);
+  const homes = homesIn(items, kind === 'agents' ? freeIn(items) : []);
   const styles: [string, string][] = [];
   const draw = (item: Item): void => {
-    if (item.kind === 'chain') drawChain(item, { draft, looks, free });
+    if (item.kind === 'chain') drawChain(item, { draft, looks, homes });
     else if (item.kind === 'look') looks.read(item.raw);
     else if (item.kind === 'linkStyle') styles.push([item.which, item.style]);
     else if (item.kind === 'turn') draft.turn(item.to);
@@ -76,7 +126,11 @@ function sketchOfFlow({ kind, direction, items }: FlowText): Sketch {
     draft.node(id, { look });
   });
   restyled(draft, styles);
-  const sketch = draft.finish();
+  const drawn = draft.finish();
+  const sketch = {
+    ...drawn,
+    groups: outerFirst(drawn.groups, homes).map((one) => groupIn(one, homes.get(one.id))),
+  };
   // A lane has no boxes in it. Where somebody wrote some, all are boxes
   const hasLanes =
     kind === 'lanes' &&

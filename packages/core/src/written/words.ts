@@ -12,6 +12,11 @@ const ENTITIES: Readonly<Record<string, string>> = {
   nbsp: ' ',
   infin: '∞',
   num: '#',
+  ...Object.fromEntries(
+    'colon : semi ; comma , period . excl ! quest ? dollar $ percnt % ast * plus + equals = commat @ lowbar _ grave ` lpar ( rpar ) lsqb [ rsqb ] lbrack [ rbrack ] lcub { rcub } lbrace { rbrace } sol / bsol \\ vert | verbar | hat ^ copy © reg ® trade ™ sect § para ¶ deg ° micro µ middot · bull • hellip … ndash – mdash — lsquo ‘ rsquo ’ ldquo “ rdquo ” laquo « raquo » times × divide ÷ plusmn ± minus − ne ≠ le ≤ ge ≥ asymp ≈ sum ∑ radic √ euro € pound £ yen ¥ cent ¢ larr ← uarr ↑ rarr → darr ↓ harr ↔ lArr ⇐ rArr ⇒ hArr ⇔ hearts ♥ spades ♠ clubs ♣ diams ♦ star ☆ starf ★ check ✓ cross ✗ alpha α beta β gamma γ delta δ lambda λ mu μ pi π sigma σ omega ω'
+      .matchAll(/(\S+) (\S+)/gu)
+      .map(([, name = '', sign]) => [name, sign]),
+  ),
 };
 const charOf = (code: number): string | undefined =>
   code > 0 && code <= 0x10_ff_ff ? String.fromCodePoint(code) : undefined;
@@ -32,7 +37,7 @@ export function labelOf(text: string): string {
       /[&#](?:#?(?<code>\d+)|(?<name>[a-z]+));/giu,
       (whole, code?: string, name?: string) => {
         if (code !== undefined) return charOf(Number(code)) ?? whole;
-        return ENTITIES[name?.toLowerCase() ?? ''] ?? whole;
+        return ENTITIES[name ?? ''] ?? ENTITIES[name?.toLowerCase() ?? ''] ?? whole;
       },
     )
     .split('\n')

@@ -1,9 +1,10 @@
 /** Files on the reader's computer: chosen, read, and written back to where they came from. */
+import { pickFiles } from '@najimu/ui/preact';
 import { OPENED_FILES, saveFile } from 'meguri/preact';
 
 import { copiedFolder } from './folderCopy';
 import { kindsFor } from './format';
-import { isAppleTouch, platform, type FileHandle, type FolderHandle } from './platform';
+import { platform, type FileHandle, type FolderHandle } from './platform';
 
 /** A file that can be written back, and when it was last changed as far as we know. */
 export type Place = { readonly handle: FileHandle; readonly changed: number };
@@ -51,16 +52,15 @@ const CHOSEN = { ...OPENED_FILES, 'application/pdf': ['.pdf'] } as const;
 /** Where there is no window that gives the file itself, a field gives a copy of it. */
 function pickCopy(): Promise<OpenedFile | undefined> {
   const { promise, resolve } = Promise.withResolvers<OpenedFile | undefined>();
-  const field = document.createElement('input');
-  field.type = 'file';
-  // An iPhone does not know our kinds of files, and lets nobody choose one of those
-  if (!isAppleTouch()) field.accept = Object.values(CHOSEN).flat().join(',');
-  field.addEventListener('cancel', () => resolve(undefined));
-  field.addEventListener('change', () => {
-    const [file] = field.files ?? [];
+  const take = ([file]: readonly File[]): void =>
     resolve(file === undefined ? undefined : { name: file.name, file, place: undefined });
+  pickFiles({
+    accept: Object.values(CHOSEN).flat().join(','),
+    onFiles: take,
+    // Who opens it says what is wrong with it
+    onRefuse: take,
+    onCancel: () => resolve(undefined),
   });
-  field.click();
   return promise;
 }
 
@@ -78,12 +78,11 @@ const canCopyFolder = (): boolean => 'webkitdirectory' in HTMLInputElement.proto
 /** Safari and Firefox have no window that gives the folder itself, but a field that gives a copy of all files in it. */
 function pickFolderCopy(): Promise<FolderHandle | undefined> {
   const { promise, resolve } = Promise.withResolvers<FolderHandle | undefined>();
-  const field = document.createElement('input');
-  field.type = 'file';
-  field.webkitdirectory = true;
-  field.addEventListener('cancel', () => resolve(undefined));
-  field.addEventListener('change', () => resolve(copiedFolder([...(field.files ?? [])])));
-  field.click();
+  pickFiles({
+    directory: true,
+    onFiles: (files) => resolve(copiedFolder(files)),
+    onCancel: () => resolve(undefined),
+  });
   return promise;
 }
 

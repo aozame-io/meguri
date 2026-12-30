@@ -155,6 +155,8 @@ export const RADAR: Kind = {
     };
     lines.forEach(read);
     drafts.forEach(({ line, at, value, axis, curve, i }) => {
+      // One too many has no place, and stays in the text
+      if (axis === undefined && i >= axes.length && axes.length > 0) return;
       const place = axis === undefined ? i : axes.findIndex(({ name }) => name === axis);
       if (place < 0 || place >= axes.length) throw wrong(line);
       curve.values.push({ at, axis: place, value });

@@ -21,6 +21,7 @@ import { isSql, leftOutOfSql, readSql, sketchOfTables } from './sql';
 import { unfinishedLine } from './sqlUnfinished';
 import { readStates } from './states';
 import { thingsOf, type Home } from './things';
+import { withTitle } from './title';
 
 type Drawing = (text: string, home: Home) => Thing[];
 const sketched =
@@ -53,7 +54,7 @@ export function toldBy(text: string, home: Home): Thing[] {
   const clean = unfenced(text);
   if (isDesign(clean)) return dynamoNow().designThings(clean, home);
   const reader = readerOf(clean);
-  if (reader !== undefined) return reader(clean, home);
+  if (reader !== undefined) return withTitle(clean, reader(clean, home), home);
   if (isDrizzle(clean)) return thingsOf(sketchOfTables(drizzleHere().read(clean)), home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
   if (isCsv(clean)) return csvThings(readCsv(clean), home);
