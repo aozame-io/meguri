@@ -41,6 +41,7 @@ import { jumpOf } from './jumps';
 import { asRead } from './kept';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
+import { labelNumberOf } from './numbers';
 import { paintsOf } from './paints';
 import { leadingOf } from './passages';
 import { portsIn } from './ports';
@@ -282,6 +283,7 @@ function thingFrom(kept: Kept): Thing {
     ...asksOf(find),
     ...styledOf(find),
     ...entersOf(find),
+    ...labelNumberOf(find),
     darks: darksOf(kept),
     ...(find('styleRules') === '0' ? { unruled: true } : {}),
     kept,

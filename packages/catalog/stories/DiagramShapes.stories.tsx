@@ -12,6 +12,7 @@ import {
   referToMember,
   relateOnce,
 } from './diagramDatabase';
+import { swapNumbered } from './diagramNumbers';
 import {
   drawOnAws,
   findEntities,
@@ -27,6 +28,7 @@ import { lending } from './sampleDatabase';
 import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
+import { counted } from './sampleNumbers';
 
 const LOCKED = { control: false } as const;
 /** The shapes that `DiagramEditor` has in its list, on a page. */
@@ -107,6 +109,12 @@ export const LogosOfAws: Story = {
 export const AwsInFiles: Story = {
   args: { label: 'An architecture', defaultDiagram: siteOnAws, iconSets: [aws] },
   play: inEnglish(seeLogos),
+};
+
+/** Labels that count the shapes and the lines, for a text that explains them. Two chosen shapes change places by a button. */
+export const NumbersOnShapes: Story = {
+  args: { label: 'An order', defaultDiagram: counted },
+  play: inEnglish(swapNumbered),
 };
 
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */

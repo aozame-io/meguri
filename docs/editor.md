@@ -1103,6 +1103,8 @@ and the size is that of the largest. With one shape chosen that lies in a frame 
 Where the chosen shapes stand after each other, “Gap across” or “Gap down” says how far they are apart, and is empty while the
 gaps differ. Type a number there, and the first shape stays where it is and the others follow.
 
+With exactly two shapes chosen, “Swap places” puts each where the other one is. Both keep their size, and the lines stay with them.
+
 The menu “Order and groups” makes a group and takes it apart. A press chooses the whole group, and a second press
 the shape in it. The menu also locks what is chosen: it stays visible, and cannot be chosen or moved until “Unlock
 everything”.
@@ -1119,6 +1121,9 @@ letters, or of the same form. What is locked or hidden is left out. The menu of 
 With several things chosen, the format panel has the part “Text and names of all”. What you type under “Text” is written on all
 of them. Under “Names” you type what they are called in the list, and “Give names” names them in their order on the page: `#`
 stands for a number from 1 on, `##` for the same as `01`, and `*` for the name that a thing has now.
+
+“Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
+one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
 
 ### Scale with lines and text
 

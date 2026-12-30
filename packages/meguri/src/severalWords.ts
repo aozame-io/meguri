@@ -5,6 +5,10 @@ import { SCALE_WORDS, type ScaleWords } from './scaleWords';
 
 export type SeveralWords = ScaleWords & {
   gapBetween: Readonly<Record<'x' | 'y', string>>;
+  swapPlaces: string;
+  /** The label that counts a thing, and what stands on it instead. */
+  numbered: string;
+  ownNumber: string;
   selectAlike: Readonly<Record<Alike, string>>;
   /** The part of the panel for the text and the names of all that is chosen. */
   several: string;
@@ -19,6 +23,9 @@ export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> =
   en: {
     ...SCALE_WORDS.en,
     gapBetween: { x: 'Gap across', y: 'Gap down' },
+    swapPlaces: 'Swap places',
+    numbered: 'Number label',
+    ownNumber: 'Its number, counted while empty',
     selectAlike: {
       look: 'Select all with this look',
       fill: 'Select all with this fill',
@@ -36,6 +43,9 @@ export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> =
   ja: {
     ...SCALE_WORDS.ja,
     gapBetween: { x: '横のすき間', y: '縦のすき間' },
+    swapPlaces: '場所を入れ替える',
+    numbered: '番号の札',
+    ownNumber: '番号（空なら自動）',
     selectAlike: {
       look: '同じ見た目のものを選ぶ',
       fill: '同じ塗りのものを選ぶ',
@@ -53,6 +63,9 @@ export const SEVERAL_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SeveralWords>> =
   zh: {
     ...SCALE_WORDS.zh,
     gapBetween: { x: '水平间距', y: '垂直间距' },
+    swapPlaces: '交换位置',
+    numbered: '编号标签',
+    ownNumber: '编号（留空则自动）',
     selectAlike: {
       look: '选择外观相同的内容',
       fill: '选择填充相同的内容',
