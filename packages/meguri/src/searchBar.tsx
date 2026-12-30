@@ -68,7 +68,7 @@ export function SearchBar({ asked, stage, words, onClose }: SearchBarProps) {
     else return;
     event.preventDefault();
   };
-  // One listener for all of the time: hono/jsx leaves a gap between taking one off and putting the next one on
+  // One listener for all of the time, so that no key falls between taking one off and putting the next one on
   const pressRef = useRef(press);
   // Before the next frame: Enter right after a letter would else go on in the list from before it
   useLayoutEffect(() => {

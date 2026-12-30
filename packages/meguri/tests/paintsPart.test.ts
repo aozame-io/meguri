@@ -70,6 +70,20 @@ test('adds paints on top, up to eight, and takes one away', async () => {
   await click('Remove paint 1');
   expect(paints()).toEqual([]);
 });
+test('hides one, and shows it again where it was; the kind can change meanwhile', async () => {
+  const { paints } = await opened('dots 0:#ff0000|lines 0:#0000ff');
+  await click('Hide paint 1');
+  await give('Kind', 'grid', 1);
+  expect(paints()).toMatchObject([{ as: 'grid', off: true }, { as: 'lines' }]);
+  await click('Hide paint 1');
+  expect(paints()[0]).not.toHaveProperty('off');
+});
+test('moves one over the next, and the uppermost goes no further', async () => {
+  const { paints } = await opened('dots 0:#ff0000|lines 0:#0000ff|grid 0:#0000ff');
+  await click('Move paint 1 up');
+  expect(paints().map(({ as }) => as)).toEqual(['lines', 'dots', 'grid']);
+  expect(all(`${PART} [aria-label$=" up"]`)).toHaveLength(2);
+});
 test('a color comes into the widest gap, has its own place, and two are left', async () => {
   const { paints } = await opened('linear 0:#ff0000 0.2:#00ff00 1:#0000ff');
   await click('Add a color');
@@ -96,6 +110,21 @@ test('each kind has only the fields that it has a use for', async () => {
   expect(await shown('checks')).toEqual(['Angle', 'Gap']);
   expect(await shown('dots')).toEqual(['Angle', 'Gap', 'Thickness']);
   expect(await shown('color')).toEqual([]);
+  // Without one, there is only the button to choose it
+  expect(await shown('picture')).toEqual(['Angle']);
+});
+test('a picture says how it lies, and has a size for each only side by side', async () => {
+  const image = encodeURIComponent('data:image/svg+xml,%3Csvg/%3E');
+  const { paints } = await opened(`picture w40 h20 i${image} 0:#ff0000`);
+  expect(labels()).not.toContainEqual(expect.stringContaining('Size of each'));
+  await give('Lies', 'tile');
+  await give('Size of each', '50');
+  expect(paints()[0]).toMatchObject({ as: 'picture', fit: 'tile', scale: 0.5 });
+  await give('Lies', 'cover');
+  expect(paints()[0]).not.toHaveProperty('fit');
+  // Another kind has the color that was there before
+  await give('Kind', 'dots');
+  expect(paints()[0]?.stops[0]?.color).toBe('#ff0000');
 });
 test('the middle and the reach are given as numbers, and the usual ones are not kept', async () => {
   const { paints } = await opened('radial 0:#ff0000 1:#0000ff');

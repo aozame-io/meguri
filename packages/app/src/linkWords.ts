@@ -5,7 +5,12 @@ export type LinkWords = {
   /** Above a drawing that came with a link. */
   readonly fromLink: string;
   /** The button, and the window that makes a link. */
+  readonly share: string;
   readonly link: string;
+  /** In place of it, once the link is on the clipboard. */
+  readonly linkCopied: string;
+  /** The button that shows the other apps of a phone. */
+  readonly sendLink: string;
   readonly aboutLink: string;
   readonly linkField: string;
   readonly copyLink: string;
@@ -20,10 +25,13 @@ const en: LinkWords = {
   badLink:
     'This link is not whole, so its diagram could not be opened. Ask for the link once more, or for the diagram as a file.',
   fromLink:
-    'This diagram came with a link. You can look around and change it: with the first change, it becomes a diagram of your own. The one in the link stays as it is.',
+    'This diagram came with a link. Look around and change it as you like: your changes are kept in a copy of your own.',
+  share: 'Share',
   link: 'Share a link',
+  linkCopied: 'The link is copied',
+  sendLink: 'Send with another app',
   aboutLink:
-    'The whole diagram is in the link, with all pages and comments. It is sent to no server, and everyone who has the link can see it. What you change later is not in this link.',
+    'Paste it into a chat or a mail. The whole diagram is in the link, with all pages and comments, and everyone who has the link can see it. It is sent to no server. What you change later is not in this link.',
   linkField: 'Link',
   copyLink: 'Copy the link',
   copied: 'Copied',
@@ -36,11 +44,13 @@ const en: LinkWords = {
 const ja: LinkWords = {
   badLink:
     'リンクが途中で切れているか、壊れているため、図を開けませんでした。もう一度リンクを送ってもらうか、ファイルでもらってください。',
-  fromLink:
-    'リンクで届いた図です。自由に見たり、変えたりできます。変更すると、あなたの図として一覧に残ります。リンクの図は変わりません。',
+  fromLink: 'リンクで届いた図です。自由に動かせます。変更は、あなた用のコピーに残ります。',
+  share: '共有',
   link: 'リンクで見せる',
+  linkCopied: 'リンクをコピーしました',
+  sendLink: 'ほかのアプリで送る',
   aboutLink:
-    '図の中身は、すべてのページとコメントも含めて、リンクの中に入っています。サーバーには送られません。リンクを知っている人は、だれでも図を見られます。あとで図を変えても、このリンクの図は変わりません。',
+    'チャットやメールに貼り付けて送れます。リンクには、すべてのページとコメントが入っていて、リンクを知っている人はだれでも図を見られます。サーバーには送られません。あとで図を変えても、このリンクの図は変わりません。',
   linkField: 'リンク',
   copyLink: 'リンクをコピー',
   copied: 'コピーしました',
@@ -52,11 +62,13 @@ const ja: LinkWords = {
 };
 const zh: LinkWords = {
   badLink: '此链接不完整或已损坏，无法打开其中的图。请对方重新发送链接，或者发送文件。',
-  fromLink:
-    '这是通过链接收到的图，可以随意查看和更改。更改后，它会作为你自己的图保存在列表中，链接中的图不会改变。',
+  fromLink: '这是通过链接收到的图，可以随意更改。更改会保存在你自己的副本中。',
+  share: '分享',
   link: '用链接分享',
+  linkCopied: '已复制链接',
+  sendLink: '用其他应用发送',
   aboutLink:
-    '整张图（包括所有页面和评论）都在链接里，不会发送到服务器。知道链接的人都可以看到这张图。之后再更改图，这个链接中的图也不会改变。',
+    '可以粘贴到聊天或邮件中。整张图（包括所有页面和评论）都在链接里，知道链接的人都可以看到这张图。它不会发送到服务器。之后再更改图，这个链接中的图也不会改变。',
   linkField: '链接',
   copyLink: '复制链接',
   copied: '已复制',

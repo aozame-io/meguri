@@ -1,6 +1,6 @@
 /**
  * The editor as an app gets it from npm, bundled as an app would and opened in a real Chrome: that a mouse and the
- * keyboard of a browser reach it, that texts are measured with real fonts, and that all three frameworks do the same.
+ * keyboard of a browser reach it, that texts are measured with real fonts, and that both frameworks do the same.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
@@ -71,7 +71,6 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
   }, 30_000);
 
-  // hono/jsx starts an effect once for each drawing before the first frame
   test('there is one drawing, also in an app that draws itself again at once', async () => {
     await view.navigate(`${app.url}${framework}.html?again`);
     await click('[data-thing="a"]');
@@ -241,7 +240,6 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await seen(`document.querySelector('[open] [title="Class"]')`, '1');
   }, 30_000);
 
-  // hono/jsx takes the listener of an effect off some 20 ms before it puts the next one on
   test('the search hears its keys also while it draws what a letter has changed', async () => {
     await view.navigate(`${app.url}${framework}.html`);
     await click('[aria-label="Find a text"]');

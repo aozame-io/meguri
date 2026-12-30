@@ -1012,10 +1012,13 @@ of the others, up to eight.
   one beside the way for each color. With Shift it turns in steps of 15 degrees. Escape or a press elsewhere puts the handles away.
 - Dots, lines, a grid, checks and grain have one color, a gap and a thickness. Grain looks as if by chance, but is the same each
   time.
+- A picture fills the shape, is shown as a whole, is stretched, or lies side by side. “Size of each” says how large each one is then,
+  and the angle turns it.
 - “Paint opacity” is for one paint as a whole.
+- The eye hides a paint, which keeps all that was set. The arrow puts it over the next one.
 
 They are for shapes with one form, also those drawn with the pen, and not for tables, lanes and pictures. A hand-drawn shape has its strokes instead.
-“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach.
+“Measures and CSS” has them as one `background`. CSS has no turned dots and checks, so these stand straight there, and it leaves out a diamond with another middle or reach. A picture is called `picture.png` there, or by another ending: put your own file in its place.
 
 A `.drawio` file keeps them as `meguriPaints`. diagrams.net shows only the fill below them. In the values of a drawing, they are the `paints` of a `look`.
 
@@ -1027,6 +1030,7 @@ that. The plus sign adds an effect on top of the others, up to eight.
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
 - A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
 - A blur is for all of the shape, with its text.
+- The eye hides an effect, and the arrow puts it over the next one.
 - “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
   is left out, so that a picture without a background looks the same.
 
@@ -2212,9 +2216,8 @@ there is no file to put anywhere.
 
 ## On a server
 
-The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
-bundler for CSS puts `<DiagramStyles />` on the page once. A page without a build links `meguri/styles.css`
-after `@najimu/ui/styles.css`.
+The styles come with the editor when a bundler builds the app. A page without a build links
+`meguri/styles.css` after `@najimu/ui/styles.css`.
 
 ## Not here yet
 

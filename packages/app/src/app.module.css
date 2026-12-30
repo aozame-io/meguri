@@ -44,6 +44,14 @@
   }
 }
 
+/* What can be done with the link, below it */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  margin-block-start: var(--najimu-space-s);
+}
+
 /* The keyboard on the glass leaves room for the drawing only */
 :root[data-keyboard] .head {
   display: none;
