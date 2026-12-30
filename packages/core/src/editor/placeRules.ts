@@ -1,15 +1,21 @@
-/** Where a shape is, how large, and how those in it are laid out, in the words of CSS. */
+/** Where a shape stands and how large it is, in CSS. */
+import type { Wide } from '../border';
 import { tidy } from '../canvas/marks';
 import type { Shape } from '../model';
 import type { Stack } from '../stack';
-import type { StyledPart } from '../style';
 
 export type Rule = readonly [name: string, value: string | undefined, style?: string | undefined];
-export type Named = (what: StyledPart) => string | undefined;
 
 export const px = (value: number): string => (tidy(value) === 0 ? '0' : `${String(tidy(value))}px`);
-const FLEX = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
-const ITEMS = { start: 'flex-start', center: 'center', end: 'flex-end', baseline: 'baseline' };
+
+export const NO_EDGES: Wide = { top: 0, right: 0, bottom: 0, left: 0 };
+/** What is left of the room at the four sides when the lines take theirs. */
+export const within = (room: Wide, edges: Wide): [number, number, number, number] => [
+  Math.max(0, room.top - edges.top),
+  Math.max(0, room.right - edges.right),
+  Math.max(0, room.bottom - edges.bottom),
+  Math.max(0, room.left - edges.left),
+];
 
 /** The four sides, as short as CSS has them. */
 export function sides(values: readonly [number, number, number, number]): string {
@@ -37,11 +43,14 @@ const sideRules = (
   return [[start, by === 0 ? '50%' : `calc(50% ${by < 0 ? '-' : '+'} ${px(Math.abs(by))})`]];
 };
 /** Where a shape is held to in what it lies in: from the sides that it moves with. */
-export function placeRules({ box, anchors, rotation }: Shape, home: Shape): Rule[] {
+export function placeRules({ box, anchors, rotation }: Shape, home: Shape, edges: Wide): Rule[] {
+  // CSS counts from within the lines of what it lies in
+  const width = home.box.width - edges.left - edges.right;
+  const height = home.box.height - edges.top - edges.bottom;
   return [
     ['position', 'absolute'],
-    ...sideRules(['left', 'right'], [box.x, box.width, home.box.width], anchors?.x),
-    ...sideRules(['top', 'bottom'], [box.y, box.height, home.box.height], anchors?.y),
+    ...sideRules(['left', 'right'], [box.x - edges.left, box.width, width], anchors?.x),
+    ...sideRules(['top', 'bottom'], [box.y - edges.top, box.height, height], anchors?.y),
     ['rotate', rotation === 0 ? undefined : `${String(tidy(rotation))}deg`],
   ];
 }
@@ -77,38 +86,3 @@ export function sizeRules(shape: Shape, home: Shape | undefined, stack: Stack | 
     limit('max-height', sizing.mostHeight),
   ];
 }
-
-export const stackRules = (
-  { way, gap, wraps, columns, lineGap, padding, align, along }: Stack,
-  named: Named,
-): Rule[] => [
-  ...(way === 'row' && columns !== undefined
-    ? ([
-        ['display', 'grid'],
-        ['grid-template-columns', `repeat(${String(columns)}, minmax(0, 1fr))`],
-        ['align-items', ITEMS[align].replace('flex-', '')],
-        ['justify-items', along === 'between' ? 'start' : along],
-      ] satisfies Rule[])
-    : ([
-        ['display', 'flex'],
-        ['flex-direction', way],
-        ['flex-wrap', wraps === true ? 'wrap' : undefined],
-        ['align-items', ITEMS[align]],
-        ['justify-content', along === 'start' ? undefined : FLEX[along]],
-      ] satisfies Rule[])),
-  [
-    'gap',
-    (wraps === true || columns !== undefined) && lineGap !== undefined && lineGap !== gap
-      ? `${px(lineGap)} ${px(gap)}`
-      : px(gap),
-    named('gap'),
-  ],
-  [
-    'padding',
-    sides([padding.top, padding.right, padding.bottom, padding.left]),
-    // In the order of CSS
-    [...new Set([named('down'), named('across')])]
-      .filter((name) => name !== undefined)
-      .join(', ') || undefined,
-  ],
-];

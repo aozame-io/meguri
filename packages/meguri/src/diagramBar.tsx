@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { OwnShape, Screens, Stage } from '@meguri-dev/core';
+import type { Screens, Stage } from '@meguri-dev/core';
 import { ALIKE, type ToolName } from '@meguri-dev/core/internal';
 
 import {
@@ -42,9 +42,7 @@ export type DiagramBarProps = {
   words: DiagramWords;
   locale: string;
   readOnly: boolean;
-  /** The drawings to begin with that the app brings. */
-  templates: readonly OwnShape[];
-  /** The window with those and with ours. */
+  /** The window with the drawings to begin with. */
   templateWindow: TemplateWindow | undefined;
   screens: Screens | undefined;
   /** Whether only the steps of the app are drawn: then there is nothing to draw freely with. */
@@ -283,8 +281,6 @@ export function DiagramBar(props: DiagramBarProps) {
                   stage={stage}
                   words={words}
                   language={languageOf(locale)}
-                  own={props.templates}
-                  onlyOwn={props.isLimited}
                   shown={props.templateWindow.asked}
                 />
               )}

@@ -2,10 +2,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
-import { CatalogError, catalogAddress, codeOf, openCatalog } from '../src/catalog/catalog';
+import { catalogAddress, openCatalog } from '../src/catalog/catalog';
 import { catalogsIn, fromCatalog, partShape, propsOf, withProps } from '../src/catalog/placed';
 import { takenBy } from '../src/catalog/read';
 import { codeWith, givenIn } from '../src/catalog/snippet';
+import { CatalogError, codeOf } from '../src/catalog/source';
 import { argsOf, fitsAddress, propsFrom, propsText } from '../src/catalog/values';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram } from '../src/model';

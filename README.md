@@ -11,7 +11,7 @@
 | 場所                   | 中身                                                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `packages/core`        | 図の本体。読み書き、SVG と PNG、画面での操作。Najimu もフレームワークも使わない                            |
-| `packages/meguri`      | `core` に、Najimu のパネルを付けたエディター。React、Preact、hono/jsx で使える                             |
+| `packages/meguri`      | `core` に、Najimu のパネルを付けたエディター。React、Preact で使える                                       |
 | `packages/app`         | Mac や Windows に入れて使うアプリ。エディターでファイルを開く                                              |
 | `packages/aws-icons`   | AWS の公式のアイコン（CC BY-ND 2.0、手を加えない）と、囲みと、よくある構成。アプリが、使うときに読み込む   |
 | `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |

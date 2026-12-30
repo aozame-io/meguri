@@ -12,10 +12,6 @@
 
 一张新图。点按列表中的图形会放到中间，用鼠标也可以拖到要放的位置。
 
-## diagrams-design--own-offers
-
-应用提供自己品牌的颜色和字体供选择，并在右键菜单中添加自己的项目。
-
 ## diagrams-design--on-its-side
 
 横放的手机高度较小：工具栏会变短，面板在图的旁边打开，而不是在下方。
@@ -138,7 +134,7 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 ## diagrams-diagrameditor--templates
 
-“文件”菜单的“从模板创建”中有可以作为起点的图。`templates` 中的应用自带模板排在最前面。
+“文件”菜单的“从模板创建”中有可以作为起点的图。
 
 ## diagrams-diagrameditor--links-and-data
 
@@ -387,6 +383,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-files--sheets-and-background
 
 分成 A4 纸张的页面，后面垫着另一个页面。两者都在未选中任何内容时格式面板的“纸张与背景”中设置。打印时正好按这些纸张输出。
+
+## diagrams-files--page-groups
+
+把图下方的页面分成了几组。可以在页面的菜单中放入分组，点按名称即可折叠。
 
 ## diagrams-files--from-gliffy
 

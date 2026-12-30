@@ -18,6 +18,8 @@ type Bringing = {
   signal: AbortSignal;
 };
 
+const isPage = ({ type }: Blob): boolean => type === 'text/html';
+
 /** Gives what puts the pictures among files on the page. */
 export function holdBringing(
   host: HTMLElement,
@@ -25,7 +27,15 @@ export function holdBringing(
 ): (files: readonly Blob[]) => void {
   const { editor } = tools;
   const addPictures = async (files: readonly Blob[], point?: Point): Promise<void> => {
-    const things = await picturesOf(files, host.ownerDocument);
+    const [pages, others] = [files.filter(isPage), files.filter((file) => !isPage(file))];
+    const things = await picturesOf(others, host.ownerDocument);
+    // One after the other, so that each finds a place beside the one before
+    const added = await pages.reduce<Promise<boolean>>(
+      async (before, file) =>
+        [await before, await commands.addHtml(await file.text(), { point })].some(Boolean),
+      Promise.resolve(false),
+    );
+    if (added && things.length === 0) return;
     if (signal.aborted || editor.state().fixed) return;
     if (things.length === 0) noPicture?.(files.some(isTooLarge));
     else commands.stamp(things, point);

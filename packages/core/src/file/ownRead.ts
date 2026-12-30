@@ -30,6 +30,7 @@ import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
+import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { readApart } from './routes';
@@ -204,6 +205,7 @@ const page =
     return {
       id: need('id', string),
       name: need('name', string),
+      folder: get('folder', readFolder, undefined),
       things: need('things', list(thing(image))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),

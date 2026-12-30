@@ -232,6 +232,7 @@ function pageAs(page: Page, pictures: Pictures): string {
     [
       part('id', page.id),
       part('name', page.name),
+      part('folder', page.folder),
       part('grid', page.grid ? undefined : false),
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),

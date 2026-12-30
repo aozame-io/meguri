@@ -25,7 +25,6 @@ import { maskPicture } from './diagramMasks';
 import { turnToEvening } from './diagramModes';
 import { editTimes } from './diagramMotions';
 import { openRedTea } from './diagramMoving';
-import { takeOffers } from './diagramOffers';
 import { liftByFinger, putBetween } from './diagramOntoLine';
 import { addPaint, paintLine, pullSun, showTiles } from './diagramPaints';
 import {
@@ -76,7 +75,6 @@ export const plays = {
   putBetween,
   pullSun,
   editTimes,
-  takeOffers,
   findAction,
   makeList,
   growTree,
