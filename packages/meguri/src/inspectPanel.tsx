@@ -15,6 +15,10 @@ import type { DiagramWords } from './words';
 import s from './inspect.module.css';
 
 type InspectProps = { editor: Editor; commands: Commands; words: DiagramWords };
+type InspectPanelProps = InspectProps & {
+  /** Whether the app says what it is compared with. That comes first then. */
+  isCompared: boolean;
+};
 type Read = NonNullable<ReturnType<Commands['read']>>;
 type Fact = readonly [name: string, value: number, unit?: string];
 const shown = (value: number): string => String(Math.round(value * 100) / 100);
@@ -80,8 +84,8 @@ function Css({ css, editor, commands, words }: InspectProps & { css: string }) {
 }
 
 /** What is chosen, to be read: its place, its size, how far two things are from each other, and the look as CSS. */
-export function InspectPanel(props: InspectProps) {
-  const { editor, commands, words } = props;
+export function InspectPanel({ isCompared, ...props }: InspectPanelProps) {
+  const { commands, words } = props;
   useEffect(() => {
     commands.showNotes(true);
     return () => commands.showNotes(false);
@@ -89,6 +93,7 @@ export function InspectPanel(props: InspectProps) {
   const read = commands.read();
   return (
     <>
+      {isCompared ? <ComparePart {...props} isGiven /> : null}
       {read === undefined ? (
         <>
           <div className={s['part']}>
@@ -99,7 +104,7 @@ export function InspectPanel(props: InspectProps) {
       ) : (
         <Chosen {...props} read={read} />
       )}
-      <ComparePart editor={editor} commands={commands} words={words} />
+      {isCompared ? null : <ComparePart {...props} />}
     </>
   );
 }

@@ -42,6 +42,18 @@ export async function readCard(steps: Steps): Promise<void> {
   await expect(await canvas.findByText(/display: flex;/u)).toBeVisible();
 }
 
+/** Goes to what was changed since the earlier state that the app gives. */
+export async function readChanges(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(4)(steps);
+  const list = within(await canvas.findByRole('region', { name: 'What has changed' }));
+  await expect(list.getByRole('status')).toHaveTextContent('3');
+  const [first] = list.getAllByRole('button');
+  if (first === undefined) throw new Error('nothing to go to');
+  await userEvent.click(first);
+  await waitFor(() => expect(first).toHaveAttribute('aria-current', 'true'));
+}
+
 /** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
 export async function readNotes(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;

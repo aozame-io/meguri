@@ -248,6 +248,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 供查看的图。面板显示所选内容的大小和 CSS；按住 Alt 指向另一个图形，会显示两者的距离。
 
+## diagrams-reading--since-an-earlier-state
+
+把以前的状态传给 `earlier` 后，面板会列出此后新增、删除和更改的内容，并在图上突出显示。
+
 ## diagrams-reading--notes-to-build
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。

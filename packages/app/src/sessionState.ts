@@ -1,6 +1,7 @@
 /** What the window around the editor is told of the drawing that is open, and what it can ask for. */
 import type { Diagram } from 'meguri/preact';
 
+import type { Past } from './past';
 import type { FileHandle } from './platform';
 import type { Entry } from './shelf';
 
@@ -29,11 +30,28 @@ export type State = {
   readonly current: string | undefined;
   /** Whether the list is shown in place of the drawing. */
   readonly atList: boolean;
+  /** Whether the earlier states are shown over the drawing. */
+  readonly atHistory: boolean;
   /** What is in the list, the last one first. */
   readonly entries: readonly Entry[];
   readonly question: Question | undefined;
   readonly failed: Failure | undefined;
 };
+
+/** A drawing that was just begun. */
+export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
+  name: undefined,
+  opened,
+  edited: false,
+  inFile: false,
+  kept,
+  current: undefined,
+  atList: false,
+  atHistory: false,
+  entries: [],
+  question: undefined,
+  failed: undefined,
+});
 
 export type Session = {
   state: () => State;
@@ -43,8 +61,14 @@ export type Session = {
   edit: (diagram: Diagram) => void;
   create: () => void;
   open: () => void;
-  /** Goes on with a drawing of the list. */
-  resume: (id: string) => void;
+  /** Goes on with a drawing of the list, and shows its history if that was asked for. */
+  resume: (id: string, view?: 'history') => void;
+  /** Shows the earlier states, or the drawing again. */
+  showHistory: (isShown: boolean) => void;
+  past: () => Promise<Past>;
+  readVersion: (key: string) => Promise<Diagram>;
+  /** The drawing is as it was then. How it is now comes into the history. */
+  restore: (diagram: Diagram) => Promise<void>;
   /** Opens the file the app was started with. */
   launch: (handle: FileHandle) => void;
   save: () => Promise<void>;

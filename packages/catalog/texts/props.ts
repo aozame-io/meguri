@@ -61,6 +61,8 @@ export const PROPS_JA: Words = {
     '表示だけにします。図を動かす、拡大・縮小する、ダウンロードすることはでき、変更はできません。',
   'The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.':
     '目立たせるシナリオの ID（画面遷移図の `scenarios` のもの）。そのシナリオが通らない所は薄く描きます。図そのものは変わりません。省くと、すべて同じ濃さです。',
+  'An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.':
+    '図の前の状態。アプリが残している履歴の 1 つなどを渡します。そのあとに追加、削除、変更したものがパネルに並び、追加したものと変更したものは図の上でも囲まれます。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使っている人の名前。書いたコメントに付きます。渡すと、`readOnly` のときもコメントを書けます。省くと、ファイルにあるコメントを読むだけです。コメントは `onChange` に渡る図に入ります。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':
@@ -129,6 +131,8 @@ export const PROPS_ZH: Words = {
     '只供查看：可以移动、缩放和下载，不能修改。',
   'The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.':
     '要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。',
+  'An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.':
+    '图以前的状态，例如应用保存的历史记录之一。此后新增、删除和更改的内容会列在面板中，新增和更改的内容在图上也会突出显示。',
   'The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.':
     '使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。',
   'A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.':

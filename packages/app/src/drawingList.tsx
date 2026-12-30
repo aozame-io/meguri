@@ -33,10 +33,11 @@ type EntryCardProps = {
   entry: Entry;
   words: Words;
   onOpen: () => void;
+  onHistory: () => void;
   onCopy: () => void;
   onAsk: (to: Asked['to']) => void;
 };
-function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
+function EntryCard({ entry, words, onOpen, onHistory, onCopy, onAsk }: EntryCardProps) {
   const { name = words.untitled, used, picture, place, unsaved } = entry;
   return (
     <Card name={name} picture={picture} onOpen={onOpen}>
@@ -49,9 +50,10 @@ function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
           <>
             <MenuItem title={words.rename} onClick={() => onAsk('rename')} />
             <MenuItem title={words.copy} onClick={onCopy} />
-            <MenuSeparator />
           </>
         ) : null}
+        <MenuItem title={words.history} onClick={onHistory} />
+        <MenuSeparator />
         <MenuItem
           title={place === undefined ? words.remove : words.forget}
           tone="danger"
@@ -167,6 +169,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
               entry={one}
               words={words}
               onOpen={() => session.resume(one.id)}
+              onHistory={() => session.resume(one.id, 'history')}
               onCopy={() => void change(one, () => copied(shelf, one, words.copyOf))}
               onAsk={(to) => setAsked({ entry: one, to })}
             />

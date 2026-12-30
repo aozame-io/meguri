@@ -2,6 +2,7 @@
 import { folderWords, type FolderWords } from './folderWords';
 
 export type Words = FolderWords & {
+  readonly history: string;
   readonly app: string;
   readonly untitled: string;
   /** The name of the first page of a new drawing. */
@@ -72,6 +73,7 @@ type Asked = { readonly title: string; readonly text: string; readonly yes: stri
 
 const en: Words = {
   ...folderWords.en,
+  history: 'History',
   app: 'meguri',
   untitled: 'Untitled',
   page: 'Page 1',
@@ -138,6 +140,7 @@ const en: Words = {
 };
 const ja: Words = {
   ...folderWords.ja,
+  history: '履歴',
   app: 'meguri',
   untitled: '無題',
   page: 'ページ 1',
@@ -204,6 +207,7 @@ const ja: Words = {
 };
 const zh: Words = {
   ...folderWords.zh,
+  history: '历史记录',
   app: 'meguri',
   untitled: '未命名',
   page: '第 1 页',

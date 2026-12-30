@@ -31,6 +31,19 @@ first. The app starts there, and on an iPhone or an iPad with the drawing that w
 - The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
   all that are in no file into one archive. Do that now and then, and before you move to another computer.
 
+### Earlier states
+
+While you draw, the app keeps the states on the way by itself. “History” at the top shows them with their times (on a phone, it is in
+the menu ⋯ of the list). Press one to see the drawing “As it was”, or what has “Changed since then”. “Go back to this state” puts it in
+the place of the drawing.
+
+- The state of now stays in the history when you go back, so you can return to it.
+- A state is kept every two minutes while you draw, when you leave the drawing, and before much of it is deleted.
+- All states of the last hour stay, then one for each hour of a day, one for each day of a month, and one for each week. There are at
+  most 100 of a drawing.
+- A file has a history here too, from the first change that you make in the app. Going back changes the file only when you press “Save”.
+- The history is only in this browser. It goes with its drawing when you delete that, or remove it from the list.
+
 ## A folder of drawings
 
 In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your

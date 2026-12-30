@@ -33,6 +33,7 @@ import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useDetails } from './useDetails';
+import { useEarlier } from './useEarlier';
 import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
 import { roomClasses, useRoom } from './useRoom';
@@ -93,10 +94,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       diagram: first,
       fixed: now.props.readOnly === true,
       words: () => ({ ...now.words, naming: now.words.name, prompts: now.words.slidePrompts }),
-      save() {
-        const { onSave } = now.props;
-        return onSave === undefined ? undefined : () => onSave(made.editor.diagram());
-      },
+      save: () => now.props.onSave && (() => now.props.onSave?.(made.editor.diagram())),
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
@@ -125,6 +123,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
     return () => made.destroy();
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
+  useEarlier(stage, props.earlier, setPanels);
   const whitePaper = paper === 'white';
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly, whitePaper, scenario });

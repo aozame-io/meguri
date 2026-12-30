@@ -74,6 +74,8 @@ export type DiagramEditorProps = {
   author?: string;
   /** The name of the files that are downloaded, without the end such as `.drawio`. */
   name?: string;
+  /** An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing. */
+  earlier?: Diagram | undefined;
   /** To look at: it can be moved, zoomed and downloaded, not changed. */
   readOnly?: boolean;
   /** What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file. */

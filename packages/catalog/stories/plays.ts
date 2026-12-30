@@ -55,6 +55,7 @@ import {
   loseDrawing,
   listContents,
   readCard,
+  readChanges,
   readNotes,
 } from './diagramReading';
 import { findComment } from './diagramRemarks';
@@ -140,6 +141,7 @@ export const plays = {
   orderTurns,
   showSlides,
   readCard,
+  readChanges,
   readNotes,
   ringShape,
   scrollShop,

@@ -1,6 +1,8 @@
 /** Files as Chrome gives them, kept in memory. */
+import { keptHistory } from '../src/history';
 import type { FileHandle, FolderHandle } from '../src/platform';
 import type { Entry, Shelf } from '../src/shelf';
+import type { Store } from '../src/store';
 
 export type FakeFile = FileHandle & {
   text: string;
@@ -45,17 +47,31 @@ export type FakeDisk = {
   entries: Map<string, Entry>;
   texts: Map<string, string>;
   held: Set<string>;
+  /** The earlier states. */
+  past: Map<string, unknown>;
   isFull: boolean;
 };
 export const fakeDisk = (): FakeDisk => ({
   entries: new Map(),
   texts: new Map(),
   held: new Set(),
+  past: new Map(),
   isFull: false,
+});
+export const fakeStore = (kept: Map<string, unknown>): Store => ({
+  read: async (key) => kept.get(key),
+  keys: async () => [...kept.keys()],
+  async write(values) {
+    values.forEach((value, key) => {
+      if (value === undefined) kept.delete(key);
+      else kept.set(key, value);
+    });
+  },
 });
 /** What the browser keeps, in memory. Several windows can have the same disk. */
 export function fakeShelf(disk: FakeDisk): Shelf {
   const { entries, texts, held } = disk;
+  const history = keptHistory(fakeStore(disk.past));
   return {
     list: async () => [...entries.values()].toReversed(),
     read: async (id) => texts.get(id),
@@ -70,7 +86,9 @@ export function fakeShelf(disk: FakeDisk): Shelf {
     async drop(id) {
       entries.delete(id);
       texts.delete(id);
+      await history.drop(id);
     },
+    history,
     async hold(id) {
       if (held.has(id)) return undefined;
       held.add(id);

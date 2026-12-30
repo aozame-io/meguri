@@ -94,8 +94,9 @@ test('the app starts with little to load', async () => {
   expect(needed.length).toBeGreaterThan(1);
   // It was 1,210,000 when this was written, and 100,000 more take about 0.04 s on a slow phone. An `import()` helps only for
   // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
-  // 35,000 larger. Of the words of the editor only one language is loaded (the condition in build.ts), the longest counts here
-  expect(size).toBeLessThan(1_500_000);
+  // 35,000 larger. Of the words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
+  // With the history of a drawing it was 1,506,000
+  expect(size).toBeLessThan(1_520_000);
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {

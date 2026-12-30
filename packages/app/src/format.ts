@@ -24,6 +24,11 @@ export function formOf(name: string): DiagramFormat | undefined {
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
+/** The name as the reader needs it to know the form: other names say nothing of it. */
+export const readAs = (name: string | undefined): { name: string | undefined } => ({
+  name: formOf(name ?? '') === undefined ? undefined : name,
+});
+
 /** The name to save under: `plan.drawio.svg` becomes `plan.drawio`. */
 export const savedName = (name: string, diagram: Diagram): string =>
   formOf(name) === undefined
