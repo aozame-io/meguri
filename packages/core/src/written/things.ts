@@ -115,6 +115,8 @@ export type Home = {
   readonly says?: Hears | undefined;
   /** Is told which line of the text one on the page is, by its number among them. */
   readonly nameLine?: ((id: ThingId, number: number) => void) | undefined;
+  /** Whether the title above all is left out: what writes the text looks after that by itself. */
+  readonly isUntitled?: boolean | undefined;
 };
 /** Shapes and lines for a layer, with the corner of all together at its beginning. */
 export function thingsOf(sketch: Sketch, home: Home): Thing[] {

@@ -29,10 +29,7 @@ export const STATEMENT = new RegExp(
 const blankOf = (text: string): string => text.replaceAll(/[^\n]/gu, ' ');
 const REMARK = /(?<=^[^\S\n]*[^\s"%][^"%\n]*(?:"[^"]*"[^"%\n]*)*)%%[^\n]*/gmu;
 /** The text with spaces for all that is not read. */
-export const cleanContexts = (text: string): string =>
-  bare(text)
-    .replaceAll(/^[^\S\n]*accDescr\s*\{[^}]*\}/gmu, blankOf)
-    .replaceAll(REMARK, blankOf);
+export const cleanContexts = (text: string): string => bare(text).replaceAll(REMARK, blankOf);
 /** Each statement in one line, and all lines where they were. */
 export const inLines = (text: string): string =>
   cleanContexts(text).replaceAll(STATEMENT, (all) => {

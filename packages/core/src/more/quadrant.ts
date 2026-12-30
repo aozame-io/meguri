@@ -11,7 +11,7 @@ import { NO_LOOK, sheetFor, titled } from './sheet';
 import { labelIn, middleOf, type Side } from './side';
 
 const TITLE = /^title\s+(?<label>\S.*)$/diu;
-const AXIS = /^(?<axis>[xy])-axis\s+(?<start>"[^"]*"|.*?)(?:\s*--+>\s*(?<end>.*))?$/diu;
+const AXIS = /^(?<axis>[xy])-axis\s+(?<start>"[^"]*"|.*?)(?<way>\s*--+>\s*(?<end>.*))?$/diu;
 const QUADRANT = /^quadrant-(?<number>[1-4])\s+(?<label>\S.*)$/diu;
 const POINT =
   /^(?<label>"[^"]*"|[^:[\]"]+?)(?::::(?<worn>\w+))?\s*:\s*\[\s*(?<x>1(?:\.0+)?|0(?:\.\d+)?)\s*,\s*(?<y>1(?:\.0+)?|0(?:\.\d+)?)\s*\]\s*(?<style>.*)$/du;
@@ -43,6 +43,7 @@ function styleIn(text: string): Style {
   };
 }
 
+const ONWARD = ' ⟶';
 const partKey = (number: number): string => `quadrant ${String(number)}`;
 const shareOf = (value: number): string =>
   String(Math.round(Math.min(1, Math.max(0, value)) * 100) / 100);
@@ -91,7 +92,10 @@ export const QUADRANT_CHART: Kind = {
           const label = labelOf(axis.words[side] ?? '');
           if (label === '') return [];
           const id = `${axis.words['axis']?.toLowerCase() ?? ''} ${side}`;
-          labels.set(id, label);
+          // One that goes on to nothing shows that it does
+          const { way, end = '' } = axis.words;
+          const isAlone = side === 'start' && way !== undefined && end === '';
+          labels.set(id, isAlone ? `${label}${ONWARD}` : label);
           return [
             {
               id,
@@ -196,7 +200,8 @@ export const QUADRANT_CHART: Kind = {
   },
   write: (field, value, old) => {
     if (field !== 'label') return value;
-    return value === '' ? undefined : word(field, value, old);
+    const said = value.replace(ONWARD, '');
+    return said === '' ? undefined : word(field, said, old);
   },
   anew({ thing, label, side }) {
     if (thing.kind !== 'shape' || thing.shape !== 'ellipse') return undefined;

@@ -160,6 +160,8 @@ const CONNECTOR = /connector[^\S\n]+(?=\S)/uy;
 const AGENT_LINK = /^(?:[\w-]+@)?(?:--.*--*[>x]|--+[>x]|-\.+-)(?:\s*\|.*\|)?$/su;
 const ABOUT_LOOKS = /(?:classDef|class|style)[^\S\n]+[^\n]*/uy;
 const LINK_STYLE = /linkStyle\s+(?<which>default|[\d,\s]+?)\s+(?<style>[^\n;]+)/uy;
+/** A comment behind a statement, or words in quotes, in which there is none. */
+const BEHIND = /("[^"\n]*")|(?<=\s)%%[^\n]*/gu;
 const PASSED = /(?:click|href|accTitle|accDescr)\b[^\n]*/uy;
 
 type Told = Item extends infer One ? (One extends Item ? Omit<One, 'gap' | 'raw'> : never) : never;
@@ -194,7 +196,14 @@ function readOther(from: Reader, isAgents: boolean): Told {
 
 type Open = Omit<Block, 'kind' | 'items' | 'end'> & { readonly items: Item[] };
 export function parseFlow(whole: string): FlowText {
-  const from = reader(bare(whole), whole);
+  const clean = bare(whole);
+  // Only here can a comment stand behind a statement
+  const text = /^\s*agentflow/u.test(clean)
+    ? clean.replaceAll(BEHIND, (found: string, said: string | undefined) =>
+        said === undefined ? ' '.repeat(found.length) : found,
+      )
+    : clean;
+  const from = reader(text, whole);
   const { word: begin = '', to } = from.take(HEADER) ?? {};
   const kind = begin.startsWith('swimlane')
     ? 'lanes'

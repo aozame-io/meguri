@@ -9,6 +9,8 @@ export function bare(text: string): string {
   const lines = text
     .replaceAll('\r', ' ')
     .replaceAll(/%%\{[\s\S]*?\}%%/gu, blankOf)
+    // What it says to who cannot see it, over several lines
+    .replaceAll(/^[^\S\n]*accDescr\s*\{[^}]*\}/gmu, blankOf)
     .split('\n');
   const first = lines.findIndex((line) => line.trim() !== '');
   const end =

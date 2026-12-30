@@ -88,6 +88,29 @@ function circlesOf(
   );
 }
 
+/** The place with the most room that only these circles have in common. */
+function middleOfCommon(
+  circles: ReadonlyMap<string, Point & { r: number }>,
+  ids: readonly string[],
+): Point | undefined {
+  const own = [...circles].filter(([id]) => ids.includes(id)).map(([, one]) => one);
+  const [least] = own.toSorted((a, b) => a.r - b.r);
+  if (least === undefined) return undefined;
+  const roomAt = ({ x, y }: Point): number =>
+    Math.min(
+      ...[...circles].map(([id, one]) => {
+        const inside = one.r - Math.hypot(x - one.x, y - one.y);
+        return ids.includes(id) ? inside : -inside;
+      }),
+    );
+  const steps = Array.from({ length: 41 }, (_, i) => (i / 20 - 1) * least.r);
+  const best = steps
+    .flatMap((x) => steps.map((y): Point => ({ x: least.x + x, y: least.y + y })))
+    .map((point) => ({ point, room: roomAt(point) }))
+    .reduce((a, b) => (b.room > a.room + 1e-6 ? b : a));
+  return best.room > 0 ? best.point : undefined;
+}
+
 export const VENN: Kind = {
   header: /^venn(?:-beta)?\b/iu,
   tell(text, home) {
@@ -193,6 +216,8 @@ export const VENN: Kind = {
     });
     /** Where the names of an area begin: away from those that have no part in it. */
     const spotOf = (ids: readonly string[]): Point => {
+      const free = ids.length < 2 ? undefined : middleOfCommon(circles, ids);
+      if (free !== undefined) return { x: free.x - left, y: top + free.y - up };
       const inside = [...circles].filter(([id]) => ids.includes(id)).map(([, one]) => one);
       const others = [...circles].filter(([id]) => !ids.includes(id)).map(([, one]) => one);
       const own = mean(inside);

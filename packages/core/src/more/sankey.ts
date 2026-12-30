@@ -1,5 +1,6 @@
 /** Sankey diagrams: `Coal,Electricity,12.5`. How wide a flow is says how much of it there is. */
 import type { Color } from '../brands';
+import type { Point } from '../canvas/geometry';
 import { endAt, NO_ARROW, TEXT_LOOK, type Shape } from '../model';
 import type { Kind, Statement } from './kind';
 import { counted, foundIn, linesOf } from './lines';
@@ -53,6 +54,14 @@ function hasCircle(names: readonly string[], flows: readonly Flow[]): boolean {
   });
   return left.size > 0;
 }
+
+/** Points on a soft bend, so many that a wide flow has no corners. */
+const bentBetween = (from: Point, to: Point): Point[] =>
+  [1, 2, 3, 4, 5, 6, 7].map((i) => {
+    const t = i / 8;
+    const [across, down] = [1.5 * t * (1 - t) + t ** 3, t * t * (3 - 2 * t)];
+    return { x: from.x + (to.x - from.x) * across, y: from.y + (to.y - from.y) * down };
+  });
 
 export const SANKEY: Kind = {
   header: /^sankey(?:-beta)?\b/iu,
@@ -156,7 +165,6 @@ export const SANKEY: Kind = {
       if (from === undefined || to === undefined) return;
       const [out, into] = [outs.get(flow) ?? 0, ins.get(flow) ?? 0];
       const [y1, y2] = [from.box.y + out * from.box.height, to.box.y + into * to.box.height];
-      const x = (from.box.x + BAR + to.box.x) / 2;
       const fill: Color = colorsAt(names.indexOf(flow.from)).fill;
       const line = join(
         keyOf(`${flow.from} > ${flow.to}`),
@@ -168,10 +176,7 @@ export const SANKEY: Kind = {
           to: endAt(to.id, { x: 0, y: into }),
           route: 'straight',
           curved: true,
-          via: [
-            { x, y: y1 },
-            { x, y: y2 },
-          ],
+          via: bentBetween({ x: from.box.x + BAR, y: y1 }, { x: to.box.x, y: y2 }),
           start: NO_ARROW,
           end: NO_ARROW,
         },

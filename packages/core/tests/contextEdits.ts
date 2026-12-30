@@ -31,7 +31,9 @@ const FORMS = ['rectangle', 'cylinder', 'ellipse', 'dataStorage', 'umlActor', 'r
 type Pick = <T>(all: readonly T[]) => T | undefined;
 function edited({ editor, commands, things }: Told, kind: number, pick: Pick): void {
   const shapes = things().filter(
-    (one): one is Shape => one.kind === 'shape' && one.shape !== 'group',
+    // A line cannot go to the title: title.test.ts has the edits for it
+    (one): one is Shape =>
+      one.kind === 'shape' && one.shape !== 'group' && one.told?.key !== '---title',
   );
   const boxes = shapes.filter(({ container }) => container);
   const nodes = shapes.filter(({ container }) => !container);

@@ -16,11 +16,11 @@ import {
   type Family,
   type Placed,
 } from '../shapes/place';
+import { shiftedLine } from '../shapes/shift';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
 import { onSheet } from './groups';
-import { shiftedLine } from './refitting';
 
 const isContainer = (thing: Thing | undefined): thing is Shape =>
   thing?.kind === 'shape' && thing.container;

@@ -10,6 +10,7 @@ import { anyOf } from '../shapes/things';
 import { keyed } from '../written/keys';
 import { isPlan, placesAll, scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
+import { besideTitle } from '../written/title';
 import { moved } from './edits';
 import { retold } from './retelling';
 
@@ -69,7 +70,9 @@ function relaid(page: Page, group: Shape, measure: Measure): Page {
   const way = { route: 'around', measure } as const;
   const home = { ...way, layer: group.id };
   const next = isDated(group)
-    ? plansHere()?.planned(text, { family, things }, keyed(text, home))
+    ? besideTitle(text, things, (rest) =>
+        plansHere()?.planned(text, { family, things: rest }, keyed(text, home)),
+      )
     : placed(text, { family, things }, home);
   // One that somebody made larger keeps its size: its text follows all the same
   if (next?.isInSize !== true) return page;
