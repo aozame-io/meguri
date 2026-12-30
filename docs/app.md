@@ -1,172 +1,172 @@
 # The app
 
-meguri runs in the browser, and can be installed on a Mac or a Windows PC: a window of its own, a place in the
-Dock or the Start menu, and `.megu` and `.drawio` files that open with a double-click. It is free, needs no account,
-and your files stay on your computer.
+meguri runs in the browser. It is free, needs no account, and your files stay on your computer. Installed on a Mac or a Windows PC, it has a window of its own, and `.megu` and `.drawio` files open with a double-click.
 
 **[Open the app](https://aozame-io.github.io/meguri/app/)**
 
 ## Install it
 
-Open the address of the app in Chrome or Edge and press “Install the app”. The same is in the menu of the browser:
+Open the app in Chrome or Edge and press “Install the app”. The same is in the menu of the browser:
 
 | Browser | Menu                                                |
 | ------- | --------------------------------------------------- |
 | Chrome  | ⋮ → Cast, save, and share → Install page as app     |
 | Edge    | … → More tools → Apps → Install this site as an app |
 
-The app opens without a network from the second time on. A new version is fetched while the app is open, and is there
-the next time you start it. While no drawing is open, “Update the app” brings it at once.
+The app opens without a network from the second time on. A new version is there the next time you start it. While no drawing is open, “Update the app” brings it at once.
+
+For a phone or a tablet of Apple, see [On an iPhone or an iPad](#on-an-iphone-or-an-ipad). For Safari and Firefox, see [In other browsers](#in-other-browsers).
 
 ## Your drawings
 
-What you draw is kept in the app by itself, without “Save”. The house at the top left, “All drawings”, shows it: each with a small picture, the last one
-first. The app starts there, and on an iPhone or an iPad with the drawing that was open last.
+What you draw is kept in the app by itself, without “Save”. The house at the top left, “All drawings”, shows it, the last one first.
 
-- Press the name of a drawing at the top to change it. The menu ⋯ in the list renames, duplicates and deletes a drawing. One without a name is listed with the first words in it: “Untitled (Order)”.
-- Files are in the list too, once you have opened them (in Chrome and Edge). After a new start of the app, the browser may ask once
-  more whether it may open the file. “Remove from the list” leaves the file where it is.
-- “Save” in the File menu puts a drawing in a file. From then on “Save” writes there, and the app leaves the file alone until then.
-- A drawing is open in one window at a time.
-- With more than six drawings there is a field above them. It finds a drawing by its name and by the text on its first page, also in the
-  folder that is open. Of a very large drawing, only the name is looked at.
-- [Shapes of your own](shapes.md#shapes-of-your-own) are kept too, the same for all drawings.
-- The drawings are only in this browser, on this computer or phone. They go when you clear its data. “Save all as files (.zip)” puts
-  all that are in no file into one archive. Do that now and then, and before you move to another computer.
+- **Rename**: press the name of the drawing at the top.
+- **Duplicate and delete**: use the menu ⋯ in the list.
+- **Find**: with more than six drawings there is a field above them. It finds a drawing by its name and by the text on its first page.
+- **Put it in a file**: press “Save” in the File menu.
+
+::: warning The drawings are only in this browser
+They go when you clear its data. “Save all as files (.zip)” saves all that are in no file yet. Do that now and then, and before you move to another computer.
+:::
 
 ### Earlier states
 
-While you draw, the app keeps the states on the way by itself. “History” in the File menu shows them with their times. It is in the menu ⋯ of the list too. Press one to see the drawing “As it was”, or what has “Changed since then”. “Go back to this state” puts it in
-the place of the drawing.
+While you draw, the app keeps the states on the way by itself.
 
-- The state of now stays in the history when you go back, so you can return to it.
-- A state is kept every two minutes while you draw, when you leave the drawing, and before much of it is deleted.
-- All states of the last hour stay, then one for each hour of a day, one for each day of a month, and one for each week. There are at
-  most 100 of a drawing.
-- A file has a history here too, from the first change that you make in the app. Going back changes the file only when you press “Save”.
-- The history is only in this browser. It goes with its drawing when you delete that, or remove it from the list.
+1. Press “History” in the File menu, or in the menu ⋯ of the list.
+2. Press a state to see the drawing “As it was”, or what has “Changed since then”.
+3. Press “Go back to this state”. The state of now stays in the history, so you can return to it.
 
 ### A drawing in a link
 
-“Share” at the top copies a link that has the whole drawing in it: paste it into a chat or a mail. On a phone, “Send with another app”
-shows the apps that can send it. Whoever opens the link sees the drawing in their browser, without an account and without a file.
+“Share” at the top copies a link that has the whole drawing in it. Paste it into a chat or a mail. Whoever opens it sees the drawing, without an account and without a file.
 
-- The drawing is only in the link, behind the `#`. It is sent to no server. Everyone who has the link can see all of it, also other
-  pages and comments.
+- They get a copy. When they change it, yours stays as it is.
 - The link keeps the drawing as it was when you made it. After a change, make a new link.
-- Who opens it gets a copy. With their first change, it becomes a drawing of their own, and yours stays as it is.
-- The larger the drawing, the longer the link. Some chats cut off a long one, and the app says so. A drawing that is too large for a
-  link, such as one with pictures, can be sent as a file.
+- The larger the drawing, the longer the link. The app says so when a chat may cut it off. Send a drawing with pictures as a file.
+
+::: warning Everyone who has the link can see all of it
+That is also other pages and comments. The drawing is only in the link, behind the `#`, and is sent to no server.
+:::
 
 ## A folder of drawings
 
-“Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, the [files of Markdown and MDX](documents.md#files-of-markdown), and [tables](tables.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
-Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
+“Open a folder” in the list of drawings shows the drawings of a folder on your computer, and of the folders within it. Press one to open it. “Save” writes to that file.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](database.md#designs-for-dynamodb) (`.dynamo`) and [MongoDB](database.md#designs-for-mongodb) (`.mongo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
-is a drawing of its own, saved as `.megu`.
+These files are shown:
 
-- In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
-  the browser asks once more.
-- Safari and Firefox only give the app a copy of the folder. All of it can be read, but “Save” makes a new file, and after a new start or
-  a change by another program, the folder is opened again.
-- The app only reads the folder. Before it changes a file, the browser asks.
-- Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
+- Drawings: `.megu`, `.drawio` and `*.flow.json`
+- Texts and tables: [Markdown and MDX](documents.md#files-of-markdown), [CSV and TSV](tables.md#tables-and-files-of-csv)
+- Diagrams as texts: [SQL and Mermaid](#files-of-sql-and-mermaid), schemas of Drizzle (`schema.ts`, `….schema.ts`), PlantUML
+- Designs of a database: [DynamoDB](database.md#designs-for-dynamodb) (`.dynamo`), [MongoDB](database.md#designs-for-mongodb) (`.mongo`)
+
+After a new start of the app, press “Show the drawings”, and the browser asks once more. Safari and Firefox only read a copy of the folder, and “Save” makes a new file there.
 
 ### All files of the folder
 
 “All files” beside the name of the folder shows everything in it as a tree, with the chosen file beside it.
 
-- PDFs, page by page, with text that can be selected. One with a password is not shown.
-- Texts such as code, CSV and JSON. They are changed in place, and “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet. Code is colored by its language, up to 100 KB.
-- Pictures.
-- Drawings and Markdown. “Edit” opens them in the editor.
-
-When you leave, or when another program changed the file in the meantime, the app asks first. Marks at the start of a file and the ends of its lines stay as they were. A text of more than 1 MB is only shown, up to that length, and so is one in Shift_JIS. In Safari and Firefox, which cannot write into a folder, all texts are only shown.
-
-A PDF or a picture is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
-
-## Files of SQL and Mermaid
-
-A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](text.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](text.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
-into it.
-
-- Only what you changed is written. `.dynamo` and `.mongo` files are the exception: they are written anew, with the same rows. Comments, indents and all other statements stay as they are.
-- Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody,
-  share a link or save the drawing as `.megu`.
-- When another program or an AI changed the file, open it again: new tables and boxes are there, and all others keep their place and color.
-- When the file has no words for a change, nothing is written and the app says so. “Save as” with `.megu` keeps all of it.
-- Kinds of Mermaid that can only be read are saved as `.megu`.
+- **PDFs and pictures** are only shown. Text in a PDF can be selected and copied.
+- **Texts such as code, CSV and JSON** are changed in place. “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet.
+- **Drawings and Markdown**: “Edit” opens them in the editor.
 
 ## Open a file
 
-- Double-click a `.megu` or `.drawio` file. The first time, choose the app: on a Mac with “Open With” in the menu of the file,
-  on Windows with “Open with”. There you can also make it the app for all files of that kind. The browser asks once
-  whether the app may open them.
-- In a terminal, once the app is the one for these files:
+- **In the app**: use “Open” or Ctrl+O (⌘O on a Mac).
+- **With a double-click**: the first time, choose the app, on a Mac with “Open With” in the menu of the file, on Windows with “Open with”. There you can also make it the app for all files of that kind.
+- **In a terminal**, once the app is the one for these files:
 
   ```sh
   open plan.megu    # Mac
   start plan.megu   # Windows
   ```
 
-- In the app, with “Open” or Ctrl+O (⌘O on a Mac). It also takes `.xml` files, and an SVG or a PNG that carries
-  its drawing.
-
 Several files open in several windows.
 
 ## Save
 
-A drawing of the app is kept by itself. This is about files: only “Save” writes to them. Ctrl+S (⌘S) writes to the file that you opened. The browser asks once for each file whether the app may change it.
-“Save as”, or Ctrl+Shift+S, puts the drawing in another file.
+Only “Save” writes to a file.
 
-- A new drawing is saved as a `.megu` file. A `.drawio` file stays a `.drawio` file, so draw.io can still open it. To
-  change from one to the other, choose the other kind in “Save as”.
-- “Open” also takes a [screen flow](screens.md#screen-flows), a `*.flow.json` file. It stays one when you save it.
-- “Open” also takes a [file of Visio](files.md#files-of-visio) (`.vsdx`), [of PowerPoint](files.md#files-of-powerpoint) (`.pptx`), and [of Gliffy or Lucidchart](files.md#files-of-gliffy-and-lucidchart). It is saved as a new
-  `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
-- “Open” also takes a [file of Markdown](documents.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
-  writes the diagrams back to the same file. Places and sizes are not saved there.
-- “Open” also takes a [table](tables.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
-  such as a chart, is not kept there. A workbook of Excel (`.xlsx`) is only read, and is saved as a new file.
-- When another program has changed the file since you opened it, the app asks before it replaces those changes.
-- A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
-  another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.
-  When you open that file again, the app asks whether to go on with them.
-- A drawing from an SVG or a PNG is saved as a file of its own, and the picture stays as it is.
-- A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
+- **To the same file**: press Ctrl+S (⌘S). The browser asks once for each file whether the app may change it.
+- **To another file, or as another kind**: use “Save as”, or Ctrl+Shift+S.
+
+A window with changes that are not saved in their file asks before it closes. The app keeps them, also when the computer stops: in the list the file is marked with “unsaved changes”.
+
+### Kinds of files
+
+- **Saved as they were**: `.megu`, `.drawio`, [screen flows](screens.md#screen-flows) (`*.flow.json`), [Markdown](documents.md#files-of-markdown), [CSV](tables.md#tables-and-files-of-csv), [SQL and Mermaid](#files-of-sql-and-mermaid)
+- **Saved as a new file**: [Visio](files.md#files-of-visio), [PowerPoint](files.md#files-of-powerpoint), [Gliffy and Lucidchart](files.md#files-of-gliffy-and-lucidchart), Excel, PlantUML, and an SVG or a PNG that carries its drawing. The first file stays as it is.
+
+Files of Markdown, CSV, SQL and Mermaid do not hold everything, such as places or colors.
+
+### Files of SQL and Mermaid
+
+A `.sql` file with a `CREATE TABLE`, a [file of Mermaid](text.md#files-of-mermaid) (`.mmd`) and a schema of Drizzle (`.ts`) open as drawings. “Save” writes only what you changed back into the file. Comments, indents and all other statements stay as they are.
+
+Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody, share a link or save the drawing as `.megu`.
 
 ### When another program changes the file
 
-An AI or an editor may change the file while you have it open. In Chrome and Edge the drawing follows within two seconds, and you stay
-where you are.
+An AI or an editor may change the file while you have it open. In Chrome and Edge the drawing follows within two seconds, and you stay where you are.
 
+- “See what changed” beside the name lists what the other program did since you last looked. Each change can be put back by itself, and “Got it” ends that.
 - What you have not saved yet stays, and the changes of the other program come beside it. “Undo” takes them back.
-- “See what changed” beside the name lists what the other program did since you last looked, and “Got it” ends that. Each change can be put back by itself.
-- Where both changed the same, such as the text of one shape, yours stays. The other state is in the history.
-- In a file of Markdown, this works only while you have no changes of your own. Otherwise “Save” asks before it replaces the file.
+- Where both changed the same, yours stays. The other state is in the history.
 
 ## On an iPhone or an iPad
 
-Open the address of the app in Safari, press the share button, and choose “Add to Home Screen”. From then on it opens in a
-window of its own, also without a network. [What the fingers do](basics.md#phones-tablets-and-apple-pencil) is in the
-guide of the editor.
+Open the app in Safari, press the share button, and choose “Add to Home Screen”. From then on it opens in a window of its own, also without a network. [What the fingers do](basics.md#phones-tablets-and-apple-pencil) is under the basics.
 
-- Your drawings are kept in the app, and the last one is there again at the next start. In a tab of Safari they go when you do not open
-  the page for a week, so put the app on the Home Screen, or save what matters.
-- “Save” in the File menu opens the share sheet: choose “Save to Files” and a folder. Safari cannot write to the file that was opened, so with the
-  same name and folder, Files asks whether to replace it.
-- “Open” reads a copy from Files. A tap on a file in Files cannot open the app.
+- **Save**: press “Save” in the File menu, and choose “Save to Files” in the share sheet. To renew the file that you opened, save with the same name in the same folder.
+- **Open**: “Open” reads a copy from Files. A tap on a file in Files cannot open the app.
+
+::: warning In a tab of Safari, drawings go when you do not open the page for a week
+Put the app on the Home Screen, or save what matters.
+:::
 
 ## In other browsers
 
-The app also runs as a page in Safari and Firefox, with less: they cannot open files with a double-click or write to
-a file. The list of drawings is there too. “Open” reads a copy, and “Save” downloads a new one. On a Mac, Safari can still put the app in the Dock with
-File → Add to Dock.
+The app also runs as a page in Safari and Firefox. The list of drawings is there too. They cannot open files with a double-click, or write to a file: “Open” reads a copy, and “Save” downloads a new one.
+
+On a Mac, Safari can still put the app in the Dock with File → Add to Dock.
 
 ## Remove it
 
-In Chrome, open the app and choose “Uninstall” in the menu ⋮ of its window. In Edge, go to `edge://apps` and choose
-“Details”, then “Uninstall”. Your files stay. The drawings that are only in the app go when you also clear its data, so save them as files
-first.
+- **Chrome**: open the app and choose “Uninstall” in the menu ⋮ of its window.
+- **Edge**: go to `edge://apps` and choose “Details”, then “Uninstall”.
+
+Your files stay. The drawings that are only in the app go when you also clear its data, so save them as files first.
+
+## Fine points
+
+### The list and the history
+
+- Files are in the list too, once you have opened them (in Chrome and Edge). After a new start of the app, the browser may ask once more. “Remove from the list” leaves the file where it is.
+- A drawing without a name is listed with the first words in it: “Untitled (Order)”.
+- On an iPhone or an iPad the app starts with the drawing that was open last, and not with the list.
+- A drawing is open in one window at a time.
+- The search also looks in the folder that is open. Of a very large drawing, only the name is looked at.
+- [Shapes of your own](shapes.md#shapes-of-your-own) are kept too, the same for all drawings.
+- A state is kept every two minutes while you draw, when you leave the drawing, and before much of it is deleted. All of the last hour stay, then one for each hour of a day, one for each day of a month, and one for each week. There are at most 100 of a drawing.
+- A file has a history too, from the first change that you make in the app. Going back changes the file only when you press “Save”.
+- The history is only in this browser. It goes with its drawing when you delete that, or remove it from the list.
+
+### Files in a folder
+
+- The app only reads the folder. Before it changes a file, the browser asks.
+- Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
+- In Safari and Firefox, open the folder again after a new start or a change by another program. All texts are only shown there.
+- When you leave a text that is not saved, or when another program changed the file in the meantime, the app asks first. Marks at the start of a file and the ends of its lines stay as they were.
+- A text of more than 1 MB is only shown, up to that length, and so is one in Shift_JIS. Code is colored up to 100 KB.
+- “Open” also takes a single PDF. One with a password is not shown. What a PDF or a picture brings to be run is never run.
+
+### Saving files
+
+- When another program has changed the file since you opened it, the app asks before it replaces those changes. A file of Markdown follows the other program only while you have no changes of your own.
+- When you open a file again that has unsaved changes, the app asks whether to go on with them.
+- `.xml` files can be opened too.
+- `.dynamo` and `.mongo` files are written anew as a whole, with the same rows.
+- When you open a file of SQL or Mermaid again, new tables and boxes are there, and all others keep their place and color.
+- When the file has no words for a change, nothing is written and the app says so. “Save as” with `.megu` keeps all of it. Kinds of Mermaid that can only be read are saved as `.megu` too.
+- A file from a newer version of the app is not opened, so nothing in it is lost. Open the app again to update it.
