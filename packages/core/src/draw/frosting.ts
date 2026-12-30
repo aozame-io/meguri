@@ -25,7 +25,7 @@ export const frosts = (shape: Shape): boolean =>
 
 const ZERO: Point = { x: 0, y: 0 };
 const WHITE = '#ffffff';
-export function paperIn({ background = WHITE }: Pick<Page, 'background'>, colors: Colors): string {
+function paperIn({ background = WHITE }: Pick<Page, 'background'>, colors: Colors): string {
   if (colors === 'light') return background;
   return colors === 'dark'
     ? darkOf(background)
@@ -55,7 +55,7 @@ function bare(of: Mark): Mark {
 }
 
 /** The rings in which glass bends more and more towards its edge. */
-const RINGS = 8;
+const RINGS = 12;
 /** What is seen at the edge of glass that bends the most stands so much closer together. */
 const CLOSER = 0.4;
 const isBent = ({ as, bend = 0, depth = 0 }: Effect): boolean =>
