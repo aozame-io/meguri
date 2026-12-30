@@ -3,8 +3,10 @@ import { tidy } from '../canvas/marks';
 import type { Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
 import type { Rule } from '../editor/placeRules';
+import { screenOf } from '../editor/screens';
 import { stackAround } from '../editor/stackParts';
 import type { Shape } from '../model';
+import { nameOf } from '../play/moves';
 import type { Placed } from '../shapes/place';
 import { ROW } from '../shapes/tables';
 import type { Element } from './elements';
@@ -12,8 +14,8 @@ import type { Gathered } from './gathering';
 import { isBoxy, linesOf, type Looks } from './look';
 import { nameOfShape } from './names';
 import { boxIn, type Drawn, type Pictures } from './pictures';
-import { linkOf, type Wiring } from './wiring';
-import { apart, hasWords, isWritten, worded } from './words';
+import { isForPointer, linkOf, type Wiring } from './wiring';
+import { apart, hasWords, NOTHING, isWritten, worded } from './words';
 
 const px = (value: number): string => `${String(tidy(value))}px`;
 const isAbsolute = (rules: readonly Rule[]): boolean =>
@@ -141,7 +143,7 @@ export function builder({ scene, measure, found, look, files, wiring }: Known) {
           : undefined
         : { ...whole, box: boxIn(whole.box, cornerOf(shape)) };
     const isLink = linkOf(doings);
-    const isPressed = doings.some(({ trigger }) => trigger?.on !== 'key' && trigger?.on !== 'wait');
+    const isPressed = doings.some(isForPointer);
     const isNested = isPressed && (isInButton || hasDoings(shape));
     const tag =
       isLink !== undefined && !isNested
@@ -223,10 +225,15 @@ export function builder({ scene, measure, found, look, files, wiring }: Known) {
       },
     ];
   };
+  /** On a real screen, a shape without a text that leads on only marks a place of it. */
+  const seenOn = (home: Shape, shape: Shape): Shape =>
+    screenOf(home) !== undefined && doingsAt.has(shape.id) && nameOf(scene, shape.id) === ''
+      ? { ...shape, look: { ...shape.look, ...NOTHING } }
+      : shape;
   const insideOf = (shape: Shape, isInButton: boolean): Element[] => {
     const parts = innerOf(shape).map(({ id, shape: inner }) => ({
       stays: inner?.stays === true,
-      made: inner === undefined ? lineOf(id, shape) : build(inner, isInButton),
+      made: inner === undefined ? lineOf(id, shape) : build(seenOn(shape, inner), isInButton),
     }));
     const isScrolled = shape.clips === true && shape.scrolls !== undefined;
     if (!isScrolled || shape.stack !== undefined || !parts.some(({ stays }) => stays))

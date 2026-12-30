@@ -19,6 +19,7 @@ export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, OPENED_FILES, readDiagram, writeDiagram } from './file/open';
 export { writeMermaid, type MermaidOptions } from './file/mermaid';
+export { isTold, withTold, writeTold } from './file/told';
 export type { ColumnKey } from './database/row';
 export {
   type Column as DataColumn,
@@ -55,6 +56,7 @@ export type { Component, Trait } from './component';
 export type { Columns, Scrolls } from './columns';
 export type { PageGuides } from './pageGuides';
 export type { Comment, CommentPlace, Remark } from './comment';
+export { openComments, type PointOptions, pointTo } from './pointing';
 export type { Kit, KitSource } from './kit';
 export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';
 export type { Motion, MotionKey } from './motion';

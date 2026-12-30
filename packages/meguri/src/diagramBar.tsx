@@ -31,6 +31,7 @@ import { FromText } from './fromText';
 import { hasText } from './hasText';
 import { keysOf } from './keyNames';
 import type { PrintLook } from './printing';
+import { ShapeTools } from './shapeTools';
 import type { TemplateWindow } from './templateWindow';
 import { MoreTools, ViewTools } from './viewTools';
 import { languageOf, type DiagramWords } from './words';
@@ -114,6 +115,7 @@ export function DiagramBar(props: DiagramBarProps) {
       {between}
       {tool('select', words.select, PointerIcon)}
       {narrow ? null : tool('hand', words.hand, MoveIcon)}
+      {mayDraw && !narrow ? <ShapeTools stage={stage} words={words} /> : null}
       {readOnly ? null : tool('line', words.line, LineIcon)}
       {!mayDraw || (isShort && state?.tool !== 'pen') ? null : tool('pen', words.pen, PencilIcon)}
       {mayDraw ? tool('freehand', words.freehand, FreehandIcon) : null}
@@ -154,11 +156,13 @@ export function DiagramBar(props: DiagramBarProps) {
             />
             <MenuItem
               title={words.forward}
+              {...keysOf('forward')}
               disabled={nothing}
               onClick={() => commands?.arrange('forward')}
             />
             <MenuItem
               title={words.backward}
+              {...keysOf('backward')}
               disabled={nothing}
               onClick={() => commands?.arrange('backward')}
             />

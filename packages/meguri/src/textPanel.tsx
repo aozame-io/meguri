@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@meguri-dev/core';
-import { databaseIn, isScribed, tellsTables } from '@meguri-dev/core/internal';
+import { databaseIn, isScribed, showsOnlyTables, tellsTables } from '@meguri-dev/core/internal';
 
 import { CopyIcon } from '#icons';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
@@ -168,18 +168,20 @@ const aborting = (): { signal: AbortSignal; abort: () => void } => {
 };
 
 /** The way to a text for a page that was drawn by hand. */
-function NoText({ stage, words, onlyTables, textId }: TextPanelProps & { textId: string }) {
+function NoText({ stage, words, textId }: TextPanelProps & { textId: string }) {
   const [wrong, setWrong] = useState('');
   const { editor, commands } = stage;
-  const { things } = editor.page();
+  const page = editor.page();
+  const { things } = page;
   const hasTables = useMemo(() => databaseIn({ things }).tables.length > 0, [things]);
+  const isAllTables = useMemo(() => hasTables && showsOnlyTables(page), [hasTables, page]);
   if (hasText(stage)) return <Muted>{words.chooseTold}</Muted>;
-  const make = (telling: 'mermaid' | 'sql') => (): void => {
+  const make = (telling: 'mermaid' | 'er' | 'sql') => (): void => {
     try {
       commands.makeTold(telling);
     } catch (error) {
       if (!(error instanceof DiagramError)) throw error;
-      setWrong(telling === 'sql' ? words.notInSql : words.notInMermaid);
+      setWrong(telling === 'mermaid' ? words.notInMermaid : words.notInSql);
     }
   };
   // The screens of a flow are told by their own file
@@ -188,18 +190,19 @@ function NoText({ stage, words, onlyTables, textId }: TextPanelProps & { textId:
     return (
       <>
         <Muted>{words.startText}</Muted>
-        <Button opens={textId}>{onlyTables ? words.fromSql : words.fromText}</Button>
+        <Button opens={textId}>{words.fromText}</Button>
       </>
     );
   return (
     <>
-      {hasTables || onlyTables ? (
+      {hasTables ? (
         <>
           <Muted>{words.makeSqlHint}</Muted>
           <Button onClick={make('sql')}>{words.makeSql}</Button>
+          <Button onClick={make('er')}>{words.makeEr}</Button>
         </>
       ) : null}
-      {onlyTables ? null : (
+      {isAllTables ? null : (
         <>
           <Muted>{words.makeTextHint}</Muted>
           <Button onClick={make('mermaid')}>{words.makeText}</Button>
@@ -214,8 +217,6 @@ export type TextPanelProps = {
   stage: Stage;
   words: DiagramWords;
   narrow: boolean;
-  /** Whether nothing but the tables of a database can be drawn. */
-  onlyTables: boolean;
 };
 /** The text that a diagram was made of, beside the drawing. Both can be changed. */
 export function TextPanel(props: TextPanelProps) {

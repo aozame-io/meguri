@@ -2,7 +2,7 @@
 import type { Diagram } from 'meguri/preact';
 
 import type { Place } from './disk';
-import { textFor } from './format';
+import { isToldFile, textFor } from './format';
 import { createRecorder, type Recorder, type Told } from './history';
 import { pictureOf } from './picture';
 import type { Shelf } from './shelf';
@@ -98,7 +98,7 @@ export function createSlot(shelf: Shelf, untitled: string): Slot {
       }
       const start = performance.now();
       if (isLeft || took < QUICK) picture = pictureOf(diagram);
-      const isTold = place === undefined || unsaved;
+      const isTold = place === undefined || unsaved || isToldFile(name);
       // Of a file that was only opened nothing is written, and a large one takes long to tell
       const told = isTold || isChanged ? toldOf(diagram, name) : undefined;
       const text = isTold ? told?.text : undefined;

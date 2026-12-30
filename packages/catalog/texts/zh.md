@@ -80,6 +80,10 @@
 
 在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
 
+## diagrams-files--screens-as-code
+
+界面可以导出为“HTML/CSS/JS”：点按即可进入下一个界面的网页，代码可以直接继续开发。导出之前就能在窗口中试用。
+
 ## diagrams-files--as-xml
 
 “文件”菜单中的“以 XML 编辑…”以 `.drawio` 文件的形式显示所有页面，可以直接修改，所做的更改算作一步。
@@ -207,6 +211,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-diagrameditor--pictures-in-frames
 
 同一张图片的四种显示方式：显示全部、填满边框、裁剪一部分、圆形。双击图片后，可用控制点裁剪。在面板的“亮度与颜色”中，可以改变照片的颜色。
+
+## diagrams-shapes--picture-of-html
+
+将 HTML 按显示效果作为图片放入图中。图片保留原来的 HTML，之后可以修改并重新绘制。
 
 ## diagrams-diagrameditor--line-and-letter-spacing
 
@@ -464,10 +472,6 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
 
-## diagrams-shapes--only-tables
-
-加上 `only="database"` 后，只能绘制表，并且只显示 ER 图所需的功能。用按钮添加表；双击列会转到面板中的输入栏；把表旁边的箭头拖到另一个表上，那个表就会引用它。
-
 ## diagrams-shapes--relation-of-tables
 
 两张表之间的连线，设置的是含义而不是外观：哪一列引用哪张表、一行可以对应多少行，以及删除被引用的行时怎么办。连线两端的符号会随之改变。
@@ -480,9 +484,13 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 把自由绘制的方框和线变成表和关系。在格式面板中点按“转为数据库表”，方框的第一行成为表名，其余各行成为列。之后仍可自由移动。点按“恢复为自由图形”，即可变回原来的图形。
 
+## diagrams-shapes--er-diagram-of-a-sketch
+
+由草图得到的表，旁边显示 Mermaid 写法的 ER 图文本。在“文件”菜单中选择“用文本编辑”，即可看到生成它的按钮。便笺不会放入 ER 图。修改文本时图会随之变化，修改图时文本也会随之变化。
+
 ## diagrams-shapes--sql-of-drawn-tables
 
-手绘的表也可以有自己的 SQL：点按上方的“用 SQL 编辑”，再点按“把表转为 SQL”。没有设置 `only` 时，请使用“文件”菜单中的“用文本编辑”。之后添加的表无论位于何处，都会写入 SQL。
+手绘的表也可以有自己的 SQL：打开“文件”菜单中的“用文本编辑”，再点按“把表转为 SQL”。之后添加的表无论位于何处，都会写入 SQL。
 
 ## diagrams-shapes--tables-and-sql
 

@@ -30,6 +30,12 @@ export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
 };
 
+/** Screens can be exported as “HTML/CSS/JS”: a page of the web on which a press goes on to the next one, with code to build on. It works in the window already. */
+export const ScreensAsCode: Story = {
+  args: { label: 'Order tea', defaultDiagram: samples.phone },
+  play: inEnglish(plays.buildScreens),
+};
+
 /** “Print or save as PDF…” asks for the paper, and shows how the drawing lies on it: on one sheet, or on many to be put together. */
 export const OnPaper: Story = {
   play: inEnglish(plays.layOnPaper),
