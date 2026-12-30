@@ -60,16 +60,29 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 
 ## A folder of drawings
 
-In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
+“Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
 computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
 Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
-- The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
+- In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
+  the browser asks once more.
+- Safari and Firefox only give the app a copy of the folder. All of it can be read, but “Save” makes a new file, and after a new start or
+  a change by another program, the folder is opened again.
 - The app only reads the folder. Before it changes a file, the browser asks.
 - Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
+
+### All files of the folder
+
+“All files” beside the name of the folder shows everything in it as a tree, with the chosen file beside it.
+
+- PDFs, page by page, with text that can be selected. One with a password is not shown.
+- Pictures, and texts such as code, CSV and JSON. Of a very long text, only the first part is shown.
+- Drawings and Markdown. “Edit” opens them in the editor.
+
+A PDF, a picture or a text is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
 
 ## Files of SQL and Mermaid
 
