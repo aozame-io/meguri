@@ -8,6 +8,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
   ja: {
     Diagrams: '図',
     Design: '画面のデザイン',
+    Seeing: '見え方と点検',
     Reading: '見るだけのとき',
     Files: 'ファイル',
     Lines: '線',
@@ -18,6 +19,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
   zh: {
     Diagrams: '绘图',
     Design: '界面设计',
+    Seeing: '显示与检查',
     Reading: '仅供查看',
     Files: '文件',
     Lines: '线',
@@ -90,6 +92,9 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Pictures As Paints': '画像の塗り',
     'Painted Lines': '線の塗り',
     'Hard To Read': '読みにくい文字を直す',
+    'Only Outlines': '輪郭の線だけを表示',
+    'In Pixels': 'ピクセルで表示',
+    'Nearly A Style': 'スタイルに近い色をそろえる',
     'Only The Drawing': '図だけを表示',
     'Seen Through': 'ガラスと後ろのぼかし',
     'Finer Letters': '文字の細かい設定',

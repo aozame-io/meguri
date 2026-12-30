@@ -1191,6 +1191,10 @@ stands for a number from 1 on, `##` for the same as `01`, and `*` for the name t
 “Number label” in the same part puts a small label on each of them, which counts them from 1 on, from the back to the front. With
 one thing chosen it is in the part “Data and link”, with a field for a number of your own, such as `3b`. The counting leaves such a thing out.
 
+“Select the same part everywhere” in the menu of the right button (Ctrl+Alt+A) also chooses the same part of the other variants
+of a component, or of the other frames beside this one, such as the title of every card. What you change then changes in all of
+them. It goes by the name of the part, or by its place among those of its form.
+
 ### Scale with lines and text
 
 Handles change the size of a shape, and leave its lines and letters as they are. To make a finished drawing larger or smaller as a
@@ -1204,6 +1208,15 @@ Under “Text”, the format panel shows how well the chosen text stands out fro
 (WCAG 2): AA from 4.5 on, AAA from 7 on, and less for large letters. “Fix the color” makes a color only as much lighter or
 darker as it needs. With nothing chosen, “Hard to read” lists all such texts of the page, and fixes them at once. What lies
 on a picture or a gradient is not judged.
+
+### Other ways to see the drawing
+
+- Shift+O shows only the outlines of the shapes, without their colors, pictures and effects. What lies behind something
+  else is easy to find and to take hold of there. Shift+O leads back.
+- “Show the pixels” shows the dots that a picture of the drawing has at its own size. Zoom in to see whether an edge is sharp.
+- Ctrl+\ hides the bar and the panels.
+
+The menu of the right button on an empty place has all three. They change only what you see, and not the drawing.
 
 ### Rulers and guide lines
 
@@ -1479,6 +1492,9 @@ copies of a [component](#components) go by the styles that the component goes by
 Styles belong to one drawing: what you copy into another one keeps its look, but not the style. To use them in several
 drawings, make a [kit](#kits-components-of-other-drawings). A `.drawio` file keeps
 them in words of its own.
+
+“Nearly a style” lists the colors of the page that look like a style but do not go by it. A press lets them go by it, and
+“Use the styles for all” does so for the whole list.
 
 ### Modes
 
@@ -2046,6 +2062,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
 | Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
 | Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Alt+A                 | Selects the same part of the other frames and variants too                                                                                 |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
 | Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
 | Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |
@@ -2064,6 +2081,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Shift+2                    | Shows what is chosen                                                                                                                       |
 | Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                                     |
 | Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
+| Shift+O                    | With nothing chosen: shows only the outlines, or everything again                                                                          |
 | V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                                 |
 | R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 
@@ -2217,7 +2235,7 @@ that several such pictures have the same frame.
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
-`buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
+`await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
 `undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
 text of HTML.
 

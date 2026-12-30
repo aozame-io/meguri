@@ -9,14 +9,15 @@ import { dirname, join } from 'node:path';
 
 import { finish } from '@okeru/pwa/finish';
 
+import { LANGUAGES } from '../meguri/src/languages';
 import { wordFiles } from '../meguri/wordFiles';
 import { manifest } from './manifest';
 
 /** このファイルと、これを動かす前に要るファイル。`import()` で後から読むものは入らない */
-async function neededBy(
+export async function neededBy(
   dir: string,
   file: string,
-  known: ReadonlySet<string>,
+  known: ReadonlySet<string> = new Set(),
 ): Promise<ReadonlySet<string>> {
   if (known.has(file)) return known;
   const code = await Bun.file(join(dir, file)).text();
@@ -66,6 +67,24 @@ async function licenses(): Promise<string> {
   ].join('\n\n');
 }
 
+/** 使う人の言語の言葉を、本体と一緒に読み始める小さなプログラム。本体が動き出してからだと、往復 1 回分遅い。
+ * 言語の選び方は readersLanguage.ts と同じ。 */
+async function wordsAsked(outdir: string, parts: readonly string[]): Promise<string> {
+  const codes = await Promise.all(parts.map((file) => Bun.file(join(outdir, file)).text()));
+  const files = Object.entries(LANGUAGES).map(([name, { leads }]) => {
+    const found = parts.find((_, i) => codes[i]?.includes(leads) === true);
+    if (found === undefined) throw new Error(`no words were built: ${name}`);
+    return [name, `./${found}`];
+  });
+  return `<script>
+{
+  const files = ${JSON.stringify(Object.fromEntries(files))};
+  const known = navigator.languages.map((tag) => tag.toLowerCase().split('-')[0]).find((name) => name in files);
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: files[known ?? 'en'] }));
+}
+</script>`;
+}
+
 export async function buildApp(outdir: string): Promise<void> {
   await rm(outdir, { recursive: true, force: true });
   await bundle({
@@ -92,9 +111,13 @@ export async function buildApp(outdir: string): Promise<void> {
   };
   // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復 1 回分早く出る
   const main = named('.js').slice(2);
-  const parts = [...(await neededBy(outdir, main, new Set()))]
+  const parts = [...(await neededBy(outdir, main))]
     .filter((file) => file !== main)
     .map((file) => `<link rel="modulepreload" href="./${file}" />`);
+  const words = await wordsAsked(
+    outdir,
+    built.filter((file) => /^part-.*\.js$/u.test(file)),
+  );
   const page = await Bun.file(join(SRC, 'index.html')).text();
   await Promise.all([
     Bun.write(
@@ -102,7 +125,7 @@ export async function buildApp(outdir: string): Promise<void> {
       page
         .replace('./main.css', named('.css'))
         .replace('./main.ts', named('.js'))
-        .replace('</head>', `${parts.join('\n')}\n</head>`),
+        .replace('</head>', `${[...parts, words].join('\n')}\n</head>`),
     ),
     licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
   ]);

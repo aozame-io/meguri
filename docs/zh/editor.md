@@ -837,6 +837,8 @@ export function WithIconSet() {
 
 勾选同一处的“编号标签”，会加上小标签，从后往前由 1 开始计数。只选中一个时，它在“数据和链接”中，还可以写自己的编号，例如 `3b`。写了自己编号的内容不参与计数。
 
+右键菜单中的“同时选中其他框架和变体中的相同部分”（Ctrl+Alt+A）会同时选中组件的其他变体或并排的其他框架中的相同部分，例如所有卡片的标题。之后的修改对全部生效。是否为相同部分，按名称或在同类形状中的顺序判断。
+
 ### 连同线条和文字缩放
 
 用控制点改变大小时，线条粗细和文字大小不变。要把画好的内容整体放大或缩小，请在“次序与组合”菜单中选择“连同线条和文字缩放”。这时拖动控制点，线条、文字、圆角、阴影、边距以及其中的所有内容都会按相同比例变化。也可以在格式面板中按百分比指定。按“完成”或 Esc 结束。折叠容器上的加号这类固定大小的小标记不会改变。
@@ -844,6 +846,14 @@ export function WithIconSet() {
 ### 难以看清的文字
 
 格式面板的“文字”中显示所选文字与背景的对比度。按照网页指南（WCAG 2），4.5 以上为 AA，7 以上为 AAA，大号文字的要求较低。“修正颜色”只把颜色调亮或调暗到能看清为止。没有选中内容时，“难以看清的文字”会列出页面上所有这样的文字，并可一次修正。图片或渐变上的文字不作判断。
+
+### 其他显示方式
+
+- 按 Shift+O 只显示图形的轮廓，去掉颜色、图片和效果。被其他图形遮住的内容也能找到并选中。再按一次恢复。
+- “按像素显示”显示图按原大小导出为图片时的像素。放大后可以检查边缘是否清晰。
+- 按 Ctrl+\ 隐藏工具栏和面板。
+
+在空白处点右键的菜单中也有这三项。它们只改变显示方式，不改变图。
 
 ### 标尺和参考线
 
@@ -1027,6 +1037,8 @@ export function WithIconSet() {
 手动更改图形的颜色或长度后，它就不再使用该样式。删除样式后，图形的外观保持不变。[组件](#组件)的副本使用与组件相同的样式。
 
 样式属于单个图。粘贴到其他图中时，外观会保留，但样式会去除。要在多个图中使用，请制作[组件集](#组件集使用其他图表的组件)。`.drawio` 文件用自有的词保存样式。
+
+“接近样式的颜色”列出看起来与样式几乎相同、却没有使用样式的颜色。按一下就会使用该样式，“全部使用样式”则处理整个列表。
 
 ### 模式
 
@@ -1437,6 +1449,7 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 | Ctrl+Alt+C、Ctrl+Alt+V     | 复制所选内容的样式，粘贴到其他内容上                                                        |
 | Shift+F10、菜单键          | 打开所选内容的菜单                                                                          |
 | Ctrl+Shift+A               | 反选：选中同一位置中未选中的内容                                                            |
+| Ctrl+Alt+A                 | 同时选中其他框架和变体中的相同部分                                                          |
 | Ctrl+Shift+F、Ctrl+Shift+B | 移到最前、移到最后                                                                          |
 | Ctrl+]、Ctrl+[             | 上移一层、下移一层                                                                          |
 | Alt+A、Alt+H、Alt+D        | 将所选图形左对齐、水平居中、右对齐                                                          |
@@ -1455,6 +1468,7 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 | Shift+2                    | 显示所选内容                                                                                |
 | Ctrl++、Ctrl+-、Ctrl+0     | 放大、缩小、原始大小                                                                        |
 | Shift+R                    | 没有选中内容时，显示或隐藏标尺和参考线                                                      |
+| Shift+O                    | 没有选中内容时，只显示轮廓，再按一次恢复                                                    |
 | V、H、L、P、Shift+P        | 没有选中内容时：切换到选择、移动图、线、钢笔、手绘工具                                      |
 | R、O、T                    | 没有选中内容时：绘制矩形、椭圆、文字。从一角拖到另一角，或点按一次；按住 Shift 时长宽相等   |
 
@@ -1567,7 +1581,7 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 
 `drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动、图形会动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
 
-`buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
+`await buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
 

@@ -164,7 +164,7 @@ export async function download(
       'text/html',
     );
   } else if (kind === 'site') {
-    const site = buildSite(diagram, { ...shown, title: name });
+    const site = await buildSite(diagram, { ...shown, title: name });
     if (site === undefined) return 'notMade';
     await saveFile(await archiveOf(siteFiles(site)), `${name}.zip`);
   } else if (kind === 'pptx') {
