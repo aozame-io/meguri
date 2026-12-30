@@ -12,8 +12,10 @@ import type { Commands } from './commands';
 import { croppingAt } from './cropping';
 import { framing, resizing, turning, type DragTools } from './drags';
 import type { Side } from './edits';
+import { eraseAt } from './erasing';
 import { strokeAt } from './freehand';
 import { HELD } from './grips';
+import { lassoAt } from './lassoing';
 import { linking, nearOf, reconnecting } from './lineDrags';
 import { makingRoom } from './makingRoom';
 import { moving } from './moving';
@@ -141,8 +143,10 @@ export function beginPress(
   if (tool === 'hand') return { pan: true };
   if (!fixed && tool === 'line') return newLine(tools, at);
   if (!fixed && isDrawn(tool)) return spanning(tools, commands, at, tool);
-  if (!fixed && tool === 'freehand')
-    return at.touch && sketching.onlyPen ? { pan: true } : strokeAt(tools, at);
+  const draws = tool === 'freehand' ? strokeAt : tool === 'eraser' ? eraseAt : undefined;
+  if (!fixed && draws !== undefined)
+    return at.touch && sketching.onlyPen ? { pan: true } : draws(tools, at);
+  if (!fixed && tool === 'lasso') return lassoAt(tools, commands, at);
   const note = onNote(commands, at);
   if (note !== undefined) return note;
   const grip = fixed

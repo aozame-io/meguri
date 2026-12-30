@@ -134,6 +134,10 @@ export function shapingKey(
     commands.chooseKnots(way.knots.map((_, i) => i));
     return true;
   }
+  if (key === 'q') {
+    editor.set({ tool: 'lasso' });
+    return true;
+  }
   const chosen = knot === undefined ? undefined : way.knots[knot];
   if (key === 'Escape' || key === 'Enter') {
     if (chosen !== undefined && key === 'Escape') commands.chooseKnot(undefined);

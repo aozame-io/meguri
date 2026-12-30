@@ -23,6 +23,8 @@ export type ToolName =
   | 'line'
   | 'pen'
   | 'freehand'
+  | 'eraser'
+  | 'lasso'
   | 'comment'
   | DrawnShape;
 export type SeenAs = 'outlines' | 'dots';

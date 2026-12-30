@@ -122,6 +122,8 @@ export function FormatPanel({
   const isText = shape?.placed !== undefined && scene.lines.has(shape.parent ?? '');
   return (
     <>
+      {/* The eraser takes away from what is chosen, so its width is wanted here too */}
+      {editor.state().tool === 'eraser' ? <SketchPart editor={editor} words={words} /> : null}
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}

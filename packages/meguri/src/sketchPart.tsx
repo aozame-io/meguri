@@ -11,27 +11,14 @@ import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
 
-/** How the hand draws, while it does. */
-export function SketchPart({ editor, words }: { editor: Editor; words: DiagramWords }) {
-  const { tool, fixed, sketching } = editor.state();
-  if (tool !== 'freehand' || fixed) return null;
-  const set = (change: Partial<Sketching>): void => {
-    const next = { ...sketching, ...change };
-    keepSketching(next);
-    editor.set({ sketching: next });
-  };
+type BrushProps = {
+  words: DiagramWords;
+  sketching: Sketching;
+  set: (change: Partial<Sketching>) => void;
+};
+function BrushRows({ words, sketching, set }: BrushProps) {
   return (
-    <section className={s['part']} aria-label={words.freehand}>
-      <Heading level={3} className={s['title']}>
-        {words.freehand}
-      </Heading>
-      <Choice
-        type="checkbox"
-        checked={sketching.onlyPen}
-        onChange={(onlyPen: boolean) => set({ onlyPen })}
-      >
-        {words.onlyPen}
-      </Choice>
+    <>
       <Choice
         type="checkbox"
         checked={sketching.brush}
@@ -57,6 +44,42 @@ export function SketchPart({ editor, words }: { editor: Editor; words: DiagramWo
           />
         </>
       ) : null}
+    </>
+  );
+}
+
+/** How the hand draws, or rubs out, while it does. */
+export function SketchPart({ editor, words }: { editor: Editor; words: DiagramWords }) {
+  const { tool, fixed, sketching } = editor.state();
+  if ((tool !== 'freehand' && tool !== 'eraser') || fixed) return null;
+  const set = (change: Partial<Sketching>): void => {
+    const next = { ...sketching, ...change };
+    keepSketching(next);
+    editor.set({ sketching: next });
+  };
+  return (
+    <section className={s['part']} aria-label={words[tool]}>
+      <Heading level={3} className={s['title']}>
+        {words[tool]}
+      </Heading>
+      <Choice
+        type="checkbox"
+        checked={sketching.onlyPen}
+        onChange={(onlyPen: boolean) => set({ onlyPen })}
+      >
+        {words.onlyPen}
+      </Choice>
+      {tool === 'eraser' ? (
+        <NumberRow
+          label={words.eraserWidth}
+          value={sketching.eraser}
+          min={1}
+          max={WIDEST}
+          onChange={(eraser) => set({ eraser })}
+        />
+      ) : (
+        <BrushRows words={words} sketching={sketching} set={set} />
+      )}
     </section>
   );
 }

@@ -94,6 +94,44 @@ export async function paintWave({ canvas, userEvent }: Steps): Promise<void> {
   localStorage.removeItem('meguri.sketching');
 }
 
+/** A way with a gap starts twice. */
+const isCut = (one: Element): boolean =>
+  [...one.querySelectorAll('path')].some((path) =>
+    /^M[^M]*M[^M]*$/u.test(path.getAttribute('d')?.trim() ?? ''),
+  );
+const wave = (down: number) => (part: number) =>
+  [0.2 + 0.6 * part, down + 0.05 * Math.sin(part * 4 * Math.PI)] as const;
+/** Draws two waves with the hand, and rubs a gap into both with one stroke. */
+export async function rubOut({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await openFormat(canvas, userEvent);
+  const { left, top, width, height } = drawing.getBoundingClientRect();
+  const stroke = async (at: (part: number) => readonly [number, number]): Promise<void> => {
+    const [first, ...rest] = Array.from({ length: 41 }, (_, i) => {
+      const [x, y] = at(i / 40);
+      return { clientX: left + width * x, clientY: top + height * y };
+    });
+    if (first === undefined) return;
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: drawing, coords: first },
+      ...rest.map((coords) => ({ target: drawing, coords })),
+      { keys: '[/MouseLeft]', target: drawing, coords: rest.at(-1) ?? first },
+    ]);
+  };
+  await userEvent.click(canvas.getByRole('button', { name: 'Freehand' }));
+  await stroke(wave(0.35));
+  await stroke(wave(0.55));
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(2));
+  drawing.focus();
+  await userEvent.keyboard('{Escape}{Shift>}E{/Shift}');
+  const wide = await canvas.findByRole('spinbutton', { name: 'Width of the eraser' });
+  await expect(wide).toHaveValue(20);
+  await stroke((part) => [0.4 + 0.2 * part, 0.2 + 0.5 * part]);
+  await waitFor(() =>
+    expect([...drawing.querySelectorAll('[data-thing]')].map(isCut)).toEqual([true, true]),
+  );
+}
+
 /** Draws a rectangle and an ellipse with their keys, from corner to corner. */
 export async function drawShapes({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });

@@ -1,6 +1,7 @@
 /** Several shapes made one: together, cut out of each other, or only where they overlap. */
 import { add, middle, turned } from '../canvas/geometry';
 import { shapePath } from '../draw/thingMarks';
+import type { Thing } from '../model';
 import { dividedForms, madeOf, waysOfPath } from '../shapes/dividing';
 import { formOf, isBare } from '../shapes/forms';
 import { boundsOfWay, pathOfWay, type Combine, type Way } from '../shapes/knots';
@@ -28,20 +29,26 @@ function outlineOf(placed: Placed): Path | undefined {
   return mapped(path, (point) => turned(add(point, box), middle(box), rotation));
 }
 
+/** A shape that is only its form: no container, nothing in it, and not locked. */
+export function plainForm(editor: Editor, thing: Thing): Placed | undefined {
+  const { family, placed } = editor.scene();
+  const at = placed.get(thing.id);
+  if (at === undefined || thing.kind !== 'shape') return undefined;
+  const isOwn = isLane(thing) || thing.container || thing.placed !== undefined;
+  const holds = (family.within.get(thing.id)?.length ?? 0) > 0;
+  const isPlain = !isOwn && !holds && at.edges === undefined && !NO_FORM.has(thing.shape);
+  return isPlain && !isLocked(family, thing) ? at : undefined;
+}
+
 export function combineCommands(editor: Editor) {
   /** The chosen shapes from the back to the front, when all of them can be made one. */
   const forms = (): { placed: Placed; path: Path }[] => {
-    const { family, order, placed } = editor.scene();
+    const { order } = editor.scene();
     const chosen = new Set(editor.selection());
     if (editor.state().fixed || chosen.size < 2) return [];
-    const plain = order.flatMap((thing) => {
-      const at = chosen.has(thing.id) ? placed.get(thing.id) : undefined;
-      if (at === undefined || thing.kind !== 'shape') return [];
-      const isOwn = isLane(thing) || thing.container || thing.placed !== undefined;
-      const holds = (family.within.get(thing.id)?.length ?? 0) > 0;
-      const isPlain = !isOwn && !holds && at.edges === undefined && !NO_FORM.has(thing.shape);
-      return isPlain && !isLocked(family, thing) ? [at] : [];
-    });
+    const plain = order.flatMap((thing) =>
+      chosen.has(thing.id) ? (plainForm(editor, thing) ?? []) : [],
+    );
     // The outlines take the most time, and with a line among many shapes there is no need for them
     if (plain.length !== chosen.size) return [];
     const found = plain.flatMap((at) => {

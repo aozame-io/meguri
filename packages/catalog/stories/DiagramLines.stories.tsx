@@ -50,6 +50,12 @@ export const Painting: Story = {
   play: inEnglish(plays.paintWave),
 };
 
+/** The eraser takes away what it goes over: a line gets a gap, and a shape that is chosen gets a bite. */
+export const RubbingOut: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.rubOut),
+};
+
 /** The tools for a rectangle, an ellipse and a text draw from corner to corner. R, O and T take them while nothing is chosen. With Shift the shape is as wide as high, and a single press puts one of the usual size. */
 export const DrawnByHand: Story = {
   args: { label: 'New drawing', defaultDiagram: samples.empty },
