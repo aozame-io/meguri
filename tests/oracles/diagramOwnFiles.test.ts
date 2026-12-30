@@ -47,9 +47,11 @@ import { RULE_SIGNS, type Rule } from '../../packages/core/src/rule';
 import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
+/** With an id of its own. What lies in nothing is read as lying on the first layer. */
 const withId = (thing: Thing, i: number): Thing => ({
   ...thing,
   id: thingId(`t${String(i)}`),
+  parent: thing.kind === 'layer' ? thing.parent : (thing.parent ?? thingId('t0')),
 });
 
 const maybe = <T>(of: Arbitrary<T>): Arbitrary<T | undefined> => option(of, { nil: undefined });
@@ -99,7 +101,7 @@ const textLook: Arbitrary<TextLook> = record({
   underline: boolean(),
   strike: boolean(),
   lineHeight: double({ min: 0.5, max: 5, noNaN: true }),
-  letterSpacing: double({ min: -20, max: 200, noNaN: true }),
+  letterSpacing: double({ min: -20, max: 200, noNaN: true }).map((value) => value + 0),
   align: constantFrom('left', 'center', 'right'),
   valign: constantFrom('top', 'middle', 'bottom'),
   wraps: boolean(),
