@@ -1,10 +1,10 @@
 /** What axe does not see, on every story: a narrow window with larger text spacing. For a11yNarrow.test.ts and a11yNarrowRest.test.ts. */
 import { expect, test } from 'bun:test';
 
-import { catalogPage } from './catalogPage';
+import { catalogPage, type Part } from './catalogPage';
 
-export function narrowTest(half: 0 | 1): void {
-  const page = catalogPage(half);
+export function narrowTest(part: Part): void {
+  const page = catalogPage(part);
   test('320px wide, with the text spacing of WCAG 1.4.12: nothing is cut off or pushed out', async () => {
     await page.view().cdp('Emulation.setDeviceMetricsOverride', {
       width: 320,
