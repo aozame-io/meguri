@@ -1,7 +1,6 @@
 import type { Box, Point } from '../canvas/geometry';
 /**
- * Writes a drawing in the form of our own: JSON with a line for each thing, so that a version control system shows what
- * changed. Only what is not as usual is written, which keeps the lines short.
+ * Writes our own form: JSON with a line for each thing, so that Git shows what changed, and only what is not as usual.
  */
 import { nameFor } from '../id';
 import type { Kit } from '../kit';
@@ -19,6 +18,7 @@ import {
 import type { Paint } from '../paint';
 import { chartAs } from './charts';
 import { commentAs } from './comments';
+import { meansAs } from './components';
 import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
@@ -72,6 +72,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     role: thing.role,
     asks: thing.asks,
     told: thing.told,
+    means: thing.means && meansAs(thing.means),
     styled: styledAs(thing.styled),
     darks: thing.darks,
     enters: thing.enters,
@@ -89,11 +90,14 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     { ...thing.textLook, beside: pair(beside) },
     { ...TEXT_LOOK, beside: pair(TEXT_LOOK.beside) },
   );
-  const { paints } = thing.look;
+  const { paints, border } = thing.look;
   const look = {
     ...thing.look,
     ...(paints && {
       paints: paints.map((paint) => paintAs(paint, pictures)),
+    }),
+    ...(border?.paints && {
+      border: { ...border, paints: border.paints.map((paint) => paintAs(paint, pictures)) },
     }),
   };
   const looks = { look: changed(look, LOOK), textLook, drawio };

@@ -33,10 +33,12 @@ import { LayoutPart } from './layoutPart';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
+import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
+import { RelationPart } from './relationPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -143,6 +145,10 @@ export function FormatPanel({
       ) : (
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
+      {line === undefined || commands.relation() === undefined ? null : (
+        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+      )}
+      <MeaningPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
       <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />

@@ -10,7 +10,8 @@ import { heard, type Find } from './find';
 import { OFF, readHidden, withoutOff } from './hidden';
 import { color, list, number, oneOf, partsOf, type Read } from './values';
 
-const PAINTS = 'meguriPaints';
+/** For the paints over the fill, and for those over the line. */
+export type PaintsKey = 'meguriPaints' | 'meguriLinePaints';
 const LETTERS = {
   angle: 'a',
   gap: 'g',
@@ -52,9 +53,9 @@ function pictureIn(words: readonly string[]): Pick<Paint, 'fit' | 'image'> {
     image: image !== undefined && isPicture(image) ? image : undefined,
   };
 }
-export function paintsOf(find: Find): { paints?: readonly Paint[] } {
+export function paintsOf(find: Find, key: PaintsKey): { paints?: readonly Paint[] } {
   const paints = soundPaints(
-    (find(PAINTS) ?? '').split('|').flatMap((one) => {
+    (find(key) ?? '').split('|').flatMap((one) => {
       const [name, ...all] = one.trim().split(/\s+/u);
       const { words, hidden } = withoutOff(all);
       const as = PAINT_KINDS.find((kind) => kind === name);
@@ -79,8 +80,9 @@ export function paintsOf(find: Find): { paints?: readonly Paint[] } {
 }
 export const paintsIn = (
   paints: readonly Paint[] | undefined,
+  key: PaintsKey,
 ): Record<string, string | undefined> => ({
-  [PAINTS]: paints
+  [key]: paints
     ?.map((paint) =>
       [
         paint.as,
