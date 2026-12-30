@@ -19,6 +19,10 @@ type Open = {
 };
 /** What a session does with them. Without a history there are none. */
 export const pastOf = (history: History | undefined, slot: Slot | undefined, open: Open) => ({
+  text(): string {
+    const { diagram, name } = open.current();
+    return textFor(name, diagram);
+  },
   async past(): Promise<Past> {
     await slot?.noted();
     const { diagram, name } = open.current();

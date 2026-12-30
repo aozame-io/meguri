@@ -15,6 +15,9 @@ type Question = {
   instead?: () => void;
 };
 
+/** The earlier states, or the link with the drawing in it. */
+export type Over = 'history' | 'link';
+
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
   readonly name: string | undefined;
@@ -32,8 +35,8 @@ export type State = {
   readonly current: string | undefined;
   /** Whether the list is shown in place of the drawing. */
   readonly atList: boolean;
-  /** Whether the earlier states are shown over the drawing. */
-  readonly atHistory: boolean;
+  /** What is shown over the drawing. */
+  readonly over: Over | undefined;
   /** What is in the list, the last one first. */
   readonly entries: readonly Entry[];
   readonly question: Question | undefined;
@@ -50,7 +53,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   fromLink: false,
   current: undefined,
   atList: false,
-  atHistory: false,
+  over: undefined,
   entries: [],
   question: undefined,
   failed: undefined,
@@ -64,10 +67,12 @@ export type Session = {
   edit: (diagram: Diagram) => void;
   create: () => void;
   open: () => void;
-  /** Goes on with a drawing of the list, and shows its history if that was asked for. */
-  resume: (id: string, view?: 'history') => void;
-  /** Shows the earlier states, or the drawing again. */
-  showHistory: (isShown: boolean) => void;
+  /** Goes on with a drawing of the list, and shows something over it if that was asked for. */
+  resume: (id: string, view?: Over) => void;
+  /** Shows something over the drawing, or only the drawing again. */
+  lay: (over: Over | undefined) => void;
+  /** The drawing as its file would have it now. */
+  text: () => string;
   past: () => Promise<Past>;
   readVersion: (key: string) => Promise<Diagram>;
   /** The drawing is as it was then. How it is now comes into the history. */

@@ -44,6 +44,18 @@ the place of the drawing.
 - A file has a history here too, from the first change that you make in the app. Going back changes the file only when you press “Save”.
 - The history is only in this browser. It goes with its drawing when you delete that, or remove it from the list.
 
+### A drawing in a link
+
+“Share a link” at the top makes a link that has the whole drawing in it (on a phone, it is in the menu ⋯ of the list). Whoever opens
+it sees the drawing in their browser, without an account and without a file.
+
+- The drawing is only in the link, behind the `#`. It is sent to no server. Everyone who has the link can see all of it, also other
+  pages and comments.
+- The link keeps the drawing as it was when you made it. After a change, make a new link.
+- Who opens it gets a copy. With their first change, it becomes a drawing of their own, and yours stays as it is.
+- The larger the drawing, the longer the link. Some chats cut off a long one, and the app says so. A drawing that is too large for a
+  link, such as one with pictures, can be sent as a file.
+
 ## A folder of drawings
 
 In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
