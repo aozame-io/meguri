@@ -35,6 +35,8 @@ export type WayWords = {
   noFewer: string;
   /** Makes a filled form of the line around a shape. */
   lineToForm: string;
+  lettersToForm: string;
+  noLetterForm: string;
   /** Before the number by which a form becomes larger or smaller on every side. */
   growForm: string;
   growBy: string;
@@ -67,6 +69,8 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     fewerPoints: 'Fewer points',
     noFewer: 'It needs all of its points to look like this.',
     lineToForm: 'Make the line a shape',
+    lettersToForm: 'Make the letters a shape',
+    noLetterForm: 'This browser could not draw the letters.',
     growForm: 'On every side',
     growBy: 'Grow',
     shrinkBy: 'Shrink',
@@ -96,6 +100,8 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     fewerPoints: '点を減らす',
     noFewer: 'この形には、いまの点が全部要ります。',
     lineToForm: '線を図形にする',
+    lettersToForm: '文字を図形にする',
+    noLetterForm: 'このブラウザーでは文字を図形にできませんでした。',
     growForm: '全部の辺を',
     growBy: '広げる',
     shrinkBy: '縮める',
@@ -125,6 +131,8 @@ export const WAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', WayWords>> = {
     fewerPoints: '减少点',
     noFewer: '这个形状需要现有的所有点。',
     lineToForm: '将线条转为图形',
+    lettersToForm: '将文字转为图形',
+    noLetterForm: '此浏览器无法将文字转为图形。',
     growForm: '每一边',
     growBy: '扩大',
     shrinkBy: '缩小',
