@@ -16,7 +16,7 @@ import { createViews } from '../play/views';
 import { NO_STYLES } from '../style';
 import { builder } from './building';
 import { writeElement, type Element } from './elements';
-import { happeningsOf } from './events';
+import { happeningsOf, isChoice } from './events';
 import { gathered, inButtons } from './gathering';
 import { looks, withFallback } from './look';
 import { memoryOf } from './memory';
@@ -137,6 +137,7 @@ export function buildSite(diagram: Diagram, options: SiteOptions = {}): Site | u
     '  <body>',
   ];
   const main = writeElement({ tag: 'main', attrs: { id: 'app' }, children: sections }, 2);
+  if (wiring.wired.some(({ doing }) => isChoice(doing))) look.use('ways');
   const sheet = look.text();
   const fonts = fontsIn(`${main}${sheet}`, diagram.fonts).map((one, i) => ({
     name: `fonts/${String(i + 1)}.${/^data:font\/(?<kind>\w+)/u.exec(one.file)?.groups?.['kind'] ?? 'ttf'}`,

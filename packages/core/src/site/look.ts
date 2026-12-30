@@ -96,7 +96,33 @@ const TABLE = `td {
   padding: 0.15em 0.5em;
 }
 `;
-const PARTS = { table: TABLE, cut: CUT, scroll: SCROLL, group: GROUP } as const;
+const WAYS = `.ways[open] {
+  position: fixed;
+  display: grid;
+  gap: 2px;
+  max-width: 100vw;
+  padding: 4px;
+  margin: 0;
+  border: 1px solid #c5ccd6;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+.ways::backdrop {
+  background: none;
+}
+.ways button {
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+.ways button:hover,
+.ways button:focus-visible {
+  outline: 2px solid #2a5bd7;
+  background: rgb(42 91 215 / 12%);
+}
+`;
+const PARTS = { table: TABLE, cut: CUT, scroll: SCROLL, group: GROUP, ways: WAYS } as const;
 
 /** What nobody has to say, as the page says it already. */
 const USUAL: ReadonlyMap<string, string> = new Map([
@@ -190,7 +216,7 @@ type Known = {
 };
 export function looks({ family, styles, font, nameOf }: Known) {
   const nameFor = naming();
-  ['screen', 'shade', 'cut', 'scroll', 'group'].forEach((name) => {
+  ['screen', 'shade', 'cut', 'scroll', 'group', 'ways'].forEach((name) => {
     nameFor(name);
   });
   const classes = new Map<string, string>();
