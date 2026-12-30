@@ -59,8 +59,8 @@ const commentsOf = ({ now }: Opened): readonly Comment[] => now().pages[0]?.comm
 describe('writing', () => {
   test('one goes to the place that is pressed, also in a drawing to look at', async () => {
     const opened = await open({ diagram: await pair(), author: 'Mika', readOnly: true });
+    // There is nothing to read yet, so it begins one
     await click('Comments');
-    await click('Add a comment');
     await press(thing('a'), 60, 60);
     await signs('+');
     await write('Comment', ' Too small ', 'Add');
@@ -74,7 +74,6 @@ describe('writing', () => {
     const opened = await open({ diagram: await pair(), author: 'Mika' });
     await press(thing('a'), 60, 60);
     await click('Comments');
-    await click('Add a comment');
     await write('Comment', 'Here', 'Add');
     expect(commentsOf(opened)[0]?.on).toBe(thingId('a'));
   });
@@ -82,7 +81,6 @@ describe('writing', () => {
     const opened = await open({ diagram: await pair(), author: 'Mika' });
     await press(thing('a'), 60, 60);
     await click('Comments');
-    await click('Add a comment');
     const field = document.querySelector<HTMLTextAreaElement>(`${PANEL} textarea`);
     if (field === null) throw new Error('no field');
     field.value = 'Here';
@@ -95,7 +93,6 @@ describe('writing', () => {
   test('Escape or another press on the button leaves it, and an empty text is none', async () => {
     const opened = await open({ diagram: await pair(), author: 'Mika' });
     await click('Comments');
-    await click('Add a comment');
     expect(canvas().dataset['tool']).toBe('comment');
     await click('Add a comment');
     expect(canvas().dataset['tool']).toBe('select');

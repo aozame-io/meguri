@@ -13,7 +13,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from '#icons';
-import { useId } from '#jsx';
+import { useId, useState } from '#jsx';
 import { ToolButton, ToolSeparator } from '#najimu-ui';
 
 import { ArrangeMenu } from './arrangeMenu';
@@ -67,6 +67,7 @@ export function DiagramBar(props: DiagramBarProps) {
   const hasComments = props.commented || said.length > 0;
   const waiting = said.filter(({ done }) => done !== true).length;
   const fromTextId = useId();
+  const [explored, setExplored] = useState(0);
   // What only looks at a drawing has few tools, and room for all of them
   const isShort = (narrow || tight) && !readOnly;
   const mayDraw = !readOnly && !props.isLimited;
@@ -135,7 +136,7 @@ export function DiagramBar(props: DiagramBarProps) {
         </>
       )}
       {narrow || readOnly ? null : <span className={s['space']} />}
-      <ViewTools {...props} short={isShort} />
+      <ViewTools {...props} short={isShort} {...(narrow && !readOnly && { explored })} />
       {readOnly ? <span className={s['space']} /> : null}
       {isShort ? null : between}
       {isShort || !mayDraw || !(panels.text || hasText(stage)) ? null : (
@@ -154,7 +155,7 @@ export function DiagramBar(props: DiagramBarProps) {
           onClick={() => toggle('inspect')}
         />
       )}
-      {hasComments && !(narrow && !readOnly && said.length === 0) ? (
+      {hasComments ? (
         <ToolButton
           icon={<MessageIcon />}
           label={waiting === 0 ? words.comments : words.commentsOpen(waiting)}
@@ -170,7 +171,9 @@ export function DiagramBar(props: DiagramBarProps) {
             pressed={panels.format}
             onClick={() => toggle('format')}
           />
-          {isShort ? <MoreTools {...props} /> : null}
+          {isShort ? (
+            <MoreTools {...props} onExplore={() => setExplored((times: number) => times + 1)} />
+          ) : null}
           {stage === undefined ? null : (
             <>
               {props.templateWindow === undefined ? null : (

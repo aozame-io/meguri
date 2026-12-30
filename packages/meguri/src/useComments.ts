@@ -35,6 +35,8 @@ export type Commenting = {
   readonly begin: () => void;
   /** The same from anywhere, with the panel open. Missing where comments are only read. */
   readonly write: (() => void) | undefined;
+  /** Whether there is nothing to read yet: about the one shape that is chosen, or else in the whole drawing. */
+  readonly isNew: () => boolean;
   readonly sieve: Sieve;
   readonly setSieve: (change: Partial<Sieve>) => void;
 };
@@ -147,6 +149,15 @@ export function useComments(
           begin();
         }
       : undefined,
+    isNew() {
+      if (!canMove || stage === undefined) return false;
+      const { editor } = stage;
+      const all = editor.diagram().pages.flatMap(({ comments = [] }) => comments);
+      const [only, second] = editor.chosen();
+      return only?.kind === 'shape' && second === undefined
+        ? !all.some(({ on: thing }) => thing === only.id)
+        : all.length === 0;
+    },
     sieve,
     setSieve: (change) => setSieve((before: Sieve) => ({ ...before, ...change })),
   };
