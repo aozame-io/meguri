@@ -37,4 +37,8 @@ document.addEventListener('visibilitychange', () => {
 });
 watchOutside(() => session.look());
 watchKeyboard(document.documentElement);
-if (root !== null) render(jsx(App, { language, words, session, shelf, pwa }), root);
+if (root !== null) {
+  // What stands there until the start would stay below the app, and the page could be scrolled to it
+  root.replaceChildren();
+  render(jsx(App, { language, words, session, shelf, pwa }), root);
+}

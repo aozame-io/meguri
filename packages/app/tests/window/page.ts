@@ -12,6 +12,8 @@ const press = (on: Element, key: string, ctrlKey = false): boolean =>
 
 await until(() => document.title.startsWith('plan.drawio'));
 const drawing = await until(() => document.querySelector<HTMLElement>('.meguri-canvas'));
+// Nothing of the start is left below the app
+await until(() => document.querySelector('#start') === null);
 drawing.focus();
 press(drawing, 'a', true);
 press(drawing, 'ArrowRight');

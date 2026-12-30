@@ -6,6 +6,7 @@ import { DiagramEditor } from 'meguri/preact';
 
 import { useEffect, useState } from '#jsx';
 
+import { languageOf } from './codeColors';
 import type { FilesWords } from './filesWords';
 import { inField } from './fileText';
 import { PdfView } from './pdfView';
@@ -70,15 +71,15 @@ export function FileShown({ seen, words, typed, onType }: FileShownProps) {
       />
     );
   }
-  if (seen.fixed === undefined && onType !== undefined)
-    return <TextEdit label={file.name} text={typed ?? inField(seen.text)} onType={onType} />;
   return (
     <>
       {seen.fixed === undefined ? null : <Notice>{words[seen.fixed]}</Notice>}
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keys scroll it */}
-      <pre className={s['text']} tabIndex={0} role="region" aria-label={file.name}>
-        {seen.text}
-      </pre>
+      <TextEdit
+        name={file.name}
+        text={typed ?? inField(seen.text)}
+        language={languageOf(file.name, seen.text)}
+        onType={seen.fixed === undefined ? onType : undefined}
+      />
     </>
   );
 }
