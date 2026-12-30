@@ -58,7 +58,7 @@ import { sectioned } from './sampleSections';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
 import { beds, harvest, talk } from './sampleSlides';
-import { shop } from './sampleStyles';
+import { shop, strays } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
 import { filmed } from './sampleVideo';
@@ -80,6 +80,7 @@ export const samples = {
   paints,
   picturePaints,
   badges,
+  strays,
   faint,
   borders,
   effects,

@@ -244,6 +244,21 @@
   white-space: normal;
 }
 
+/* Two colors, side by side */
+.compared {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+}
+
+.compared .swatch {
+  flex: none;
+  width: var(--najimu-icon-s);
+  height: var(--najimu-icon-s);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-s);
+}
+
 .said {
   margin: 0;
   overflow-wrap: anywhere;

@@ -1,5 +1,5 @@
 /** What the stories of hard to read texts and of the drawing alone do. */
-import { expect, waitFor, within } from '@soroe/soroe/test';
+import { expect, fireEvent, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
@@ -16,6 +16,40 @@ export async function fixFaint(steps: Steps): Promise<void> {
   await userEvent.click(text.getByRole('button', { name: 'Fix the color' }));
   const row = await text.findByText(/· AA$/u);
   row.scrollIntoView({ block: 'center' });
+}
+
+/** Lets the two cards go by the styles that they nearly look like. */
+export async function useStyles(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(5)(steps);
+  await openFormat(canvas, userEvent);
+  const part = within(await canvas.findByRole('region', { name: 'Nearly a style' }));
+  await expect(part.getAllByRole('listitem')).toHaveLength(2);
+  await userEvent.click(part.getByRole('button', { name: /→ Soft/u }));
+  await waitFor(() => expect(part.getAllByRole('listitem')).toHaveLength(1));
+  part.getByRole('listitem').scrollIntoView({ block: 'center' });
+}
+
+/** The outlines alone, by their key. */
+export async function seeOutlines(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(9)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  drawing.focus();
+  await userEvent.keyboard('{Shift>}O{/Shift}');
+  await waitFor(() => expect(drawing.querySelector('[data-outlines]')).not.toBeNull());
+}
+
+/** The dots that a picture of it would have, enlarged. */
+export async function seeDots(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(9)(steps);
+  const drawing = canvas.getByRole('application', { name: 'Drawing' });
+  drawing.focus();
+  await userEvent.keyboard('{Control>}+++{/Control}');
+  await fireEvent.contextMenu(drawing, { clientX: 5, clientY: 5 });
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Show the pixels' }));
+  await waitFor(() => expect(drawing.querySelector('.meguri-dots > canvas')).not.toBeNull());
 }
 
 /** Ctrl and the backslash leave the drawing alone on the screen. */
