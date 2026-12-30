@@ -14,7 +14,7 @@ export type Piece = {
   readonly formula?: Formula | undefined;
   readonly size: number;
 };
-export type Grid = {
+type Grid = {
   readonly color: string;
   readonly at: readonly number[];
   /** Whether its row begins with it, and whether nothing goes on below it. */
