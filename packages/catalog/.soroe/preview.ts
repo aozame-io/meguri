@@ -44,8 +44,6 @@ const preview: Preview = {
     docs: { translate },
     // Each story is drawn, played, checked for accessibility and compared in all three
     visual: {
-      // A dot or two of the edges and letters comes out different now and then, with the same code. A real change is more
-      maxDiffPixels: 4,
       modes: {
         light: { theme: 'Light' },
         dark: { theme: 'Dark' },
