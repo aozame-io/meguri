@@ -2,6 +2,7 @@
  * Earlier states of the drawings, which the app keeps by itself. They are in a database of their own, next to the list
  * (shelf.ts), and a drawing never waits for them: one that cannot be written is left out.
  */
+import { packed, unpacked } from './pack';
 import { openStore, type Store } from './store';
 
 /** Why it was kept, other than that time went by: much was taken away after it, or an earlier state took its place. */
@@ -64,17 +65,6 @@ function versionAt(key: string): Version {
     reason: reason === 'cut' || reason === 'back' ? reason : undefined,
   };
 }
-
-const through = (bytes: Blob, by: CompressionStream | DecompressionStream): Promise<Blob> =>
-  new Response(bytes.stream().pipeThrough(by)).blob();
-const packed = async (text: string): Promise<ArrayBuffer> => {
-  const small = await through(new Blob([text]), new CompressionStream('gzip'));
-  return small.arrayBuffer();
-};
-const unpacked = async (bytes: ArrayBuffer): Promise<string> => {
-  const large = await through(new Blob([bytes]), new DecompressionStream('gzip'));
-  return large.text();
-};
 
 export function keptHistory(store: Store = openStore('meguri.history', 'versions')): History {
   const list = async (id: string): Promise<readonly Version[]> => {

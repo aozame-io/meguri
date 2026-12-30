@@ -66,6 +66,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
   const { atHistory } = state;
+  /** It is still as it came with a link. */
+  const isLinked = state.fromLink && current === undefined;
   /** Nobody else keeps it. */
   const isOwn = inFile || state.kept === false;
   const isWaiting = edited && isOwn;
@@ -77,6 +79,11 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     document.title = `${isWaiting ? '• ' : ''}${title} – ${words.app}`;
   }, [isWaiting, title, words]);
   useEffect(() => keepOpen(current), [current]);
+  useEffect(() => {
+    if (!isLinked) return undefined;
+    // A page that is loaded anew shows it again, until something else is open
+    return () => history.replaceState(null, '', location.pathname + location.search);
+  }, [isLinked]);
   useEffect(() => {
     session.watch(setState);
     // It may have gone on since this was drawn first
@@ -186,6 +193,9 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               {words[failed]}
             </Notice>
           )}
+          {isLinked && opened !== noted ? (
+            <Notice onClose={() => setNoted(opened)}>{words.fromLink}</Notice>
+          ) : null}
           {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>
               {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}

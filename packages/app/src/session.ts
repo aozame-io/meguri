@@ -2,7 +2,7 @@
  * The drawing that is open. The app keeps it by itself (shelf.ts), and a file it belongs to is only written by “Save”. The
  * window around the editor (app.tsx) shows its state.
  */
-import { DiagramError, newDiagram, readDiagram, type Diagram } from 'meguri/preact';
+import { newDiagram, readDiagram, type Diagram } from 'meguri/preact';
 
 import {
   allowed,
@@ -15,7 +15,9 @@ import {
   type OpenedFile,
   type Place,
 } from './disk';
+import { failureOf } from './failure';
 import { formOf, readAs, sameForm, savedName, textFor } from './format';
+import { readLink } from './link';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
 import { stateOf, type Session, type State } from './sessionState';
@@ -67,8 +69,9 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     saved = diagram;
     place = from;
     const kept = shelf === undefined ? false : undefined;
-    const plain = { name: undefined, kept, atList: false, atHistory: false, question: undefined };
-    set({ opened: diagram, failed: undefined, ...plain, ...next });
+    const plain = { name: undefined, kept, fromLink: false, question: undefined };
+    const seen = { atList: false, atHistory: false, failed: undefined };
+    set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
   const leaving = async (go: () => void): Promise<void> => {
@@ -81,10 +84,6 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       set({ question: { kind: 'discard', yes: go, instead: () => void instead() } });
     } else go();
   };
-  const failing = (error: unknown): void => {
-    const isNewer = error instanceof DiagramError && error.isNewer;
-    set({ failed: isNewer ? 'newer' : 'notOpened' });
-  };
 
   const showFile = async (file: OpenedFile, known: Entry | undefined): Promise<void> => {
     const diagram = await readDiagram(file.file, { name: file.name });
@@ -95,9 +94,10 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       set({ failed: 'elsewhere' });
       return;
     }
-    const first = { diagram, name: file.name, time: file.file.lastModified };
-    slot?.take({ ...own, letGo, first });
-    show(diagram, { name: file.name }, at);
+    const name = file.name === '' ? undefined : file.name;
+    const first = { diagram, name, time: file.file.lastModified };
+    slot?.take({ ...own, letGo, first, isCopy: at === undefined });
+    show(diagram, { name, fromLink: file.fromLink === true }, at);
     // One that is only a copy, or a picture, comes into the list with its first change
     if (at !== undefined) await keep();
   };
@@ -118,7 +118,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       set({});
     } catch (error) {
       held();
-      failing(error);
+      set({ failed: failureOf(error) });
     }
   };
   const openFrom = async (choose: () => Promise<OpenedFile | undefined>): Promise<void> => {
@@ -131,7 +131,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         try {
           await showFile(file, known);
         } catch (error) {
-          failing(error);
+          set({ failed: failureOf(error) });
         }
       };
       if (known?.unsaved === true) {
@@ -139,7 +139,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
         set({ question: { kind: 'leftover', yes: () => void go(), instead } });
       } else await go();
     } catch (error) {
-      failing(error);
+      set({ failed: failureOf(error) });
     }
   };
   /** From the list. The file itself is read when the app has nothing more than that. */
@@ -258,6 +258,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       },
     }),
     launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
+    follow: (hash) => void leaving(() => void openFrom(() => readLink(hash))),
     saveAs,
     save,
     rename(name) {

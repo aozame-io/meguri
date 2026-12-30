@@ -1,6 +1,7 @@
 /** What the window around the editor is told of the drawing that is open, and what it can ask for. */
 import type { Diagram } from 'meguri/preact';
 
+import type { Failure } from './failure';
 import type { Past } from './past';
 import type { FileHandle } from './platform';
 import type { Entry } from './shelf';
@@ -13,7 +14,6 @@ type Question = {
   /** The way on that loses nothing. */
   instead?: () => void;
 };
-type Failure = 'notOpened' | 'gone' | 'newer' | 'notSaved' | 'elsewhere' | 'noFolder';
 
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
@@ -26,6 +26,8 @@ export type State = {
   readonly inFile: boolean;
   /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
   readonly kept: boolean | undefined;
+  /** Whether it came with a link (link.ts). It is a copy, and with the first change one of the drawings of the app. */
+  readonly fromLink: boolean;
   /** Its id in the list. Missing for a new one with nothing in it, and while the list is shown. */
   readonly current: string | undefined;
   /** Whether the list is shown in place of the drawing. */
@@ -45,6 +47,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   edited: false,
   inFile: false,
   kept,
+  fromLink: false,
   current: undefined,
   atList: false,
   atHistory: false,
@@ -71,6 +74,8 @@ export type Session = {
   restore: (diagram: Diagram) => Promise<void>;
   /** Opens the file the app was started with. */
   launch: (handle: FileHandle) => void;
+  /** Opens the drawing of a link, by what is behind its `#`. */
+  follow: (hash: string) => void;
   save: () => Promise<void>;
   saveAs: () => Promise<void>;
   /** Gives a drawing of the app a name. That of a file is its own. */

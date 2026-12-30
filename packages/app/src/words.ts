@@ -1,78 +1,81 @@
 /** The words around the editor, which has its own. In the languages it has: English, Japanese, Simplified Chinese. */
 import { folderWords, type FolderWords } from './folderWords';
+import { linkWords, type LinkWords } from './linkWords';
 
-export type Words = FolderWords & {
-  readonly history: string;
-  readonly app: string;
-  readonly untitled: string;
-  /** The name of the first page of a new drawing. */
-  readonly page: string;
-  /** The kind of file, in the window that chooses one. */
-  readonly files: string;
-  readonly edited: string;
-  readonly create: string;
-  readonly open: string;
-  readonly save: string;
-  readonly saveAs: string;
-  readonly install: string;
-  /** How it is done on an iPhone or an iPad. */
-  readonly installByHand: string;
-  /** The button that loads the newer version that has arrived. */
-  readonly update: string;
-  readonly notOpened: string;
-  /** One of the files that were open last is not there. */
-  readonly gone: string;
-  /** The file comes from a later version of the app. */
-  readonly newer: string;
-  readonly notSaved: string;
-  /** What a file of Markdown does not keep. */
-  readonly markdown: string;
-  /** The same for one without a diagram that can be shown. */
-  readonly bareMarkdown: string;
-  /** The button that shows all drawings. */
-  readonly list: string;
-  /** The list itself. */
-  readonly drawings: string;
-  /** The drawing of the app was kept. */
-  readonly kept: string;
-  /** The name of a drawing. */
-  readonly name: string;
-  readonly rename: string;
-  readonly copy: string;
-  readonly remove: string;
-  /** For a file, which stays where it is. */
-  readonly forget: string;
-  /** Beside a drawing that belongs to a file. */
-  readonly inFile: string;
-  readonly unsavedFile: string;
-  /** For a drawing that is in no file yet. */
-  readonly saveFile: string;
-  /** Below the list. */
-  readonly whereKept: string;
-  readonly saveAll: string;
-  readonly nothingYet: string;
-  readonly nothingYetText: string;
-  readonly removeText: string;
-  readonly forgetText: string;
-  readonly forgetUnsaved: string;
-  /** A message. */
-  readonly elsewhere: string;
-  /** The way on that loses nothing. */
-  readonly goOn: string;
-  readonly more: (name: string) => string;
-  readonly copyOf: (name: string | undefined) => string;
-  readonly askRemove: (name: string) => string;
-  readonly askForget: (name: string) => string;
-  /** A file with changes that were never saved is opened again. */
-  readonly leftover: Asked;
-  readonly discard: Asked;
-  readonly overwrite: Asked;
-  readonly cancel: string;
-};
+export type Words = FolderWords &
+  LinkWords & {
+    readonly history: string;
+    readonly app: string;
+    readonly untitled: string;
+    /** The name of the first page of a new drawing. */
+    readonly page: string;
+    /** The kind of file, in the window that chooses one. */
+    readonly files: string;
+    readonly edited: string;
+    readonly create: string;
+    readonly open: string;
+    readonly save: string;
+    readonly saveAs: string;
+    readonly install: string;
+    /** How it is done on an iPhone or an iPad. */
+    readonly installByHand: string;
+    /** The button that loads the newer version that has arrived. */
+    readonly update: string;
+    readonly notOpened: string;
+    /** One of the files that were open last is not there. */
+    readonly gone: string;
+    /** The file comes from a later version of the app. */
+    readonly newer: string;
+    readonly notSaved: string;
+    /** What a file of Markdown does not keep. */
+    readonly markdown: string;
+    /** The same for one without a diagram that can be shown. */
+    readonly bareMarkdown: string;
+    /** The button that shows all drawings. */
+    readonly list: string;
+    /** The list itself. */
+    readonly drawings: string;
+    /** The drawing of the app was kept. */
+    readonly kept: string;
+    /** The name of a drawing. */
+    readonly name: string;
+    readonly rename: string;
+    readonly copy: string;
+    readonly remove: string;
+    /** For a file, which stays where it is. */
+    readonly forget: string;
+    /** Beside a drawing that belongs to a file. */
+    readonly inFile: string;
+    readonly unsavedFile: string;
+    /** For a drawing that is in no file yet. */
+    readonly saveFile: string;
+    /** Below the list. */
+    readonly whereKept: string;
+    readonly saveAll: string;
+    readonly nothingYet: string;
+    readonly nothingYetText: string;
+    readonly removeText: string;
+    readonly forgetText: string;
+    readonly forgetUnsaved: string;
+    /** A message. */
+    readonly elsewhere: string;
+    /** The way on that loses nothing. */
+    readonly goOn: string;
+    readonly more: (name: string) => string;
+    readonly copyOf: (name: string | undefined) => string;
+    readonly askRemove: (name: string) => string;
+    readonly askForget: (name: string) => string;
+    /** A file with changes that were never saved is opened again. */
+    readonly leftover: Asked;
+    readonly discard: Asked;
+    readonly overwrite: Asked;
+    readonly cancel: string;
+  };
 type Asked = { readonly title: string; readonly text: string; readonly yes: string };
 
 const en: Words = {
   ...folderWords.en,
+  ...linkWords.en,
   history: 'History',
   app: 'meguri',
   untitled: 'Untitled',
@@ -140,6 +143,7 @@ const en: Words = {
 };
 const ja: Words = {
   ...folderWords.ja,
+  ...linkWords.ja,
   history: '履歴',
   app: 'meguri',
   untitled: '無題',
@@ -207,6 +211,7 @@ const ja: Words = {
 };
 const zh: Words = {
   ...folderWords.zh,
+  ...linkWords.zh,
   history: '历史记录',
   app: 'meguri',
   untitled: '未命名',
