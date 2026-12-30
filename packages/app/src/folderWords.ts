@@ -7,6 +7,8 @@ export type FolderWords = {
   readonly aboutFolder: string;
   /** Shows all files of the folder, not only those of drawings. */
   readonly allFiles: string;
+  /** Shows the documents of the project in the folder, or begins them. */
+  readonly project: string;
   readonly otherFolder: string;
   readonly closeFolder: string;
   /** The browser asks for it again after a new start. */
@@ -25,6 +27,7 @@ const en: FolderWords = {
   aboutFolder:
     'Shows the drawings in a folder on your computer here, and files of Markdown and MDX, and Mermaid and SQL that a drawing can be made of. “All files” also has the PDFs, pictures and texts.',
   allFiles: 'All files',
+  project: 'Project documents',
   otherFolder: 'Open another',
   closeFolder: 'Close the folder',
   unlockFolder: 'Show the drawings',
@@ -40,6 +43,7 @@ const ja: FolderWords = {
   aboutFolder:
     'パソコンのフォルダーにある図と Markdown・MDX の文章、図にできる Mermaid と SQL のファイルを、ここに並べます。「すべてのファイル」では、PDF や画像、テキストも見られます。',
   allFiles: 'すべてのファイル',
+  project: '開発の資料と進み具合',
   otherFolder: 'ほかのフォルダー',
   closeFolder: 'フォルダーを閉じる',
   unlockFolder: '図を表示',
@@ -55,6 +59,7 @@ const zh: FolderWords = {
   aboutFolder:
     '在这里列出电脑文件夹中的图表、Markdown 和 MDX 文档，以及可以生成图的 Mermaid 和 SQL 文件。“所有文件”中还可以查看 PDF、图片和文本。',
   allFiles: '所有文件',
+  project: '项目文档与进度',
   otherFolder: '其他文件夹',
   closeFolder: '关闭文件夹',
   unlockFolder: '显示图表',
