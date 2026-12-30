@@ -16,7 +16,7 @@ export type HtmlWords = {
   drawAgain: string;
   noHtml: string;
   /** Before the names of what is not in the picture. */
-  htmlLeft: (what: readonly string[]) => string;
+  htmlLeft: (...what: readonly string[]) => string;
   htmlLefts: Readonly<Record<HtmlLeftOut, string>>;
 };
 
@@ -32,7 +32,7 @@ export const HTML_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HtmlWords>> = {
     editHtml: 'Edit the HTML',
     drawAgain: 'Draw again',
     noHtml: 'There is nothing to be seen in this HTML. What a script would make is not there.',
-    htmlLeft: (what) => `Not in the picture: ${what.join(', ')}.`,
+    htmlLeft: (...what) => `Not in the picture: ${what.join(', ')}.`,
     htmlLefts: {
       scripts: 'what scripts do',
       pictures: 'pictures from other sites',
@@ -53,7 +53,7 @@ export const HTML_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HtmlWords>> = {
     editHtml: 'HTML を直す',
     drawAgain: '描き直す',
     noHtml: 'この HTML には、見えるものがありません。スクリプトで作る中身は出ません。',
-    htmlLeft: (what) => `画像に入らなかったもの: ${what.join('、')}`,
+    htmlLeft: (...what) => `画像に入らなかったもの: ${what.join('、')}`,
     htmlLefts: {
       scripts: 'スクリプトの動き',
       pictures: 'ほかのサイトの画像',
@@ -74,7 +74,7 @@ export const HTML_WORDS: Readonly<Record<'en' | 'ja' | 'zh', HtmlWords>> = {
     editHtml: '编辑 HTML',
     drawAgain: '重新绘制',
     noHtml: '这段 HTML 中没有可见的内容。由脚本生成的内容不会显示。',
-    htmlLeft: (what) => `未包含在图片中：${what.join('、')}`,
+    htmlLeft: (...what) => `未包含在图片中：${what.join('、')}`,
     htmlLefts: {
       scripts: '脚本的效果',
       pictures: '其他网站的图片',
