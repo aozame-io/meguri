@@ -38,6 +38,7 @@ import guide from './guide.md' with { type: 'text' };
 import { tellIcons } from './icons';
 import { emptyPage } from './packed';
 import { painterWith } from './painter';
+import { onProject } from './project';
 import { tellChanges, tellFindings } from './telling';
 
 const APP = 'https://aozame-io.github.io/meguri/app/';
@@ -244,6 +245,15 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       if (out === undefined) throw new ToldError('name the file with -o');
       await save(out, await given(one(names)));
       told(out, await checked(out));
+    },
+  },
+  project: {
+    takes:
+      '<folder> | new <folder> <name> | schedule <folder> [-o plan.mmd]: the requirements, designs, tests and tasks of a project, and what is missing',
+    run: async (names, { out }) => {
+      const { text, isSound } = await onProject(names, out);
+      say(text);
+      if (!isSound) process.exitCode = 1;
     },
   },
   shapes: {

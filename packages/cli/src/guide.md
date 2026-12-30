@@ -84,3 +84,12 @@ When `look` says that lines or texts lie on each other: give the line `leans` or
 - `meguri decisions plan.megu` lists what was decided on the drawing and why, with the objections. Read it before you change what is drawn, and do not undo a decision by yourself. When a choice is not plain from the drawing, leave one: `meguri comment plan.megu <id> "A queue, because orders come in bursts." --as decision --by Claude`, and `--as objection` with `meguri answer` for what speaks against it. A sentence or two each, and only for choices that somebody will ask about. Leave out `--done`: the person settles it. The page of `meguri page` lists the decisions with their reasons, and the comments that are open.
 - A person may paste lines such as `- rectangle "Send" id=send` into the chat: that is the thing with this `id` in the file. For `.mmd`, `.sql` and `.ts` it says `key=users/id`, the name in the text.
 - A person may have the file open in the app, in the same folder: what you write shows up there by itself, and what they have not saved yet stays. So write only what you changed, and read the file again before you change it.
+
+## The documents of a project
+
+For a project that goes step by step (要件定義, 基本設計, 詳細設計, 製造, テスト, 移行), `meguri project new docs/shop "Shop"` writes a folder of Markdown and CSV files to fill in; what is there already stays. `プロジェクト.md` says which numbers and words are used. Each requirement (`REQ-001`), design (`BD-001`, `DD-001`), test (`UT-`, `IT-`, `ST-`, `AT-`), task (`WBS-`), review finding (`RV-`) and issue (`IS-`) has a number: a row in a table, or a heading `## BD-001 注文画面` with a line `元: REQ-001, REQ-002` below it.
+
+- `meguri project docs/shop` says how far it is, and names each gap with its file and line: a requirement without a design or a test, a failed test without an issue, a task that is late. Run it after each change, and put right what you caused.
+- Change only the rows you mean to. Never give a number to something else, and do not delete a requirement: set its `状態` to `取り下げ`.
+- Do not write `OK` for a test that you did not run, and do not tick a point in `工程の完了判定.md`: people decide that.
+- `meguri project schedule docs/shop -o plan.mmd` makes a Gantt chart of the tasks. It is a copy: the days are changed in `WBS.csv`.
