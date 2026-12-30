@@ -195,7 +195,13 @@ test('only looks where nothing can be changed', async () => {
   const { diagram, a } = flow();
   await open({ defaultDiagram: diagram, readOnly: true });
   await ask(thing(a), 5, 5);
-  expect(items()).toEqual(['Copy', 'Copy as a picture', 'Show everything', 'Find an action…']);
+  expect(items()).toEqual([
+    'Copy',
+    'Copy as a picture',
+    'Copy “here” for the AI',
+    'Show everything',
+    'Find an action…',
+  ]);
 });
 
 test('a page is duplicated behind itself, and moved', async () => {

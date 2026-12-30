@@ -21,6 +21,7 @@ const KEYS = {
   paste: 'Ctrl+V',
   duplicate: 'Ctrl+D',
   remove: 'Delete',
+  pointOut: 'Ctrl+Shift+C',
   copyLook: 'Ctrl+Alt+C',
   pasteLook: 'Ctrl+Alt+V',
   selectAll: 'Ctrl+A',

@@ -228,6 +228,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               className={s['editor']}
               label={title}
               name={title.replace(/\.[a-z]+$/iu, '')}
+              file={formOf(title) === undefined ? undefined : title}
               diagram={opened}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}

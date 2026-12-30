@@ -27,6 +27,7 @@ export function TableItems(props: ItemsProps) {
         </>
       )}
       <MenuItem title={words.paste} {...keysOf('paste')} onClick={() => void paste()} />
+      <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
       <MenuSeparator />
       {isNone ? (
         <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />

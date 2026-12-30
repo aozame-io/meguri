@@ -1369,6 +1369,7 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 | Ctrl+Z、Ctrl+Shift+Z       | 撤销、重做                                                  |
 | Ctrl+C、Ctrl+X、Ctrl+V     | 复制、剪切、粘贴                                            |
 | Ctrl+D、Ctrl+A             | 创建副本、全选                                              |
+| Ctrl+Shift+C               | 把所选位置复制成可粘贴到 AI 对话的文字                      |
 | Ctrl+Alt+C、Ctrl+Alt+V     | 复制所选内容的样式，粘贴到其他内容上                        |
 | Shift+F10、菜单键          | 打开所选内容的菜单                                          |
 | Ctrl+Shift+F、Ctrl+Shift+B | 移到最前、移到最后                                          |
@@ -1390,6 +1391,18 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 粘贴的内容会进入选中的页面或容器，并放在与原页面中相同的位置；在自动布局中则排在最后。这样，一个页面中的按钮可以很快放到下一个页面的同一位置。复制的页面会排在其他页面的旁边。
 
 屏幕阅读器会读出所选内容的种类、文字，以及它是全部内容中的第几个。
+
+## 向 AI 指出位置
+
+选中要说明的内容，按 Ctrl+Shift+C，或在右键菜单中点按“复制“这里”给 AI”。粘贴到 Claude Code 或 Codex 的对话中，再写下要求。其中的 id 与文件中的相同，AI 能准确找到位置。
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+没有选中内容时，指的是整个页面。正在图中输入文字时，还会包含选中的词句。用 `file` 把图文件的路径传给编辑器。在代码中，可以用 `@meguri-dev/core` 的 `pointTo` 生成同样的文字，`openComments` 会列出尚未解决的评论。
 
 ## 评论
 
@@ -1631,6 +1644,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | 使用者打开或关闭目录时调用。                                                                                                                                                                                                                                              |
 | `scenario`            | `string`                                | 要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。                                                                                                                                                    |
 | `author`              | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                                                                                                  |
+| `file`                | `string`                                | 图所在的文件，最好带上路径，例如 `docs/login.megu`。它会写进“复制“这里”给 AI”所复制的文字中，让 AI 知道该看哪个文件。                                                                                                                                                     |
 | `name`                | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                                                                                             |
 | `earlier`             | `Diagram`                               | 图以前的状态，例如应用保存的历史记录之一。此后新增、删除和更改的内容会列在面板中，新增和更改的内容在图上也会突出显示。                                                                                                                                                    |
 | `readOnly`            | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                                                                                                |

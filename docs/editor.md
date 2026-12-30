@@ -1931,6 +1931,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                     |
 | Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                               |
 | Ctrl+D, Ctrl+A             | Duplicate, choose everything                                                                   |
+| Ctrl+Shift+C               | Copy which part is chosen, for the chat of an AI                                               |
 | Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                            |
 | Shift+F10, the menu key    | The menu of what is chosen                                                                     |
 | Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                      |
@@ -1958,6 +1959,21 @@ layout it comes last. So a button of one screen is soon on the next, at the same
 others.
 
 A screen reader reads what is chosen, with its text and its place among the others.
+
+## Point an AI to a part
+
+Choose what you mean and press Ctrl+Shift+C, or “Copy “here” for the AI” in the menu of the right button. Paste it into the
+chat of Claude Code or Codex, and write what you want of it. The ids are those in the file, so the AI finds the place:
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+With nothing chosen it is the page. While you type a text in the drawing, it says which words of it are marked. Give the
+editor the way to the file with `file`. In code, `pointTo` of `@meguri-dev/core` makes the same text, and `openComments` lists
+the comments that are not settled.
 
 ## Comments
 
@@ -2256,6 +2272,7 @@ Working on a drawing together.
 | `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | The reader opened a catalog, or closed one.                                                                                                                                                                                                                                                                                                                                                                         |
 | `scenario`            | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                                                                                                                                                                      |
 | `author`              | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                                                                                                                                                                             |
+| `file`                | `string`                                | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                                                                                                                                                                 |
 | `name`                | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                                                                                                                                                                       |
 | `earlier`             | `Diagram`                               | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                                                                                                                                                                  |
 | `readOnly`            | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                                                                                                                                                                    |
