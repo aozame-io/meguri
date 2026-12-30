@@ -161,15 +161,7 @@ describe('a C4 diagram keeps what somebody wrote', () => {
 describe('the text of a C4 diagram and its drawing, changed in turns', () => {
   test('any edits are told, and give the same drawing again', () => {
     randomEdits(({ page, text }) => {
-      // Without anything but its title it cannot be drawn
-      if (
-        page
-          .things()
-          .every(
-            (one) => one.kind !== 'shape' || one.shape === 'text' || one.told?.text !== undefined,
-          )
-      )
-        return;
+      if (page.texts().length === 0) return;
       const again = open(diagramFromText(text));
       expect(bared(again.texts())).toEqual(bared(page.texts()));
       expect(ways(again)).toEqual(ways(page));

@@ -73,6 +73,27 @@ describe('a title before the diagram', () => {
   });
 });
 
+test('the title can be all that is left, and stays when the rest is written anew', () => {
+  const statement = 'C4Context\n  title Log in\n  Person(a, "Al")';
+  [statement, front('C4Context\n  Person(a, "Al")'), front('flowchart LR\n  a[A]')].forEach(
+    (text) => {
+      const all = told(text);
+      const label = plain(titleOf(all)?.text ?? []);
+      const others = all
+        .things()
+        .flatMap((one) =>
+          one.kind === 'shape' && one.told?.key !== '---title' && one.told?.text === undefined
+            ? [one.id]
+            : [],
+        );
+      all.editor.edit((page) => removed(page, others));
+      const again = told(all.text());
+      expect(again.texts()).toEqual([label]);
+      expect(again.text()).toBe(all.text());
+    },
+  );
+});
+
 describe('a title that is a statement', () => {
   test.each([
     ['sequenceDiagram\n  title: Log in\n  A->>B: Hi', '  title: Sign on\n', '  title: Log in\n'],

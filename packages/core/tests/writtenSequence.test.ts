@@ -222,5 +222,5 @@ test('says the line that cannot be read', () => {
   expect(failing(`${START}option x`).line).toBe(2);
   expect(failing(`${START}A->>`).line).toBe(2);
   expect(failing(`${START}A B: x`).line).toBe(2);
-  expect(failing(`${START}title nothing`).line).toBeUndefined();
+  expect(failing(`${START}autonumber`).line).toBeUndefined();
 });

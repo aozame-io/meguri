@@ -52,6 +52,8 @@ function found(
   return { said: text.slice(...at), at, whole: [match.index, end + 1] };
 }
 
+/** What stands between two lines of `---` before the diagram. */
+const BEFORE = /^\s*---[^\S\n]*\r?\n(?:[\s\S]*?\n)?---[^\S\n]*(?:\r?\n|$)/u;
 function titleIn(text: string): Title | undefined {
   const clean = bare(text);
   const start = clean.trimStart();
@@ -59,7 +61,7 @@ function titleIn(text: string): Title | undefined {
   if (OWN.test(start) && said !== undefined)
     return { ...said, label: labelOf(said.said), spell: (label) => spelledOpen(label, /(?!)/gu) };
   if (said !== undefined || !SHOWS.test(start)) return undefined;
-  const before = /^\s*---[^\S\n]*\r?\n[\s\S]*?\n---/u.exec(text)?.[0];
+  const before = BEFORE.exec(text)?.[0];
   const front = before === undefined ? undefined : found(FRONT, before);
   return front && { ...front, label: yamlOf(front.said), spell: yamlFor };
 }
@@ -74,8 +76,9 @@ export function withTitle(text: string, things: Thing[], home: Home): Thing[] {
   if (home.isUntitled === true) return things;
   const label = titleIn(text)?.label.trim() ?? '';
   const top = things.filter(({ parent }) => parent === home.layer);
-  const around = boxAround(top.flatMap(pointsOf));
-  if (label === '' || around === undefined) return things;
+  // It can be all that there is
+  const around = boxAround(top.flatMap(pointsOf)) ?? { x: 0, y: 0, width: 0, height: 0 };
+  if (label === '') return things;
   const { measure = guessed } = home;
   const width = Math.ceil(measure(label, { ...TEXT_LOOK, ...LOOK })) + 8;
   // Of a title that is wider than all else, the corner is where that began
@@ -107,7 +110,19 @@ export function besideTitle<T extends Told>(
   if (next === undefined) return undefined;
   const keys =
     shape === undefined || label === '' ? next.keys : new Map([...next.keys, [shape.id, KEY]]);
-  return { ...next, text: withLabel(next.text, label), keys };
+  return {
+    ...next,
+    text: withLabel(label === '' ? next.text : withOld(next.text, text), label),
+    keys,
+  };
+}
+/** A text that was written anew gets the title of the old one. */
+function withOld(text: string, old: string): string {
+  const was = titleIn(old);
+  if (was === undefined || titleIn(text) !== undefined) return text;
+  const before = BEFORE.exec(old)?.[0] ?? '';
+  if (was.at[0] < before.length) return `${before}${text}`;
+  return text.replace(/^\s*[^\n]*/u, (head) => `${head}\n  ${old.slice(...was.whole).trim()}`);
 }
 /** The text with another title, or without one. */
 function withLabel(text: string, label: string): string {
