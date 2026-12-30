@@ -43,7 +43,7 @@ import { readApart, readTied } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
 import { readNotes, readSlide } from './slides';
-import { soundPage } from './sound';
+import { onLayer, soundPage } from './sound';
 import { readStyles } from './styles';
 import {
   type Read,
@@ -243,7 +243,7 @@ const ownPage =
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
     const read = soundPage(withLineIds(page(image, unplaced)(value, at), way));
-    return placed(read, unplaced, way);
+    return onLayer(placed(read, unplaced, way));
   };
 
 /** A thing, and a page, with the pictures in it as they are. */
