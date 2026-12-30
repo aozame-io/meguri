@@ -41,6 +41,21 @@
   max-height: 100%;
 }
 
+/* At half its size, so that a screen of a phone is seen as a whole */
+.preview:has(iframe) {
+  height: 26rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.preview iframe {
+  flex: none;
+  width: 200%;
+  height: 200%;
+  border: 0;
+  scale: 0.5;
+}
+
 .rows {
   display: flex;
   flex: 1 1 16rem;
