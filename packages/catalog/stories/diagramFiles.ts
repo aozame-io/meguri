@@ -31,6 +31,7 @@ export async function buildScreens({ canvas, userEvent }: Steps): Promise<void> 
   );
   const built = await window.findByTitle<HTMLIFrameElement>('Preview');
   await expect(built.srcdoc).toContain('Green tea, 2 boxes</button>');
+  await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }
 
 /** Lays the drawing on two sheets of A3, side by side, and closes the window without printing. */
