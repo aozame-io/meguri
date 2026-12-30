@@ -49,9 +49,12 @@ export {
   CHECKS,
   CUES,
   DEEDS,
+  FILM_ACTS,
+  LONGEST_FILM,
   LONGEST_WAIT,
   pressOf,
   SHORTEST_WAIT,
+  soundMoment,
   soundWait,
   triggerFor,
   type CueName,
@@ -90,7 +93,7 @@ export { ALIKE, type Alike } from './editor/several';
 export { anchorHome, withAnchor } from './editor/anchors';
 export { canHold } from './editor/containers';
 export { withColumns, withSquares } from './editor/frameColumns';
-export { leadsTo, leadTo, screensFrom } from './editor/leading';
+export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';

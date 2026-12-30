@@ -6,6 +6,7 @@ import { framesOf } from '../draw/cutting';
 import { insetOf } from '../draw/inset';
 import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
+import { isUnheld, type FilmAct } from '../trigger';
 import type { Doing } from './doings';
 import { createFilms } from './films';
 import { nameOf } from './moves';
@@ -34,6 +35,8 @@ export type Layer = {
   readonly boxIn: (scene: Scene, id: string) => Box | undefined;
   /** The place of a shape that something begins at, or the whole screen. */
   readonly elementOf: (id: string) => HTMLElement | undefined;
+  /** Does that with its videos. */
+  readonly direct: (act: FilmAct) => void;
   /** Whether it is a real screen, and not what is drawn. */
   readonly isReal: boolean;
   /** How far a frame on it is scrolled. */
@@ -183,7 +186,7 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     const taken = new Set([...leading, ...[...turns, ...running].map((turn) => turn.id)]);
     const others = own.flatMap((doing): Place[] => {
       const { at, trigger, label } = doing;
-      if (taken.has(at) || trigger?.on === 'key' || trigger?.on === 'wait') return [];
+      if (taken.has(at) || isUnheld(trigger)) return [];
       taken.add(at);
       // The keys and a finger have no other way
       const press = (event: MouseEvent): void => {
@@ -260,6 +263,9 @@ export function createLayer(page: Document, id: string, tools: LayerTools): Laye
     draw,
     move,
     isReal: real !== undefined,
+    direct(act) {
+      films.direct(act);
+    },
     scrolledBy: (one) => areas.scrolledBy(one),
     elementOf: (one) => (one === id ? frame : elements.get(one)),
     reveal(one, isCalm) {

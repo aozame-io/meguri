@@ -151,6 +151,7 @@ export function PassagePart({ editor, commands, words, ids, line }: PassageProps
           <TriggerRows
             words={words}
             trigger={trigger}
+            isFilm={editor.scene().placed.get(from)?.shape.film !== undefined}
             onChange={(next, group) => edit(() => ({ trigger: next }), group)}
           />
           <CheckRows

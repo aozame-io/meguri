@@ -54,6 +54,8 @@ export type PlayWords = DeedWords &
     triggers: Readonly<Record<CueName | 'press', string>>;
     triggerKey: string;
     triggerWait: string;
+    /** A time in a video. */
+    triggerMoment: string;
   };
 
 export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
@@ -121,9 +123,12 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: 'When it is dragged',
       key: 'With a key',
       wait: 'After a while',
+      moment: 'When the video comes to a time',
+      end: 'When the video ends',
     },
     triggerKey: 'Key (press it here)',
     triggerWait: 'After',
+    triggerMoment: 'Time in the video',
   },
   ja: {
     ...DEED_WORDS.ja,
@@ -194,9 +199,12 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: 'ドラッグしたとき',
       key: 'キーを押したとき',
       wait: '時間がたったとき',
+      moment: '動画が決めた時刻に来たとき',
+      end: '動画が終わったとき',
     },
     triggerKey: 'キー（ここで押す）',
     triggerWait: '待つ時間',
+    triggerMoment: '動画の時刻',
   },
   zh: {
     ...DEED_WORDS.zh,
@@ -261,8 +269,11 @@ export const PLAY_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PlayWords>> = {
       drag: '拖动时',
       key: '按下按键时',
       wait: '经过一段时间后',
+      moment: '视频到达指定时间时',
+      end: '视频结束时',
     },
     triggerKey: '按键（在此按下）',
     triggerWait: '等待时间',
+    triggerMoment: '视频中的时间',
   },
 };

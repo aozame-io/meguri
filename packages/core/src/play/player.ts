@@ -24,6 +24,8 @@ type Following = {
   /** One comes in the place of the one that lies on top. */
   readonly swap?: Passage | undefined;
 };
+/** With these a screen may come though nobody asked for one. */
+const COMES_ALONG = new Set<string | undefined>(['wait', 'hover', 'moment', 'end']);
 /** Fills `host`, which the page gives a size. */
 export function createPlayer(host: HTMLElement, options: PlayerOptions): Player {
   const page = host.ownerDocument;
@@ -107,6 +109,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
     }
     does.forEach((one) => {
       if ('visit' in one) visit(one.visit);
+      if ('film' in one) layers.at(-1)?.direct(one.film);
     });
     const move = does.flatMap((one) => ('go' in one ? [one.go] : []))[0];
     if (move === undefined) {
@@ -114,7 +117,7 @@ export function createPlayer(host: HTMLElement, options: PlayerOptions): Player 
       return undefined;
     }
     // Nobody may be there who asked for it: the focus is not taken from elsewhere
-    const step = lead(move, trigger?.on !== 'wait' && trigger?.on !== 'hover');
+    const step = lead(move, !COMES_ALONG.has(trigger?.on));
     if (step === undefined) return undefined;
     const end = (): void => {
       if (way.at(-1) === step) back();
