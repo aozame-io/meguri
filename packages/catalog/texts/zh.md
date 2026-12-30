@@ -580,6 +580,14 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 
 MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
 
+## diagrams-files--from-csv
+
+CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，也能计算、排序和筛选。没有改动的行在文件中一字不变。
+
+## diagrams-files--chart-of-table
+
+表格上方的“制作图表”会在旁边的页面上生成图表。图表随表格中的数字变化，也能返回原表格。
+
 ## diagrams-files--whole-document
 
 “文件”菜单中的“编辑整个文档”并排显示 Markdown 文件的编写视图和阅读视图。新写入的 `mermaid` 代码块会成为新的页面。

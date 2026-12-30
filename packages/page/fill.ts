@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import type { Diagram } from '@meguri-dev/core';
 
 import { linkTo, LONGEST, PUBLIC } from '../app/src/link';
+import { withCellsDrawn } from '../core/src/cells/drawing';
 import { drawnPages } from '../core/src/draw/html';
 import { cutFonts, writeDiagram } from '../core/src/index';
 import { SHEET_STYLE } from '../core/src/viewer/look';
@@ -51,12 +52,13 @@ export async function pageWith(page: string, given: Given): Promise<string> {
   if (!Object.values(PLACES).every((place) => page.includes(place)))
     throw new Error('this page has no place for a drawing');
   const { name, earlier, home } = given;
-  const { diagram } = await cutFonts(given.diagram);
-  const link = await linkTo(PUBLIC, { text: writeDiagram(diagram), name });
+  const { diagram: whole } = await cutFonts(given.diagram);
+  const link = await linkTo(PUBLIC, { text: writeDiagram(whole), name });
+  const diagram = withCellsDrawn(whole);
   const told: Told = {
     name,
     facts: factsOf(diagram),
-    earlier: earlier && factsOf(earlier),
+    earlier: earlier && factsOf(withCellsDrawn(earlier)),
     home,
     link: link.length > LONGEST ? undefined : link,
   };

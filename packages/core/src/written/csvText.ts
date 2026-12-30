@@ -1,4 +1,5 @@
 /** Reads a table with commas, and the lines before it that say what becomes of it, as diagrams.net has them. */
+import { rowsIn, separatorIn } from '../cells/csv';
 import { DiagramError } from '../file/error';
 import { isRaw, jsonIn } from '../loose';
 import { cannotRead } from './lines';
@@ -52,35 +53,11 @@ function connectionIn(json: string): Connection | undefined {
   };
 }
 
-/** The cells of each line. In quotes there may be separators and line breaks. */
-function cellsOf(text: string, separator: string): string[][] {
-  const lines: string[][] = [[]];
-  let cell = '';
-  let isQuoted = false;
-  // oxlint-disable-next-line no-restricted-syntax -- reads sign by sign, and takes two at once in a quoted cell
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i] ?? '';
-    if (isQuoted) {
-      if (char !== '"') cell += char;
-      else if (text[i + 1] === '"') {
-        cell += '"';
-        i += 1;
-      } else isQuoted = false;
-    } else if (char === '"' && cell.trim() === '') {
-      cell = '';
-      isQuoted = true;
-    } else if (char === separator || char === '\n') {
-      lines.at(-1)?.push(cell.trim());
-      cell = '';
-      if (char === '\n') lines.push([]);
-    } else cell += char;
-  }
-  lines.at(-1)?.push(cell.trim());
-  return lines.filter((line) => line.some((one) => one !== ''));
-}
-/** A table that is copied from a spreadsheet has tabs, and some countries write semicolons. */
-const separatorIn = (header: string): string =>
-  [',', '\t', ';'].find((one) => header.includes(one)) ?? ',';
+/** The cells of each line that has any, without the spaces around them. */
+const cellsOf = (text: string): readonly (readonly string[])[] =>
+  rowsIn(text, separatorIn(text))
+    .map(({ row }) => row.map((cell) => cell.trim()))
+    .filter((row) => row.some((cell) => cell !== ''));
 
 /** Where the table begins: after the lines with a `#`. */
 function headLines(text: string): { head: string[]; body: string } {
@@ -94,7 +71,7 @@ function headLines(text: string): { head: string[]; body: string } {
 export function isCsv(text: string): boolean {
   const { head, body } = headLines(text);
   if (head.some((line) => SETTING.test(line.trim()))) return true;
-  const rows = cellsOf(body, separatorIn(body.split('\n')[0] ?? ''));
+  const rows = cellsOf(body);
   const [names = []] = rows;
   return rows.length > 1 && names.length > 1 && rows.every((row) => row.length === names.length);
 }
@@ -128,7 +105,7 @@ export function readCsv(text: string): Csv {
       tables.set(name, table);
     } else settings.set(name, what);
   }
-  const [columns = [], ...cells] = cellsOf(body, separatorIn(body.split('\n')[0] ?? ''));
+  const [columns = [], ...cells] = cellsOf(body);
   if (cells.length === 0) throw new DiagramError('the table has no rows');
   return {
     columns,

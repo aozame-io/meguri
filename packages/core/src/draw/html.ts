@@ -3,6 +3,7 @@
  * zoom and search in it. Where scripts are not allowed, the pages stand below each other.
  */
 import { svgText } from '../canvas/marks';
+import { withCellsDrawn } from '../cells/drawing';
 import { fontFace } from '../fontFile';
 import type { Diagram } from '../model';
 import { VIEWER, VIEWER_HASH } from '../viewer/code';
@@ -39,7 +40,7 @@ const POLICY = [
 
 /** What the viewer (`viewer/viewer.ts`) goes through: a `section` for each page, and the rules of the fonts for the style sheet. */
 export function drawnPages(
-  diagram: Diagram,
+  given: Diagram,
   {
     theme = 'auto',
     embed = true,
@@ -47,6 +48,7 @@ export function drawnPages(
     ...rest
   }: Omit<HtmlOptions, 'title' | 'lang' | 'home'> = {},
 ): { readonly sections: string; readonly faces: string } {
+  const diagram = withCellsDrawn(given);
   const { pages } = diagram;
   // Once, and not in the picture of each page
   const faces = [

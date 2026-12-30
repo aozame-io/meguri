@@ -85,14 +85,25 @@ describe('a file is shown', () => {
       kindOf('schema.sql', 'CREATE TABLE users (id bigint);'),
       kindOf('fill.sql', 'INSERT INTO users VALUES (1);'),
       kindOf('broken.drawio', 'not a drawing'),
+      kindOf('data.csv', 'a,b\n1,2'),
       kindOf('main.ts', 'const a = 1;'),
       kindOf('data.bin', new Uint8Array([1, 0, 2])),
     ]);
-    expect(kinds).toEqual(['pdf', 'picture', 'drawing', 'drawing', 'text', 'text', 'text', 'none']);
+    expect(kinds).toEqual([
+      'pdf',
+      'picture',
+      'drawing',
+      'drawing',
+      'text',
+      'text',
+      'drawing',
+      'text',
+      'none',
+    ]);
   });
 
   test('also when its text is in the old letters of Japanese, or very long', async () => {
-    const old = await seenIn(new File([new Uint8Array([0x97, 0x5c, 0x96, 0xf1])], 'old.csv'));
+    const old = await seenIn(new File([new Uint8Array([0x97, 0x5c, 0x96, 0xf1])], 'old.txt'));
     expect(old).toMatchObject({ kind: 'text', text: '予約', fixed: 'old' });
     // The end of the part falls into a letter
     const long = await seenIn(new File(['あ'.repeat(400_000)], 'long.txt'));

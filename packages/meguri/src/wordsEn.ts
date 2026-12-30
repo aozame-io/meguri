@@ -137,6 +137,7 @@ export const en: DiagramWords = {
   open: 'Open…',
   save: 'Save',
   downloads: {
+    csv: 'Download .csv',
     json: 'Download .megu',
     drawio: 'Download .drawio',
     mmd: 'Download Mermaid (.mmd)',

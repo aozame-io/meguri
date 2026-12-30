@@ -35,8 +35,9 @@ export const outsideOf = ({ current, note, put }: Open) => ({
     if (!(await changedElsewhere(place))) return;
     try {
       const { file, name, place: next } = await readHandle(place.handle);
-      // In a file of Markdown nothing has an id, so what was changed here cannot be found in it. Saving asks
-      if (next === undefined || (formOf(name) === 'md' && now !== saved)) return;
+      // In a text or a table nothing has an id, so what was changed here cannot be found in it. Saving asks
+      const isBare = formOf(name) === 'md' || formOf(name) === 'csv';
+      if (next === undefined || (isBare && now !== saved)) return;
       const theirs = await theirsIn(file, name, saved);
       const { diagram, both } =
         now === saved ? { diagram: theirs, both: [] } : mergedWith(saved, now, theirs);

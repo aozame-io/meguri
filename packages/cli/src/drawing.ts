@@ -1,5 +1,6 @@
 /** Draws a page of a file as a picture. */
 import { drawPng, drawSvg, sure, ThingId, type Diagram } from '@meguri-dev/core';
+import { withCellsDrawn } from '@meguri-dev/core/later';
 
 import { checked, inTurn, put, ToldError } from './files';
 import { painterWith } from './painter';
@@ -36,8 +37,8 @@ type DrawOptions = {
 export async function draw(name: string, options: DrawOptions): Promise<string> {
   const { out, page, only, dark } = options;
   const found = await checked(name);
-  const { diagram } = found;
-  if (diagram === undefined) throw new ToldError(tellFindings(name, found));
+  if (found.diagram === undefined) throw new ToldError(tellFindings(name, found));
+  const diagram = withCellsDrawn(found.diagram);
   const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
   if (page === 'all') {
     const [, start = file, end = ''] = /^(?<start>.*)(?<end>\.\w+)$/u.exec(file) ?? [];
