@@ -118,7 +118,8 @@ window.again?.();`,
     define: { 'process.env.NODE_ENV': '"production"' },
   });
   if (!built.success) throw new Error(`no page for ${framework}`);
-  const css = built.outputs.find(({ path }) => path.endsWith('.css'));
+  // What is loaded later has a file of its own beside the one for the whole page
+  const css = built.outputs.find(({ path }) => path.endsWith(`/${framework}.css`));
   await Bun.write(
     join(app, `${framework}.html`),
     `<!doctype html><html lang="en"><meta charset="utf-8">

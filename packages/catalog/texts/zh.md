@@ -410,7 +410,11 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-files--from-markdown
 
-打开 Markdown 文件时，其中每个 Mermaid 图成为一个页面，页面名称取自上方最近的标题。保存时只更改图的文本。
+Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
+
+## diagrams-files--diagram-in-markdown
+
+Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
 ## diagrams-files--whole-document
 

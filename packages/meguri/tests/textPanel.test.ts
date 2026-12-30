@@ -76,6 +76,7 @@ test('half a word of an input method is not read yet', async () => {
 test('a text in a file of Markdown says that only it is saved', async () => {
   const text = '# So\n\n```mermaid\ngraph TD\n  a --> b\n```\n';
   await open({ defaultDiagram: await readDiagram(text) });
+  await click('Edit the diagram');
   await click('Edit as text');
   expect(panel()).toContain('Only this text is saved in the Markdown file');
 });

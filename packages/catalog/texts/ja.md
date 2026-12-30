@@ -410,7 +410,11 @@ PlantUML の `.puml` ファイルを開くか、テキストをページに貼�
 
 ## diagrams-files--from-markdown
 
-Markdown のファイルを開くと、中の Mermaid の図が 1 つずつページになります。ページの名前は、すぐ上の見出しです。保存しても、変わるのは図のテキストだけです。
+Markdown のファイルは、読む形で表示されます。段落を押すと、その場で書けます。触っていない所は、ファイルの中で 1 文字も変わりません。
+
+## diagrams-files--diagram-in-markdown
+
+Markdown のファイルの中の Mermaid の図は、1 つずつページになります。ページの名前は、すぐ上の見出しです。図を直すと、図のテキストが変わります。
 
 ## diagrams-files--whole-document
 
