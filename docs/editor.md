@@ -489,8 +489,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember, conditions and variants of components are not
-in it yet, and shapes that move from screen to screen fade over instead.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Variants of components are not in it yet, and shapes that move from screen to screen fade over instead.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1085,7 +1084,7 @@ set in the format panel is for the whole text, and takes the place of what its p
 ### Where the text stands
 
 “Place of the text” under “Text” puts a text on its shape or on one of the eight places around it, which suits icons and pictures.
-“Write upwards” turns it by a quarter. Without “Break long lines”, a text stays in one line until you begin a new one.
+“Direction” writes it in lines that go down, as in Japanese and Chinese, from the right to the left for Arabic and Hebrew, or upwards on its side. Without “Break long lines”, a text stays in one line until you begin a new one.
 “Behind the text” and “Frame of the text” give the text a color of its own behind it and a line around it.
 A lane has its title in its head, so it has no place to choose.
 
@@ -2104,6 +2103,9 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 “Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
 A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
 drawing. The file is only read, and the drawing stays as it is.
+
+A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
+tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
 
 An app that keeps earlier states of a drawing gives one of them with the prop `earlier`. The panel is then open with the list, and
 there is no file to choose. The [app](./app.md#earlier-states) shows its history this way.

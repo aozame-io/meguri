@@ -260,6 +260,10 @@ HTML の見た目を、画像にして図に入れます。元の HTML も控え
 
 `earlier` に前の状態を渡すと、そのあとに追加、削除、変更したものがパネルに並び、図の上でも囲まれます。
 
+## diagrams-reading--changed-tables
+
+AI がデータベースのどこを変えたかを確かめます。テーブルごとに 1 件にまとまり、追加した列、削除した列、変えた列の前と今が並びます。
+
 ## diagrams-reading--notes-to-build
 
 作る人のための図です。角の印は、その画面を作ってよいことを表します。注記と、図形の間の長さが図の上に残ります。
@@ -519,6 +523,10 @@ AWS の公式のロゴと囲みで描いた構成図です。一覧の「AWS」�
 ## diagrams-shapes--aws-in-files
 
 draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロゴで出ます。赤にした Lambda と、合うロゴが無い QuickSight は meguri の絵のままです。
+
+## diagrams-shapes--ways-to-write
+
+縦書きの文字です。漢字やかなは立ち、英字とかっこは横に倒れます。行は右から始めるのがふつうで、左からにもできます。アラビア語などは右から左へ書けます。
 
 ## diagrams-shapes--numbers-on-shapes
 

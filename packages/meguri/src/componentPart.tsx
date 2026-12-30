@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { Button, Muted } from '#najimu-ui';
+import { Button, Link, Muted } from '#najimu-ui';
 
 import { AnswerRows } from './askPart';
 import { ChooseRow, TextRow } from './fields';
@@ -91,9 +91,9 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
           {found.kit === undefined ? null : <Muted>{words.fromKit(found.kit)}</Muted>}
           {found.note === undefined ? null : <Muted>{found.note}</Muted>}
           {found.site !== undefined && IS_SITE.test(found.site) ? (
-            <a className={s['site']} href={found.site} target="_blank" rel="noreferrer">
+            <Link href={found.site} target="_blank" rel="noreferrer">
               {words.aboutComponent}
-            </a>
+            </Link>
           ) : null}
           <AnswerRows commands={commands} words={words} />
           {variants !== undefined && traits.length > 1 ? (

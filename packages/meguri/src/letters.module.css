@@ -14,22 +14,3 @@
   border-radius: var(--najimu-radius-m);
   box-shadow: var(--najimu-shadow-m);
 }
-
-.colors {
-  display: flex;
-}
-
-/* As large as a finger needs, with the color in the middle */
-.color {
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  cursor: pointer;
-  background: radial-gradient(circle, currentcolor 0.5rem, transparent 0.55rem) border-box no-repeat;
-  border: 2px solid transparent;
-  border-radius: var(--najimu-radius-s);
-}
-
-.color[aria-pressed="true"] {
-  border-color: var(--najimu-accent);
-}

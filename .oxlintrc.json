@@ -23,6 +23,36 @@
       "rules": {
         "jsx-safety/text-field-on-input": ["error", { "components": ["TextField"] }]
       }
+    },
+    {
+      // 画面の部品は Najimu のものを使う。Najimu に無いものは、足してもらう間だけ、理由を書いて素の要素で置く。
+      // 見出しと文（h1〜h4、p）は、いまある所を替え終えたら足す
+      "files": ["packages/app/src/**/*.tsx", "packages/meguri/src/**/*.tsx"],
+      "rules": {
+        "react/forbid-elements": [
+          "error",
+          {
+            "forbid": [
+              { "element": "a", "message": "Najimu の Link か ButtonLink を使う" },
+              { "element": "button", "message": "Najimu の Button、ToolButton、Tool を使う" },
+              { "element": "details", "message": "Najimu の Disclosure を使う" },
+              { "element": "dialog", "message": "Najimu の Dialog か Drawer を使う" },
+              { "element": "fieldset", "message": "Najimu の Fieldset か Choices を使う" },
+              { "element": "input", "message": "Najimu の TextField、Choice、Slider などを使う" },
+              { "element": "meter", "message": "Najimu の Meter を使う" },
+              { "element": "progress", "message": "Najimu の Progress を使う" },
+              { "element": "select", "message": "Najimu の Select を使う" },
+              { "element": "table", "message": "Najimu の Table を使う" },
+              { "element": "textarea", "message": "Najimu の TextArea を使う" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Markdown の文書そのもの。部品ではなく、書いてあるとおりの要素で出す
+      "files": ["packages/meguri/src/markdownView.tsx"],
+      "rules": { "react/forbid-elements": "off" }
     }
   ]
 }

@@ -10,6 +10,11 @@ export type Words = {
   readonly pointed: string;
   /** How many things are not as they were. */
   readonly changed: (counts: Readonly<Record<Change['kind'], number>>) => string;
+  readonly kinds: Readonly<Record<Change['kind'], string>>;
+  /** Over the list of them. */
+  readonly list: string;
+  /** What a thing without a text is called. */
+  readonly things: Readonly<Record<Change['thing']['kind'], string>>;
   /** The button that goes to the next one of them. */
   readonly next: string;
   /** The button that takes the marks away. */
@@ -27,6 +32,9 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pointed: 'Copied',
     changed: ({ new: added, changed, gone }) =>
       `Added ${String(added)}, changed ${String(changed)}, removed ${String(gone)}`,
+    kinds: { new: 'Added', changed: 'Changed', gone: 'Removed' },
+    list: 'What has changed',
+    things: { shape: 'Shape', line: 'Line', layer: 'Layer' },
     next: 'Show next',
     seen: 'Got it',
     notRead: 'This drawing could not be read.',
@@ -39,6 +47,9 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pointed: 'コピーしました',
     changed: ({ new: added, changed, gone }) =>
       `追加 ${String(added)}、変更 ${String(changed)}、削除 ${String(gone)}`,
+    kinds: { new: '追加', changed: '変更', gone: '削除' },
+    list: '変わった所の一覧',
+    things: { shape: '図形', line: '線', layer: 'レイヤー' },
     next: '次の変更へ',
     seen: '確認した',
     notRead: 'この図を読み込めませんでした。',
@@ -51,6 +62,9 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pointed: '已复制',
     changed: ({ new: added, changed, gone }) =>
       `新增 ${String(added)}，修改 ${String(changed)}，删除 ${String(gone)}`,
+    kinds: { new: '新增', changed: '修改', gone: '删除' },
+    list: '更改列表',
+    things: { shape: '图形', line: '线条', layer: '图层' },
     next: '下一处更改',
     seen: '知道了',
     notRead: '无法读取此图。',

@@ -9,7 +9,7 @@ import {
 } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, useLocale } from '#najimu-ui';
+import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
@@ -19,7 +19,8 @@ import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
 import { download, OPENED, openedFile, type Failure, type Wanted } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
-import { filesOf, type ClickEvent, type FieldEvent } from './events';
+import type { ClickEvent } from './events';
+import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
 import { show } from './opening';
 import { OverCanvas } from './overCanvas';
@@ -145,8 +146,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const open = async (event: FieldEvent): Promise<void> => {
-    const [file] = filesOf(event);
+  const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined || stage === undefined) return;
     const next = await openedFile(file);
     setFailed(typeof next === 'string' ? next : undefined);
@@ -211,15 +211,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           void printStage(stage, name, look);
         }}
       />
-      <input
-        ref={fileRef}
-        type="file"
-        accept={OPENED}
-        hidden
-        onChange={(event: FieldEvent) => {
-          void open(event);
-        }}
-      />
+      <FilePick inputRef={fileRef} accept={OPENED} onFiles={(files) => void open(files)} />
       {failed === undefined ? null : (
         <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
           {words[failed]}
@@ -287,12 +279,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
       </div>
       <TimePanel stage={stage} words={words} />
       {stage === undefined ? null : <PageTabs stage={stage} words={words} readOnly={readOnly} />}
-      <div className={s['said']} id={helpId}>
-        {words.canvasHelp}
+      <div id={helpId}>
+        <VisuallyHidden>{words.canvasHelp}</VisuallyHidden>
       </div>
-      <div className={s['said']} role="status">
+      <VisuallyHidden status>
         {stage === undefined || stage.editor.selection().length === 0 ? '' : describe(stage, words)}
-      </div>
+      </VisuallyHidden>
     </section>
   );
 }

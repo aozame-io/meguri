@@ -80,14 +80,3 @@
   inset-inline: 0;
   background: var(--najimu-surface);
 }
-
-/* Only for screen readers */
-.said {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}

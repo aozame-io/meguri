@@ -31,6 +31,7 @@ import { prices } from './sampleDiagram';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { counted } from './sampleNumbers';
+import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
 
 const LOCKED = { control: false } as const;
@@ -118,6 +119,11 @@ export const LogosOfAws: Story = {
 export const AwsInFiles: Story = {
   args: { label: 'An architecture', defaultDiagram: siteOnAws, iconSets: [aws] },
   play: inEnglish(seeLogos),
+};
+
+/** Text in lines that go down: Japanese and Chinese letters stand upright, and Latin letters and brackets lie on their side. The lines begin at the right, or at the left. Arabic and Hebrew go from the right to the left. */
+export const WaysToWrite: Story = {
+  args: { label: 'Signs', defaultDiagram: signs },
 };
 
 /** Labels that count the shapes and the lines, for a text that explains them. Two chosen shapes change places by a button. */
