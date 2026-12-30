@@ -1,10 +1,11 @@
 /** All that can be done on a screen: the moves that begin there, what its shapes do by themselves, and their links. */
-import type { Address, ThingId } from '../brands';
+import { ThingId, sure, type Address } from '../brands';
 import type { Scene } from '../draw/scene';
 import { addressOf } from '../file/address';
 import { plain } from '../model';
 import type { Check, Deed, FilmAct, Setting, Trigger } from '../trigger';
 import { nameOf, type Move, type Prototype } from './moves';
+import { saidBy } from './saying';
 
 /** One of the things that happen, one after the other. */
 export type Act =
@@ -39,6 +40,12 @@ const actOf = (deed: Deed): Act => {
   if (deed.does === 'back') return { back: true };
   return deed.does === 'film' ? { film: deed } : { set: deed };
 };
+/** What a way is called among several that begin at one place: when it leads there, what is done, or else where it leads. */
+export function choiceOf(scene: Scene, { line, to }: Move): string {
+  const { does, when } = saidBy(scene.lines.get(sure(ThingId, line))?.line.text ?? []);
+  return when || does || nameOf(scene, to);
+}
+
 /** All that may happen on a screen, whether or not the checks hold. */
 export function groupsOn(scene: Scene, prototype: Prototype, screen: ThingId): readonly Group[] {
   type Open = Pick<Group, 'at' | 'trigger'> & {

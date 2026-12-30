@@ -1,7 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { type Catalog, type Commands, NO_THING } from '@meguri-dev/core';
-import { canPaint, CELL, fromCatalog, isByRule, lookSeen } from '@meguri-dev/core/internal';
+import {
+  canPaint,
+  CELL,
+  fromCatalog,
+  hasDynamo,
+  isByRule,
+  lookSeen,
+} from '@meguri-dev/core/internal';
 
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
@@ -28,12 +35,14 @@ import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
+import { later } from './later';
 import { LayerRow } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { FaintPart } from './legible';
 import { LinePart } from './linePart';
 import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
+import { LoosePart } from './loosePart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
 import { NewFramePart } from './newFramePart';
@@ -64,6 +73,8 @@ import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 import { WebFontsPart } from './webFontsPart';
 
+const DynamoPart = later(() => import('./dynamoPart'));
+
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
   math: boolean;
@@ -93,6 +104,7 @@ export function FormatPanel({
   forms,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
+  const isDynamo = hasDynamo(editor.page());
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
   const first = shape ?? line;
@@ -104,7 +116,9 @@ export function FormatPanel({
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
+        {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
         <PagePart editor={editor} words={words} math={math} />
+        <LoosePart editor={editor} commands={commands} words={words} />
         <FaintPart editor={editor} commands={commands} words={words} />
         <WebFontsPart editor={editor} words={words} />
         <SheetPart editor={editor} words={words} />
@@ -150,6 +164,7 @@ export function FormatPanel({
         />
       )}
       <EnterPart commands={commands} words={words} />
+      {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
       <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
@@ -182,6 +197,7 @@ export function FormatPanel({
       <MeaningPart commands={commands} words={words} isRest={chosen.length === 1} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
+      {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       <CombinePart
         key={`combine ${ids.join(' ')}`}
         editor={editor}
@@ -221,7 +237,6 @@ export function FormatPanel({
       {shape === undefined || isCell || isText ? null : <FormPart {...some} shape={shape} />}
       {shape === undefined ? null : <EffectsPart {...some} look={look} shape={shape} />}
       <WayPart key={`way ${ids.join(' ')}`} editor={editor} commands={commands} words={words} />
-      {line === undefined ? null : <PassagePart {...some} commands={commands} line={line} />}
       {line === undefined ? null : <BendPart {...some} commands={commands} line={line} />}
       {shape === undefined || isCell ? null : (
         <ContainerPart {...some} commands={commands} shape={shape} />

@@ -42,3 +42,23 @@ export function tellChanges(diagram: Diagram, changes: readonly Change[]): strin
   };
   return pages.flatMap(linesOf).join('\n');
 }
+
+type Documented = {
+  readonly isNew: boolean;
+  readonly isChanged: boolean;
+  readonly pictures: readonly unknown[];
+  readonly kept: readonly string[];
+  readonly gone: readonly string[];
+};
+/** What became of a document, and what in it needs somebody to look. */
+export const tellDocument = (name: string, made: Documented): string =>
+  [
+    `${name}: ${made.isNew ? 'written' : made.isChanged ? 'renewed' : 'nothing in it has changed'}, with ${String(made.pictures.length)} pictures`,
+    ...made.kept.map(
+      (one) =>
+        `  not renewed, since somebody wrote between its marks: ${one}. Move those words below “/meguri”, empty what is between the marks, and run this again`,
+    ),
+    ...made.gone.map(
+      (one) => `  not in the drawing any more: ${one}. Take it out when nobody needs it`,
+    ),
+  ].join('\n');

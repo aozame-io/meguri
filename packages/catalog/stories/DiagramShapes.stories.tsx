@@ -16,6 +16,7 @@ import {
   relateOnce,
 } from './diagramDatabase';
 import { drawScreen } from './diagramDrawn';
+import { answerWithIndex } from './diagramDynamo';
 import { formLetters } from './diagramLetters';
 import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
@@ -38,6 +39,7 @@ import { siteOnAws } from './sampleAws';
 import { shopInCloud } from './sampleCloud';
 import { lending } from './sampleDatabase';
 import { empty, prices } from './sampleDiagram';
+import { dynamoShop } from './sampleDynamo';
 import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { poster } from './sampleLetters';
@@ -114,7 +116,7 @@ export const DrawingAScreen: Story = {
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
 export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };
 
-/** Tables of a database. The format panel has the columns of the chosen one, with their types and keys, and what they refer to. “Export the tables (SQL, Drizzle, document)…” in the File menu writes them for PostgreSQL, MySQL or SQLite. */
+/** Tables of a database. The format panel has the columns of the chosen one, with their types and keys, and what they refer to. “Export the tables (SQL, Drizzle)…” in the File menu writes them for PostgreSQL, MySQL or SQLite. */
 export const DatabaseTables: Story = {
   args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(referToMember),
@@ -132,7 +134,7 @@ export const TablesAndSql: Story = {
   play: inEnglish(readInSql),
 };
 
-/** The same tables as a schema of Drizzle, in TypeScript: “Export the tables (SQL, Drizzle, document)…” in the File menu has it for PostgreSQL, MySQL and SQLite. A schema that is pasted on the page becomes tables. */
+/** The same tables as a schema of Drizzle, in TypeScript: “Export the tables (SQL, Drizzle)…” in the File menu has it for PostgreSQL, MySQL and SQLite. A schema that is pasted on the page becomes tables. */
 export const TablesAsDrizzle: Story = {
   args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(giveDrizzle),
@@ -160,6 +162,12 @@ export const ERDiagramOfASketch: Story = {
 export const BeginWithAText: Story = {
   args: { label: 'New drawing', defaultDiagram: newDiagram() },
   play: inEnglish(beginWithSql),
+};
+
+/** A design for DynamoDB begins with what is asked of it. Each access pattern has a line to the key or the index that answers it, and a red one where the whole table would be read (Scan). An index is added here, and the line follows. “Export the DynamoDB design…” in the File menu writes CloudFormation. */
+export const DesignForDynamoDB: Story = {
+  args: { label: 'A shop in one table', defaultDiagram: dynamoShop },
+  play: inEnglish(answerWithIndex),
 };
 
 /** Shapes with measures of their own. Choose one, and pull a small diamond to change its form, or type the measure under “Details of the form”. */

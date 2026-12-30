@@ -139,10 +139,14 @@ function functionOf({ at: from, doing }: Wired, told: Told): string | undefined 
     const act = actOf(does, told);
     return act === undefined ? [] : [{ act, when, isSet: 'set' in does }];
   });
-  const ways = doing.ways.flatMap(({ does, when }) => {
+  const all = doing.ways.flatMap(({ does, when, choice }) => {
     const act = goOf(does, from, told);
-    return act === undefined ? [] : [{ act, when }];
+    return act === undefined ? [] : [{ act, when, choice }];
   });
+  const free = all.filter(({ when }) => when === undefined);
+  const list = free.map(({ act, choice }) => `[${said(choice)}, () => ${act}]`).join(', ');
+  const asking = { act: `choose(${said(from)}, [${list}])`, when: undefined };
+  const ways = free.length < 2 ? all : [...all.filter(({ when }) => when), asking];
   // All checks are asked of what there was before the press
   const set = steps.findIndex(({ isSet }) => isSet);
   const isLate = set !== -1 && [...steps.slice(set + 1), ...ways].some(({ when }) => when);
@@ -169,9 +173,9 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   const { screen, at: from, doing } = wired;
   const act = functionOf(wired, told);
   if (act === undefined) return undefined;
-  const uses = (['bringIntoSight', 'become', 'set', 'changeMode', 'direct'] as const).filter(
-    (name) => act.includes(`${name}(`),
-  );
+  const uses = (
+    ['bringIntoSight', 'become', 'set', 'changeMode', 'direct', 'choose'] as const
+  ).filter((name) => act.includes(`${name}(`));
   const { trigger } = doing;
   const call = (name: PartName, first: string, ...more: unknown[]) => ({
     line: `${name}(${[first, ...more].map(said).join(', ')}, ${act});`,

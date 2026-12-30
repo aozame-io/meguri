@@ -17,6 +17,15 @@ export function pageIn({ pages }: Diagram, wanted: string | undefined): number {
   return at;
 }
 
+/** The ids of `--only`, which are all on the page: else the picture would be empty, and look like a drawing without them. */
+function idsIn({ pages }: Diagram, page: number, only: string): ThingId[] {
+  const ids = only.split(',').map((id) => sure(ThingId, id.trim()));
+  const there = new Set(pages[page]?.things.map(({ id }) => id));
+  const missing = ids.filter((id) => !there.has(id));
+  if (missing.length > 0) throw new ToldError(`there is no ${missing.join(', ')} on this page`);
+  return ids;
+}
+
 type DrawOptions = {
   readonly out?: string | undefined;
   readonly page?: string | undefined;
@@ -29,9 +38,10 @@ export async function draw(name: string, { out, page, only, dark }: DrawOptions)
   const { diagram } = found;
   if (diagram === undefined) throw new ToldError(tellFindings(name, found));
   const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
+  const at = pageIn(diagram, page);
   const options = {
-    page: pageIn(diagram, page),
-    ...(only === undefined ? {} : { only: only.split(',').map((id) => sure(ThingId, id)) }),
+    page: at,
+    ...(only === undefined ? {} : { only: idsIn(diagram, at, only) }),
     theme: dark === true ? ('dark' as const) : ('light' as const),
   };
   const said: string[] = [];
@@ -46,6 +56,6 @@ export async function draw(name: string, { out, page, only, dark }: DrawOptions)
     await put(file, new Uint8Array(await picture.arrayBuffer()));
   }
   if (found.findings.length > 0) said.push(tellFindings(name, found));
-  said.push(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
+  said.push(`${file} (page ${String(at + 1)} of ${String(diagram.pages.length)})`);
   return said.join('\n');
 }

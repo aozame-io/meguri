@@ -1,7 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
-import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
+import {
+  FILMS,
+  isComposing,
+  isScreen,
+  NAMED_SCREEN,
+  PICTURES,
+  stampOf,
+} from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
 import { useMemo, useRef, useState } from '#jsx';
@@ -58,9 +65,9 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
         if (typeof what !== 'string' && isScreen(shape)) stage()?.commands.addScreen(what);
         else stage()?.commands.addToMiddle(what);
         onAdded(event);
-        // A text is there to be written. In its field, an input method has the first letter too
+        // A text is there to be written, and a small screen to get a name. In its field, an input method has the first letter too
         const [added] = stage()?.editor.selection() ?? [];
-        if (shape === 'text' && event.detail > 0 && added !== undefined)
+        if ((shape === 'text' || shape === NAMED_SCREEN) && event.detail > 0 && added !== undefined)
           stage()?.commands.type(added);
       }}
     >

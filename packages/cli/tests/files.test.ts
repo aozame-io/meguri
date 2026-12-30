@@ -46,3 +46,37 @@ test('puts a logo in, and tells the one that it does not know', async () => {
   const { pages: read } = await opened(good);
   expect(read[0]?.things.some(({ id }) => id === 'a')).toBe(true);
 });
+test('a logo is as large and as colored as it comes, but for what is said beside it', async () => {
+  const things = [
+    { id: 'usual', kind: 'shape', icon: 'aws:lambda' },
+    {
+      id: 'own',
+      kind: 'shape',
+      icon: 'aws:lambda',
+      box: [200, 30, 90, 80],
+      text: 'Send',
+      look: { opacity: 0.5 },
+      textLook: { bold: true },
+    },
+  ];
+  const file = await put(
+    'looks.megu',
+    JSON.stringify({ ...HEAD, pages: [{ id: 'p', name: 'P', things }] }),
+  );
+  const { pages } = await opened(file);
+  const [usual, own] = ['usual', 'own'].map((id) => {
+    const found = pages[0]?.things.find((one) => one.id === id);
+    if (found?.kind !== 'shape') throw new Error(`no ${id}`);
+    return found;
+  });
+  expect(usual?.box.width).toBeGreaterThan(20);
+  expect(usual?.box.height).toBe(usual?.box.width ?? 0);
+  expect(usual?.image).toStartWith('data:image/');
+  expect(own).toMatchObject({
+    image: usual?.image,
+    box: { x: 200, y: 30, width: 90, height: 80 },
+    text: [{ text: 'Send' }],
+    look: { ...usual?.look, opacity: 0.5 },
+    textLook: { ...usual?.textLook, bold: true },
+  });
+});
