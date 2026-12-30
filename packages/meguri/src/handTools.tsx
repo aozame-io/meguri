@@ -6,7 +6,7 @@ import type { ToolName } from '@meguri-dev/core/internal';
 import { Menu, MenuItem } from '#najimu-ui';
 
 import { HandIcon } from './handIcon';
-import { keysOf } from './keyNames';
+import { keysOnceOn } from './keyNames';
 import type { DiagramWords } from './words';
 
 import s from './handTools.module.css';
@@ -22,7 +22,7 @@ export function HandItems({ stage, words }: DrawProps) {
         <MenuItem
           key={tool}
           title={words[tool]}
-          {...keysOf(tool)}
+          {...keysOnceOn(stage, tool)}
           checked={tool === stage?.editor.state().tool}
           onClick={() => stage?.editor.set({ tool })}
         />
