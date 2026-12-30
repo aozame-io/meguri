@@ -29,6 +29,7 @@ export type FromTextWords = {
   makeTextHint: string;
   /** The same for the tables of a database, and what is said where there are none. */
   makeSql: string;
+  makeEr: string;
   makeSqlHint: string;
   notInSql: string;
   /** The button above a drawing of nothing but tables. */
@@ -78,8 +79,9 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       'This page has no text yet. It can become a flowchart of Mermaid: all on the page goes into one group, and you can change the text or the drawing.',
     makeSql: 'Make SQL of the tables',
+    makeEr: 'Make a Mermaid ER diagram of the tables',
     makeSqlHint:
-      'The tables on this page can have their SQL here, as PostgreSQL has it. The tables go into one group, and you can change the SQL or the drawing.',
+      'The tables on this page can have their text here: SQL as PostgreSQL has it, or an ER diagram of Mermaid. The tables go into one group, and you can change the text or the drawing.',
     notInSql: 'There is no table on this page yet, or none with a name.',
     asSql: 'Edit as SQL',
     chooseTold: 'Choose one of the diagrams that were made from a text.',
@@ -121,8 +123,9 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       'このページにはまだテキストがありません。Mermaid のフローチャートにすると、ページの中身が 1 つのグループに入り、テキストからも図からも直せます。',
     makeSql: 'テーブルを SQL にする',
+    makeEr: 'テーブルを Mermaid の ER 図にする',
     makeSqlHint:
-      'このページのテーブルを SQL にして、ここに表示できます（PostgreSQL の書き方）。テーブルは 1 つのグループに入り、SQL からも図からも直せます。',
+      'このページのテーブルを、SQL（PostgreSQL の書き方）か Mermaid の ER 図にして、ここに表示できます。テーブルは 1 つのグループに入り、テキストからも図からも直せます。',
     notInSql:
       'このページには、SQL にできるテーブルがまだありません。名前のないテーブルは SQL にできません。',
     asSql: 'SQL で直す',
@@ -161,8 +164,9 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     makeTextHint:
       '此页面还没有文本。转为 Mermaid 流程图后，页面内容会放入一个组，之后既可以修改文本，也可以修改图。',
     makeSql: '把表转为 SQL',
+    makeEr: '把表转为 Mermaid 的 ER 图',
     makeSqlHint:
-      '此页面的表可以转为 SQL 显示在这里（PostgreSQL 写法）。这些表会放入一个组，之后既可以修改 SQL，也可以修改图。',
+      '此页面的表可以转为 SQL（PostgreSQL 写法）或 Mermaid 的 ER 图，显示在这里。这些表会放入一个组，之后既可以修改文本，也可以修改图。',
     notInSql: '此页面还没有可以转为 SQL 的表。没有名称的表无法转为 SQL。',
     asSql: '用 SQL 编辑',
     chooseTold: '请选择一个由文本生成的图。',

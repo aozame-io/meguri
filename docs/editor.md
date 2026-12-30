@@ -154,6 +154,7 @@ Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#f
 
 - A page that was made of a text of Mermaid gives
   that text again, with all that was changed on the page. Comments and the order stay as they were written.
+- A page with nothing but tables of a database becomes an ER diagram (`erDiagram`).
 - Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
@@ -436,7 +437,7 @@ drawing stays as it was.
 A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
 All on the page goes into one group, as a flowchart of Mermaid. An empty page has a button to begin with a text instead. A page with tables of a database also has “Make SQL of the
 tables”: the tables go into one group, with SQL as PostgreSQL has it. A table that you add later comes into that SQL,
-wherever it stands on the page.
+wherever it stands on the page. “Make a Mermaid ER diagram of the tables” does the same with an ER diagram, and leaves all that is no table outside.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
