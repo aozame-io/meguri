@@ -1,8 +1,9 @@
+import type { Box, Point } from '../canvas/geometry';
 /**
  * Writes a drawing in the form of our own: JSON with a line for each thing, so that a version control system shows what
  * changed. Only what is not as usual is written, which keeps the lines short.
  */
-import type { Box, Point } from '../canvas/geometry';
+import { nameFor } from '../id';
 import type { Kit } from '../kit';
 import {
   LOOK,
@@ -15,6 +16,7 @@ import {
   type RichText,
   type Thing,
 } from '../model';
+import type { Paint } from '../paint';
 import { chartAs } from './charts';
 import { commentAs } from './comments';
 import { kitAs } from './kits';
@@ -57,6 +59,8 @@ const endAs = ({ thing, at, point }: End): unknown => ({
 });
 const arrowAs = (arrow: Arrow): unknown => changed(arrow, NO_ARROW);
 
+const paintAs = (paint: Paint, pictures: Pictures): Paint =>
+  paint.image === undefined ? paint : { ...paint, image: pictures.nameOf(paint.image) };
 function thingAs(thing: Thing, pictures: Pictures): unknown {
   const { kind, id, parent, text, hidden, locked, kept } = thing;
   const drawio = kept === undefined ? undefined : writeXml(kept.around ?? kept.cell);
@@ -85,7 +89,14 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     { ...thing.textLook, beside: pair(beside) },
     { ...TEXT_LOOK, beside: pair(TEXT_LOOK.beside) },
   );
-  const looks = { look: changed(thing.look, LOOK), textLook, drawio };
+  const { paints } = thing.look;
+  const look = {
+    ...thing.look,
+    ...(paints && {
+      paints: paints.map((paint) => paintAs(paint, pictures)),
+    }),
+  };
+  const looks = { look: changed(look, LOOK), textLook, drawio };
   if (kind === 'line') {
     const { textAt, textBy } = thing;
     return {
@@ -165,17 +176,6 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
   };
 }
 
-/** A short name that goes by what is in the text: the same picture has the same name in every file. */
-function nameFor(text: string): string {
-  let [a, b] = [0xde_ad_be_ef, 0x41_c6_ce_57];
-  // oxlint-disable-next-line no-restricted-syntax -- mixes the text sign by sign, and a picture is a long one
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.codePointAt(i) ?? 0;
-    a = Math.imul(a ^ code, 2_654_435_761);
-    b = Math.imul(b ^ code, 1_597_334_677);
-  }
-  return [a, b].map((half) => (half >>> 0).toString(36)).join('');
-}
 type Pictures = {
   readonly nameOf: (picture: string) => string;
   readonly all: () => [string, string][];
@@ -229,6 +229,7 @@ function pageAs(page: Page, pictures: Pictures): string {
     [
       part('id', page.id),
       part('name', page.name),
+      part('folder', page.folder),
       part('grid', page.grid ? undefined : false),
       part('gridSize', page.gridSize === 10 ? undefined : page.gridSize),
       part('background', page.background),

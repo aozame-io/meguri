@@ -19,7 +19,7 @@ import {
 } from '../src/effects';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
-import { newDiagram, newPage, type Diagram, type Look, type Shape } from '../src/model';
+import { LOOK, newDiagram, newPage, type Diagram, type Look, type Shape } from '../src/model';
 import { NO_STYLES } from '../src/style';
 import { cells, fileOf, vertex } from './samples';
 
@@ -194,4 +194,21 @@ test('the CSS has all shadows in one line, and the blur and the mixing', () => {
   );
   expect(css).toContain('filter: blur(4px);');
   expect(css).toContain('mix-blend-mode: overlay;');
+});
+
+test('one that is hidden is kept in both kinds of files, and shows nowhere', async () => {
+  const off = true as const;
+  const effects = [{ ...shadow, off, opacity: 0.5 }, inner, { ...blur, off }];
+  await Promise.all(
+    (['json', 'drawio'] as const).map(async (format) => {
+      const read = await readDiagram(writeDiagram(holding(shaped({ effects })), format));
+      const shape = read.pages[0]?.things.find((thing) => thing.kind === 'shape');
+      expect(shape?.look.effects).toEqual(effects);
+    }),
+  );
+  const only = { effects: [inner] };
+  expect(drawn({ effects })).toBe(drawn(only));
+  expect(cssOf({ effects })).toBe(cssOf(only));
+  const hidden = { ...LOOK, effects: [{ ...shadow, off, spread: 90 }] };
+  expect(castReach(hidden)).toBe(castReach(LOOK));
 });

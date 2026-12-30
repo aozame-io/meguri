@@ -7,6 +7,7 @@ import { guessed } from '../src/draw/text';
 import { cssOfShape } from '../src/editor/css';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
+import { swapped, turnedOff } from '../src/layered';
 import { newDiagram, newPage, type Diagram, type Look } from '../src/model';
 import { canPaint, MOST_PAINTS, soundPaints, type Paint } from '../src/paint';
 import { NO_STYLES } from '../src/style';
@@ -66,7 +67,7 @@ test('both kinds of files keep them, and say nothing where there are none', asyn
       opacity: 0.8,
       stops: [RED, { at: 0.25, color: 'rgb(1 2 3)' }, BLUE],
     },
-    { as: 'dots', gap: 9, size: 2.5, stops: [RED] },
+    { as: 'dots', off: true, gap: 9, size: 2.5, opacity: 0.5, stops: [RED] },
   ];
   const formats = ['json', 'drawio'] as const;
   const read = await Promise.all(
@@ -95,4 +96,26 @@ test('the CSS has the last paint first, and the fill at the end', () => {
   expect(cssOfShape(placed, { family: scene.family, styles: NO_STYLES })).toContain(
     'background: repeating-linear-gradient(180deg, #ff0000 0 2px, transparent 0 8px), linear-gradient(45deg, #ff0000 0%, color-mix(in srgb, #0000ff 50%, transparent) 100%), #ffffff;',
   );
+});
+
+test('one that is hidden stays where it is, and is not drawn', () => {
+  const lower: Paint = { as: 'color', stops: [{ at: 0, color: '#123456' }] };
+  const paints: Paint[] = [lower, { as: 'color', off: true, stops: [{ at: 0, color: '#654321' }] }];
+  expect(soundPaints(paints)).toEqual(paints);
+  expect(drawn(...paints)).toContain('#123456');
+  expect(drawn(...paints)).not.toContain('#654321');
+  const [first, second] = paints.map(turnedOff);
+  expect(soundPaints([first, second].filter((one) => one !== undefined))).toEqual([
+    { as: 'color', off: true, stops: [{ at: 0, color: '#123456' }] },
+    { as: 'color', stops: [{ at: 0, color: '#654321' }] },
+  ]);
+  // With none that is shown, it is as if there were none
+  expect(drawn({ ...lower, off: true })).toBe(drawSvg(holding({})));
+});
+
+test('one goes over the next, and the ends stay', () => {
+  expect(swapped(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']);
+  expect(swapped(['a', 'b', 'c'], 2, -1)).toEqual(['a', 'c', 'b']);
+  expect(swapped(['a', 'b', 'c'], 2, 1)).toEqual(['a', 'b', 'c']);
+  expect(swapped(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c']);
 });

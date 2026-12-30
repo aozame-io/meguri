@@ -8,7 +8,7 @@ import type { Only } from '../database/only';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
 import { nameAt, rename } from './naming';
-import { meant, thingAt } from './picking';
+import { meant, thingNear } from './picking';
 import type { ScreenLayer } from './screens';
 
 export type MenuAsked = {
@@ -102,7 +102,7 @@ export function askedAt(
   { editor, pointOf }: Pick<Clicks, 'editor' | 'pointOf'>,
   event: Spot,
 ): MenuAsked {
-  const id = thingAt(event.target);
+  const id = thingNear(editor, event.target, toScreen(editor.state().view, pointOf(event)));
   const selection = editor.selection();
   const found = id === undefined ? undefined : meant(editor.scene(), id, selection);
   // The frame around what is chosen lies over it, and is no thing itself

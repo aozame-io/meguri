@@ -141,12 +141,11 @@ export const Tables: Story = {
   play: inEnglish(plays.chooseTable),
 };
 
-/** “Insert a template” in the File menu has drawings to begin with. Those of the app, in `templates`, come first. */
+/** “Insert a template” in the File menu has drawings to begin with. */
 export const Templates: Story = {
   args: {
     label: 'New diagram',
     defaultDiagram: samples.empty,
-    templates: [{ name: 'Sign-in', drawing: writeDrawio(samples.signIn) }],
   },
   play: inEnglish(plays.insertTemplate),
 };

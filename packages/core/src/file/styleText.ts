@@ -1,6 +1,7 @@
 /** The look of a thing as the text that a `.drawio` file has for it, one key on each line: `fillColor=#fff2cc;`. */
 import type { Thing } from '../model';
-import { keptOf, readCell } from './readCell';
+import { keptOf } from './kept';
+import { readCell } from './readCell';
 import { NAME, parseStyle, patchStyle } from './style';
 import { elementOf } from './write';
 import { withAttrs } from './xml';

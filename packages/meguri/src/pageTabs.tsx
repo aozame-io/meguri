@@ -1,8 +1,10 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage } from '@meguri-dev/core';
+import type { Page, Stage } from '@meguri-dev/core';
+import type { PageRun, PageSpot } from '@meguri-dev/core/internal';
 
 import {
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   EllipsisIcon,
@@ -13,12 +15,19 @@ import {
 import { useEffect, useRef, useState } from '#jsx';
 import { Menu, MenuItem, TextField, Tool, ToolButton } from '#najimu-ui';
 
-import { valueOf, type FieldEvent, type KeyEvent } from './events';
+import { cx } from './cx';
+import { dragLine } from './dragEntry';
+import { valueOf, type FieldEvent, type KeyEvent, type PressEvent } from './events';
+import { FolderItems } from './pageFolderItems';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
 
 export type PageTabsProps = { stage: Stage; words: DiagramWords; readOnly: boolean };
+
+const [PAGE, FOLDER] = ['page ', 'folder '];
+const pageEntry = (id: string): string => `${PAGE}${id}`;
+const folderEntry = (name: string): string => `${FOLDER}${name}`;
 
 /** The pages of the drawing, below it. */
 export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
@@ -28,37 +37,121 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
   const { editor, commands } = stage;
   const { pages } = editor.diagram();
   const now = editor.drawn();
-  const [naming, setNaming] = useState(false);
+  const [naming, setNaming] = useState<'page' | 'folder' | undefined>(undefined);
+  /** The folders of which only the page that is shown is seen. */
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const tabsRef = useRef<HTMLSpanElement>(null);
   // Taking the field away blurs it, before the next drawing: then it is over already
   const isOpenRef = useRef(false);
-  const name = (on: boolean): void => {
-    isOpenRef.current = on;
-    setNaming(on);
+  const name = (what: typeof naming): void => {
+    isOpenRef.current = what !== undefined;
+    setNaming(what);
   };
+  const nameNow = naming === 'folder' ? (now.folder ?? '') : now.name;
   useEffect(() => {
     const field = tabsRef.current?.querySelector('input') ?? null;
-    if (!naming || field === null || field === field.ownerDocument.activeElement) return;
-    // Set here and not drawn: hono/jsx knows no `defaultValue`
-    field.value = now.name;
+    if (naming === undefined || field === null || field === field.ownerDocument.activeElement)
+      return;
+    // Set here and not drawn, so that another drawing leaves what is typed
+    field.value = nameNow;
     field.focus();
     field.select();
-  }, [naming, now.name]);
+  }, [naming, nameNow]);
   const named = (event: FieldEvent): void => {
     if (!isOpenRef.current) return;
-    name(false);
+    name(undefined);
     const typed = valueOf(event).trim();
-    if (typed !== '' && typed !== now.name) editor.renamePage(now.id, typed);
+    if (typed === '' || typed === nameNow) return;
+    if (naming === 'folder') commands.renameFolder(nameNow, typed);
+    else editor.renamePage(now.id, typed);
   };
   const hasSlides = commands.hasSlides();
   const at = pages.indexOf(now);
-  /** There can be many slides, and the list has pictures of them: here is only which one is shown. */
-  const shown = pages.filter((page) => !hasSlides || (naming && page === now));
+  const drag = (event: PressEvent, what: PageSpot['beside']): void => {
+    if (readOnly) return;
+    const own = 'page' in what ? pageEntry(what.page) : folderEntry(what.folder);
+    dragLine(event, {
+      isAcross: true,
+      canHold: () => false,
+      canDrop: ({ id }) => id !== own,
+      drop: ({ id, where }) => {
+        const beside = id.startsWith(PAGE)
+          ? { page: id.slice(PAGE.length) }
+          : { folder: id.slice(FOLDER.length) };
+        commands.placePages(what, { beside, where: where === 'before' ? where : 'after' });
+      },
+    });
+  };
   const turn = (by: 1 | -1): void => {
     const next = pages[at + by];
     if (next !== undefined) commands.openPage(next.id);
   };
   if (isOfTables && pages.length < 2) return null;
+  const nameField = (
+    <TextField
+      key="name"
+      className={s['page-name']}
+      aria-label={naming === 'folder' ? words.renameFolder : words.renamePage}
+      onBlur={named}
+      onKeyDown={(event: KeyEvent) => {
+        if (event.key === 'Enter') named(event);
+        if (event.key === 'Escape') name(undefined);
+      }}
+    />
+  );
+  const tabOf = (page: Page) =>
+    naming === 'page' && page.id === now.id ? (
+      nameField
+    ) : (
+      <Tool
+        key={page.id}
+        className={s['page']}
+        active={page.id === now.id}
+        aria-current={page.id === now.id ? 'page' : undefined}
+        data-entry={pageEntry(page.id)}
+        onPointerDown={(event: PressEvent) => drag(event, { page: page.id })}
+        onClick={(event: { detail: number }) => {
+          if (page.id !== now.id) editor.showPage(page.id);
+          // The second press of a double click
+          else if (event.detail === 2 && !readOnly) name('page');
+        }}
+      >
+        {page.name}
+      </Tool>
+    );
+  const runOf = ({ folder, pages: inside }: PageRun) => {
+    if (folder === undefined) return inside.map(tabOf);
+    const isFolded = folded.has(folder);
+    const isNamed = naming === 'folder' && inside.includes(now);
+    return (
+      <span
+        key={`folder ${inside[0]?.id ?? ''}`}
+        role="group"
+        aria-label={folder}
+        className={s['folder']}
+      >
+        {isNamed ? (
+          nameField
+        ) : (
+          <Tool
+            className={cx(s['page'], s['folder-name'])}
+            aria-expanded={!isFolded}
+            title={isFolded ? words.openFolder(folder) : words.closeFolder(folder)}
+            data-entry={folderEntry(folder)}
+            onPointerDown={(event: PressEvent) => drag(event, { folder })}
+            onClick={() => {
+              const others = [...folded].filter((one) => one !== folder);
+              setFolded(new Set(isFolded ? others : [...others, folder]));
+            }}
+          >
+            {isFolded ? <ChevronRightIcon /> : <ChevronDownIcon />}
+            {folder}
+          </Tool>
+        )}
+        {inside.filter((page) => !isFolded || page === now).map(tabOf)}
+      </span>
+    );
+  };
   return (
     <nav className={s['pages']} aria-label={words.pages}>
       {hasSlides ? (
@@ -79,34 +172,7 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
         </>
       ) : null}
       <span ref={tabsRef} className={s['tabs']}>
-        {shown.map((page) =>
-          naming && page.id === now.id ? (
-            <TextField
-              key={page.id}
-              className={s['page-name']}
-              aria-label={words.renamePage}
-              onBlur={named}
-              onKeyDown={(event: KeyEvent) => {
-                if (event.key === 'Enter') named(event);
-                if (event.key === 'Escape') name(false);
-              }}
-            />
-          ) : (
-            <Tool
-              key={page.id}
-              className={s['page']}
-              active={page.id === now.id}
-              aria-current={page.id === now.id ? 'page' : undefined}
-              onClick={(event: { detail: number }) => {
-                if (page.id !== now.id) editor.showPage(page.id);
-                // The second press of a double click
-                else if (event.detail === 2 && !readOnly) name(true);
-              }}
-            >
-              {page.name}
-            </Tool>
-          ),
-        )}
+        {hasSlides ? (naming === 'page' ? nameField : null) : commands.pageRuns().map(runOf)}
       </span>
       {readOnly ? null : (
         <>
@@ -122,7 +188,7 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
             icon={<PencilIcon />}
             label={words.renamePage}
             onClick={() => {
-              name(true);
+              name('page');
             }}
           />
           <ToolButton
@@ -142,6 +208,9 @@ export function PageTabs({ stage, words, ...rest }: PageTabsProps) {
             {commands.canMovePage(1) ? (
               <MenuItem title={words.pageOn} onClick={() => commands.movePage(1)} />
             ) : null}
+            {hasSlides ? null : (
+              <FolderItems stage={stage} words={words} onName={() => name('folder')} />
+            )}
           </Menu>
         </>
       )}

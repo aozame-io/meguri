@@ -8,8 +8,10 @@ import { DiagramError } from './error';
 import { numberOf } from './find';
 import { measuresIn } from './handover';
 import { drawingInHtml, isHtml } from './inHtml';
+import { keptOf } from './kept';
+import { folderIn } from './pageFolder';
 import { guidesIn } from './pageGuides';
-import { keptOf, readCell } from './readCell';
+import { readCell } from './readCell';
 import { rulesIn } from './rules';
 import { sharedIn } from './shared';
 import { backdropIn, paperIn } from './sheets';
@@ -38,6 +40,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
   return {
     id: page.attrs['id'] ?? newId(),
     name: page.attrs['name'] ?? `Page-${String(at + 1)}`,
+    folder: folderIn(things[0]?.kept?.around),
     things,
     grid: model.attrs['grid'] !== '0',
     gridSize: Math.max(1, numberOf(model.attrs['gridSize'], 10)),

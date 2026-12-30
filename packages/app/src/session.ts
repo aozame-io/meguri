@@ -74,15 +74,15 @@ export function createSession(words: Words, shelf?: Shelf): Session {
     set({ opened: diagram, ...plain, ...seen, ...next });
   };
   /** Does it at once when all of this drawing is kept, or after a yes when there is something to lose. */
-  const leaving = async (go: () => void): Promise<void> => {
-    if (slot?.isUsed() === true && !state.atList && (await keep())) go();
+  const leaving = async (go: () => void | Promise<void>): Promise<void> => {
+    if (slot?.isUsed() === true && !state.atList && (await keep())) await go();
     else if (state.edited) {
       const instead = async (): Promise<void> => {
         await save();
-        if (!state.edited && state.question === undefined) go();
+        if (!state.edited && state.question === undefined) await go();
       };
-      set({ question: { kind: 'discard', yes: go, instead: () => void instead() } });
-    } else go();
+      set({ question: { kind: 'discard', yes: () => void go(), instead: () => void instead() } });
+    } else await go();
   };
 
   const showFile = async (file: OpenedFile, known: Entry | undefined): Promise<void> => {
@@ -258,7 +258,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       },
     }),
     launch: (handle) => void leaving(() => void openFrom(() => readHandle(handle))),
-    follow: (hash) => void leaving(() => void openFrom(() => readLink(hash))),
+    follow: (hash) => leaving(() => openFrom(() => readLink(hash))),
     saveAs,
     save,
     rename(name) {

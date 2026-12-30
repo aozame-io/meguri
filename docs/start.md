@@ -100,7 +100,7 @@ async function save(diagram: Diagram): Promise<void> {
 - **`.drawio` files:** `readDiagram` opens them too. [Opening and saving](editor.md#opening-and-saving) has more.
 - **Flows that your app runs**, such as approvals: [Workflows in your app](workflow.md).
 - **Forms that people make themselves**, and only the drawing inside your own page: [Forms and approvals in your app](forms.md).
-- **Preact or hono/jsx:** import from `meguri/preact` or `meguri/hono`. The props are the same.
+- **Preact:** import from `meguri/preact`. The props are the same.
 - **Another height:** the editor is 640 pixels high until `className` says something else.
 - **Drawn on a server:** [On a server](editor.md#on-a-server) says what is needed there.
 - **All of it as a small app:** [`examples/react`](https://github.com/aozame-io/meguri/tree/main/examples/react).

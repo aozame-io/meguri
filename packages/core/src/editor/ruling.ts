@@ -23,6 +23,8 @@ export function rulingAt({ editor, guide }: DragTools, from: Pressed): Drag | un
   const { all } = standing(editor.scene(), []);
   let last = page;
   return {
+    // It is put back into the ruler there
+    isAtEdge: true,
     move(at) {
       const { view } = editor.state();
       const spot = at.at[axis] / view.scale + view[axis];

@@ -10,6 +10,7 @@ import {
   type Page,
   type Thing,
 } from '../model';
+import { isPicture } from '../picture';
 import { LEANINGS } from '../routing';
 import { nameOfWay } from '../shapes/wayForm';
 import { isDataName } from './about';
@@ -29,6 +30,7 @@ import { readJump } from './jumps';
 import { readKits } from './kits';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
+import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { readApart } from './routes';
@@ -89,12 +91,11 @@ const data: Read<Datum[]> = (value, at) => {
   return found;
 };
 
-const IMAGE = /^data:image\/[\w.+-]+[;,]/u;
 type Pictures = Readonly<Record<string, string>>;
 /** Only a picture that is in the file: an address would be fetched by whoever opens it. */
 const picture: Read<string> = (value, at) => {
   const found = string(value, at);
-  if (!IMAGE.test(found) && !FILM_ADDRESS.test(found))
+  if (!isPicture(found) && !FILM_ADDRESS.test(found))
     throw wrong(at, 'a picture as a data: address');
   return found;
 };
@@ -103,7 +104,7 @@ const still =
   (image: Read<string | undefined>): Read<string | undefined> =>
   (value, at) => {
     const found = image(value, at);
-    if (found !== undefined && !IMAGE.test(found)) throw wrong(at, 'a picture');
+    if (found !== undefined && !isPicture(found)) throw wrong(at, 'a picture');
     return found;
   };
 const pictureOf =
@@ -140,7 +141,10 @@ const thing =
       placeholders: get('placeholders', flag, undefined),
     };
     if (kind === 'layer') return { ...common, kind };
-    const looks = { look: get('look', look, LOOK), textLook: get('textLook', textLook, TEXT_LOOK) };
+    const looks = {
+      look: get('look', look(still(image)), LOOK),
+      textLook: get('textLook', textLook, TEXT_LOOK),
+    };
     if (kind === 'line') {
       const leans = get('leans', maybe(oneOf(...LEANINGS)), undefined);
       return {
@@ -201,6 +205,7 @@ const page =
     return {
       id: need('id', string),
       name: need('name', string),
+      folder: get('folder', readFolder, undefined),
       things: need('things', list(thing(image))),
       grid: get('grid', flag, true),
       gridSize: Math.max(1, get('gridSize', number, 10)),
