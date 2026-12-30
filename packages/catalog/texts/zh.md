@@ -584,6 +584,10 @@ Markdown 文件以阅读的形式显示。按一下段落，就可以在原处�
 
 Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
+## diagrams-files--unread-in-markdown
+
+含有无法读取的行的 Mermaid 图会原样保留在文件中，图的下方会说明是哪一行。按一下文字改正后，它就会变成图。
+
 ## diagrams-files--from-mdx
 
 MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
