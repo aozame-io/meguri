@@ -164,6 +164,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Changed Tables': 'テーブルの変更',
     'Since An Earlier State': '前の状態との違い',
     'Notes To Build': '作る人への注記',
+    'Reading A Note': '図形の注記を読む',
     Sections: 'セクション',
     Prototype: '画面の試作（プロトタイプ）',
     'Frame Sizes': 'フレームの大きさ',

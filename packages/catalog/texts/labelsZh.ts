@@ -133,6 +133,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Changed Tables': '表的更改',
   'Since An Earlier State': '与以前状态的差异',
   'Notes To Build': '给开发者的注释',
+  'Reading A Note': '阅读图形的注释',
   Sections: '分区',
   Prototype: '页面原型',
   'Frame Sizes': '框架大小',

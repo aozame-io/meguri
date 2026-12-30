@@ -69,6 +69,8 @@ export type EditorState = {
   readonly still: boolean;
   /** Whether the notes and the distances for whoever builds it are on the drawing. */
   readonly noted: boolean;
+  /** The shape whose note is read now. */
+  readonly reading: string | undefined;
   /** How colors are written in the CSS. */
   readonly colorWay: ColorWay;
   /** The drawing as it was before, that this one is compared with. */
@@ -107,6 +109,7 @@ export const beginning = (moment: Moment): EditorState => ({
   scenario: undefined,
   still: false,
   noted: false,
+  reading: undefined,
   colorWay: 'hex',
   earlier: undefined,
   layer: undefined,
