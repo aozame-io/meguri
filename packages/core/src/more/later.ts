@@ -10,8 +10,10 @@ import type { Home } from '../written/things';
 /** A text that begins so is one of them. An arrow behind the name makes it a line of a plain list. */
 const NAMES =
   'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban|gitGraph|architecture(?:-beta)?|block(?:-beta)?|requirementDiagram|sankey(?:-beta)?';
-const BEGINS = String.raw`(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)`;
-const BEGIN = new RegExp(`^${BEGINS}`, 'iu');
+/** Words that lists of anything can begin with. These stand alone in their line. */
+const ALONE = 'packet|radar|treemap|treeView|venn|ishikawa|cynefin|wardley';
+const BEGINS = String.raw`(?:(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)|(?:${ALONE})(?:-beta)?[^\S\n]*:?[^\S\n]*(?:%%[^\n]*)?$)`;
+const BEGIN = new RegExp(`(?<![\\s\\S])${BEGINS}`, 'imu');
 const SOMEWHERE = new RegExp(String.raw`^[^\S\n]*${BEGINS}`, 'imu');
 export const isLate = (start: string): boolean => BEGIN.test(start);
 /** Whether there may be one in a text of any kind. */

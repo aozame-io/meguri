@@ -75,6 +75,8 @@ export type Kind = {
   readonly anew?: ((one: New) => string | undefined) | undefined;
   /** Whether a new one goes on in the line of the one before it. */
   readonly isInline?: ((parent: Thing | undefined) => boolean) | undefined;
+  /** What one belongs to, where no frame shows it. */
+  readonly parentOf?: ((thing: Shape, side: Side) => Shape | undefined) | undefined;
   /** Whether each one says itself what it lies in, wherever it stands. Only frames come before what is in them. */
   readonly isFlat?: boolean | undefined;
   /** Whether it shows by the spaces before it what one belongs to. */

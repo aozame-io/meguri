@@ -3,7 +3,7 @@
  * hold stay as somebody wrote them, with their comments. In the others, only the words that are different now are written anew.
  */
 import type { Thing } from '../model';
-import { around, familyOf } from '../shapes/place';
+import { familyOf } from '../shapes/place';
 import { keyed } from '../written/keys';
 import { indentOf, joinedPieces, newlineOf, type Piece } from '../written/pieces';
 import type { Scope, Scribed } from '../written/scribe';
@@ -201,11 +201,7 @@ function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
 }
 
 /** The keys that the things on the page have in another text. All else that is drawn there keeps its own. */
-function keysIn(
-  told: Told,
-  { ids, names }: Mended,
-  { family, things }: Scope,
-): Map<string, string> {
+function keysIn(told: Told, { ids, names }: Mended, { things }: Scope): Map<string, string> {
   const keys = new Map(told.things.map(({ id, told: own }) => [id as string, own?.key ?? '']));
   const known = new Set<string>();
   const found = new Map(
@@ -223,19 +219,22 @@ function keysIn(
     known.add(key);
     found.set(id, key);
   });
-  things.forEach((thing) => {
-    const { id, told: own } = thing;
+  const renamed = new Map(
+    things.flatMap(({ id, told: own }) => {
+      const now = found.get(id);
+      return own?.key === undefined || now === undefined ? [] : [[own.key, now] as const];
+    }),
+  );
+  things.forEach(({ id, told: own }) => {
     if (own?.key === undefined || found.has(id)) return;
     // What is drawn beside a statement is called after it: `score task Make tea`
-    const owner = around(family, thing).find(
-      (one) => found.has(one.id) && one.told?.key !== undefined,
-    );
-    const [old, now] = [` ${owner?.told?.key ?? ''}`, found.get(owner?.id ?? '')];
+    const { key: old } = own;
+    const end = [...old.matchAll(/ /gu)]
+      .map(({ index }) => index + 1)
+      .find((from) => renamed.has(old.slice(from)));
     const key =
-      now !== undefined && own.key.endsWith(old)
-        ? `${own.key.slice(0, -old.length)} ${now}`
-        : own.key;
-    if (known.has(key)) return;
+      end === undefined ? old : `${old.slice(0, end)}${renamed.get(old.slice(end)) ?? ''}`;
+    // A copy of it keeps the same one
     known.add(key);
     found.set(id, key);
   });
