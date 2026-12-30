@@ -3,11 +3,13 @@ import { describe, expect, test } from 'bun:test';
 
 import { array, assert, constantFrom, nat, property, tuple } from 'fast-check';
 
+import type { ThingId } from '../src/brands';
 import { newShape } from '../src/file/fresh';
 import type { Thing } from '../src/model';
 import { Overlaid } from '../src/shapes/overlaid';
 import { familyOf } from '../src/shapes/place';
 import { changedBetween, linesAt, placesOf, withChanged } from '../src/shapes/things';
+import { thingId } from './ids';
 
 test('a map over another one is in every way like a copy of it', () => {
   const does = tuple(constantFrom('set', 'delete', 'over'), nat(200), nat(9));
@@ -37,13 +39,13 @@ test('a map over another one is in every way like a copy of it', () => {
 
 describe('a list of things made from another', () => {
   const box = { x: 0, y: 0, width: 10, height: 10 };
-  const shape = (id: string, parent?: string): Thing => ({
-    ...newShape('rectangle', parent ?? '1', box),
+  const shape = (id: ThingId, parent?: string): Thing => ({
+    ...newShape('rectangle', thingId(parent ?? '1'), box),
     id,
   });
-  const things = Array.from({ length: 600 }, (_, i) => shape(String(i), String(i % 7)));
+  const things = Array.from({ length: 600 }, (_, i) => shape(thingId(String(i)), String(i % 7)));
   const other = (i: number, name: string): [number, Thing] => {
-    const thing = things[i] ?? shape(String(i));
+    const thing = things[i] ?? shape(thingId(String(i)));
     return [i, { ...thing, tooltip: name }];
   };
 
@@ -68,7 +70,7 @@ describe('a list of things made from another', () => {
     expect(familyOf(many).byId.get('4')?.tooltip).toBe('x');
   });
   test('finds all of several things with one id, and no lines where there are none', () => {
-    const twice = [shape('a'), shape('b'), shape('a')];
+    const twice = [shape(thingId('a')), shape(thingId('b')), shape(thingId('a'))];
     expect([...placesOf(twice, ['a'])]).toEqual([0, 2]);
     expect(linesAt(twice, ['a']).size).toBe(0);
   });

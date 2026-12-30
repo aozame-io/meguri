@@ -1,4 +1,5 @@
 /** What CSS has no words for, as files of SVG beside the page, and the pictures and videos of the drawing. */
+import { ThingId, sure } from '../brands';
 import { grow, minus, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy } from '../canvas/marks';
 import { sceneOf, type Scene } from '../draw/scene';
@@ -68,7 +69,7 @@ export function pictures(page: Page, measure: Measure) {
     /** The form of a shape, without its text and without what lies in it. How it stands is up to CSS. */
     form(shape: Shape, name: string): Drawn | undefined {
       const { width, height } = shape.box;
-      const layer = newLayer('layer');
+      const layer = newLayer(sure(ThingId, 'layer'));
       const alone: Shape = {
         ...shape,
         parent: layer.id,
@@ -88,7 +89,7 @@ export function pictures(page: Page, measure: Measure) {
       return drawn(scene, name, shape.look.strokeWidth);
     },
     /** Things as they are on the sheet, with all that lies in them. */
-    whole(scene: Scene, id: string, name: string): Drawn | undefined {
+    whole(scene: Scene, id: ThingId, name: string): Drawn | undefined {
       const line = scene.lines.get(id)?.line;
       const { strokeWidth } = line?.look ?? scene.placed.get(id)?.shape.look ?? { strokeWidth: 1 };
       const ends = line === undefined ? 0 : Math.max(line.start.size, line.end.size) + ENDING;

@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { inserted, withLine } from '../src/editor/edits';
 import { newShape } from '../src/file/fresh';
 import { endAt, richOf } from '../src/model';
+import { thingId } from './ids';
 import { after, change, formsOf, heightOf, lineOf, remove, send, write } from './sequencePage';
 
 describe('work', () => {
@@ -73,7 +74,7 @@ describe('frames and notes', () => {
       const { box, parent } = all.shape('A');
       const at = (name: string): number => box.y + heightOf(all, name) * box.height;
       const [top, bottom] = [at('one') + 5, at('two') + 5];
-      const frame = newShape('umlFrame', parent ?? '', {
+      const frame = newShape('umlFrame', thingId(parent ?? ''), {
         ...box,
         y: top,
         width: 400,
@@ -93,7 +94,7 @@ describe('frames and notes', () => {
     const added = after('  A->>B: one', (all) => {
       const { box, parent } = all.shape('B');
       const place = { x: box.x + box.width + 5, y: box.y + box.height - 10, width: 80, height: 30 };
-      const note = newShape('note', parent ?? '', place);
+      const note = newShape('note', thingId(parent ?? ''), place);
       all.editor.edit((page) => inserted(page, [{ ...note, text: richOf('New') }]));
     });
     expect(added).toBe('  A->>B: one\n  Note right of B: New');

@@ -7,6 +7,7 @@ import { DiagramError } from '../src/file/error';
 import { plain, richOf, type Shape } from '../src/model';
 import { readSql } from '../src/written/sql';
 import { unfinishedLine } from '../src/written/sqlUnfinished';
+import { thingId } from './ids';
 import { told, type Told } from './toldEditor';
 
 const SHOP = `CREATE TABLE users (
@@ -48,7 +49,7 @@ function shop() {
       return found === undefined || found.kind === 'layer' ? undefined : found.look.stroke;
     });
   const type = (from: string | RegExp, to: string): void => {
-    commands.write(group, SHOP.replace(from, to));
+    commands.write(thingId(group), SHOP.replace(from, to));
   };
   const { commands } = all;
   return { ...all, group, ids, spot, strokes, type };
@@ -116,9 +117,9 @@ describe('places and colors stay', () => {
     note(all.ids.mail, 'NN, IX  mail: text  (where we write to)');
     note(all.ids.users, 'users  (all of them)');
     const typed = all.text().replace('mail text NOT NULL', 'mail citext UNIQUE');
-    all.commands.write(all.group, typed);
+    all.commands.write(thingId(all.group), typed);
     expect(all.shape('UK, IX  mail: citext  (where we write to)').id).toBe(all.ids.mail);
-    all.commands.write(all.group, typed.replaceAll('users', 'people'));
+    all.commands.write(thingId(all.group), typed.replaceAll('users', 'people'));
     expect(all.shape('people  (all of them)').id).toBe(all.ids.users);
   });
   test('all of a session is one step, and what was gone for a while is there again', () => {
@@ -158,7 +159,7 @@ describe('half-typed SQL leaves the drawing as it is', () => {
     const before = all.things();
     let wrong: unknown;
     try {
-      all.commands.write(all.group, text);
+      all.commands.write(thingId(all.group), text);
     } catch (error) {
       wrong = error;
     }
@@ -172,7 +173,7 @@ describe('half-typed SQL leaves the drawing as it is', () => {
       "\nCREATE TABLE tags (\n  id int PRIMARY KEY,\n  name varchar(20) DEFAULT 'a, (b' NOT NULL\n);";
     Array.from(added, (_, i) => `${SHOP}${added.slice(0, i + 1)}`).forEach((text) => {
       try {
-        all.commands.write(all.group, text);
+        all.commands.write(thingId(all.group), text);
       } catch (error) {
         if (!(error instanceof DiagramError)) throw error;
       }
@@ -184,14 +185,14 @@ describe('half-typed SQL leaves the drawing as it is', () => {
   });
   test('another kind of text can take its place', () => {
     const all = shop();
-    all.commands.write(all.group, 'flowchart TD\n  a --> b');
+    all.commands.write(thingId(all.group), 'flowchart TD\n  a --> b');
     expect(all.joins()).toEqual(['a>b']);
   });
   test('a dump with something in it that cannot be told from that can still be changed', () => {
     const dump = `\\connect shop\n${SHOP}`;
     const all = told(dump);
     const group = all.things().find((one) => one.told?.text !== undefined)?.id ?? '';
-    all.commands.write(group, dump.replace('mail', 'post'));
+    all.commands.write(thingId(group), dump.replace('mail', 'post'));
     expect(all.shape('NN  post: text').kind).toBe('shape');
   });
 });

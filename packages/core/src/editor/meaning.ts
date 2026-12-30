@@ -1,4 +1,5 @@
 /** What things that were drawn freely stand for: boxes become tables and lines relations, and can be free again. */
+import type { ThingId } from '../brands';
 import { tableAt } from '../database/only';
 import { databaseIn } from '../database/tables';
 import type { Line, Page, Thing } from '../model';
@@ -14,7 +15,7 @@ import { drawnAmong, fitted, lineIn, NONE, withMeaning, type Drawn } from './mea
 const isRelation = (thing: Thing | undefined): thing is Line =>
   thing?.kind === 'line' && thing.means !== undefined;
 /** The tables, relations and lone rows with a meaning among the chosen things. */
-function meantAmong(family: Family, ids: readonly string[]): Thing[] {
+function meantAmong(family: Family, ids: readonly ThingId[]): Thing[] {
   const groups = ids.filter((id) => isGroup(family.byId.get(id)));
   const all = [...ids, ...withInner(family, groups)].flatMap((id) => {
     const thing = tableAt(family, id) ?? family.byId.get(id);

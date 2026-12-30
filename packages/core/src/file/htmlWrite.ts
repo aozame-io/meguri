@@ -1,7 +1,7 @@
 /** Writes the text of a cell as the piece of HTML that a `.drawio` file keeps. */
 import { hasLists, isInList, lineLooks, type LineLook } from '../lists';
 import { plain, type RichText, type Run } from '../model';
-import { CELL_BREAK, RULE, ruleLines, sliced, spliced } from '../runs';
+import { CELL_BREAK, cellsBegun, RULE, ruleLines, sliced, spliced } from '../runs';
 
 /** Stands for a rule while a text becomes HTML, where no other character can be mistaken for it. */
 const MARK = '\u{FFFF}';
@@ -105,19 +105,26 @@ function linesHtml(text: RichText): string {
 const LINED = 'border: 1px solid ';
 function cellsHtml(line: RichText): string {
   let at = 0;
+  const begun = cellsBegun(line);
   const { cell: color } = line.find(({ cell }) => cell !== undefined) ?? {};
   return plain(line)
     .split('\t')
-    .map((cell) => {
+    .map((cell, i) => {
       const inside = sliced(line, at, at + cell.length);
+      const { cellBack: back, merged } = begun[i] ?? {};
       at += cell.length + 1;
+      if (merged === true) return '';
+      const next = begun.findIndex((one, k) => k > i && one.merged !== true);
+      const span = (next === -1 ? begun.length : next) - i;
       const align = inside[0]?.align;
       const says = [
         ...(color === undefined ? [] : [`${LINED}${color};`]),
         ...(align === undefined ? [] : [`text-align: ${align};`]),
+        ...(back === undefined ? [] : [`background-color: ${back};`]),
       ];
       const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
-      return `<td${style}>${runsHtml(inside)}</td>`;
+      const wide = span === 1 ? '' : ` colspan="${String(span)}"`;
+      return `<td${wide}${style}>${runsHtml(inside)}</td>`;
     })
     .join('');
 }

@@ -16,7 +16,7 @@
 | `packages/aws-icons`   | AWS の公式のアイコン（CC BY-ND 2.0、手を加えない）と、囲みと、よくある構成。アプリが、使うときに読み込む   |
 | `packages/demo`        | 入れる前に試せるページ。1 つの HTML で、サーバーなしで開ける（`mise run build:demo`）                      |
 | `packages/soroe-addon` | [Soroe](https://github.com/aozame-io/soroe) のカタログで、本物のストーリーを並べた画面遷移図を開くアドオン |
-| `packages/catalog`     | エディターのストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く                 |
+| `packages/catalog`     | エディターと部品のストーリーを並べたカタログ。[Soroe](https://github.com/aozame-io/soroe) で動く           |
 | `site`                 | [ガイドと見本のサイト](https://aozame-io.github.io/meguri/ja/)。`docs/` を VitePress で表示する            |
 | `tests/oracles`        | 「どんな図でも成り立つこと」を、たくさんの図を作って確かめる試験                                           |
 

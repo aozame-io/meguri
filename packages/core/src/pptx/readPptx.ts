@@ -2,6 +2,7 @@
  * Opens PowerPoint files. They are only read: the drawing is then one of our own form, with a slide for each of theirs, on
  * which shapes, lines, tables and charts can be changed like all others.
  */
+import { ThingId, sure } from '../brands';
 import { DiagramError } from '../file/error';
 import { newShape } from '../file/fresh';
 import { textIn, XmlError, type XmlElement } from '../file/xml';
@@ -114,7 +115,7 @@ function pageFrom(layers: Layers, deck: Deck, at: number): Page {
     pageOf: deck.pageOf,
   });
   const space = slideSpace(deck.size);
-  const back = { ...newLayer('back'), locked: true };
+  const back = { ...newLayer(sure(ThingId, 'back')), locked: true };
   const { part, filling } = paperIn([slide, ...behind], theme, painter);
   const picture = part?.pictures.get(into(filling?.blip, 'blip')?.attrs['r:embed'] ?? '');
   const paper = newShape(picture === undefined ? 'rectangle' : 'image', back.id, {
@@ -132,7 +133,7 @@ function pageFrom(layers: Layers, deck: Deck, at: number): Page {
     : [
         {
           ...paper,
-          id: 'paper',
+          id: sure(ThingId, 'paper'),
           ...(picture === undefined ? {} : { image: picture, fit: 'cover' as const }),
           look: { ...paper.look, ...filling?.look, stroke: undefined },
         },
@@ -149,7 +150,7 @@ function pageFrom(layers: Layers, deck: Deck, at: number): Page {
       ({ one, of }) => thingsFrom(workFor(one, of, []), back.id, space, true).things,
     ),
   ];
-  const layer = newLayer('layer');
+  const layer = newLayer(sure(ThingId, 'layer'));
   const { things, ids } = thingsFrom(workFor(slide, 's', behind), layer.id, space, false);
   const entrances = new Map(
     [...entrancesIn(slide.root)].flatMap(([number, entrance]) => {

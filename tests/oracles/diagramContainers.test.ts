@@ -11,7 +11,7 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record } from 'fast-check';
 
-import { PageId, sure } from '../../packages/core/src/brands';
+import { PageId, type ThingId, sure } from '../../packages/core/src/brands';
 import type { Point } from '../../packages/core/src/canvas/geometry';
 import { sceneOf } from '../../packages/core/src/draw/scene';
 import { guessed } from '../../packages/core/src/draw/text';
@@ -20,6 +20,7 @@ import { newLine, newShape } from '../../packages/core/src/file/fresh';
 import { readDrawio } from '../../packages/core/src/file/read';
 import { writeDrawio } from '../../packages/core/src/file/write';
 import { endAt, newDiagram, type Diagram, type Page } from '../../packages/core/src/model';
+import { thingId, thingIds } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const place = integer({ min: -300, max: 300 });
@@ -63,7 +64,7 @@ const edges: Input[] = [
   { ...plain, onSide: true, via: [] },
 ];
 
-const ids = ({ both }: Input): string[] => (both ? ['a', 'b'] : ['a']);
+const ids = ({ both }: Input): ThingId[] => (both ? thingIds('a', 'b') : thingIds('a'));
 function drawn(input: Input): { diagram: Diagram; page: Page } {
   const diagram = newDiagram('One');
   const [page] = diagram.pages;
@@ -74,15 +75,24 @@ function drawn(input: Input): { diagram: Diagram; page: Page } {
   const things = [
     {
       ...lane,
-      id: 'lane',
+      id: thingId('lane'),
       rotation: input.laneTurn,
       textLook: { ...lane.textLook, sideways: input.onSide },
     },
-    { ...newShape('rectangle', layer, { ...input.a, ...small }), id: 'a', rotation: input.aTurn },
-    { ...newShape('rectangle', layer, { ...input.b, ...small }), id: 'b' },
     {
-      ...newLine(layer, endAt('a', { x: 1, y: 0.5 }), endAt('b', { x: 0, y: 0.5 }), 'straight'),
-      id: 'line',
+      ...newShape('rectangle', layer, { ...input.a, ...small }),
+      id: thingId('a'),
+      rotation: input.aTurn,
+    },
+    { ...newShape('rectangle', layer, { ...input.b, ...small }), id: thingId('b') },
+    {
+      ...newLine(
+        layer,
+        endAt(thingId('a'), { x: 1, y: 0.5 }),
+        endAt(thingId('b'), { x: 0, y: 0.5 }),
+        'straight',
+      ),
+      id: thingId('line'),
       via: input.via,
     },
   ];

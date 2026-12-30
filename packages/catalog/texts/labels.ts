@@ -1,11 +1,13 @@
 /** What the sidebar and the headings of the docs pages say in Japanese and Chinese. `DiagramEditor` is a name in the code. */
 import { ZH } from './labelsZh';
+import { PART_NAMES, PART_TITLES } from './partLabels';
 
 type Words = Readonly<Record<string, string>>;
 
 /** Parts of titles: the groups, and what is no name in the code. */
 export const TITLES: Readonly<Record<string, Words>> = {
   ja: {
+    ...PART_TITLES.ja,
     Diagrams: '図',
     Design: '画面のデザイン',
     Seeing: '見え方と点検',
@@ -17,6 +19,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     Workflow: 'ワークフロー',
   },
   zh: {
+    ...PART_TITLES.zh,
     Diagrams: '绘图',
     Design: '界面设计',
     Seeing: '显示与检查',
@@ -32,6 +35,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
+    ...PART_NAMES.ja,
     Docs: 'ドキュメント',
     Default: '基本',
     Approval: '承認の流れ',
@@ -53,6 +57,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Connection Points': '線をつなぐ点',
     Freehand: 'フリーハンド',
     Painting: '筆で描く',
+    'Rubbing Out': '消しゴム',
     'Drawn By Hand': 'ドラッグで描く図形',
     'Kinds Of Lines': '線の種類',
     'Organization Chart': '組織図',
@@ -199,5 +204,5 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Tables: '表',
     Templates: 'ひな形',
   },
-  zh: ZH,
+  zh: { ...ZH, ...PART_NAMES.zh },
 };

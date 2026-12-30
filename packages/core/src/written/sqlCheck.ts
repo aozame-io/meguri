@@ -1,4 +1,5 @@
 /** Whether SQL that was written anew says what the drawing does. */
+import { ThingId, sure } from '../brands';
 import { columnOf, rowOfColumn } from '../database/row';
 import { groupsIn } from '../database/writeSql';
 import { keysSaid } from './sql';
@@ -43,7 +44,7 @@ export function saysAll(text: string, { tables, references, dialect }: Wanted): 
       if (own === undefined) return false;
       const columns = own.columns.map((column) => {
         const now = columnOf(rowOfColumn({ ...column, keys: keysSaid(column) }));
-        return { ...now, id: column.name };
+        return { ...now, id: sure(ThingId, column.name) };
       });
       const groups = (kind: 'UK' | 'IX'): string[] =>
         listed(groupsIn(columns, kind).map(({ ids }) => ids));

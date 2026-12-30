@@ -34,6 +34,7 @@ import {
   up,
   withPlaces,
 } from '../../packages/core/tests/handSamples';
+import { thingId } from '../../packages/core/tests/ids';
 import { all, line, pageOf, shape } from '../../packages/core/tests/playSamples';
 import { setupDom } from '../dom';
 import { oracle } from './oracle';
@@ -146,9 +147,11 @@ const thingsOf = ({ ways, deeds }: Made): Thing[] => [
     const x = i * 400;
     const height = i < 2 ? 400 : 200;
     return [
-      shape(idOf(i), x, { box: { x, y: 0, width: 200, height } }),
-      shape(idOf(i, 'large'), x, { box: { x: x + 20, y: 20, width: 160, height: 160 } }),
-      shape(idOf(i, 'small'), x, {
+      shape(thingId(idOf(i)), x, { box: { x, y: 0, width: 200, height } }),
+      shape(thingId(idOf(i, 'large')), x, {
+        box: { x: x + 20, y: 20, width: 160, height: 160 },
+      }),
+      shape(thingId(idOf(i, 'small')), x, {
         box: { x: x + 60, y: 60, width: 50, height: 50 },
         deeds: own,
         styled: { shown: 'on', words: 'said' },
@@ -158,7 +161,7 @@ const thingsOf = ({ ways, deeds }: Made): Thing[] => [
   }),
   ...ways.map((way, i) =>
     line(idOf(way.from, way.part), idOf(way.to), {
-      id: `way${String(i)}`,
+      id: thingId(`way${String(i)}`),
       trigger: way.trigger,
       passage: way.passage,
       when: way.when,
@@ -203,7 +206,7 @@ oracle<Made>({
     const host = hostOf();
     const page = pageOf(...thingsOf(made));
     const diagram = { pages: [page], styles: STYLES };
-    const player = createPlayer(host, { diagram, page, start: idOf(0) });
+    const player = createPlayer(host, { diagram, page, start: thingId(idOf(0)) });
     const first = player.now()?.id;
     try {
       made.acts.forEach((one) => {

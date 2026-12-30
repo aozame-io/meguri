@@ -6,6 +6,7 @@ import type { Shape, Thing } from '../src/model';
 import type { Passage } from '../src/passage';
 import { createPlayer, type Player } from '../src/play/player';
 import { click, down, hostOf, move, up, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { all, line, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -23,7 +24,7 @@ afterEach(() => {
 function open(...things: readonly Thing[]): Player {
   player = createPlayer(hostOf(), {
     page: pageOf(...things),
-    start: 'first',
+    start: thingId('first'),
   });
   return player;
 }
@@ -32,7 +33,7 @@ const press = (label: string): void => {
   click(`.meguri-play:not([inert]) button[aria-label="${label}"]`);
 };
 const dialog = (id: string, x: number, more: Partial<Shape> = {}): Shape =>
-  shape(id, x, { box: { x, y: 0, width: 100, height: 60 }, ...more });
+  shape(thingId(id), x, { box: { x, y: 0, width: 100, height: 60 }, ...more });
 const over = (more: Partial<Passage> = {}): Passage => ({ as: 'over', time: 0, ...more });
 
 describe('the motion', () => {
@@ -71,9 +72,9 @@ describe('the motion', () => {
   });
   const led = (passage: Passage, more: readonly Thing[] = []): Player =>
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('last', 400),
+      shape(thingId('last'), 400),
       line('button', 'last', { passage }),
       ...more,
     );
@@ -119,7 +120,7 @@ describe('the motion', () => {
   });
   test('while one takes the place of another, the screen behind is no darker', async () => {
     open(
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
       dialog('ask', 400),
       dialog('tell', 800),

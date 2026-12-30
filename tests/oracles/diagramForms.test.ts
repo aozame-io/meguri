@@ -10,6 +10,7 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, dictionary, double, integer, record } from 'fast-check';
 
+import { NO_THING } from '../../packages/core/src/brands';
 import type { Point } from '../../packages/core/src/canvas/geometry';
 import { BPMN_SHAPES } from '../../packages/core/src/editor/bpmnShapes';
 import { isForm, reformed } from '../../packages/core/src/editor/kinds';
@@ -23,6 +24,7 @@ import { newPage, richOf, type Diagram, type Shape } from '../../packages/core/s
 import type { Form, Params } from '../../packages/core/src/shapes/form';
 import { FORMS } from '../../packages/core/src/shapes/forms';
 import { flattened } from '../../packages/core/src/shapes/path';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const ALL: readonly (readonly [string, Form])[] = Object.entries(FORMS);
@@ -124,7 +126,7 @@ oracle<Met>({
     const inner = { x: width / 2, y: height / 2 };
     const way = { x: Math.cos(angle), y: Math.sin(angle) };
     const far = { x: inner.x + way.x * 9000, y: inner.y + way.y * 9000 };
-    const placed = { shape: newShape(name, 'l', box), box, rotation: 0 };
+    const placed = { shape: newShape(name, thingId('l'), box), box, rotation: 0 };
     const met = meets(placed, far, inner);
     const from = { x: met.x - inner.x, y: met.y - inner.y };
     // An ellipse is met on its straight pieces, which lie a thousandth inside of it
@@ -166,7 +168,7 @@ oracle<{ names: string[]; wraps: boolean }>({
   edges: [{ names: ['rectangle', 'cylinder'], wraps: false }],
   async check({ names, wraps }) {
     const [first = '', ...others] = names;
-    const made = freshShape(first, '', { x: 0, y: 0, ...sizeOf(first) });
+    const made = freshShape(first, NO_THING, { x: 0, y: 0, ...sizeOf(first) });
     const fresh = { ...made, text: richOf('Text'), textLook: { ...made.textLook, wraps } };
     // Opened from a file, so that there is a style to change
     const opened = await readDiagram(writeDiagram(drawingOf(fresh), 'drawio'));

@@ -9,12 +9,13 @@ import { slotAt, withLimit, withSizing, withStack } from '../src/editor/stacks';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { richOf, type Shape } from '../src/model';
 import type { Sizing } from '../src/stack';
+import { thingId } from './ids';
 import { at, editing, frame, get, laid, made } from './stackSamples';
 
 const PLAIN = { top: 0, right: 0, bottom: 0, left: 0 };
 const ROW = { ...STACK, way: 'row', gap: 10, padding: PLAIN, wraps: true, align: 'start' } as const;
 const tag = (id: string, width: number, height = 20, sizing?: Sizing): Shape =>
-  made(id, [width, height], { sizing });
+  made(thingId(id), [width, height], { sizing });
 const wrapping = (width: number, change: Partial<Shape> = {}): Shape =>
   frame({
     box: { x: 0, y: 0, width, height: 100 },
@@ -94,7 +95,7 @@ describe('lines', () => {
     const editor = editing([wrapping(120), ...TAGS]);
     pull(editor, 121);
     const scene = editor.scene();
-    const home = scene.placed.get('frame');
+    const home = scene.placed.get(thingId('frame'));
     if (home === undefined) throw new Error('no frame');
     const slots = [
       { x: 5, y: 5 },
@@ -110,8 +111,8 @@ describe('lines', () => {
 
 describe('limits', () => {
   test('a text grows up to its most width, and then goes on below', () => {
-    const text = made('a', [40, 20], {
-      parent: 'layer',
+    const text = made(thingId('a'), [40, 20], {
+      parent: thingId('layer'),
       sizing: { width: 'content', height: 'content', leastWidth: 50, mostWidth: 100 },
     });
     const wraps = { ...text, textLook: { ...text.textLook, wraps: true } };
@@ -154,8 +155,10 @@ describe('limits', () => {
     const again = await Promise.all(files.map((file) => readDiagram(file)));
     again.forEach(({ pages }) => {
       const things = new Map(pages[0]?.things.map((thing) => [thing.id, thing]));
-      expect(things.get('a')).toMatchObject({ sizing: { width: 'fill', mostWidth: 50 } });
-      expect(things.get('frame')).toMatchObject({
+      expect(things.get(thingId('a'))).toMatchObject({
+        sizing: { width: 'fill', mostWidth: 50 },
+      });
+      expect(things.get(thingId('frame'))).toMatchObject({
         stack: { way: 'row', wraps: true, lineGap: 6 },
         sizing: { height: 'content', leastHeight: 70 },
       });

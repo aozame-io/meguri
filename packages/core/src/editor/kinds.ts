@@ -1,4 +1,5 @@
 /** Another form for a shape that is there: it keeps its place, its text, its lines, and what was changed by hand. */
+import { NO_THING } from '../brands';
 import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import { familyOf } from '../shapes/place';
@@ -17,7 +18,7 @@ export const FORMLESS: ReadonlySet<string> = new Set(['text', 'line', 'group', '
 export const isForm = (name: string): boolean =>
   !FORMLESS.has(name) &&
   typeof stampOf(name, '') === 'string' &&
-  !freshShape(name, '', SOMEWHERE).container;
+  !freshShape(name, NO_THING, SOMEWHERE).container;
 
 const same = (a: unknown, b: unknown): boolean =>
   a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -29,8 +30,8 @@ export function followed<T extends object>(now: T, was: T, is: T): T {
 }
 
 export function reformed(shape: Shape, name: string): Shape {
-  const was = newShape(shape.shape, '', shape.box);
-  const is = freshShape(name, '', shape.box);
+  const was = newShape(shape.shape, NO_THING, shape.box);
+  const is = freshShape(name, NO_THING, shape.box);
   const look = followed(shape.look, was.look, is.look);
   // Two of the names are for one form, with round corners and without
   const isCornered = formNameOf(name) === 'rectangle';

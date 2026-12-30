@@ -6,6 +6,8 @@ import {
   type Page,
   type ScreenChoice,
   type Thing,
+  ThingId,
+  sure,
 } from 'meguri/preact';
 
 const PAGES: Readonly<Record<string, { title: string; lines: readonly string[]; next: string }>> = {
@@ -89,7 +91,7 @@ function marked(things: readonly Thing[]): readonly Thing[] {
   if (shop?.kind !== 'shape') return things;
   const button: Thing = {
     ...shop,
-    id: 'cart-button',
+    id: sure(ThingId, 'cart-button'),
     data: undefined,
     text: [],
     box: { x: shop.box.x + 24, y: shop.box.y + 632, width: 342, height: 64 },
@@ -110,7 +112,7 @@ const COMMENTS: readonly Comment[] = [
     by: 'Ken',
     at: '2026-12-01T09:00:00.000Z',
     text: 'The button says “Cart”, and the line says “Open the cart”. Which one is it?',
-    on: 'cart-button',
+    on: sure(ThingId, 'cart-button'),
     place: { x: 1, y: 0 },
     replies: [
       { id: 'answer', by: 'Mika', at: '2026-12-02T09:00:00.000Z', text: '“Open the cart”.' },
@@ -121,7 +123,7 @@ const COMMENTS: readonly Comment[] = [
     by: 'Mika',
     at: '2026-12-01T09:00:00.000Z',
     text: 'Could this be checked while the reader types?',
-    on: 'valid',
+    on: sure(ThingId, 'valid'),
     place: { x: 0.5, y: 0 },
     replies: [],
   },

@@ -1,5 +1,5 @@
 /** Bundles lines with a tie, and lets them go again. */
-import { sure, ThingId } from '../brands';
+import { ThingId, sure } from '../brands';
 import { between, distance, middle, type Box, type Point } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import { laneOf, LANE, TIE, tiedLines } from '../lines/ties';
@@ -89,7 +89,7 @@ function isAgainst(first: readonly Point[], points: readonly Point[]): boolean {
   return (b.x - a.x) * (d.x - c.x) + (b.y - a.y) * (d.y - c.y) < 0;
 }
 
-const withoutTies = (page: Page, isGone: (line: Line, tie: string) => boolean): Page =>
+const withoutTies = (page: Page, isGone: (line: Line, tie: ThingId) => boolean): Page =>
   patched(
     page,
     page.things.flatMap(({ id, kind }) => (kind === 'line' ? [id] : [])),
@@ -109,7 +109,7 @@ const isTie = (thing: Thing): boolean => thing.kind === 'shape' && thing.shape =
 
 export function bundleCommands(editor: Editor) {
   const lines = (): Line[] => editor.chosen().filter((thing) => thing.kind === 'line');
-  const chosenTies = (): string[] =>
+  const chosenTies = (): ThingId[] =>
     editor.chosen().flatMap((thing) => (isTie(thing) ? [thing.id] : []));
   return {
     canBundle: (): boolean => lines().length > 1,

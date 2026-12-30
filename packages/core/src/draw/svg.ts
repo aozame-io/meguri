@@ -1,4 +1,5 @@
 /** A page as an SVG file, which every program that shows pictures can open. */
+import type { ThingId } from '../brands';
 import { boxAround, cornersOf, grow, type Box } from '../canvas/geometry';
 import { mark, svgText, tidy, type Mark } from '../canvas/marks';
 import { writeDrawio } from '../file/write';
@@ -23,7 +24,7 @@ export type SvgOptions = {
   /** Which page, from 0. Left out, the first. */
   readonly page?: number | undefined;
   /** The ids of what is drawn, with all that lies in it. Left out, everything on the page. */
-  readonly only?: readonly string[] | undefined;
+  readonly only?: readonly ThingId[] | undefined;
   /** As large as the sheets of paper that the drawing lies on, when its page has such: `paper` of the page. Left out, as large as the drawing. */
   readonly sheets?: boolean | undefined;
   /** The part of the sheet that is seen. Left out, all that is drawn, with the `margin` around it. */

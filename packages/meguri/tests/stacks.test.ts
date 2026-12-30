@@ -3,9 +3,11 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
+import type { ThingId } from '../../core/src/brands';
 import { STACK } from '../../core/src/editor/newShapes';
 import { newShape } from '../../core/src/file/fresh';
 import { newDiagram, type Diagram, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import {
   canvas,
   clear,
@@ -22,8 +24,8 @@ import {
 setupDom();
 afterEach(clear);
 
-const made = (id: string, x: number, y: number, change: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', '1', { x, y, width: 80, height: 40 }),
+const made = (id: ThingId, x: number, y: number, change: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId('1'), { x, y, width: 80, height: 40 }),
   id,
   ...change,
 });
@@ -31,20 +33,20 @@ function drawing(things: readonly Shape[]): Diagram {
   const diagram = newDiagram('One');
   const [first] = diagram.pages;
   if (first === undefined) throw new Error('a new drawing has a page');
-  const layers = first.things.map((layer) => ({ ...layer, id: '1' }));
+  const layers = first.things.map((layer) => ({ ...layer, id: thingId('1') }));
   return { ...diagram, pages: [{ ...first, things: [...layers, ...things] }] };
 }
 /** A frame with two shapes in it, and one beside it. */
 const FRAMED = drawing([
-  made('frame', 0, 0, {
+  made(thingId('frame'), 0, 0, {
     box: { x: 0, y: 0, width: 112, height: 122 },
     container: true,
     stack: STACK,
     sizing: { width: 'content', height: 'content' },
   }),
-  made('a', 16, 16, { parent: 'frame' }),
-  made('b', 16, 66, { parent: 'frame' }),
-  made('c', 300, 20),
+  made(thingId('a'), 16, 16, { parent: thingId('frame') }),
+  made(thingId('b'), 16, 66, { parent: thingId('frame') }),
+  made(thingId('c'), 300, 20),
 ]);
 const order = (diagram: Diagram): string[] =>
   thingsOf(diagram).flatMap(({ id, parent }) => (parent === 'frame' ? [id] : []));
@@ -91,7 +93,7 @@ test('dragged past its neighbor it changes places, and just beside its place not
     [150, 200],
     [250, 200],
   ]);
-  expect(shape(editor.now(), 'b').parent).toBe('1');
+  expect(shape(editor.now(), 'b').parent).toBe(thingId('1'));
   expect(shape(editor.now(), 'frame').box).toMatchObject({ width: 112, height: 72 });
 });
 test('arrow keys go through the order, and a copy comes right after what it was made from', async () => {
@@ -107,7 +109,11 @@ test('arrow keys go through the order, and a copy comes right after what it was 
   expect(shape(editor.now(), copy ?? '').box).toMatchObject({ x: 16, y: 66 });
 });
 test('Shift+A puts a frame around what is chosen, where it stands', async () => {
-  const diagram = drawing([made('x', 200, 100), made('y', 100, 100), made('z', 0, 300)]);
+  const diagram = drawing([
+    made(thingId('x'), 200, 100),
+    made(thingId('y'), 100, 100),
+    made(thingId('z'), 0, 300),
+  ]);
   const editor = await open({ diagram });
   await press(thing('x'), 240, 120);
   await press(thing('y'), 140, 120, { shiftKey: true });
@@ -153,12 +159,16 @@ test('a frame from the list takes in what is dropped on it', async () => {
   expect(shape(editor.now(), frame?.id ?? '').box).toMatchObject({ width: 152, height: 92 });
 });
 test('the panel says to which sides a shape in a plain container holds', async () => {
-  const screen = made('frame', 0, 0, {
+  const screen = made(thingId('frame'), 0, 0, {
     box: { x: 0, y: 0, width: 200, height: 160 },
     container: true,
   });
   const editor = await open({
-    defaultDiagram: drawing([screen, made('a', 100, 60, { parent: 'frame' }), made('c', 300, 20)]),
+    defaultDiagram: drawing([
+      screen,
+      made(thingId('a'), 100, 60, { parent: thingId('frame') }),
+      made(thingId('c'), 300, 20),
+    ]),
   });
   await press(thing('c'), 340, 40);
   expect(all('aside [aria-label="With the container"]')).toHaveLength(0);

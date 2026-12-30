@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { diagramFromWorkflow, drawSvg, withStates, workflowOf } from '../src/index';
+import { thingId } from './ids';
 
 const flow = diagramFromWorkflow(
   {
@@ -9,7 +10,7 @@ const flow = diagramFromWorkflow(
       { id: 'a', kind: 'approval', text: 'Team lead' },
       { id: 'b', kind: 'approval' },
     ],
-    lines: [{ id: 'ab', from: 'a', to: 'b' }],
+    lines: [{ id: 'ab', from: thingId('a'), to: thingId('b') }],
   },
   { steps: [{ name: 'approval', title: 'Approval' }] },
 );

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 
 import type { XmlElement } from '../src/file/xml';
 import { endAt, type Thing } from '../src/model';
+import { thingId } from './ids';
 import { box, deck, line } from './pptxDeck';
 import { called, every, expectSound, opened, slideOf } from './pptxFile';
 
@@ -18,14 +19,17 @@ const effectsIn = (slide: XmlElement): (string | undefined)[][] =>
       every(effect, 'p:spTgt')[0]?.attrs['spid'],
     ]);
 const three = (layer: string): Thing[] => [
-  box('a', layer, { enters: { turn: 2, as: 'fade' } }),
-  box('b', layer, { enters: { turn: 1, as: 'once' } }),
-  box('c', layer, {
+  box(thingId('a'), layer, { enters: { turn: 2, as: 'fade' } }),
+  box(thingId('b'), layer, { enters: { turn: 1, as: 'once' } }),
+  box(thingId('c'), layer, {
     box: { x: 600, y: 50, width: 100, height: 100 },
     enters: { turn: 2, as: 'rise' },
   }),
-  box('d', layer),
-  line('l', layer, { from: endAt('a'), to: endAt('c') }),
+  box(thingId('d'), layer),
+  line(thingId('l'), layer, {
+    from: endAt(thingId('a')),
+    to: endAt(thingId('c')),
+  }),
 ];
 
 test('each press has its things, with the line between them', async () => {
@@ -48,20 +52,20 @@ test('each part of the clock has a number of its own', async () => {
   expect(Math.min(...ids)).toBe(1);
 });
 test('a slide on which nothing comes up has no clock', async () => {
-  const slide = await slideOf(deck((layer) => [box('a', layer)]));
+  const slide = await slideOf(deck((layer) => [box(thingId('a'), layer)]));
   expect(every(slide, 'p:timing')).toEqual([]);
 });
 test('a group comes as a whole, and is there at once when only a part of it would come', async () => {
   const group = (layer: string, whole: boolean): Thing[] => [
-    box('g', layer, {
+    box(thingId('g'), layer, {
       shape: 'group',
       ...(whole ? { enters: { turn: 1, as: 'fade' } } : {}),
     }),
-    box('in', 'g', {
+    box(thingId('in'), 'g', {
       box: { x: 0, y: 0, width: 50, height: 50 },
       ...(whole ? {} : { enters: { turn: 1, as: 'fade' } }),
     }),
-    box('side', 'g', { box: { x: 100, y: 0, width: 50, height: 50 } }),
+    box(thingId('side'), 'g', { box: { x: 100, y: 0, width: 50, height: 50 } }),
   ];
   const slide = await slideOf(deck((layer) => group(layer, true)));
   expect(effectsIn(slide)).toEqual([['clickEffect', '10', idOf(slide, 'g')]]);

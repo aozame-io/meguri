@@ -1,4 +1,5 @@
 /** What is seen of the things of a scene. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { boundsOf } from './bounds';
 import { cutting, type Cutting } from './cutting';
@@ -14,7 +15,7 @@ export function seenIn(laid: Seen, how: Cutting = {}): Scene['markOf'] {
   const { wholeOf, colors = 'light' } = laid;
   if (!signs.frosts) return signs.cuts ? cutting(laid, wholeOf, how) : wholeOf;
   const seenOf = signs.cuts ? cutting(laid, wholeOf, how) : wholeOf;
-  const boxOf = (id: string): Box | undefined => boundsOf(laid, id);
+  const boxOf = (id: ThingId): Box | undefined => boundsOf(laid, id);
   const frosted = frosting({ ...laid, colors, boundsOf: boxOf, seenOf }, wholeOf, how);
   return signs.cuts ? cutting(laid, frosted, how) : frosted;
 }

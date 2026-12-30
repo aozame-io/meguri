@@ -17,6 +17,7 @@ import { moved } from '../../packages/core/src/editor/edits';
 import { createSight } from '../../packages/core/src/editor/sight';
 import { newShape } from '../../packages/core/src/file/fresh';
 import { newDiagram, TEXT_LOOK, type Thing } from '../../packages/core/src/model';
+import { thingIds } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 type Item = {
@@ -136,7 +137,7 @@ oracle<{ items: Item[]; looks: Look[] }>({
     looks.forEach(({ x, y, scale, width, height }, i) => {
       [0, 40, width, 4 * width].forEach((by) => {
         const to = { x: by, y: by / 2 };
-        const page = moved(scene.page, [ids[i % ids.length] ?? ''], to);
+        const page = moved(scene.page, thingIds(ids[i % ids.length] ?? ''), to);
         last = sceneOf(page, OPTIONS, last);
         const view = { x, y, scale };
         const drawn = stepping(last, view, { width, height }).marks.map(({ key }) => key);

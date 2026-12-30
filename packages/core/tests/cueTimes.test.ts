@@ -6,6 +6,7 @@ import type { Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
 import { pressOf, type Trigger } from '../src/trigger';
 import { click, hostOf, key, still, withPlaces } from './handSamples';
+import { thingId } from './ids';
 import { line, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -22,13 +23,13 @@ afterEach(() => {
 });
 
 const flow = (trigger: Trigger | undefined, more: readonly Thing[] = []): readonly Thing[] => [
-  shape('first', 0),
+  shape(thingId('first'), 0),
   part('button', 20, 300),
-  shape('last', 400),
+  shape(thingId('last'), 400),
   line('button', 'last', { trigger }),
   ...more,
 ];
-function open(things: readonly Thing[], start = 'first'): Player {
+function open(things: readonly Thing[], start = thingId('first')): Player {
   player = createPlayer(hostOf(), { page: pageOf(...things), start });
   return player;
 }
@@ -111,16 +112,20 @@ describe('keys', () => {
 describe('time', () => {
   const wait = (time: number): Trigger => ({ on: 'wait', time });
   test('a screen goes on by itself after a while', async () => {
-    open([shape('first', 0), shape('last', 400), line('first', 'last', { trigger: wait(30) })]);
+    open([
+      shape(thingId('first'), 0),
+      shape(thingId('last'), 400),
+      line('first', 'last', { trigger: wait(30) }),
+    ]);
     expect(now()).toBe('first');
     await still();
     expect(now()).toBe('last');
   });
   test('it does not when another screen came before that', async () => {
     const { go, moves } = open([
-      shape('first', 0),
-      shape('last', 400),
-      shape('other', 800),
+      shape(thingId('first'), 0),
+      shape(thingId('last'), 400),
+      shape(thingId('other'), 800),
       line('first', 'last', { trigger: wait(40) }),
       line('first', 'other'),
     ]);
@@ -132,10 +137,10 @@ describe('time', () => {
   });
   test('it counts from the beginning when the screen comes again', async () => {
     open([
-      shape('first', 0),
+      shape(thingId('first'), 0),
       part('button', 20, 300),
-      shape('last', 400),
-      shape('other', 800),
+      shape(thingId('last'), 400),
+      shape(thingId('other'), 800),
       line('first', 'last', { trigger: wait(400) }),
       line('button', 'other'),
     ]);
@@ -151,7 +156,11 @@ describe('time', () => {
   test('it leaves the focus where someone works', async () => {
     const field = document.createElement('input');
     document.body.append(field);
-    open([shape('first', 0), shape('last', 400), line('first', 'last', { trigger: wait(20) })]);
+    open([
+      shape(thingId('first'), 0),
+      shape(thingId('last'), 400),
+      line('first', 'last', { trigger: wait(20) }),
+    ]);
     field.focus();
     await still();
     expect(now()).toBe('last');
@@ -161,8 +170,8 @@ describe('time', () => {
     let changes = 0;
     player = createPlayer(hostOf(), {
       page: pageOf(
-        shape('first', 0),
-        shape('last', 400),
+        shape(thingId('first'), 0),
+        shape(thingId('last'), 400),
         line('first', 'last', { trigger: wait(20) }),
       ),
       onChange: () => {

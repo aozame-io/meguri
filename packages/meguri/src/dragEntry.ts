@@ -1,8 +1,12 @@
 /** Dragging a line of a list to another place in it. */
-import type { Commands } from '@meguri-dev/core';
-import type { Spot } from '@meguri-dev/core/internal';
+import { type Commands, ThingId, sure } from '@meguri-dev/core';
+import type { Spot as EntrySpot } from '@meguri-dev/core/internal';
 
 import type { PressEvent } from './events';
+
+/** The line is one of a thing, or of a page. */
+type Spot = Omit<EntrySpot, 'id'> & { readonly id: string };
+const entrySpot = (spot: Spot): EntrySpot => ({ ...spot, id: sure(ThingId, spot.id) });
 
 /** The line at a place of the window, and whether that is its upper part, its lower part or its middle. */
 function spotAt(
@@ -75,14 +79,14 @@ export function dragLine(
 /** The same for the contents of a page. */
 export const dragEntry = (
   event: PressEvent,
-  id: string,
+  id: ThingId,
   commands: Commands,
   canHold: (id: string) => boolean,
 ): void =>
   dragLine(event, {
     canHold,
-    canDrop: (spot) => commands.canMoveEntry(id, spot),
+    canDrop: (spot) => commands.canMoveEntry(id, entrySpot(spot)),
     drop: (spot) => {
-      commands.moveEntry(id, spot);
+      commands.moveEntry(id, entrySpot(spot));
     },
   });

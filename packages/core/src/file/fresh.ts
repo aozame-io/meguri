@@ -2,6 +2,7 @@
  * New things. They are read from the cell that draw.io itself would make for them, so that one drawn here
  * and one drawn there look the same, in both programs.
  */
+import { ThingId, sure } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { newId } from '../id';
 import type { Diagram, End, Kept, Line, Page, Shape, Thing } from '../model';
@@ -46,14 +47,14 @@ export const BLANK_PAGE: NonNullable<Page['kept']> = {
   root: undefined,
 };
 
-export function newShape(shape: string, parent: string, box: Box): Shape {
+export function newShape(shape: string, parent: ThingId, box: Box): Shape {
   const thing = readCell(blank({ kind: 'shape', shape }));
   if (thing.kind !== 'shape') throw new TypeError('not a shape');
   return { ...thing, id: newId(), parent, shape, box, kept: undefined };
 }
 
 /** As diagrams.net makes a further text of a line. It has no size of its own: the text stands around its place. */
-export function newLineText(line: string): Shape {
+export function newLineText(line: ThingId): Shape {
   const style = 'edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];';
   const cell = el('mxCell', { style, vertex: '1' }, [
     el('mxGeometry', { relative: '1', as: 'geometry' }),
@@ -70,12 +71,12 @@ export function newLineText(line: string): Shape {
 export const routeFor = ({ format }: Diagram): Line['route'] =>
   format === 'drawio' ? 'orthogonal' : 'around';
 
-export function newLine(parent: string, from: End, to: End, route: Line['route']): Line {
+export function newLine(parent: ThingId, from: End, to: End, route: Line['route']): Line {
   const thing = readCell(blank({ kind: 'line' }));
   if (thing.kind !== 'line') throw new TypeError('not a line');
   return { ...thing, id: newId(), parent, from, to, route, kept: undefined };
 }
 
 /** An id for the cell that the layers lie in, which nothing has yet. */
-export const newBase = (known: ReadonlySet<string>, id = 'base'): string =>
-  known.has(id) ? newBase(known, `${id}-`) : id;
+export const newBase = (known: ReadonlySet<string>, id = sure(ThingId, 'base')): ThingId =>
+  known.has(id) ? newBase(known, sure(ThingId, `${id}-`)) : id;

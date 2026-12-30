@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { SAMPLE_CHART, type Chart } from '../../core/src/chart';
 import { freshShape } from '../../core/src/editor/newShapes';
 import type { Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { box, deck } from '../../core/tests/pptxDeck';
 import { clear, click, key, open, press, shape, thing, type Opened } from './editorStage';
 
@@ -19,8 +20,11 @@ beforeAll(() => {
 afterEach(clear);
 
 const talk: Diagram = deck((layer) => [
-  { ...freshShape('chart', layer, { x: 100, y: 100, width: 400, height: 300 }), id: 'c' },
-  box('b', layer, { box: { x: 700, y: 100, width: 100, height: 100 } }),
+  {
+    ...freshShape('chart', thingId(layer), { x: 100, y: 100, width: 400, height: 300 }),
+    id: thingId('c'),
+  },
+  box(thingId('b'), layer, { box: { x: 700, y: 100, width: 100, height: 100 } }),
 ]);
 const PART = 'section[aria-label="Chart"]';
 const chartIn = (editor: Opened): Chart | undefined => shape(editor.now(), 'c').chart;

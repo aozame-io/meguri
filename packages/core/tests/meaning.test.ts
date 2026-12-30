@@ -1,12 +1,14 @@
 /** Boxes and lines that were drawn freely, which become tables and relations, and can be free again. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { rowsFrom } from '../src/database/freeText';
 import { databaseIn } from '../src/database/tables';
 import { inserted, patched } from '../src/editor/edits';
 import { newLine, newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { endAt, endOn, plain, richOf, type Page, type Shape, type Thing } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { open } from './toldEditor';
 
 const at = (x: number, y: number, width = 160, height = 80) => ({ x, y, width, height });
@@ -24,14 +26,14 @@ function drawing() {
     put({ ...newShape(form, layer, box), text: richOf(text), ...more });
   const line = (from: string, to: string, text = '') =>
     put({
-      ...newLine(layer, endAt(from), endAt(to), 'straight'),
+      ...newLine(layer, endAt(thingId(from)), endAt(thingId(to)), 'straight'),
       text: richOf(text),
     });
-  const make = (...ids: string[]) => {
+  const make = (...ids: ThingId[]) => {
     editor.select(ids);
     all.commands.makeTables();
   };
-  const free = (...ids: string[]) => {
+  const free = (...ids: ThingId[]) => {
     editor.select(ids);
     all.commands.free();
   };
@@ -82,12 +84,12 @@ describe('a box that becomes a table', () => {
     const { editor, box, make, free, says, commands } = drawing();
     const id = box('users\nid\nname', at(100, 50), 'ellipse');
     const before = editor.page();
-    make(id);
+    make(thingId(id));
     expect(says().tables).toEqual({ users: ['PK  id', 'name'] });
-    expect(editor.bounds([id])).toMatchObject({ x: 100, y: 50 });
+    expect(editor.bounds(thingIds(id))).toMatchObject({ x: 100, y: 50 });
     expect(commands.canMakeTables()).toBeUndefined();
     expect(commands.canFree()).toBe(true);
-    free(id);
+    free(thingId(id));
     expect(byId(editor.page())).toEqual(byId(before));
     expect(commands.canFree()).toBe(false);
   });
@@ -95,20 +97,20 @@ describe('a box that becomes a table', () => {
     const { editor, box, make, free, says } = drawing();
     const id = box('users');
     const before = editor.page();
-    make(id);
+    make(thingId(id));
     expect(says().tables).toEqual({ users: ['PK  id: bigint = AUTO_INCREMENT'] });
-    free(id);
+    free(thingId(id));
     expect(byId(editor.page())).toEqual(byId(before));
   });
   test('keeps what was changed since', () => {
     const { editor, commands, box, make, free, shape } = drawing();
     const id = box('users\nid');
-    make(id);
+    make(thingId(id));
     commands.addColumn();
-    editor.select([id]);
+    editor.select(thingIds(id));
     commands.nameTable({ name: 'people' });
     commands.nudge({ x: 30, y: 0 });
-    free(id);
+    free(thingId(id));
     const now = shape('people\nPK  id\ncolumn: text');
     expect(now).toMatchObject({ id, shape: 'rectangle', box: { x: 30, y: 0 } });
     expect(editor.page().things).toHaveLength(2);
@@ -122,22 +124,22 @@ describe('a box that becomes a table', () => {
     const mail = box('mail', at(10, 70, 100, 20), 'text');
     const apart = box('not in it', at(0, 300, 100, 20), 'text');
     const before = editor.page();
-    make(id);
+    make(thingId(id));
     expect(says().tables).toEqual({ users: ['PK  id: bigint', 'mail'] });
     const ids = editor.page().things.map((thing) => thing.id);
-    expect([title, first, type].some((one) => ids.includes(one))).toBe(false);
-    expect(ids).toContain(mail);
-    expect(ids).toContain(apart);
-    free(id);
+    expect([title, first, type].some((one) => ids.includes(thingId(one)))).toBe(false);
+    expect(ids).toContain(thingId(mail));
+    expect(ids).toContain(thingId(apart));
+    free(thingId(id));
     expect(byId(editor.page())).toEqual(byId(before));
   });
   test('is none where other things stand in it', () => {
     const { editor, commands, box, make, says } = drawing();
     const area = box('The shop', at(0, 0, 600, 400));
     const [a, b] = [box('users', at(20, 50, 100, 60)), box('orders', at(300, 50, 100, 60))];
-    editor.select([area]);
+    editor.select(thingIds(area));
     expect(commands.canMakeTables()).toBeUndefined();
-    make(area, a, b);
+    make(thingId(area), thingId(a), thingId(b));
     expect(Object.keys(says().tables)).toEqual(['users', 'orders']);
     expect(editor.scene().family.byId.get(area)).toMatchObject({ shape: 'rectangle' });
   });
@@ -149,9 +151,9 @@ describe('a line that becomes a relation', () => {
     const [a, b] = [box('users'), box('orders\nid int', at(400, 0))];
     const line = join(a, b, 'has');
     const before = editor.page();
-    editor.select([line]);
+    editor.select(thingIds(line));
     expect(commands.canMakeTables()).toBe('relations');
-    make(line);
+    make(thingId(line));
     expect(says()).toEqual({
       tables: {
         users: ['PK  id: bigint = AUTO_INCREMENT'],
@@ -160,7 +162,7 @@ describe('a line that becomes a relation', () => {
       references: [['orders', 'users', 1]],
     });
     expect(commands.databaseProblems()).toEqual([]);
-    free(a, b);
+    free(thingId(a), thingId(b));
     expect(byId(editor.page())).toEqual(byId(before));
     editor.undo();
     editor.undo();
@@ -170,11 +172,11 @@ describe('a line that becomes a relation', () => {
     const { editor, box, join, make, free, says } = drawing();
     const [a, b] = [box('orders\nid\nuser_id int'), box('users\nid', at(400, 0))];
     const line = join(a, b);
-    make(a, b);
+    make(thingId(a), thingId(b));
     // The table with the column refers, wherever the line began
     expect(says().references).toEqual([['orders', 'users', 1]]);
     expect(says().tables['orders']).toEqual(['PK  id', 'FK  user_id: int']);
-    free(line);
+    free(thingId(line));
     expect(says().tables['orders']).toEqual(['PK  id', 'user_id: int']);
     expect(says().references).toEqual([]);
     expect(editor.page().things.find(({ id }) => id === line)).toMatchObject({
@@ -185,7 +187,7 @@ describe('a line that becomes a relation', () => {
   });
   test('goes by what is written on it', () => {
     const { box, join, make, says, commands } = drawing();
-    const ids = ['a', 'b', 'c', 'd'].map((name, i) => box(`${name}s\nid`, at(i * 400, 0)));
+    const ids = ['a', 'b', 'c', 'd'].map((name, i) => thingId(box(`${name}s\nid`, at(i * 400, 0))));
     const [a = '', b = '', c = '', d = ''] = ids;
     join(a, b, 'N:1');
     join(b, c, '1:1');
@@ -205,14 +207,14 @@ describe('a line that becomes a relation', () => {
       newLine(layer, endOn({ x: 165, y: 40 }), endOn({ x: 395, y: 40 }), 'straight'),
     );
     const before = editor.page();
-    make(a, b);
+    make(thingId(a), thingId(b));
     expect(says().references).toEqual([['orders', 'users', 1]]);
-    free(line);
+    free(thingId(line));
     expect(byId(editor.page())[line]).toEqual(byId(before)[line]);
-    make(line);
-    editor.select([a, b]);
+    make(thingId(line));
+    editor.select(thingIds(a, b));
     commands.nudge({ x: 0, y: 100 });
-    free(a, b);
+    free(thingId(a), thingId(b));
     expect(byId(editor.page())[line]).toMatchObject({
       from: { point: { x: 165, y: 140 } },
       to: { point: { x: 395, y: 140 } },
@@ -222,8 +224,8 @@ describe('a line that becomes a relation', () => {
     const { editor, box, join, make, says, commands } = drawing();
     const [a, b] = [box('users\nid'), box('teams\nid', at(400, 0))];
     const line = join(a, b);
-    make(line);
-    editor.select([line]);
+    make(thingId(line));
+    editor.select(thingIds(line));
     expect(says().references).toEqual([['teams', 'users', 1]]);
     commands.turnRelation();
     expect(says().references).toEqual([['users', 'teams', 1]]);
@@ -235,11 +237,11 @@ describe('a line that becomes a relation', () => {
     const { editor, box, join, make, free, says, commands } = drawing();
     const [a, b] = [box('users\nid'), box('orders\nid', at(400, 0))];
     const line = join(a, b);
-    make(line);
+    make(thingId(line));
     const column = databaseIn(editor.page()).references[0]?.columns[0] ?? '';
-    editor.select([column]);
+    editor.select(thingIds(column));
     commands.changeColumn({ name: 'buyer_id' });
-    free(line);
+    free(thingId(line));
     expect(says().tables['orders']).toEqual(['PK  id', 'NN  buyer_id']);
   });
 });
@@ -249,20 +251,20 @@ describe('what was drawn freely', () => {
     const { editor, box, join, make } = drawing();
     const [a, b] = [box('users\nid', at(0, 0), 'ellipse'), box('orders', at(400, 0))];
     const line = join(a, b);
-    make(a, b);
+    make(thingId(a), thingId(b));
     const again = open(await readDiagram(writeDiagram({ ...editor.diagram(), format })));
     expect(databaseIn(again.editor.page())).toEqual(databaseIn(editor.page()));
-    again.editor.select([a, b]);
+    again.editor.select(thingIds(a, b));
     again.commands.free();
     const things = again.editor.page().things.filter(({ kind }) => kind !== 'layer');
-    expect(things.map(({ id }) => id).toSorted()).toEqual([a, b, line].toSorted());
+    expect(things.map(({ id }) => id).toSorted()).toEqual(thingIds(a, b, line).toSorted());
     expect(again.shape('users\nid')).toMatchObject({ shape: 'ellipse', box: at(0, 0) });
   });
   test('is found in copies too', async () => {
     const { editor, commands, box, join, make, things } = drawing();
     const [a, b] = [box('users\nid'), box('orders\nid', at(400, 0))];
     join(a, b);
-    make(a, b);
+    make(thingId(a), thingId(b));
     await commands.paste(commands.copied() ?? '');
     const copies = editor.selection();
     commands.free();
@@ -272,17 +274,17 @@ describe('what was drawn freely', () => {
     const line = things().find((one) => one.kind === 'line' && one.means === undefined);
     expect(
       line?.kind === 'line' &&
-        [line.from.thing, line.to.thing].every((id) => copies.includes(id ?? '')),
+        [line.from.thing, line.to.thing].every((id) => copies.includes(thingId(id ?? ''))),
     ).toBe(true);
   });
   test('becomes a plain box where nobody can read how it was', () => {
     const { editor, box, make, free, shape } = drawing();
     const id = box('users\nid');
-    make(id);
+    make(thingId(id));
     editor.edit((page) =>
       patched(page, [id], (one) => ({ ...one, means: { as: 'table', was: '?' } })),
     );
-    free(id);
+    free(thingId(id));
     expect(shape('users\nPK  id')).toMatchObject({ shape: 'rectangle' });
   });
 });

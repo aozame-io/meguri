@@ -1,4 +1,5 @@
 /** The pictures that the shapes of a drawing are exported as, each with a name for its file. */
+import type { ThingId } from '../brands';
 import type { Exported } from '../exported';
 import { zipOf } from '../file/zip';
 import { plain, type Diagram, type Shape } from '../model';
@@ -20,7 +21,7 @@ export type ExportOptions = {
 };
 export type ExportedFile = { readonly name: string; readonly file: Blob };
 
-type Job = Exported & { readonly page: number; readonly id: string; readonly name: string };
+type Job = Exported & { readonly page: number; readonly id: ThingId; readonly name: string };
 
 /** A name that every system takes for a file. */
 const fileName = (name: string): string =>

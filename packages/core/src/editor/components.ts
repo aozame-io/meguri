@@ -1,4 +1,5 @@
 /** What is done with components: made out of what is chosen, put on the page as copies, and copies let go again. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Diagram, Page, Shape, Thing } from '../model';
 import { around, familyOf, withInner } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
@@ -60,14 +61,14 @@ function released(page: Page, copy: Shape, main: Main): Page {
   const inside = withInner(familyOf(page.things), [copy.id]);
   const originals = new Map(main.things.map((thing) => [thing.id, thing]));
   return patched(page, inside, (thing) => {
-    const original = originals.get(thing.copyOf ?? '');
+    const original = originals.get(thing.copyOf ?? NO_THING);
     return original === undefined ? thing : { ...thing, copyOf: original.copyOf };
   });
 }
 
 export function componentCommands(editor: Editor, show: () => void) {
   /** The chosen things that can be a component together, outside of others and their copies. */
-  const loners = (): readonly string[] => {
+  const loners = (): readonly ThingId[] => {
     const { family } = editor.scene();
     const ids = topmost(editor.page(), editor.selection());
     const areFree = ids.every((id) => {

@@ -1,4 +1,5 @@
 /** One screen by itself, and which things on it are the same as on another one. */
+import { NO_THING, ThingId, sure } from '../brands';
 import { add, minus, type Point } from '../canvas/geometry';
 import { sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
@@ -8,7 +9,7 @@ import { staysIn } from './scrolling';
 
 export type Drawn = Shape | Line;
 /** Where all things of a screen by itself lie. */
-export const GROUND = 'ground';
+export const GROUND = sure(ThingId, 'ground');
 
 const moved = (end: End, by: Point): End =>
   end.point === undefined ? end : { ...end, point: add(end.point, by) };
@@ -24,11 +25,11 @@ const shifted = <T extends Drawn>(thing: T, by: Point): T =>
 
 type Seen = {
   readonly scene: Scene;
-  readonly screen: string;
+  readonly screen: ThingId;
   /** The ids of all that is seen with it. */
   readonly inside: readonly string[];
   /** How far a frame on it is scrolled. */
-  readonly scrolledBy: (id: string) => Point;
+  readonly scrolledBy: (id: ThingId) => Point;
 };
 /** The screen as a page with nothing else on it, whose corner is that of the screen. */
 export function screenPage({ scene, screen, inside, scrolledBy }: Seen, measure: Measure): Scene {
@@ -88,12 +89,12 @@ export const drawnOn = ({ order }: Scene): Drawn[] =>
 export function pairsOf(
   from: Scene,
   to: Scene,
-  screens: readonly [string, string],
-): Map<string, string> {
+  screens: readonly [ThingId, ThingId],
+): Map<ThingId, ThingId> {
   const pairs = new Map([[screens[1], screens[0]]]);
   const taken = new Set([screens[0]]);
   NAMES.forEach((nameOf) => {
-    const waiting = new Map<string, string[]>();
+    const waiting = new Map<string, ThingId[]>();
     const keyOf = (thing: Drawn): string | undefined => {
       const name = nameOf(thing) ?? '';
       return name === '' ? undefined : `${thing.kind} ${name}`;
@@ -116,7 +117,10 @@ export function pairsOf(
     const [a, b] = [from.family.byId.get(was), to.family.byId.get(id)];
     if (a === undefined || b === undefined) return;
     const lines = [around(from.family, a)[0], around(to.family, b)[0]];
-    if (lines.some((one) => one?.kind === 'line') && pairs.get(lines[1]?.id ?? '') !== lines[0]?.id)
+    if (
+      lines.some((one) => one?.kind === 'line') &&
+      pairs.get(lines[1]?.id ?? NO_THING) !== lines[0]?.id
+    )
       pairs.delete(id);
   });
   return pairs;

@@ -23,6 +23,7 @@ import {
   type Shape,
   type Thing,
 } from '../../packages/core/src/model';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 type Way = 'orthogonal' | 'around';
@@ -110,8 +111,8 @@ function pageOf({ shapes, lines }: Made): Page {
     const parent = inside >= 0 && inside < i ? `s${String(inside)}` : layer;
     if (turned || slanted.has(parent)) slanted.add(`s${String(i)}`);
     return {
-      ...newShape('rectangle', parent, box),
-      id: `s${String(i)}`,
+      ...newShape('rectangle', thingId(parent), box),
+      id: thingId(`s${String(i)}`),
       text: [{ text: '%who% %id%' }],
       placeholders: true,
       collapsed: folded,
@@ -121,9 +122,9 @@ function pageOf({ shapes, lines }: Made): Page {
   });
   lines.forEach(({ from, to, way, jumps, says }, i) => {
     const ends = things.map(({ id }) => id).filter((id) => !slanted.has(id));
-    const end = (at: number) => endAt(ends[at % ends.length] ?? layer);
-    const id = `l${String(i)}`;
-    const line: Line = { ...newLine(layer, end(from), end(to), way), id };
+    const end = (at: number) => endAt(thingId(ends[at % ends.length] ?? layer));
+    const id = thingId(`l${String(i)}`);
+    const line: Line = { ...newLine(thingId(layer), end(from), end(to), way), id };
     things.push(jumps ? { ...line, jump: { as: 'arc', size: 6 } } : line);
     if (!says) return;
     const box = { x: 0, y: 0, width: 40, height: 20 };
@@ -134,8 +135,8 @@ function pageOf({ shapes, lines }: Made): Page {
       ] as const
     ).forEach(([name, x]) => {
       things.push({
-        ...newShape('rectangle', id, box),
-        id: `${name}${String(i)}`,
+        ...newShape('rectangle', thingId(id), box),
+        id: thingId(`${name}${String(i)}`),
         placed: { x, y: 0 },
       });
     });

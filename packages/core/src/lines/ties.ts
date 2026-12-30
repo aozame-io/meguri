@@ -1,16 +1,17 @@
 /** Lines that run side by side through a tie, each in a lane of its own, whatever they join. */
+import { ThingId, sure } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Line, Page, Shape } from '../model';
 import type { Placed } from '../shapes/place';
 
-export const TIE = 'tie';
+export const TIE = sure(ThingId, 'tie');
 /** From one lane to the next, where the tie says nothing else. */
 export const LANE = 6;
 export const laneOf = ({ params }: Shape): number => Math.max(0, params['tieSpacing'] ?? LANE);
 
-const known = new WeakMap<Page['things'], ReadonlyMap<string, readonly Line[]>>();
+const known = new WeakMap<Page['things'], ReadonlyMap<ThingId, readonly Line[]>>();
 /** The lines through each tie, by their lanes. Those that have none said are in the order of the page. */
-export function tiedLines({ things }: Pick<Page, 'things'>): ReadonlyMap<string, readonly Line[]> {
+export function tiedLines({ things }: Pick<Page, 'things'>): ReadonlyMap<ThingId, readonly Line[]> {
   const before = known.get(things);
   if (before !== undefined) return before;
   const all = things.flatMap((thing) =>
@@ -33,7 +34,7 @@ export function tiedLines({ things }: Pick<Page, 'things'>): ReadonlyMap<string,
 export function throughTies(
   line: Line,
   page: Page,
-  find: (id: string) => Placed | undefined,
+  find: (id: ThingId) => Placed | undefined,
 ): Point[] | undefined {
   if (line.ties === undefined) return undefined;
   const all = tiedLines(page);

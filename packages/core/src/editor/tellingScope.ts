@@ -1,4 +1,5 @@
 /** What on a page belongs to a text: the group that was made of it, and what somebody put there or joined to it later. */
+import type { ThingId } from '../brands';
 import { minus, overlaps, type Box, type Point } from '../canvas/geometry';
 import { databaseIn } from '../database/tables';
 import type { Page, Shape, Thing } from '../model';
@@ -24,7 +25,7 @@ function guestsOf(
   family: Family,
   group: Shape,
   inside: ReadonlySet<string>,
-): Set<string> {
+): Set<ThingId> {
   const { box } = placeOf(family, group);
   // Those that other texts tell are none of this one
   const others = new Set(
@@ -43,8 +44,8 @@ function guestsOf(
       isGuest(thing) && (tables.has(thing.id) || overlaps(box, thing.box)) ? [thing.id] : [],
     ),
   );
-  const joined = new Map<string, string[]>();
-  const topIn = (id: string | undefined): string | undefined => {
+  const joined = new Map<ThingId, ThingId[]>();
+  const topIn = (id: string | undefined): ThingId | undefined => {
     const thing = family.byId.get(id ?? '');
     if (thing === undefined) return undefined;
     return inside.has(thing.id) ? group.id : topOf(family, thing).id;
@@ -71,7 +72,7 @@ export function scopeOf(page: Page, group: Shape): Scope {
   const family = familyOf(page.things);
   const inside = withInner(family, [group.id]);
   const all = inside.union(withInner(family, guestsOf(page, family, group, inside)));
-  const isIn = (id: string | undefined): boolean => id !== undefined && all.has(id);
+  const isIn = (id: ThingId | undefined): boolean => id !== undefined && all.has(id);
   const things = page.things.filter(
     (thing) =>
       thing.id !== group.id &&

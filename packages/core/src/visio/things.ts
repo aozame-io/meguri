@@ -1,4 +1,5 @@
 /** The shapes of a page as the things of a drawing. */
+import { NO_THING, ThingId, sure } from '../brands';
 import { tidy } from '../canvas/marks';
 import { newShape } from '../file/fresh';
 import { elementsOf, type XmlElement } from '../file/xml';
@@ -34,7 +35,7 @@ export type PageSource = {
   /** What the page says for all its shapes. */
   readonly themed: XmlElement;
   readonly layers: ReadonlyMap<string, { readonly isHidden: boolean; readonly isLocked: boolean }>;
-  readonly layer: string;
+  readonly layer: ThingId;
   /** What the ids of its things begin with. */
   readonly prefix: string;
 };
@@ -69,8 +70,8 @@ const same = (a: number, b: number): boolean => Math.abs(a - b) < 1;
 
 /** One shape with all that is known of it. */
 type Known = {
-  readonly id: string;
-  readonly parent: string;
+  readonly id: ThingId;
+  readonly parent: ThingId;
   readonly sheet: Sheet;
   readonly stand: Stand;
 };
@@ -78,7 +79,7 @@ type Known = {
 export function thingsOf(page: PageSource): Thing[] {
   const { source, scale, prefix } = page;
   const { paints } = source;
-  const targets = new Map<string, { id: string; frame: Frame }>();
+  const targets = new Map<string, { id: ThingId; frame: Frame }>();
   /** A line is made last, and stands until then in its place in the row. */
   const waiting = new Map<string, LineParts & { readonly number: string }>();
 
@@ -132,7 +133,7 @@ export function thingsOf(page: PageSource): Thing[] {
   function thingsIn(
     element: XmlElement,
     outer: Frame,
-    parent: string,
+    parent: ThingId,
     master: ReadonlyMap<string, XmlElement> | undefined,
   ): Thing[] {
     const { attrs } = element;
@@ -146,8 +147,8 @@ export function thingsOf(page: PageSource): Thing[] {
         : near?.get(attrs['MasterShape']);
     const own = model === undefined ? [element] : [element, model];
     const sheet = sheetOf(own, [...source.styles(own), page.themed]);
-    const number = attrs['ID'] ?? '';
-    const id = `${prefix}${number}`;
+    const number = attrs['ID'] ?? NO_THING;
+    const id = sure(ThingId, `${prefix}${number}`);
     const size = { width: sheet.number('Width'), height: sheet.number('Height') };
     const outlines = outlinesOf(sheet, size, scale);
     const about = aboutOf(sheet, source.pages);
@@ -211,7 +212,7 @@ export function thingsOf(page: PageSource): Thing[] {
       return [{ ...withText(shaped(known, drawn, sheet), written, sheet), ...about, ...state }];
     }
     const things = inner.flatMap((one) => thingsIn(one, stand.frame, id, near));
-    const shapeOf = (formed: Drawn | undefined, name: string): Shape => {
+    const shapeOf = (formed: Drawn | undefined, name: ThingId): Shape => {
       const { frame } = stand;
       const center = { x: frame.width / 2, y: frame.height / 2 };
       const shape = shaped(
@@ -259,18 +260,20 @@ export function thingsOf(page: PageSource): Thing[] {
       ...about,
       ...state,
     };
-    const behind = drawn === undefined ? [] : [shapeOf(drawn, `${id}-form`)];
+    const behind = drawn === undefined ? [] : [shapeOf(drawn, sure(ThingId, `${id}-form`))];
     // Lines end at the edge of what is drawn, and not at that of the box around it
     if (behind[0] !== undefined) targets.set(number, { id: behind[0].id, frame: stand.frame });
     const label =
-      written === undefined ? [] : [withText(shapeOf(undefined, `${id}-text`), written, sheet)];
+      written === undefined
+        ? []
+        : [withText(shapeOf(undefined, sure(ThingId, `${id}-text`)), written, sheet)];
     return [group, ...behind, ...things, ...label];
   }
 
   const things = page.shapes.flatMap((shape) => thingsIn(shape, page.frame, page.layer, undefined));
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   const frames = new Map([...targets.values()].map(({ id, frame }) => [id, frame]));
-  const find = (id: string): Placed | undefined => {
+  const find = (id: ThingId): Placed | undefined => {
     const shape = byId.get(id);
     const frame = frames.get(id);
     if (shape?.kind !== 'shape' || frame === undefined) return undefined;

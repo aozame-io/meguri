@@ -1,4 +1,5 @@
 /** The texts of an SVG as shapes: one for each line. */
+import { NO_THING } from '../brands';
 import { add } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { guessed } from '../draw/text';
@@ -81,7 +82,7 @@ function drawLine({ pieces, x, y }: Written, { matrix, opacity }: Place): Shape 
   const { runs, letters } = written;
   const turn = turnIn(matrix);
   const { size = 16, bold = false, align = 'left' } = letters;
-  const shape = newShape('text', '', { x: 0, y: 0, width: 1, height: 1 });
+  const shape = newShape('text', NO_THING, { x: 0, y: 0, width: 1, height: 1 });
   const textLook = {
     ...shape.textLook,
     ...letters,

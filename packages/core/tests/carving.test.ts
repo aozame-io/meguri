@@ -1,6 +1,7 @@
 /** What the format panel makes of a form: its line, a larger one, one with fewer points, two of one and one of two. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { carveCommands } from '../src/editor/carving';
 import { createEditor } from '../src/editor/editor';
@@ -10,6 +11,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Look, Shape, Thing } from '../src/model';
 import type { Way } from '../src/shapes/knots';
+import { thingId, thingIds } from './ids';
 import { drawing, made } from './stackSamples';
 
 const open = (...ats: [number, number][]): Way => ({
@@ -17,15 +19,18 @@ const open = (...ats: [number, number][]): Way => ({
   closed: false,
 });
 const box = (look: Partial<Look> = {}, change: Partial<Shape> = {}): Shape => {
-  const shape = made('box', [100, 60], { parent: 'layer', ...change });
+  const shape = made(thingId('box'), [100, 60], {
+    parent: thingId('layer'),
+    ...change,
+  });
   return { ...shape, look: { ...shape.look, ...look } };
 };
-const line = (id: string, way: Way, change: Partial<Shape> = {}): Shape => ({
-  ...drawnShape(way, 'layer'),
+const line = (id: ThingId, way: Way, change: Partial<Shape> = {}): Shape => ({
+  ...drawnShape(way, thingId('layer')),
   id,
   ...change,
 });
-function opened(things: readonly Thing[], ...chosen: string[]) {
+function opened(things: readonly Thing[], ...chosen: ThingId[]) {
   const editor = createEditor(drawing(things), {
     measure: guessed,
     onChange: () => undefined,
@@ -58,16 +63,16 @@ describe('the line as a shape', () => {
   test('a filled one keeps its fill, and the form of its line comes before it', () => {
     const { editor, carve, shapes, shape, sizeOf } = opened([
       box({ stroke: '#ff0000', strokeWidth: 10, fill: '#00ff00' }),
-      made('other', [10, 10], { parent: 'layer' }),
+      made(thingId('other'), [10, 10], { parent: thingId('layer') }),
     ]);
     const [x = 0, y = 0] = sizeOf('box');
     expect(carve.canFormLine()).toBe(true);
     carve.formLine();
     const [first, second, third] = shapes();
-    expect([first?.id, third?.id]).toEqual(['box', 'other']);
+    expect([first?.id, third?.id]).toEqual(thingIds('box', 'other'));
     expect([shape('box').look.fill, shape('box').look.stroke]).toEqual(['#00ff00', undefined]);
     expect([second?.look.fill, second?.look.stroke]).toEqual(['#ff0000', undefined]);
-    expect(editor.selection()).toEqual([second?.id ?? '']);
+    expect(editor.selection()).toEqual(thingIds(second?.id ?? ''));
     expect(sizeOf(second?.id ?? '')).toEqual([x - 5, y - 5, 110, 70]);
     expect(second?.way?.starts).toHaveLength(1);
     editor.undo();
@@ -75,7 +80,7 @@ describe('the line as a shape', () => {
     expect(shape('box').look.stroke).toBe('#ff0000');
   });
   test('one that is only a line becomes that form', () => {
-    const way = line('way', open([0, 0], [100, 0]), {});
+    const way = line(thingId('way'), open([0, 0], [100, 0]), {});
     const { carve, shapes, shape, sizeOf } = opened([
       {
         ...way,
@@ -105,7 +110,7 @@ describe('the line as a shape', () => {
     expect(sizeOf(form)).toEqual([x + by, y + by, width + more, height + more]);
   });
   test('each dash is a part of it, as long as the line is wide', () => {
-    const way = line('way', open([0, 0], [100, 0]), {});
+    const way = line(thingId('way'), open([0, 0], [100, 0]), {});
     const { carve, shape, sizeOf } = opened([
       { ...way, look: { ...way.look, stroke: '#000000', strokeWidth: 4, dash: [5, 5] } },
     ]);
@@ -169,7 +174,7 @@ describe('larger and smaller', () => {
     expect(editor.page()).toBe(before);
   });
   test('an open one has no inside', () => {
-    const { carve, editor } = opened([line('way', open([0, 0], [50, 50]))]);
+    const { carve, editor } = opened([line(thingId('way'), open([0, 0], [50, 50]))]);
     const before = editor.page();
     expect([carve.canGrow(), carve.grow(5)]).toEqual([false, true]);
     expect(editor.page()).toBe(before);
@@ -182,7 +187,7 @@ describe('fewer points', () => {
       ...open([0, 0], [50, 0], [100, 0], [100, 50], [100, 100], [0, 100]),
       closed: true,
     };
-    const { carve, points, shape, sizeOf, editor } = opened([line('way', way)]);
+    const { carve, points, shape, sizeOf, editor } = opened([line(thingId('way'), way)]);
     points.shape();
     points.chooseKnot(5);
     expect(carve.simplify()).toBe(true);
@@ -196,7 +201,7 @@ describe('fewer points', () => {
 describe('cut and joined', () => {
   const ZIG = open([0, 0], [50, 40], [100, 0]);
   test('an open one becomes two that look the same, and joined it is one again', () => {
-    const { carve, points, shapes, shape, editor } = opened([line('way', ZIG)]);
+    const { carve, points, shapes, shape, editor } = opened([line(thingId('way'), ZIG)]);
     points.shape();
     expect([carve.canCut(0), carve.canCut(1), carve.canCut(2)]).toEqual([false, true, false]);
     carve.cutAt(1);
@@ -209,8 +214,8 @@ describe('cut and joined', () => {
     expect(carve.canJoin()).toBe(true);
     carve.joinWays();
     expect(shapes()).toHaveLength(1);
-    expect(editor.selection()).toEqual(['way']);
-    expect(shape('way').way).toEqual(line('way', ZIG).way);
+    expect(editor.selection()).toEqual(thingIds('way'));
+    expect(shape('way').way).toEqual(line(thingId('way'), ZIG).way);
   });
   test('a closed one opens', () => {
     const { carve, points, shapes, shape } = opened([box()]);
@@ -221,10 +226,10 @@ describe('cut and joined', () => {
     expect(shape('box').way?.knots).toHaveLength(5);
   });
   test('closed ones, and those with others among them, cannot be joined', () => {
-    const things = [line('a', ZIG), line('b', ZIG), box()];
-    expect(opened(things, 'a', 'b').carve.canJoin()).toBe(true);
-    expect(opened(things, 'a', 'b', 'box').carve.canJoin()).toBe(false);
-    expect(opened(things, 'a').carve.canJoin()).toBe(false);
+    const things = [line(thingId('a'), ZIG), line(thingId('b'), ZIG), box()];
+    expect(opened(things, thingId('a'), thingId('b')).carve.canJoin()).toBe(true);
+    expect(opened(things, thingId('a'), thingId('b'), thingId('box')).carve.canJoin()).toBe(false);
+    expect(opened(things, thingId('a')).carve.canJoin()).toBe(false);
   });
 });
 

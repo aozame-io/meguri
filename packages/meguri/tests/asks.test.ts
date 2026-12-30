@@ -3,7 +3,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import type { ThingId } from '../../core/src/brands';
 import { plain, richOf, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, click, open, press, shape, thing } from './editorStage';
 
@@ -12,31 +14,31 @@ afterEach(clear);
 
 const says = (
   id: string,
-  parent: string,
+  parent: ThingId,
   text: string,
   y: number,
   change: Partial<Shape> = {},
 ): Shape =>
-  made(id, [60, 20], {
+  made(thingId(id), [60, 20], {
     parent,
     text: richOf(text),
     box: { x: 10, y, width: 60, height: 20 },
     ...change,
   });
 const at = (x: number): Partial<Shape> => ({
-  parent: 'layer',
+  parent: thingId('layer'),
   container: true,
   box: { x, y: 0, width: 200, height: 150 },
 });
 const CARDS = drawing([
-  says('star', 'layer', 'S', 200, { component: { name: 'Star' } }),
-  says('heart', 'layer', 'H', 240, { component: { name: 'Heart' } }),
-  made('card', [200, 150], { ...at(0), component: { name: 'Card' } }),
-  says('label', 'card', 'Go', 10),
-  says('icon', 'card', 'S', 40, { copyOf: 'star' }),
-  made('copy', [200, 150], { ...at(300), copyOf: 'card' }),
-  says('own-label', 'copy', 'Go', 10, { copyOf: 'label' }),
-  says('own-icon', 'copy', 'S', 40, { copyOf: 'icon' }),
+  says('star', thingId('layer'), 'S', 200, { component: { name: 'Star' } }),
+  says('heart', thingId('layer'), 'H', 240, { component: { name: 'Heart' } }),
+  made(thingId('card'), [200, 150], { ...at(0), component: { name: 'Card' } }),
+  says('label', thingId('card'), 'Go', 10),
+  says('icon', thingId('card'), 'S', 40, { copyOf: thingId('star') }),
+  made(thingId('copy'), [200, 150], { ...at(300), copyOf: thingId('card') }),
+  says('own-label', thingId('copy'), 'Go', 10, { copyOf: thingId('label') }),
+  says('own-icon', thingId('copy'), 'S', 40, { copyOf: thingId('icon') }),
 ]);
 const field = (part: string, label: string): HTMLInputElement | HTMLSelectElement | undefined =>
   all(`aside section[aria-label="${part}"] label`)
@@ -85,7 +87,7 @@ test('names that are typed in the component are fields in its copies', async () 
 test('a frame in a component can be a place that copies fill', async () => {
   const [page] = CARDS.pages;
   if (page === undefined) throw new Error('no page');
-  const place = says('place', 'card', '', 80, { container: true });
+  const place = says('place', thingId('card'), '', 80, { container: true });
   const editor = await open({
     diagram: { ...CARDS, pages: [{ ...page, things: [...page.things, place] }] },
   });

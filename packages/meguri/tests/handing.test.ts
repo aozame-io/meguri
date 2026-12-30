@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { writeOwn } from '../../core/src/file/ownWrite';
 import { richOf, type Diagram, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { canvas, clear, click, open, press, shape, thing } from './editorStage';
 
@@ -12,7 +13,11 @@ setupDom();
 afterEach(clear);
 
 const at = (id: string, x: number, change: Partial<Shape> = {}): Shape =>
-  made(id, [100, 40], { parent: 'layer', box: { x, y: 0, width: 100, height: 40 }, ...change });
+  made(thingId(id), [100, 40], {
+    parent: thingId('layer'),
+    box: { x, y: 0, width: 100, height: 40 },
+    ...change,
+  });
 const pair = drawing([at('a', 0), at('b', 130, { text: richOf('Send') })]);
 const part = (name: string): HTMLElement => one(`section[aria-label="${name}"]`);
 const has = (name: string): boolean => all(`section[aria-label="${name}"]`).length > 0;
@@ -85,7 +90,7 @@ test('a distance stays on the drawing, and is taken away again', async () => {
   await press(thing('a'), 50, 20);
   await press(thing('b'), 180, 20, { shiftKey: true });
   await tick('Keep on the drawing');
-  expect(editor.now().pages[0]?.measures).toEqual([{ from: 'a', to: 'b' }]);
+  expect(editor.now().pages[0]?.measures).toEqual([{ from: thingId('a'), to: thingId('b') }]);
   await press(canvas(), 60, 300);
   expect(texts('measure')).toEqual(['30']);
   await press(thing('b'), 180, 20);

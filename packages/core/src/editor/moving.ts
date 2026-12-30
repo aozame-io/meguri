@@ -1,4 +1,5 @@
 /** Dragging what is chosen to another place: on the grid, or in line with what stands around it. */
+import type { ThingId } from '../brands';
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
@@ -22,7 +23,7 @@ type Goal = {
   /** In a stack, the shape that it goes before. */
   readonly slot: string | undefined;
 };
-const settled = (next: Page, going: readonly string[], { home, slot }: Goal): Page => {
+const settled = (next: Page, going: readonly ThingId[], { home, slot }: Goal): Page => {
   const put = rehomed(next, going, home?.shape.id);
   if (home?.shape.stack === undefined) return put;
   // What floats stands where it is let go, and in front of what it stood in front of
@@ -59,7 +60,7 @@ function putInRow(box: Box, others: readonly Box[], onto: Snapped, to: Point, re
  * Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself, and with Alt what
  * lies under the chosen one.
  */
-export function moving({ editor, guide }: DragTools, from: Pressed, id: string): Drag {
+export function moving({ editor, guide }: DragTools, from: Pressed, id: ThingId): Drag {
   const before = editor.selection();
   const isChosen = before.includes(id);
   if (!isChosen) editor.select(chosenBy(editor.scene(), before, id, { adds: from.shift }));
@@ -75,7 +76,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
   const still = editor.scene();
   const own = withInner(still.family, top);
   const doesFloat = top.every((one) => still.placed.get(one)?.shape.floats === true);
-  let last: { page: Page; ids: readonly string[] } = { page, ids };
+  let last: { page: Page; ids: readonly ThingId[] } = { page, ids };
   return {
     move(at) {
       const way = minus(sheetAt(editor, at), start);

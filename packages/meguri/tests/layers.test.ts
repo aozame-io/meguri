@@ -11,6 +11,7 @@ import { placedAt } from '../../core/src/editor/sizes';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { newDiagram, plain, type Diagram, type Page } from '../../core/src/model';
+import { thingId, thingIds } from '../../core/tests/ids';
 import { cells, fileOf, PAIR, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, key, open, press, thing, thingsOf } from './editorStage';
 
@@ -41,8 +42,10 @@ const parentOf = (diagram: Diagram, id: string): string | undefined =>
 describe('the edits', () => {
   test('the layers without the one that holds them, and where new things go', () => {
     const page = pageOf(two);
-    expect(layersOf(page).map(({ id }) => id)).toEqual(['1', '2']);
-    expect([layerOf(page), layerOf(page, '1'), layerOf(page, 'gone')]).toEqual(['2', '1', '2']);
+    expect(layersOf(page).map(({ id }) => id)).toEqual(thingIds('1', '2'));
+    expect([layerOf(page), layerOf(page, '1'), layerOf(page, 'gone')]).toEqual(
+      thingIds('2', '1', '2'),
+    );
   });
   test('a layer beside the only one of a new page is there in the file', async () => {
     const { pages } = newDiagram();
@@ -52,9 +55,9 @@ describe('the edits', () => {
   });
   test('to another layer, and nothing for what is there already', () => {
     const page = pageOf(two);
-    const next = movedToLayer(page, ['a', 'n'], '2');
-    expect(next.things.map(({ id }) => id)).toEqual(['0', '1', '2', 'n', 'a']);
-    expect(movedToLayer(page, ['n'], '2')).toBe(page);
+    const next = movedToLayer(page, thingIds('a', 'n'), thingId('2'));
+    expect(next.things.map(({ id }) => id)).toEqual(thingIds('0', '1', '2', 'n', 'a'));
+    expect(movedToLayer(page, thingIds('n'), thingId('2'))).toBe(page);
   });
 });
 
@@ -65,23 +68,26 @@ describe('a text on a line', () => {
     readDrawio(fileOf(cells(`${PAIR}${label}<mxCell id="2" value="Notes" parent="0"/>`)));
   test('stays on its line, and goes to another layer only with it', async () => {
     const page = pageOf(await file());
-    expect(movedToLayer(page, ['t'], '2')).toBe(page);
-    const next = movedToLayer(page, ['t', 'a'], '2');
+    expect(movedToLayer(page, thingIds('t'), thingId('2'))).toBe(page);
+    const next = movedToLayer(page, thingIds('t', 'a'), thingId('2'));
     const parents = Object.fromEntries(next.things.map(({ id, parent }) => [id, parent]));
-    expect([parents['t'], parents['a']]).toEqual(['l', '2']);
-    const both = movedToLayer(page, ['l', 't'], '2').things;
-    expect(both.find(({ id }) => id === 'l')?.parent).toBe('2');
+    expect([parents['t'], parents['a']]).toEqual(thingIds('l', '2'));
+    const both = movedToLayer(page, thingIds('l', 't'), thingId('2')).things;
+    expect(both.find(({ id }) => id === 'l')?.parent).toBe(thingId('2'));
     expect(both.find(({ id }) => id === 't')).toBe(page.things.find(({ id }) => id === 't'));
   });
   test('is as wide as it is made, and its copy lies where it is seen', async () => {
     const page = pageOf(await file());
     const options = { measure: guessed, live: false };
-    const box = sceneOf(page, options).placed.get('t')?.box;
+    const box = sceneOf(page, options).placed.get(thingId('t'))?.box;
     if (box === undefined) throw new Error('no text');
     const wide = placedAt(page, new Map([['t', { ...box, width: 80 }]]));
-    expect(sceneOf(wide, options).placed.get('t')?.box).toEqual({ ...box, width: 80 });
-    const copy = copyOf(page, ['t'], { x: 10, y: 20 }, '2');
-    expect(sceneOf(copy.page, options).placed.get(copy.ids[0] ?? '')?.box).toEqual({
+    expect(sceneOf(wide, options).placed.get(thingId('t'))?.box).toEqual({
+      ...box,
+      width: 80,
+    });
+    const copy = copyOf(page, thingIds('t'), { x: 10, y: 20 }, thingId('2'));
+    expect(sceneOf(copy.page, options).placed.get(thingId(copy.ids[0] ?? ''))?.box).toEqual({
       ...box,
       x: box.x + 10,
       y: box.y + 20,
@@ -108,7 +114,7 @@ describe('the panel', () => {
     await click('Layer 1');
     await click('Rectangle');
     const made = thingsOf(editor.now()).at(-1);
-    expect(made?.parent).toBe('1');
+    expect(made?.parent).toBe(thingId('1'));
   });
   test('a layer is added, named, moved and taken away', async () => {
     const editor = await open({ diagram: two });

@@ -14,6 +14,7 @@ import { array, integer, record } from 'fast-check';
 import type { Box, Point } from '../../packages/core/src/canvas/geometry';
 import { plain, type End, type Shape, type Thing } from '../../packages/core/src/model';
 import { diagramFromText } from '../../packages/core/src/written/written';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 const KINDS = ['message', 'note', 'open', 'close', 'on', 'part'] as const;
@@ -69,16 +70,16 @@ function told(steps: readonly Step[]): Told {
 function placed(things: readonly Thing[]) {
   const all = new Map(things.map((thing) => [thing.id, thing]));
   const boxOf = (shape: Shape): Box => {
-    const outer = all.get(shape.parent ?? '');
+    const outer = all.get(thingId(shape.parent ?? ''));
     const from = outer?.kind === 'shape' ? boxOf(outer) : { x: 0, y: 0 };
     return { ...shape.box, x: shape.box.x + from.x, y: shape.box.y + from.y };
   };
   /** Where a line ends, and on whose lifeline: it may end at a bar on it. */
   const endOf = ({ thing, at }: End): { point: Point; on: string } => {
-    const shape = all.get(thing ?? '');
+    const shape = all.get(thingId(thing ?? ''));
     if (shape?.kind !== 'shape' || at === undefined) throw new Error('an end without a shape');
     const box = boxOf(shape);
-    const outer = all.get(shape.parent ?? '');
+    const outer = all.get(thingId(shape.parent ?? ''));
     return {
       point: { x: box.x + at.x * box.width, y: box.y + at.y * box.height },
       on: plain(outer?.kind === 'shape' ? outer.text : shape.text),

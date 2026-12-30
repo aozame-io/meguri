@@ -1,4 +1,5 @@
 /** The shapes and lines that a sketch stands for, each in a place that the lines give it. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
 import { guessed, type Measure } from '../draw/text';
 import { ROW_STACK } from '../editor/newShapes';
@@ -149,7 +150,7 @@ function roomFor(edge: SketchEdge, isAcross: boolean, measure: Measure): number 
 }
 
 /** A title with rows below it, as a class of the list of shapes has them. */
-function tableOf(node: SketchNode, parent: string, box: Box): Shape[] {
+function tableOf(node: SketchNode, parent: ThingId, box: Box): Shape[] {
   const title = titleHeight(node.label);
   const lane = looked(newShape('swimlane', parent, box), node.look);
   const rows: Shape[] = [];
@@ -182,7 +183,7 @@ const FORMS: Readonly<Record<string, string>> = {
   circle: 'ellipse',
   roundedRectangle: 'rectangle',
 };
-export function shapesOf(node: SketchNode, parent: string, box: Box): Shape[] {
+export function shapesOf(node: SketchNode, parent: ThingId, box: Box): Shape[] {
   if (node.rows !== undefined) return tableOf(node, parent, box);
   const form = FORMS[node.shape] ?? node.shape;
   const below = node.isSmall === true ? ({ beside: { x: 0, y: 1 }, valign: 'top' } as const) : {};
@@ -226,16 +227,16 @@ export function linesOf(
 }
 
 export type Home = {
-  readonly layer: string;
+  readonly layer: ThingId;
   readonly route: Line['route'];
   /** How wide a text is. Left out, it is guessed, as on a server. */
   readonly measure?: Measure | undefined;
   /** Is told what the text calls a shape, by the id of that. */
-  readonly name?: ((id: string, key: string) => void) | undefined;
+  readonly name?: ((id: ThingId, key: string) => void) | undefined;
   /** Is told which step of a sequence diagram a thing is: `message 0` is the first message. */
-  readonly mark?: ((id: string, mark: string) => void) | undefined;
+  readonly mark?: ((id: ThingId, mark: string) => void) | undefined;
   /** Is told which line of the text one on the page is, by its number among them. */
-  readonly nameLine?: ((id: string, number: number) => void) | undefined;
+  readonly nameLine?: ((id: ThingId, number: number) => void) | undefined;
 };
 /** Shapes and lines for a layer, with the corner of all together at its beginning. */
 export function thingsOf(sketch: Sketch, home: Home): Thing[] {
@@ -243,9 +244,9 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
   const { boxes } = placing(sketch, measure)();
   const things: Thing[] = [];
   /** The ids on the page: those of the text may be there twice when it is put in twice. */
-  const ids = new Map<string, string>();
-  const rows = new Map<string, readonly string[]>();
-  const endIn = (id: string, own: string, row: number | undefined, at: Point | undefined): End => {
+  const ids = new Map<string, ThingId>();
+  const rows = new Map<string, readonly ThingId[]>();
+  const endIn = (id: string, own: ThingId, row: number | undefined, at: Point | undefined): End => {
     const inner = row === undefined ? undefined : rows.get(id)?.[row];
     return inner === undefined ? endAt(own, at) : endAt(inner);
   };
@@ -261,13 +262,13 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
   });
   sketch.nodes.forEach((node) => {
     const shapes = shapesOf(node, ids.get(node.group ?? '') ?? layer, boxOf(node.id));
-    ids.set(node.id, shapes[0]?.id ?? '');
-    home.name?.(shapes[0]?.id ?? '', node.id);
+    ids.set(node.id, shapes[0]?.id ?? NO_THING);
+    home.name?.(shapes[0]?.id ?? NO_THING, node.id);
     things.push(...shapes);
     const own = shapes.slice(1).flatMap(({ id, shape }) => (shape === 'text' ? [id] : []));
     rows.set(node.id, own);
     node.rowNames?.forEach((name, i) => {
-      home.name?.(own[i] ?? '', name);
+      home.name?.(own[i] ?? NO_THING, name);
     });
   });
   const ports = portsOf(
@@ -287,7 +288,7 @@ export function thingsOf(sketch: Sketch, home: Home): Thing[] {
       endIn(edge.from, from, edge.fromRow, at?.from),
       endIn(edge.to, to, edge.toRow, at?.to),
     ]);
-    home.nameLine?.(lines[0]?.id ?? '', i);
+    home.nameLine?.(lines[0]?.id ?? NO_THING, i);
     things.push(...lines);
   });
   return things;

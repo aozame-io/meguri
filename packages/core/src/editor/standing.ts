@@ -1,4 +1,5 @@
 /** What a drag can line up with: the shapes that stand around, the columns of the frames, the slide, and the guide lines. */
+import type { ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { columnBoxes, rowBoxes } from '../columns';
 import { boundsOf, type Scene } from '../draw/scene';
@@ -8,7 +9,7 @@ import { slideBox } from '../slide';
 import type { Editor } from './editor';
 
 /** The boxes of all, and of those that do not go along with these. */
-export function standing(scene: Scene, ids: readonly string[]): { all: Box[]; others: Box[] } {
+export function standing(scene: Scene, ids: readonly ThingId[]): { all: Box[]; others: Box[] } {
   const going = withInner(scene.family, ids);
   const boxes = (without: ReadonlySet<string>): Box[] =>
     [...scene.placed.values()].flatMap(({ shape, box, rotation }) => {

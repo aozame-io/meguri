@@ -8,6 +8,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { readGliffy } from '../src/foreign/gliffy';
 import { gliffyStyle } from '../src/foreign/gliffyForms';
 import { plain, type Diagram, type Line, type Shape, type Thing } from '../src/model';
+import { thingId, thingIds } from './ids';
 
 type Raw = Readonly<Record<string, unknown>>;
 const text = (id: number, html: string, more: Raw = {}): Raw => ({
@@ -157,7 +158,7 @@ describe('a drawing', () => {
     expect(found.end.head).toBe('block');
     expect(found.start.head).toBe('diamond');
     const said = shapeIn(diagram, 'g6');
-    expect(said.parent).toBe('g5');
+    expect(said.parent).toBe(thingId('g5'));
     expect(plain(said.text)).toBe('yes');
   });
   test('has lines that hold on to nothing, and curved ones', async () => {
@@ -190,9 +191,9 @@ describe('a drawing', () => {
       fileOf([shape(1, 10, { layerId: 'b' }), shape(2, 200, { layerId: 'a' })], { layers }),
     );
     const found = diagram.pages[0]?.things.filter(({ kind }) => kind === 'layer') ?? [];
-    expect(found.map(({ id }) => id).slice(-2)).toEqual(['layer-a', 'layer-b']);
+    expect(found.map(({ id }) => id).slice(-2)).toEqual(thingIds('layer-a', 'layer-b'));
     expect(find(diagram, 'layer-b')).toMatchObject({ hidden: true, locked: true });
-    expect(find(diagram, 'g1').parent).toBe('layer-b');
+    expect(find(diagram, 'g1').parent).toBe(thingId('layer-b'));
   });
   test('has the pictures that are in the file, and fetches none', async () => {
     const resources = [

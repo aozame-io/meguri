@@ -8,6 +8,7 @@ import { sheetOf } from '../src/database/tableSheet';
 import { DIALECTS } from '../src/database/types';
 import { diagramFromText, readDiagram, writeDiagram, writeSql } from '../src/index';
 import { newDiagram } from '../src/model';
+import { thingId } from './ids';
 import { forms } from './writtenThings';
 
 const tablesOf = (text: string) => {
@@ -81,7 +82,7 @@ describe('the tables on a page', () => {
     const { tables, references } = tablesOf(text);
     const all = [...tables, ...tables.flatMap(({ columns }) => columns)];
     const names = new Map(all.map(({ id, name }) => [id, name]));
-    const say = (ids: readonly string[]) => ids.map((id) => names.get(id)).join('+');
+    const say = (ids: readonly string[]) => ids.map((id) => names.get(thingId(id))).join('+');
     return references.map(
       (one) => `${say([one.from])}.${say(one.columns)} > ${say([one.to])}.${say(one.targets)}`,
     );

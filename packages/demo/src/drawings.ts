@@ -7,6 +7,8 @@ import {
   type Page,
   type ScreenChoice,
   type Thing,
+  ThingId,
+  sure,
 } from 'meguri/preact';
 
 import type { Words } from './words';
@@ -43,13 +45,19 @@ function withButtons(things: readonly Thing[]): readonly Thing[] {
       height: BUTTON.height,
     };
     const look = { ...thing.look, fill: undefined, stroke: undefined };
-    return [{ ...thing, id: `${thing.id}-button`, data: undefined, text: [], box, look }];
+    return [
+      { ...thing, id: sure(ThingId, `${thing.id}-button`), data: undefined, text: [], box, look },
+    ];
   });
   const led = things.map((thing): Thing =>
     thing.kind === 'line'
       ? {
           ...thing,
-          from: { ...thing.from, thing: `${thing.from.thing ?? ''}-button`, at: { x: 1, y: 0.5 } },
+          from: {
+            ...thing.from,
+            thing: sure(ThingId, `${thing.from.thing ?? ''}-button`),
+            at: { x: 1, y: 0.5 },
+          },
         }
       : thing,
   );
@@ -76,7 +84,7 @@ async function screenFlow(words: Words): Promise<Diagram> {
     by: 'Mika',
     at: '2026-12-01T09:00:00.000Z',
     text: words.comment,
-    on: 'checkout',
+    on: sure(ThingId, 'checkout'),
     place: { x: 1, y: 0 },
     replies: [],
   };

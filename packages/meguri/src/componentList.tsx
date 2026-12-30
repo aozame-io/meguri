@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Diagram, Stage, Thing } from '@meguri-dev/core';
+import { type Diagram, type Stage, type Thing, NO_THING } from '@meguri-dev/core';
 import { componentsOf, type Listed } from '@meguri-dev/core/internal';
 
 import { Heading, Tool } from '#najimu-ui';
@@ -25,7 +25,7 @@ function pictureOf(listed: Listed, diagram: Diagram): string {
   const layers = page.things.filter(({ kind }) => kind === 'layer');
   const [layer] = layers;
   const things = listed.things.map((thing) =>
-    inside.has(thing.parent ?? '') ? thing : { ...thing, parent: layer?.id },
+    inside.has(thing.parent ?? NO_THING) ? thing : { ...thing, parent: layer?.id },
   );
   const { picture } = pictured({
     pages: [{ ...page, background: undefined, things: [...layers.map(seen), ...things] }],
