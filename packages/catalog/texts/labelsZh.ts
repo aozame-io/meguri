@@ -85,6 +85,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Cloud Services': '云服务',
   'Logos Of Aws': 'AWS 徽标',
   'Aws In Files': '文件中的 AWS 图标',
+  'Ways To Write': '竖排和从右到左',
   'Numbers On Shapes': '图形编号',
   'All Forms': '所有图形',
   'Auto Layout': '自动布局',

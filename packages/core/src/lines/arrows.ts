@@ -134,6 +134,9 @@ const HEADS: Readonly<Record<string, Head>> = {
   },
 };
 
+/** Whether there is a head of that name. */
+export const isArrow = (head: string): boolean => head === 'none' || Object.hasOwn(HEADS, head);
+
 export type DrawnArrow = { readonly path: Path; readonly fills: boolean; readonly line: Point };
 
 /**

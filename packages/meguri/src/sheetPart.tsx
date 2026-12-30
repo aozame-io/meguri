@@ -6,8 +6,8 @@ import { PICTURES, picturesOf } from '@meguri-dev/core/internal';
 import { useRef } from '#jsx';
 import { Button } from '#najimu-ui';
 
-import { filesOf, type FieldEvent } from './events';
 import { ChooseRow, NumberRow } from './fields';
+import { FilePick } from './filePick';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 import { mmOf, paperFrom, PAPERS, type Paper } from './sheets';
@@ -135,13 +135,7 @@ export function SheetPart({ editor, words }: PanelProps) {
         <Button size="s" onClick={() => fileRef.current?.click()}>
           {words.choosePicture}
         </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept={PICTURES}
-          hidden
-          onChange={(event: FieldEvent) => void bring(filesOf(event))}
-        />
+        <FilePick inputRef={fileRef} accept={PICTURES} onFiles={(files) => void bring(files)} />
       </Fold>
     </section>
   );

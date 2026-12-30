@@ -243,6 +243,7 @@ export function DocumentPage(props: DocumentPageProps) {
           {keyed(all ?? [], ({ text }) => text).map(([key, block], i) => {
             const picture = pictures.get(pictured(block.text));
             return i === at ? (
+              // oxlint-disable-next-line react/forbid-elements -- it looks like the text of the page, not like a field of a form
               <textarea
                 key={`field ${String(turn)}`}
                 ref={fieldRef}

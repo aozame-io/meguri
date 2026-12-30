@@ -1,6 +1,9 @@
 import { newId } from '../id';
 import { newLayer, type Page, type Thing } from '../model';
 
+/** The same each time the file is read, so that two who read it mean the same layer. */
+const freeLayer = (ids: ReadonlySet<string>): string => (ids.has('layer') ? newId() : 'layer');
+
 /** Things as an editor can work with them: each with an id of its own, and at least one layer. */
 export function soundThings(read: readonly Thing[]): Thing[] {
   const ids = new Set<string>();
@@ -11,7 +14,9 @@ export function soundThings(read: readonly Thing[]): Thing[] {
     ids.add(id);
     things.push(id === thing.id ? thing : { ...thing, id });
   });
-  return things.some((thing) => thing.kind === 'layer') ? things : [newLayer(), ...things];
+  return things.some((thing) => thing.kind === 'layer')
+    ? things
+    : [newLayer(freeLayer(ids)), ...things];
 }
 
 export const soundPage = (page: Page): Page => ({ ...page, things: soundThings(page.things) });

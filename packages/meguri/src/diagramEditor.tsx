@@ -10,7 +10,7 @@ import {
 } from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, useLocale } from '#najimu-ui';
+import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
@@ -22,6 +22,7 @@ import { OPENED, type Failure } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import type { ClickEvent } from './events';
+import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
@@ -207,7 +208,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           view={view}
         />
       )}
-      <input ref={fileRef} type="file" accept={OPENED} hidden onChange={choose} />
+      <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
       {failed === undefined ? null : (
         <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
           {words[failed]}
@@ -287,12 +288,12 @@ export function DiagramEditor(props: DiagramEditorProps) {
       {stage === undefined || view.isRead ? null : (
         <PageTabs stage={stage} words={words} readOnly={readOnly} />
       )}
-      <div className={s['said']} id={helpId}>
-        {words.canvasHelp}
+      <div id={helpId}>
+        <VisuallyHidden>{words.canvasHelp}</VisuallyHidden>
       </div>
-      <div className={s['said']} role="status">
+      <VisuallyHidden status>
         {stage === undefined || stage.editor.selection().length === 0 ? '' : describe(stage, words)}
-      </div>
+      </VisuallyHidden>
     </section>
   );
 }

@@ -44,6 +44,7 @@ const sidebar = ({ pages, groups }: Labels, base = '/'): DefaultTheme.SidebarIte
     items: [
       { text: pages.examples, link: `${base}examples` },
       { text: pages.install, link: `${base}install` },
+      { text: pages.ai, link: `${base}ai` },
     ],
   },
   {

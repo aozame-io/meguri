@@ -1,0 +1,236 @@
+/** The tool: `meguri <command> <file>`. All of it works without a screen, a server and a network. */
+import { writeFile } from 'node:fs/promises';
+import { basename } from 'node:path';
+import { parseArgs } from 'node:util';
+
+import { linkTo } from '@meguri-dev/app/link';
+import {
+  changesFrom,
+  DiagramError,
+  drawPng,
+  drawSvg,
+  formNames,
+  writeDiagram,
+  type Diagram,
+} from '@meguri-dev/core';
+
+import { pageWith } from '../../page/fill';
+import { answered, tellComments } from './comments';
+import { checked, earlier, given, opened, save, ToldError } from './files';
+import guide from './guide.md' with { type: 'text' };
+import { iconsFor } from './icons';
+import { emptyPage } from './packed';
+import { painterWith } from './painter';
+import { tellChanges, tellFindings } from './telling';
+
+const APP = 'https://aozame-io.github.io/meguri/app/';
+
+const say = (text: string): void => {
+  process.stdout.write(`${text}\n`);
+};
+const OPTIONS = {
+  out: { type: 'string', short: 'o' },
+  page: { type: 'string' },
+  only: { type: 'string' },
+  since: { type: 'string' },
+  by: { type: 'string' },
+  dark: { type: 'boolean' },
+  done: { type: 'boolean' },
+  all: { type: 'boolean' },
+  help: { type: 'boolean', short: 'h' },
+} as const;
+const readArgs = () => parseArgs({ allowPositionals: true, options: OPTIONS });
+type Given = ReturnType<typeof readArgs>['values'];
+
+/** By its number from 1, its name or its id. */
+function pageIn({ pages }: Diagram, wanted: string | undefined): number {
+  if (wanted === undefined) return 0;
+  const named = pages.findIndex(({ id, name }) => id === wanted || name === wanted);
+  const at = named === -1 ? Number(wanted) - 1 : named;
+  if (pages[at] === undefined)
+    throw new ToldError(
+      `no page “${wanted}”. There are ${pages.map(({ name }) => name).join(', ')}`,
+    );
+  return at;
+}
+
+async function draw(name: string, { out, page, only, dark }: Given): Promise<void> {
+  const diagram = await opened(name);
+  const file = out ?? `${name.replace(/(?:\.flow)?\.[a-z]+$/iu, '')}.png`;
+  const options = {
+    page: pageIn(diagram, page),
+    ...(only === undefined ? {} : { only: only.split(',') }),
+    theme: dark === true ? ('dark' as const) : ('light' as const),
+  };
+  if (file.toLowerCase().endsWith('.svg')) await writeFile(file, drawSvg(diagram, options));
+  else {
+    const painter = painterWith((letters) => {
+      say(
+        `This computer has no font for ${letters.slice(0, 10).join(' ')}: the picture shows boxes for them, and the drawing itself is fine. To see them, install a font such as fonts-noto-cjk`,
+      );
+    });
+    const picture = await drawPng(diagram, { ...options, painter });
+    await writeFile(file, new Uint8Array(await picture.arrayBuffer()));
+  }
+  say(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
+}
+
+/** Says what is wrong, and whether that is only how it looks. */
+async function look(name: string): Promise<{ diagram: Diagram | undefined; isSound: boolean }> {
+  const found = await checked(name);
+  say(tellFindings(name, found));
+  const isSound = found.findings.every(({ level }) => level === 'look');
+  if (!isSound) process.exitCode = 1;
+  return { diagram: found.diagram, isSound };
+}
+async function tidy(name: string, out = name): Promise<void> {
+  const { diagram, isSound } = await look(name);
+  if (diagram !== undefined && isSound) await save(out, diagram);
+  else say(`${out} was not written`);
+}
+
+type Command = {
+  readonly takes: string;
+  readonly run: (names: string[], options: Given) => Promise<void> | void;
+};
+const one = ([name]: readonly string[]): string => {
+  if (name === undefined) throw new ToldError('name a file');
+  return name;
+};
+const inTurn = (
+  names: readonly string[],
+  work: (name: string) => Promise<unknown>,
+): Promise<unknown> =>
+  names.reduce<Promise<unknown>>(async (before, name) => {
+    await before;
+    return work(name);
+  }, Promise.resolve());
+
+const COMMANDS: Readonly<Record<string, Command>> = {
+  guide: {
+    takes: 'how a drawing is written, and how to work on one',
+    run: () => {
+      say(guide);
+    },
+  },
+  tidy: {
+    takes:
+      '<file> [-o new.megu]: gives places to what has none, puts logos in, checks, and writes the file',
+    run: (names, { out }) => tidy(one(names), out),
+  },
+  check: {
+    takes: '<file…>: what is wrong, and what is hard to read',
+    run: async (names) => {
+      one(names);
+      await inTurn(names, look);
+    },
+  },
+  draw: {
+    takes:
+      '<file> [-o picture.png|.svg] [--page name] [--only id,id] [--dark]: a picture to look at',
+    run: (names, options) => draw(one(names), options),
+  },
+  changes: {
+    takes: '<file> [--since HEAD]: what is not as it was at a commit, or in another file',
+    run: async (names, { since = 'HEAD' }) => {
+      const now = await opened(one(names));
+      say(tellChanges(now, changesFrom(await earlier(one(names), since), now)));
+    },
+  },
+  comments: {
+    takes: '<file> [--all]: what people wrote on the drawing and is not settled',
+    run: async (names, { all }) => say(tellComments(await opened(one(names)), all === true)),
+  },
+  answer: {
+    takes: '<file> <comment> [text] [--done] [--by name]: answers a comment, or settles it',
+    run: async (names, { done, by = 'AI' }) => {
+      const [name = '', id = '', ...words] = names;
+      const answer = { text: words.join(' '), by, isDone: done === true };
+      await save(name, answered(await opened(name), id, answer));
+    },
+  },
+  page: {
+    takes:
+      '<file> -o <page.html> [--since HEAD]: one HTML file that shows the drawing to a person, with what has changed',
+    run: async (names, { out, since }) => {
+      if (out === undefined) throw new ToldError('name the page with -o');
+      const name = one(names);
+      const before = since === undefined ? undefined : await earlier(name, since);
+      const told = { text: writeDiagram(await opened(name)), name: basename(name) };
+      const page = pageWith(await emptyPage(), {
+        ...told,
+        earlier: before && writeDiagram(before),
+      });
+      await writeFile(out, page);
+      say(out);
+    },
+  },
+  link: {
+    takes: '<file>: a link that opens a copy of the drawing in the app, for a person',
+    run: async (names) => {
+      const diagram = await opened(one(names));
+      say(
+        await linkTo(APP, {
+          name: basename(one(names)),
+          text: writeDiagram(diagram),
+        }),
+      );
+    },
+  },
+  take: {
+    takes: '<link|-> -o <file>: writes the drawing that a person gave back, as a link or a text',
+    run: async (names, { out }) => {
+      if (out === undefined) throw new ToldError('name the file with -o');
+      await save(out, await given(one(names)));
+      await look(out);
+    },
+  },
+  shapes: {
+    takes: 'the names that a shape can have',
+    run: () => {
+      say(formNames().join(' '));
+    },
+  },
+  icons: {
+    takes: '<words>: the logos with these words in their names',
+    run: async (names) => {
+      const found = await iconsFor(names.join(' '));
+      say(
+        found.length === 0
+          ? 'none'
+          : found
+              .slice(0, 30)
+              .map(
+                ({ name, says, holds }) =>
+                  `${name}  ${says}${holds ? ' (a frame that others lie in)' : ''}`,
+              )
+              .join('\n'),
+      );
+    },
+  },
+};
+const help = (): string =>
+  [
+    'meguri <command>. An AI begins with: meguri guide',
+    '',
+    ...Object.entries(COMMANDS).map(([name, { takes }]) => `  ${name.padEnd(9)} ${takes}`),
+  ].join('\n');
+
+try {
+  const { values, positionals } = readArgs();
+  const [name = '', ...rest] = positionals;
+  const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
+  if (command === undefined || values.help === true) {
+    say(help());
+    if (name !== '' && command === undefined) process.exitCode = 1;
+  } else await command.run(rest, values);
+} catch (error) {
+  // What the caller can put right is one line; anything else is a mistake of ours
+  const isTheirs =
+    error instanceof ToldError ||
+    error instanceof DiagramError ||
+    (error instanceof Error && 'code' in error && String(error.code).startsWith('ERR_PARSE_ARGS'));
+  if (!isTheirs) throw error;
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+}

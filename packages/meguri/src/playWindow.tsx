@@ -203,6 +203,7 @@ export function PlayButton(props: PlayProps) {
       </Tool>
       {/* All of the browser's window: on a phone nothing less shows a screen in its own size */}
       {began === undefined ? null : (
+        // oxlint-disable-next-line react/forbid-elements -- Najimu has no dialog as large as the window yet
         <dialog
           ref={ref}
           className={s['window']}

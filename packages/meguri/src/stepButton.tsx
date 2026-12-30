@@ -27,6 +27,7 @@ export function StepButton({ canvas, kind, children, className, onPress }: StepB
   useEffect(() => (ref.current === null ? undefined : holdList(ref.current)), []);
   const { stage } = canvas;
   return (
+    // oxlint-disable-next-line react/forbid-elements -- the app gives it its look
     <button
       ref={ref}
       type="button"

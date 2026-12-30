@@ -3,7 +3,6 @@ import type { Diagram, Stage } from '@meguri-dev/core';
 
 import type { DiagramEditorProps } from './diagramEditorProps';
 import { download, openedFile, type Failure, type Wanted } from './downloads';
-import { filesOf, type FieldEvent } from './events';
 import { printStage, type PrintLook } from './printing';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
@@ -27,9 +26,8 @@ export function useFiles(
   stage: Stage | undefined,
   { name, words, onOpen, onSave }: Given,
   { input, setFailed, opened }: Around,
-): { files: Files; choose: (event: FieldEvent) => void } {
-  const open = async (event: FieldEvent): Promise<void> => {
-    const [file] = filesOf(event);
+): { files: Files; choose: (files: readonly File[]) => void } {
+  const open = async ([file]: readonly File[]): Promise<void> => {
     if (file === undefined || stage === undefined) return;
     const next = await openedFile(file);
     setFailed(typeof next === 'string' ? next : undefined);
@@ -49,6 +47,6 @@ export function useFiles(
       onPrint: (look) => void printStage(stage, name, look),
       save,
     },
-    choose: (event) => void open(event),
+    choose: (chosen) => void open(chosen),
   };
 }

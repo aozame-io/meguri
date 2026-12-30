@@ -26,31 +26,6 @@
     height: 100%;
   }
 
-  /* Over the drawing, while nothing of it is in sight */
-  .meguri-back {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 24px;
-    z-index: 1;
-    width: max-content;
-    min-height: 36px;
-    padding: 0 16px;
-    margin-inline: auto;
-    font: 600 14px/1 var(--najimu-font, sans-serif);
-    color: light-dark(#fff, #1a1a1a);
-    white-space: nowrap;
-    cursor: pointer;
-    background: light-dark(#2a5bd7, #7ba0ff);
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 2px 8px #0004;
-  }
-
-  .meguri-back:focus-visible {
-    outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
-    outline-offset: 2px;
-  }
-
   /* A button of the app for a new step: a finger that holds it is to lift it, and not to choose its words */
   .meguri-new-step {
     -webkit-user-select: none;
