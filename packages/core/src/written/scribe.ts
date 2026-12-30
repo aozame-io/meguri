@@ -20,6 +20,7 @@ import type { Rewritten, Saying } from './saying';
 import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
+import { besideTitle } from './title';
 import { tellsTables, writesDrizzle } from './written';
 
 type Scribe = {
@@ -229,6 +230,12 @@ export function mendedBy(
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
+  if (home.isUntitled !== true) {
+    const next = besideTitle(inner, scope.things, (things) =>
+      scribed(inner, { ...scope, things }, { ...home, isUntitled: true }),
+    );
+    return next && { ...next, text: `${open}${next.text}${close}` };
+  }
   if (isLateText(inner)) {
     const next = lateScribed(inner, scope, home);
     return next && { ...next, text: `${open}${next.text}${close}` };

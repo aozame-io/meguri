@@ -21,7 +21,7 @@ export const ANNOTATION = new RegExp(
   'du',
 );
 export const LINK = new RegExp(
-  String.raw`^(?<from>${NAME})\s*(?<out>\+<>|\+>|\+<)?\s*(?<arrow>-->|-\.->|->|>|\+'[^']*'(?:<>|<|>)|(?<=[>"'])\s*(?=["'\w]))\s*(?<to>${NAME})\s*(?<into>\+<>|\+>|\+<)?\s*(?<label>;.*)?$`,
+  String.raw`^(?<from>${NAME})\s*(?<out>\+<>|\+>|\+<)?\s*(?<arrow>-->|-\.->|->|>|\+'[^']*'(?:<>|<|>)|(?<=[<>"'])\s*(?=["'\w]))\s*(?<to>${NAME})\s*(?<into>\+<>|\+>|\+<)?\s*(?<label>;.*)?$`,
   'du',
 );
 export const EVOLUTION = /^evolution\s+[^>]+->/u;
@@ -29,6 +29,8 @@ export const STAGE = new RegExp(
   String.raw`^(?<name>${TEXT}|[^"@/]+?)\s*(?:@\s*(?<end>${NUMBER}))?\s*(?:/\s*(?<other>${TEXT}|[^"@/]+?))?$`,
   'u',
 );
+/** Where the words of all annotations stand. */
+export const ANNOTATIONS = new RegExp(String.raw`^annotations\s*${BOTH}$`, 'u');
 /** What only says how it looks. */
 export const SKIPPED = /^(?:size\s*\[|annotations\s*\[)/u;
 const PLAIN =

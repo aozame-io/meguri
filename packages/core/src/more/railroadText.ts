@@ -176,7 +176,7 @@ const ABNF: Way = {
   rules: {
     ...COMMON,
     // At the end of its line it ends the rule
-    sign: /[=]|;(?=\n|$)/u,
+    sign: /[=]|;(?=[^\S\n]*(?:\n|$))/u,
     skipBehind: /;[^\n]+/u,
     text: /"[^"]*"/u,
     value: /%[xdbXDB][\dA-Fa-f]+(?:[-.][\dA-Fa-f]+)*/u,

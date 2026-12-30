@@ -606,7 +606,7 @@ All kinds of diagrams in the [guide of Mermaid](https://mermaid.js.org/intro/) c
 | `railroad`, `railroad-ebnf`, `railroad-abnf`, `railroad-peg`                                      | Railroad diagram of a grammar                                       | Names and words. Rules and parts are added and deleted in the text                                                                                                  |
 | `json`, `yaml`, `zenuml`, `info`                                                                  | JSON, YAML, ZenUML, the version                                     | Nothing: these are only shown. Change the text                                                                                                                      |
 
-Colors stay in the drawing for the kinds from `c4-beta` on. Beginnings with `-beta` are read too. A text that the editor cannot read is never changed: the panel, the page of a Markdown file and the app say at which line it is not understood.
+Colors stay in the drawing for the kinds from `c4-beta` on. Beginnings with `-beta` are read too. A text that the editor cannot read is never changed: the panel, the page of a Markdown file and the app say at which line it is not understood. The title before a diagram, `title:` between two lines of `---`, stands above it. Change its words in the drawing, or delete it, and the text follows.
 
 ### Tables of SQL and pages without a text
 

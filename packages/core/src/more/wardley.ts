@@ -4,13 +4,13 @@ import type { Point } from '../canvas/geometry';
 import type { Shape, Thing } from '../model';
 import { quoted } from '../written/saying';
 import type { Kind, Statement } from './kind';
-import { counted, foundIn, linesOf } from './lines';
+import { counted, foundIn, linesOf, type TextLine } from './lines';
 import { sheetFor } from './sheet';
 import { labelIn, middleOf, type Side } from './side';
 import { shows, titleIn, titleSaid, unquoted, type Title } from './titles';
-import { emptyMap } from './wardleyMap';
-import { tellRest, type Spot } from './wardleyParts';
-import { isPlainName, PART, PIPELINE, SKIPPED } from './wardleyText';
+import { emptyMap, type EmptyMap } from './wardleyMap';
+import { MARK, tellRest, type Spot } from './wardleyParts';
+import { ANNOTATION, ANNOTATIONS, isPlainName, PART, PIPELINE, SKIPPED } from './wardleyText';
 
 const [DOT, BAR] = [14, 28];
 const FILLS: Readonly<Record<string, Color>> = {
@@ -32,6 +32,15 @@ function placeOn(shape: Shape, side: Side): { seen: string; far: string } | unde
     seen: decimal((box.y + box.height - y) / box.height),
     far: decimal((x - box.x) / box.width),
   };
+}
+/** Where the words of the marks begin: on the map where the text says so, or else beside it. */
+function listAt({ spotOf, wide, top }: EmptyMap, lines: readonly TextLine[], count: number): Point {
+  const { seen, far } =
+    lines.map(({ said }) => ANNOTATIONS.exec(said)?.groups).find((one) => one !== undefined) ?? {};
+  if (seen === undefined) return { x: wide + 16, y: top + 8 };
+  const { x, y } = spotOf(seen, far);
+  const bottom = spotOf('0', '0').y - count * MARK.height;
+  return { x: Math.min(x, wide - MARK.width), y: Math.max(top, Math.min(y, bottom)) };
 }
 export const WARDLEY: Kind = {
   header: /^wardley(?:-beta)?\b/iu,
@@ -63,7 +72,9 @@ export const WARDLEY: Kind = {
       const box = { x: x - DOT / 2, y: y - DOT / 2, width: DOT, height: DOT };
       return { x, y, shape: draw(key, 'ellipse', box, label, look) };
     };
-    const map = { ...empty, sheet, says, spots, later, nameOf, dot, wrong, marks: 0 };
+    const count = lines.filter(({ said }) => ANNOTATION.test(said)).length;
+    const list = listAt(empty, lines, count);
+    const map = { ...empty, sheet, says, spots, later, nameOf, dot, wrong, list, marks: 0 };
     lines.forEach((line) => {
       const named = titleIn(line, says);
       if (named !== undefined) {

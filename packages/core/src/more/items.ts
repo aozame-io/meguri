@@ -172,7 +172,11 @@ export function itemsOn(
       : homeIn(parent.id);
   };
   const flatOrder = (thing: Thing): number => {
-    const inner = shapes.filter(({ id }) => homeIn(id) === thing.id);
+    // One that was told in it before it stays there
+    const { id: name } = says[placeOf(thing) ?? -1] ?? {};
+    const wasIn = (one: Thing): boolean =>
+      name !== undefined && says[placeOf(one) ?? -1]?.parent === name;
+    const inner = shapes.filter((one) => homeIn(one.id) === thing.id && !wasIn(one));
     const first = Math.min(...inner.map((one) => flatOrder(one) - 5));
     return Math.min((placeOf(thing) ?? LAST) * 10, first);
   };

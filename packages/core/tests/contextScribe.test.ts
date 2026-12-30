@@ -122,6 +122,14 @@ describe('a C4 diagram keeps what somebody wrote', () => {
       Rel(mail, db, "Reads", "JDBC")
     }`);
   });
+  test('a box that goes into a boundary takes its statement with it', () => {
+    const page = told(BANK);
+    page.editor.edit((one) => rehomed(one, [boxed(page, 'Customer').id], boxed(page, 'Core').id));
+    const own = '  Person(user, "Customer", "Buys things")\n';
+    const [before = '', after = ''] = BANK.split(own);
+    expect(page.text().replace(`    ${own}`, '')).toBe(before + after);
+    expect(page.text()).toContain(`    ${own}    }`);
+  });
   test('a box that moves keeps what is told behind its name', () => {
     const page = told(BANK);
     page.editor.edit((one) => rehomed(one, [boxed(page, 'E-mail').id], boxed(page, 'Core').id));
@@ -153,7 +161,15 @@ describe('a C4 diagram keeps what somebody wrote', () => {
 describe('the text of a C4 diagram and its drawing, changed in turns', () => {
   test('any edits are told, and give the same drawing again', () => {
     randomEdits(({ page, text }) => {
-      if (page.texts().length === 0) return;
+      // Without anything but its title it cannot be drawn
+      if (
+        page
+          .things()
+          .every(
+            (one) => one.kind !== 'shape' || one.shape === 'text' || one.told?.text !== undefined,
+          )
+      )
+        return;
       const again = open(diagramFromText(text));
       expect(bared(again.texts())).toEqual(bared(page.texts()));
       expect(ways(again)).toEqual(ways(page));

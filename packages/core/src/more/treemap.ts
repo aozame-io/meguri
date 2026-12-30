@@ -77,6 +77,10 @@ function partsOf(label: string): { label: string; value: string | undefined } {
     : { label, value: undefined };
 }
 
+/** A small one has small letters, so that both lines are in it. */
+const sizeIn = ({ width, height }: Box): number =>
+  Math.max(5, Math.min(width < 60 ? 9 : 12, Math.floor(height / 2.6)));
+
 export const TREEMAP: Kind = {
   header: /^treemap(?:-beta)?\b/iu,
   tell(text, home) {
@@ -157,7 +161,7 @@ export const TREEMAP: Kind = {
           {
             look: { fill, stroke: isSection ? stroke : '#ffffff', ...looks.get(one.key) },
             parent,
-            text: { bold: isSection, size: place.width < 60 ? 9 : 12 },
+            text: { bold: isSection, size: isSection ? 12 : sizeIn(place) },
             ...(isSection ? { change: { params: { startSize: HEAD }, foldable: false } } : {}),
           },
         );

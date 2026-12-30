@@ -4,8 +4,8 @@ import { add, boxAround, middle, minus, turned, wholeTurn, type Point } from '..
 import { newShape } from '../file/fresh';
 import type { End, Page, Shape, Thing } from '../model';
 import { around, familyOf, isOnLine, placeOf, withInner, type Family } from '../shapes/place';
+import { pointsOf, shiftedLine, ZERO } from '../shapes/shift';
 import { topmost } from './copies';
-import { pointsOf, shiftedLine, ZERO } from './refitting';
 
 /** The corner on the sheet from which the points of a line are counted. */
 function originOf(family: Family, thing: Thing): Point {

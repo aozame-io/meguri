@@ -4,7 +4,7 @@ import { NO_ARROW, type Line, type Shape } from '../model';
 import { BRACKETS } from '../written/flowForms';
 import { quoted } from '../written/saying';
 import { classes } from '../written/words';
-import { boxesOf, groupOf, headOf, rowOf, turned, type Block } from './blockPlaces';
+import { boxesOf, boxFor, groupOf, headOf, rowOf, type Block } from './blockPlaces';
 import { apart, HEADER, tokensIn, withText, wordsIn, type Token } from './blockText';
 import type { Kind, Statement } from './kind';
 import { counted, linesOf } from './lines';
@@ -177,7 +177,7 @@ export const BLOCK: Kind = {
             look: { fill: '#f1f5fb', stroke: '#8aa0c0', ...look },
             change: { params: { startSize: headOf(one) }, foldable: false },
           })
-        : draw(id, FORMS[form] ?? form, turned(box, turn), label, {
+        : draw(id, FORMS[form] ?? form, boxFor(one, box), label, {
             parent,
             look,
             rounded: form === 'roundedRectangle' ? true : undefined,

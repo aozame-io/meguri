@@ -10,6 +10,18 @@ export type Pull = {
   readonly isLoose?: boolean;
 };
 type Item = { readonly name: string; readonly form: string; readonly home: string | undefined };
+/** Whether what one lies in is there, and is not in itself. */
+export const hasHome = (
+  one: Item,
+  items: ReadonlyMap<string, Item>,
+  inner: readonly string[] = [],
+): boolean => {
+  if (one.home === undefined) return true;
+  const outer = items.get(one.home);
+  if (outer?.form !== 'group' || outer === one || inner.includes(outer.name)) return false;
+  return hasHome(outer, items, [...inner, one.name]);
+};
+
 type Size = { readonly width: number; readonly height: number };
 
 const [PAD, HEAD, APART, NAMED] = [24, 28, 56, 22];

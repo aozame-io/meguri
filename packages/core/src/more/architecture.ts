@@ -4,9 +4,9 @@ import { arrowOf } from '../looks';
 import { endAt, NO_ARROW, type End, type Line, type Shape } from '../model';
 import { quoted } from '../written/saying';
 import { labelOf } from '../written/words';
-import { placesIn, type Pull } from './architecturePlaces';
+import { hasHome, placesIn, type Pull } from './architecturePlaces';
 import type { Kind, Statement } from './kind';
-import { counted, foundIn, linesOf } from './lines';
+import { counted, foundIn, linesOf, type TextLine } from './lines';
 import { sheetFor } from './sheet';
 import { labelIn, middleOf, type Side } from './side';
 
@@ -90,8 +90,8 @@ type Item = {
   readonly form: string;
   readonly label: string;
   readonly home: string | undefined;
+  readonly line: TextLine;
 };
-
 export const ARCHITECTURE: Kind = {
   header: /^architecture(?:-beta)?\b/iu,
   tell(text, home) {
@@ -107,7 +107,7 @@ export const ARCHITECTURE: Kind = {
       const { words, at } = box ?? point ?? { words: undefined, at: () => endOf(line) };
       if (words !== undefined) {
         const [name = '', parent] = [words['name'], homeOf(words)];
-        if (items.has(name) || (parent !== undefined && !items.has(parent))) throw wrong(line);
+        if (items.has(name)) throw wrong(line);
         const icon = /^\((?<name>.*)\)$/u.exec(words['icon'] ?? '')?.groups?.['name'];
         const form =
           point === undefined
@@ -115,7 +115,14 @@ export const ARCHITECTURE: Kind = {
               ? 'group'
               : (FORMS[icon ?? ''] ?? 'rectangle')
             : 'junction';
-        items.set(name, { at: says.length, name, form, label: bare(words['label']), home: parent });
+        items.set(name, {
+          at: says.length,
+          name,
+          form,
+          label: bare(words['label']),
+          home: parent,
+          line,
+        });
         const before = words['icon'] === undefined ? at('name')[1] : at('icon')[1];
         const label = words['label'] === undefined ? ([before, before] as const) : at('label');
         const inside = words['home'] === undefined ? endOf(line) : at('home');
@@ -177,6 +184,8 @@ export const ARCHITECTURE: Kind = {
       says.push({ at: line.at });
     });
     const all = [...items.values()];
+    const lost = all.find((one) => !hasHome(one, items));
+    if (lost !== undefined) throw wrong(lost.line);
     const boxes = placesIn(
       all.map(({ name, form, home: parent }) => ({ name, form, home: parent })),
       pulls,
@@ -191,7 +200,11 @@ export const ARCHITECTURE: Kind = {
         )
         .join('');
     const shapes = new Map<string, Shape>();
-    all.forEach(({ at, name, form, label, home: parent }) => {
+    const show = ({ at, name, form, label, home: parent }: Item): void => {
+      if (shapes.has(name)) return;
+      // A group can be told after what lies in it, and is drawn before
+      const outer = items.get(parent ?? '');
+      if (outer !== undefined) show(outer);
       const box = boxes.get(name) ?? { x: 0, y: 0, width: 60, height: 60 };
       const own = { parent: shapes.get(parent ?? '') } as const;
       const beside = form === 'rectangle' ? {} : namedAt(sidesOf(name));
@@ -213,7 +226,8 @@ export const ARCHITECTURE: Kind = {
       const said = says[at];
       if (said !== undefined)
         says[at] = { ...said, id: shape.id, parent: shapes.get(parent ?? '')?.id };
-    });
+    };
+    all.forEach(show);
     const keyOf = counted();
     edges.forEach(({ at, words }) => {
       const [from, to] = [shapes.get(words['from'] ?? ''), shapes.get(words['to'] ?? '')];

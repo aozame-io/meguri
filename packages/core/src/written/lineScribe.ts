@@ -31,7 +31,9 @@ export const rewriteLines =
     /** The first group that names a thing holds it. */
     const isKept = (id: string, group: string | undefined): boolean =>
       isHere(id) &&
-      (group === undefined || groupIn(now, id) === group || (isKnown(id) && !hasMoved(id)));
+      ((group === undefined && grammar.hasFreeLines !== true) ||
+        groupIn(now, id) === group ||
+        (isKnown(id) && !hasMoved(id)));
     const { next, below, anew, later } = mendedNodes(
       { grammar, entries, newline },
       was,
