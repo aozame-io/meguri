@@ -90,7 +90,10 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   nothing: {
     opened: () => read(PAIR),
     choose: () => key('Escape'),
-    sameAs: ['Arrange by the lines / Move apart what overlaps'],
+    sameAs: [
+      'Arrange by the lines / Tidy up where they stand',
+      'Arrange by the lines / Move apart what overlaps',
+    ],
   },
 };
 
@@ -160,6 +163,8 @@ const OPENING: ReadonlySet<string> = new Set([
   'Arrange by the lines / The other way round',
   'Page / White paper in the dark theme',
   'Rulers and guide lines / Show rulers',
+  'Page / Arrow keys move by',
+  'Page / With Shift',
   'Points of the shape / On every side',
   'Paper and background / Choose a picture…',
   'Style rules / Edit the rules…',

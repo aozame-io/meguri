@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { Button } from '@najimu/ui/preact';
+import { Button, Heading } from '@najimu/ui/preact';
 
 import { Card } from './card';
 import type { SeenFile } from './folder';
@@ -40,7 +40,7 @@ export function FolderPart({ of, files, words, session }: FolderPartProps) {
   return (
     <section className={s['folder']} aria-label={name}>
       <div className={s['head']}>
-        <h2>{name}</h2>
+        <Heading level={2}>{name}</Heading>
         {isLocked ? (
           <Button emphasis="strong" onClick={() => void trying(of.unlock)}>
             {words.unlockFolder}

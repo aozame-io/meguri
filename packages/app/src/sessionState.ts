@@ -2,6 +2,7 @@
 import type { Diagram } from 'meguri/preact';
 
 import type { Failure } from './failure';
+import type { Outside } from './outside';
 import type { Past } from './past';
 import type { FileHandle } from './platform';
 import type { Entry } from './shelf';
@@ -23,6 +24,12 @@ export type State = {
   readonly name: string | undefined;
   /** The drawing as it was opened. The editor keeps the edits. */
   readonly opened: Diagram;
+  /** Whether `opened` is the drawing that was there, changed by another program, and what came of it. */
+  readonly outside: Outside | undefined;
+  /** The drawing before other programs changed it, until the reader has seen what they did. */
+  readonly before: Diagram | undefined;
+  /** Whether it is shown what they did. */
+  readonly reviews: boolean;
   /** Whether something would be lost: it is not in its file, or not kept in the app. */
   readonly edited: boolean;
   /** Whether it belongs to a file. */
@@ -47,6 +54,9 @@ export type State = {
 export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   name: undefined,
   opened,
+  outside: undefined,
+  before: undefined,
+  reviews: false,
   edited: false,
   inFile: false,
   kept,
@@ -89,6 +99,10 @@ export type Session = {
   list: () => void;
   /** Reads the list again: another window may have changed it. */
   refresh: () => Promise<void>;
+  /** Brings in what another program did to the file. */
+  look: () => Promise<void>;
+  /** Shows what other programs changed, or takes it as seen. */
+  review: (shown: boolean) => void;
   answer: (yes: boolean) => void;
   /** Takes the way on that loses nothing. */
   instead: () => void;
@@ -101,3 +115,21 @@ export type Session = {
   /** Takes the message about a file away. */
   dismiss: () => void;
 };
+
+/** What a session does with the answer to a question, and when the reader looks at what came from outside. */
+export const answersOf = (state: () => State, set: (next: Partial<State>) => void) => ({
+  review(shown: boolean): void {
+    set(shown ? { reviews: true } : { reviews: false, before: undefined });
+  },
+  answer(yes: boolean): void {
+    const { question } = state();
+    if (question === undefined) return;
+    set({ question: undefined });
+    if (yes) question.yes();
+  },
+  instead(): void {
+    const { question } = state();
+    set({ question: undefined });
+    question?.instead?.();
+  },
+});

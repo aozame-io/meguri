@@ -187,8 +187,22 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
 
-“Edit the whole document” in the File menu opens the text of the file with the text as it is read beside it, diagrams included. Write
-the words there, or a new `mermaid` block, which becomes a page. Pictures of the file are shown as their names only, and HTML as its text.
+The file is shown as it is read, diagrams included. “Text” and “Diagram” in the bar change between that and the drawing.
+
+- Press a paragraph, a heading, a list, a table or a code block to write in it, right there and in Markdown. Escape or a press beside
+  it ends that.
+- Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
+  out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
+  table, a code block, a line, a diagram.
+- “Edit the diagram” below a diagram opens its page.
+- Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+
+A file of MDX (`.mdx`) opens and is saved in the same way. `import` and `export`, the tags of components and `{…}` are shown as they
+are written, with the Markdown between two tags as it is read. Press one to change it. They are never run, so what a component
+draws is not shown.
+
+“Edit the whole document” in the File menu opens the whole text of the file with the text as it is read beside it.
 
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
@@ -334,7 +348,7 @@ the page is only looked at there. The files are looked for in `src/`; the option
 Above the drawing is a list of the scenarios in the file. Below it all screens and moves are written as a list, with
 links to the stories. Where a screen has several stories, a built catalog lets you choose there which one is shown.
 
-The components of the catalog are listed below the shapes. Press one to put it on the page, and change its props in the
+The components of the catalog are listed under “Assets”, beside the shapes. Press one to put it on the page, and change its props in the
 panel: that is for this one place in the drawing, and the stories stay as they are. Here every text is shown, in any
 language. A screen that stops in the middle of a play function has no props to change.
 
@@ -489,7 +503,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Variants of components are not in it yet, and shapes that move from screen to screen fade over instead.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -578,7 +592,7 @@ connection points” brings back those that every shape has. They are seen while
 as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
-shows with which. A side that you pull stops at the edges of others too. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
+shows with which. A side that you pull stops at the edges of others too, and where the shape is as wide or as high as another one. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 
@@ -1046,13 +1060,17 @@ that. The plus sign adds an effect on top of the others, up to eight.
 - A shadow has a color, an opacity, a place, a blur and a spread, which makes it wider than the shape, or smaller.
 - A shadow inside lies on the shape, along its edge, so that the shape looks pressed in.
 - A blur is for all of the shape, with its text.
+- “Blur of what is behind” is for cards that things are seen through, and “Glass” bends what is behind it at its edge too, and is lit
+  there. Both make a fill that hides everything half as strong. “Changes along the way” lets a blur grow towards one side.
+- “Rough edge” makes the edge uneven, as of chalk or torn paper.
 - The eye hides an effect, and the arrow puts it over the next one.
 - “Mix with below” says how the colors of the shape mix with those of the shapes below it, such as multiply or screen. The paper
   is left out, so that a picture without a background looks the same.
 
-Shadows need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
+Most need a shape with one plain form. Tables, lanes and pictures only have the blur and the mixing. All of this is in images
 and in the CSS of a shape as well. In a `.drawio` file it is kept under names of this editor, which diagrams.net does not show.
-What lies behind a shape cannot be blurred.
+What lies behind a shape is drawn once more within it, over the color of the page: a picture without a background is not seen
+through there, and real screens and components of a page are not blurred.
 
 ## Hand-drawn shapes
 
@@ -1165,6 +1183,13 @@ whole, choose “Scale with lines and text” in the menu “Order and groups”
 shadows, room and all that lies in the shape. In the format panel you give the size in percent instead. “Done” or Escape
 is the end of it. Small signs of a set size, such as the plus of a folded container, stay as they are.
 
+### Texts that are hard to read
+
+Under “Text”, the format panel shows how well the chosen text stands out from what is behind it, by the guidelines for the web
+(WCAG 2): AA from 4.5 on, AAA from 7 on, and less for large letters. “Fix the color” makes a color only as much lighter or
+darker as it needs. With nothing chosen, “Hard to read” lists all such texts of the page, and fixes them at once. What lies
+on a picture or a gradient is not judged.
+
 ### Rulers and guide lines
 
 Shift+R shows a ruler at the upper and the left edge of the drawing, and so do the menu of the right button on an empty place
@@ -1215,6 +1240,8 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 - “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
 - “One circle” puts all of them on a circle.
 - “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
+- “Tidy up where they stand” keeps the drawing as it is, and puts what stands roughly in a row or a column exactly in one.
+  What is too close goes apart.
 - “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
   between them, by as little as it can.
 - “Only find new ways for the lines” leaves the shapes where they are.
@@ -1222,12 +1249,18 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 “Space between” says how far apart they stand, and “The other way round” lets what goes down go up, and what goes to the
 right go to the left. Both are for the next press of a button. What only moves apart has a quarter of the space between.
 
+While you point at one of the buttons, dashed lines show where everything would go.
+
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
 which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
 a line to such a shape counts as a line to the container.
 
 The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
 as they are. One press of “Undo” brings everything back.
+
+A container can do this by itself. Choose it, and pick a way under “Arrange what is in it” in the part “Container” of the format
+panel. From then on, whatever you put into it, take out of it or join in it finds its place, and the container is as large as that
+asks for. “By hand” ends it. `.drawio` files keep it, with the words that diagrams.net has for its own layout containers.
 
 ## Containers
 
@@ -1353,7 +1386,7 @@ change with it, on every page.
 - Choose a shape, a frame, or several things, and press “Make a component” in the menu “Order and groups”, or
   Ctrl+Alt+K. Several things become a group.
 - Every copy that you make of it from then on belongs to it: with Ctrl+D, by copying and pasting, or from the list
-  “Components” below the shapes.
+  “Components” under “Assets”.
 - Change a copy, and only that copy changes. The other parts of it still follow the component.
 
 While you edit, a component has a sign and its name over it, so that you can tell it from its copies. Of a variant you see
@@ -1457,7 +1490,7 @@ Edge, “Pick from the screen” takes a color from anywhere on it.
 ## Kits: components of other drawings
 
 A kit is a drawing whose components and styles are used in others. It is a file like any other: make the components of
-your team in one drawing, save it, and open it in the next one with the folder button under “Kits”, below the shapes.
+your team in one drawing, save it, and open it in the next one with the folder button of “Kits”, under “Assets”.
 
 - Press a component of the kit, or drag it onto the page. It is a copy, as one of the drawing's own components would be:
   you can change it, switch its variant and detach it.
@@ -1490,10 +1523,17 @@ each time the page is drawn.
 
 ## Catalogs: the real components of a design system
 
-A published [Soroe](https://github.com/aozame-io/soroe) catalog can be used as a library of parts. Its components stand
-below the kits in the list of shapes, and in the drawing they are the real ones, not pictures of them.
+A catalog that [Soroe](https://github.com/aozame-io/soroe) or [Storybook](https://storybook.js.org/) has built can be used
+as a library of parts. Its components stand under “Assets”, beside the shapes, and in the drawing they are the real ones,
+not pictures of them. There are two ways to one:
 
-- Type the address of the catalog into the field under “Catalogs” and press “+”. The address of any of its pages does.
+- **On the web:** type the address of the catalog into the field and press “+”. The address of any of its pages does.
+- **From your computer:** choose the folder that the build has written, with “Folder”, or the same packed as a ZIP. The app
+  keeps a copy, so it works without a network. After another build, choose the folder again: the new one takes the place
+  of the old one, also in the drawings.
+
+“Try a sample” opens a small published catalog, to see what this is. Then:
+
 - Press a component, or drag it onto the page. The search finds single stories too, such as “Button: Danger”.
 - Choose it, and the panel has its stories and its props: texts, numbers, choices and check marks. Props that take
   functions, lists or elements cannot be set here.
@@ -1515,9 +1555,15 @@ export default function WithCatalog() {
 
 `openCatalog` throws a `CatalogError` when there is no catalog to read; its `problem` says why.
 
+The buttons for a folder and a ZIP are there with `onCatalogFiles`. `copyOf` finds the catalog in those files, and
+`openCopy` opens it. The copy is plain data that IndexedDB can hold. Give what you opened in `catalogs`; its cross calls
+`onCatalogRemove`.
+
 - **Its code runs apart.** A catalog is a program from elsewhere, so each component is in a sandboxed `<iframe>` that
   cannot reach the page around it. An address that only a file names is never loaded by itself: the list says that
   the drawing has components from there, and you decide whether to open it.
+- **A drawing holds no copy of a catalog.** Somebody who gets a drawing with components from your computer sees boxes with
+  their names, until they take in the same catalog. For a drawing that others open, a published catalog is easier.
 - **The catalog has to be readable from other sites** (`Access-Control-Allow-Origin`), as on GitHub Pages. `soroe dev` can be read
   from pages on the same machine only. A catalog at the same origin as the editor gets no storage, so a story that needs
   `localStorage` fails there.
@@ -1964,45 +2010,47 @@ of `@meguri-dev/core` does the same.
 
 Everything on the page can be reached and moved with the keyboard. Tab brings you to the drawing. The menus and the list of Ctrl+K show the keys beside what they do.
 
-| Key                        | What it does                                                                                                                        |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Enter                      | Chooses the first shape, then writes on the one that is chosen                                                                      |
-| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                                                                   |
-| Arrow keys                 | Move by one step of the grid, with Shift by 1; in a frame with auto layout, change the order                                        |
-| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                                                       |
-| Alt+Enter, Alt+Shift+Enter | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart                                      |
-| Alt+arrow                  | Chooses the nearest shape on that side                                                                                              |
-| Ctrl+arrow                 | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1                                           |
-| Ctrl+R                     | Turns the shape by a quarter; the ends of a line change places                                                                      |
-| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen                                               |
-| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                                                                    |
-| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                                                               |
-| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                                                             |
-| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                                                            |
-| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                                                          |
-| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                                                                    |
-| Ctrl+D, Ctrl+A             | Duplicate, choose everything. Right after a copy was moved, Ctrl+D puts the next one as far on                                      |
-| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                 |
-| Shift+F10, the menu key    | The menu of what is chosen                                                                                                          |
-| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                           |
-| Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                         |
-| Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                       |
-| Alt+W, Alt+V, Alt+S        | Lines them up at the top, the middle, the bottom                                                                                    |
-| Alt+Shift+H, Alt+Shift+V   | The same gaps from side to side, from top to bottom                                                                                 |
-| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                                                                      |
-| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                                                           |
-| Shift+A                    | Puts a frame with auto layout around what is chosen                                                                                 |
-| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                                                         |
-| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                                                                  |
-| Ctrl+L                     | Locks what is chosen                                                                                                                |
-| Ctrl+F                     | Finds a text                                                                                                                        |
-| Ctrl+K                     | Finds an action by its name                                                                                                         |
-| Shift+1                    | Shows everything                                                                                                                    |
-| Shift+2                    | Shows what is chosen                                                                                                                |
-| Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                              |
-| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                            |
-| V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                          |
-| R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once |
+| Key                        | What it does                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Enter                      | Chooses the first shape, then writes on the one that is chosen                                                                             |
+| Tab, Shift+Tab             | The next one, the one before; after the last, on through the page                                                                          |
+| Arrow keys                 | Move by one step of the grid, with Shift by 1, or as far as “Page” in the format panel says; in a frame with auto layout, change the order |
+| Alt+Shift+arrow            | Adds a shape on that side, joined with a line                                                                                              |
+| Alt+Enter, Alt+Shift+Enter | Adds a shape under the chosen one, or beside it on the same shape, as in an organization chart                                             |
+| Alt+arrow                  | Chooses the nearest shape on that side                                                                                                     |
+| Ctrl+arrow                 | Makes the shape wider, narrower, higher or lower by one step of the grid, with Shift by 1                                                  |
+| Ctrl+R                     | Turns the shape by a quarter; the ends of a line change places                                                                             |
+| F2, or a letter            | Writes on the chosen shape; Enter shows the points of one that was drawn with the pen                                                      |
+| Ctrl+Enter, Esc            | Ends the writing; Esc also ends a drag, and then chooses nothing                                                                           |
+| Ctrl+B, Ctrl+I, Ctrl+U     | While writing: bold, italic, underlined; Ctrl+Shift+X strikes through                                                                      |
+| Alt+F10                    | While writing: to the buttons for the letters, and Esc back to the text                                                                    |
+| Delete, Backspace          | Takes away what is chosen, with the lines that end there                                                                                   |
+| Ctrl+Z, Ctrl+Shift+Z       | Undo, redo                                                                                                                                 |
+| Ctrl+C, Ctrl+X, Ctrl+V     | Copy, cut, paste                                                                                                                           |
+| Ctrl+D, Ctrl+A             | Duplicate, choose everything. Right after a copy was moved, Ctrl+D puts the next one as far on                                             |
+| Ctrl+Alt+C, Ctrl+Alt+V     | Copy the look of what is chosen, paste it on others                                                                                        |
+| Shift+F10, the menu key    | The menu of what is chosen                                                                                                                 |
+| Ctrl+Shift+A               | Selects the others: what lies beside the chosen things and is not chosen                                                                   |
+| Ctrl+Shift+F, Ctrl+Shift+B | To the front, to the back                                                                                                                  |
+| Ctrl+], Ctrl+[             | One step to the front, one step to the back                                                                                                |
+| Alt+A, Alt+H, Alt+D        | Lines up the chosen shapes at the left, the center, the right                                                                              |
+| Alt+W, Alt+V, Alt+S        | Lines them up at the top, the middle, the bottom                                                                                           |
+| Alt+Shift+H, Alt+Shift+V   | The same gaps from side to side, from top to bottom                                                                                        |
+| Ctrl+G, Ctrl+Shift+U       | Group, ungroup                                                                                                                             |
+| Ctrl+Shift+Y               | Makes what is chosen as large as its text                                                                                                  |
+| Shift+A                    | Puts a frame with auto layout around what is chosen                                                                                        |
+| Shift+Enter                | Chooses the frame, the container or the group that the chosen shape lies in                                                                |
+| Ctrl+Alt+K, Ctrl+Alt+B     | Make a component, detach a copy or end a component                                                                                         |
+| Ctrl+L                     | Locks what is chosen                                                                                                                       |
+| Ctrl+F                     | Finds a text                                                                                                                               |
+| Ctrl+K                     | Finds an action by its name                                                                                                                |
+| Shift+1                    | Shows everything                                                                                                                           |
+| Ctrl+\                     | Hides the bar and the panels, or shows them again                                                                                          |
+| Shift+2                    | Shows what is chosen                                                                                                                       |
+| Ctrl++, Ctrl+-, Ctrl+0     | Larger, smaller, and as large as it is                                                                                                     |
+| Shift+R                    | With nothing chosen: shows the rulers and the guide lines, or hides them                                                                   |
+| V, H, L, P, Shift+P        | With nothing chosen: the tool to choose, to move the drawing, for lines, the pen, freehand                                                 |
+| R, O, T                    | With nothing chosen: draws a rectangle, an ellipse or a text. Drag from corner to corner, with Shift as wide as high, or press once        |
 
 On a Mac, ⌘ is used in place of Ctrl. The keys with Ctrl also work while a button of the editor has the focus. An
 input method for Japanese or Chinese also takes the first letter: while one thing is chosen, an unseen field in the
@@ -2104,6 +2152,7 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 “Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
 A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
 drawing. The file is only read, and the drawing stays as it is.
+Choose a change in the list and press “Put this back” to make that one thing what it was before, with the lines and the things in it that it cannot be without.
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.
@@ -2266,38 +2315,41 @@ Working on a drawing together.
 
 <!-- props -->
 
-| Prop                  | Type                                    | What it is                                                                                                                                                                                                                                                            |
-| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` \*            | `string`                                | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                       |
-| `diagram`             | `Diagram`                               | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                   |
-| `defaultDiagram`      | `Diagram`                               | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                           |
-| `onChange`            | `(diagram: Diagram) => void`            | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
-| `onSave`              | `(diagram: Diagram) => void`            | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |
-| `onOpen`              | `() => void`                            | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                   |
-| `ownShapes`           | `readonly OwnShape[]`                   | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
-| `defaultOwnShapes`    | `readonly OwnShape[]`                   | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
-| `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void` | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
-| `kits`                | `readonly KitSource[]`                  | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
-| `iconSets`            | `readonly IconSet[]`                    | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.       |
-| `defaultOpenShapes`   | `readonly string[]`                     | The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.                                                                                                                                        |
-| `onOpenShapesChange`  | `(names: readonly string[]) => void`    | A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.                                                                                                                                                    |
-| `workflow`            | `WorkflowOptions`                       | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                             |
-| `formulas`            | `() => Promise<Formulas>`               | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
-| `screens`             | `Screens`                               | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |
-| `screenList`          | `readonly ScreenChoice[]`               | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                           |
-| `catalogs`            | `readonly Catalog[]`                    | Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.                                  |
-| `catalogUrls`         | `readonly string[]`                     | Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.          |
-| `defaultCatalogUrls`  | `readonly string[]`                     | Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.                                                                                                                                                                        |
-| `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | The reader opened a catalog, or closed one.                                                                                                                                                                                                                           |
-| `scenario`            | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
-| `author`              | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
-| `file`                | `string`                                | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                   |
-| `name`                | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
-| `earlier`             | `Diagram`                               | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                    |
-| `readOnly`            | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |
-| `paper`               | `"theme" \| "white"`                    | What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.                                                                                                                         |
-| `locale`              | `string`                                | A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.                                                                                                                                                                               |
-| `words`               | `DiagramOwnWords`                       | Words of your own in place of ours: `{ save: 'Publish' }`.                                                                                                                                                                                                            |
-| `className`           | `string`                                | For its place on the page, such as the height.                                                                                                                                                                                                                        |
+| Prop                  | Type                                                                | What it is                                                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` \*            | `string`                                                            | What the drawing is, in a few words: the name of the editor for screen readers.                                                                                                                                                                                       |
+| `diagram`             | `Diagram`                                                           | The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.                                                                                                   |
+| `follows`             | `boolean`                                                           | The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.                                                                                      |
+| `defaultDiagram`      | `Diagram`                                                           | The drawing to begin with, when the editor keeps it itself.                                                                                                                                                                                                           |
+| `onChange`            | `(diagram: Diagram) => void`                                        | An edit was made: once for each step that can be undone, not while something is dragged.                                                                                                                                                                              |
+| `onSave`              | `(diagram: Diagram) => void`                                        | Ctrl+S or ⌘S on the drawing, and “Save” in the menu. Left out, there is no such item, and the key is the browser's.                                                                                                                                                   |
+| `onOpen`              | `() => void`                                                        | “Open” in the menu, when the app has a way of its own to choose a file. Left out, a file from the device is opened.                                                                                                                                                   |
+| `ownShapes`           | `readonly OwnShape[]`                                               | The shapes of the reader's own below the list of shapes, when the app keeps them.                                                                                                                                                                                     |
+| `defaultOwnShapes`    | `readonly OwnShape[]`                                               | The reader's own shapes to begin with, when the editor keeps them itself.                                                                                                                                                                                             |
+| `onOwnShapesChange`   | `(shapes: readonly OwnShape[]) => void`                             | A shape was kept, or taken out of them.                                                                                                                                                                                                                               |
+| `kits`                | `readonly KitSource[]`                                              | Kits of the app: drawings whose components and styles can be used in this one. Those that are used are kept in the file; when the app gives another version, the reader is offered an update. Keep the `id` of a kit the same in all versions.                        |
+| `iconSets`            | `readonly IconSet[]`                                                | Pictures that somebody else drew, such as the logos of a cloud, with frames that go around them and drawings to begin with. They stand below the shapes, and “Find a shape” finds them. Each set is read when the reader first opens it or looks for something.       |
+| `defaultOpenShapes`   | `readonly string[]`                                                 | The kinds that are open in the list of shapes to begin with, as `onOpenShapesChange` told them. `general` when it is left out.                                                                                                                                        |
+| `onOpenShapesChange`  | `(names: readonly string[]) => void`                                | A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.                                                                                                                                                    |
+| `workflow`            | `WorkflowOptions`                                                   | Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.                                                                             |
+| `formulas`            | `() => Promise<Formulas>`                                           | What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.                                                                                                      |
+| `screens`             | `Screens`                                                           | Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own. |
+| `screenList`          | `readonly ScreenChoice[]`                                           | The screens to choose from, for a field in the panel: the names that `screens` knows. Left out, the name of a screen is written into the data of the shape.                                                                                                           |
+| `catalogs`            | `readonly Catalog[]`                                                | Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.                                  |
+| `catalogUrls`         | `readonly string[]`                                                 | Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.          |
+| `defaultCatalogUrls`  | `readonly string[]`                                                 | Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.                                                                                                                                                                        |
+| `onCatalogUrlsChange` | `(urls: readonly string[]) => void`                                 | The reader opened a catalog, or closed one.                                                                                                                                                                                                                           |
+| `onCatalogFiles`      | `(files: CatalogFiles) => Promise<CatalogCopyProblem \| undefined>` | The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that.                             |
+| `onCatalogRemove`     | `(address: string) => void`                                         | The reader no longer wants a catalog that came from this computer.                                                                                                                                                                                                    |
+| `scenario`            | `string`                                                            | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
+| `author`              | `string`                                                            | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
+| `file`                | `string`                                                            | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                   |
+| `name`                | `string`                                                            | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
+| `earlier`             | `Diagram`                                                           | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                    |
+| `readOnly`            | `boolean`                                                           | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |
+| `paper`               | `"theme" \| "white"`                                                | What the drawing is on in the dark theme: `theme` for dark paper and colors that suit it, `white` for white paper and the colors of the file.                                                                                                                         |
+| `locale`              | `string`                                                            | A locale for the words, such as `ja`. Left out, that of `UiProvider`, then of the page.                                                                                                                                                                               |
+| `words`               | `DiagramOwnWords`                                                   | Words of your own in place of ours: `{ save: 'Publish' }`.                                                                                                                                                                                                            |
+| `className`           | `string`                                                            | For its place on the page, such as the height.                                                                                                                                                                                                                        |
 
 <!-- /props -->

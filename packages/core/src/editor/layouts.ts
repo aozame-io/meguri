@@ -4,28 +4,18 @@ import { canCalculate } from '../engine/engine';
 import { apart } from '../layout/apart';
 import type { Graph, Places } from '../layout/graph';
 import { flowDown, flowRight } from '../layout/layered';
+import { neat } from '../layout/neat';
 import { organic } from '../layout/organic';
 import { circle, radial } from '../layout/round';
 import { chart, mindMap, treeDown, treeRight } from '../layout/trees';
 import type { End, Line, Page, Thing } from '../model';
+import { ORDERS, type OrderName } from '../ordering';
 import { around, familyOf, type Family } from '../shapes/place';
 import { ROW } from '../shapes/tables';
 import { movedLine, patched, turnAround } from './edits';
 import { treeEnds } from './treeEnds';
 
-export const LAYOUTS = [
-  'down',
-  'right',
-  'tree',
-  'treeRight',
-  'chart',
-  'mind',
-  'radial',
-  'circle',
-  'organic',
-  'apart',
-  'lines',
-] as const;
+export const LAYOUTS = [...ORDERS, 'neat', 'apart', 'lines'] as const;
 export type LayoutName = (typeof LAYOUTS)[number];
 /** Without WebAssembly there is nothing that finds the groups. */
 export const layoutsHere = (): readonly LayoutName[] =>
@@ -38,7 +28,7 @@ export type LayoutSpace = {
 };
 export const LAYOUT_SPACE: LayoutSpace = { gap: 40, isTurned: false };
 
-const ORDERS: Readonly<Record<Exclude<LayoutName, 'apart' | 'lines'>, (graph: Graph) => Places>> = {
+const FINDERS: Readonly<Record<OrderName, (graph: Graph) => Places>> = {
   down: flowDown,
   right: flowRight,
   tree: treeDown,
@@ -51,6 +41,8 @@ const ORDERS: Readonly<Record<Exclude<LayoutName, 'apart' | 'lines'>, (graph: Gr
 };
 /** Things that lay on each other are only so much of the usual room apart. */
 const APART = 0.25;
+/** What stands well already stays as close as it is. */
+const NEAR = 0.5;
 /** Whether a layout has a way to go, and which. */
 const AXES: Partial<Readonly<Record<LayoutName, 'x' | 'y'>>> = {
   down: 'y',
@@ -109,8 +101,9 @@ export function laidOut(
   const middles = nodes.map(middle);
   const found = (): Places => {
     if (name === 'lines') return middles;
+    if (name === 'neat') return neat(nodes, middles, gap * NEAR);
     if (name === 'apart') return apart(nodes, middles, gap * APART);
-    return ORDERS[name]({ nodes, edges: [...joins.values()], gap });
+    return FINDERS[name]({ nodes, edges: [...joins.values()], gap });
   };
   const axis = isTurned ? AXES[name] : undefined;
   const places = found().map(({ x, y }) => ({
@@ -170,7 +163,7 @@ function lineAfter(
   const [by, other] = [moves[from], moves[to]];
   if (by === undefined || other === undefined) return line;
   if (name !== 'lines' && by.x === other.x && by.y === other.y) return movedLine(line, by);
-  if (name === 'apart') return line;
+  if (name === 'apart' || name === 'neat') return line;
   const isFree = line.via.length === 0 && line.from.at === undefined && line.to.at === undefined;
   return isFree
     ? line

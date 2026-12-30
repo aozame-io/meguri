@@ -58,7 +58,7 @@
   justify-content: space-between;
 }
 
-.head .title {
+.head .title.title {
   padding-inline-start: var(--najimu-space-2xs);
   margin: 0;
   font-size: var(--najimu-text-s);

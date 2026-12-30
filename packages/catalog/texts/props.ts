@@ -6,6 +6,8 @@ export const PROPS_JA: Words = {
     '何の図かを短く書きます。スクリーンリーダーが読むエディターの名前になります。',
   'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
     '`readDiagram` か `newDiagram` で作った図。エディターが最後に `onChange` へ渡したものと違う図を渡すと、新しく開きます。前の図には元に戻せません。',
+  'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
+    'いま渡した `diagram` が、前の図をほかの誰かが変えたものであることを伝えます。AI がファイルを書き換えたときなどに使います。ページ、拡大率、選択はそのままで、変更は元に戻せます。',
   'The drawing to begin with, when the editor keeps it itself.':
     '最初の図。図をエディター自身が持つときに使います。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
@@ -33,6 +35,10 @@ export const PROPS_JA: Words = {
     '利用者が開いたり閉じたりするカタログの URL。アプリが保存するときに使います。これか `defaultCatalogUrls` を渡すと、URL の欄が出ます。どちらも省くと、使えるのはアプリの `catalogs` だけです。カタログのコードは、切り離された枠の中で動きます。',
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '利用者が開くカタログの URL の初期値。エディター自身が持つときに使います。はじめに何も開かないなら `[]` を渡します。',
+  'The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that.':
+    '利用者が、パソコンにあるカタログのフォルダーか ZIP を選んだときに呼ばれます。アプリは `copyOf` と `openCopy` で開いて保存し、`catalogs` で渡します。うまくいかなかったときは、その理由を返します。省くと、そのボタンは出ません。',
+  'The reader no longer wants a catalog that came from this computer.':
+    '利用者が、パソコンから取り込んだカタログを外したときに呼ばれます。',
   'The reader opened a catalog, or closed one.':
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
@@ -69,6 +75,8 @@ export const PROPS_ZH: Words = {
     '用几个词说明这是什么图：屏幕阅读器读出的编辑器名称。',
   'The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before.':
     '由 `readDiagram` 或 `newDiagram` 得到的图。如果传入的不是编辑器最后传给 `onChange` 的那一个，就会重新打开，并且不能撤销回之前的图。',
+  'The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back.':
+    '表示当前传入的 `diagram` 是前一张图被他人更改后的结果，例如 AI 改写了文件。页面、缩放和选择保持不变，更改可以撤销。',
   'The drawing to begin with, when the editor keeps it itself.':
     '初始的图，用于由编辑器自己保存图的情况。',
   'An edit was made: once for each step that can be undone, not while something is dragged.':
@@ -96,6 +104,10 @@ export const PROPS_ZH: Words = {
     '由使用者打开和关闭的目录的网址，由应用保存时使用。传入它或 `defaultCatalogUrls` 后会出现网址输入框；都省略时，只能使用应用的 `catalogs`。目录的代码在隔离的框架中运行。',
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。',
+  'The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that.':
+    '使用者选择了电脑上含有目录的文件夹或 ZIP 时调用。应用用 `copyOf` 和 `openCopy` 打开并保存它，再通过 `catalogs` 传入，并返回出现的问题。省略时不显示相应的按钮。',
+  'The reader no longer wants a catalog that came from this computer.':
+    '使用者不再需要从电脑导入的目录时调用。',
   'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',

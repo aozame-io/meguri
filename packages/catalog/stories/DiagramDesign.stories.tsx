@@ -29,6 +29,18 @@ export const RulersAndGuides: Story = {
   play: inEnglish(plays.addGuideLine),
 };
 
+/** Texts that are hard to read are in a list. The color of one of them is made darker until it can be read. */
+export const HardToRead: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.faint },
+  play: inEnglish(plays.fixFaint),
+};
+
+/** Only the drawing, with the panels out of the way. */
+export const OnlyTheDrawing: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.faint },
+  play: inEnglish(plays.hidePanels),
+};
+
 /** Several cards at once: one gap between them, one text for all, and names that are counted. */
 export const SeveralAtOnce: Story = {
   args: { label: 'Cards', defaultDiagram: samples.cards },
@@ -197,6 +209,18 @@ export const CatalogComponents: Story = {
   play: inEnglish(plays.changePart),
 };
 
+/** Under “Assets” the reader opens more catalogs that Soroe or Storybook has built: by an address on the web, or as a folder or a ZIP from the computer. With `onCatalogFiles` the app takes the files and keeps them. Here it finds nothing in them. */
+export const Assets: Story = {
+  args: {
+    label: 'Order sent',
+    defaultDiagram: samples.orderSent,
+    catalogs: [samples.catalog],
+    defaultCatalogUrls: [],
+    onCatalogFiles: () => Promise.resolve('noCatalog'),
+  },
+  play: inEnglish(plays.openAssets),
+};
+
 /** Dots or numbers before the lines of a text, also further in below a point. “Text” in the format panel makes a list of all lines. */
 export const Lists: Story = {
   args: { label: 'Tea', defaultDiagram: samples.steps },
@@ -249,6 +273,12 @@ export const PaintedLines: Story = {
 export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },
   play: inEnglish(plays.changeBorder),
+};
+
+/** Cards that blur what lies behind them, evenly or more and more, a lens of glass, a rough edge and grain in three colors. The last card becomes glass. */
+export const SeenThrough: Story = {
+  args: { label: 'Glass', defaultDiagram: samples.seenThrough },
+  play: inEnglish(plays.makeGlass),
 };
 
 /** Shadows of two colors, shadows inside, a blur, grain, and lights that mix. */

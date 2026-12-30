@@ -47,6 +47,7 @@ export type Failure =
   | 'notOpened'
   | 'tooNew'
   | 'tooOld'
+  | 'tooLarge'
   | 'noPicture'
   | 'filmTooLarge'
   | 'notMade'
@@ -61,6 +62,7 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
     return await readDiagram(file);
   } catch (error) {
     if (!(error instanceof DiagramError)) return 'notOpened';
+    if (error.isTooLarge) return 'tooLarge';
     return error.isNewer ? 'tooNew' : error.isTooOld ? 'tooOld' : 'notOpened';
   }
 }
@@ -132,7 +134,8 @@ export async function download(
   const embed = kind.startsWith('drawio.');
   if (kind === 'json' || kind === 'drawio' || kind === 'flow' || kind === 'md') {
     const { extension, type } = DIAGRAM_FILES[kind];
-    await saveText(writeDiagram(diagram, kind), `${name}${extension}`, type);
+    const isMdx = kind === 'md' && diagram.markdown?.isMdx === true;
+    await saveText(writeDiagram(diagram, kind), `${name}${extension}${isMdx ? 'x' : ''}`, type);
   } else if (kind === 'mmd') {
     try {
       await saveText(writeMermaid(diagram, shown), `${name}.mmd`, 'text/vnd.mermaid');

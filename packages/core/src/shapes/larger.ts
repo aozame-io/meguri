@@ -38,7 +38,7 @@ const lookBy = (look: Look, by: number): Look => ({
   })),
   ...change('shade', look.shade, (shade) => times(shade, by, 'x', 'y', 'blur')),
   ...change('effects', look.effects, (all) =>
-    all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread')),
+    all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread', 'until', 'depth')),
   ),
   ...change('paints', look.paints, (all) => paintsBy(all, by)),
   ...change('sketch', look.sketch, (sketch) => times(sketch, by, 'gap', 'weight')),
@@ -91,6 +91,7 @@ export const shapeBy = (shape: Shape, by: number): Shape => ({
   ...change('sizing', shape.sizing, (sizing) =>
     times(sizing, by, 'leastWidth', 'mostWidth', 'leastHeight', 'mostHeight'),
   ),
+  ...change('ordering', shape.ordering, (ordering) => times(ordering, by, 'gap')),
   ...change('columns', shape.columns, (columns) => times(columns, by, 'gap', 'margin')),
   ...change('rows', shape.rows, (rows) => times(rows, by, 'gap', 'margin')),
   ...change('squares', shape.squares, (size) => tidy(size * by)),

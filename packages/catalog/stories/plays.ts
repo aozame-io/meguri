@@ -9,8 +9,9 @@ import { changeColumns } from './diagramColumns';
 import { cutTicket } from './diagramCombine';
 import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
-import { addEffect } from './diagramEffects';
+import { addEffect, makeGlass } from './diagramEffects';
 import { addPicture } from './diagramExports';
+import { fixFaint, hidePanels } from './diagramFaint';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import {
   buildScreens,
@@ -25,7 +26,7 @@ import { sizeFrame } from './diagramFrameSizes';
 import { layInGrid } from './diagramGrid';
 import { addGuideLine } from './diagramGuides';
 import { pullToOrder } from './diagramHands';
-import { drawnThings, updateKit } from './diagramKits';
+import { drawnThings, openAssets, updateKit } from './diagramKits';
 import { changeRoom } from './diagramLengths';
 import { makeList } from './diagramLists';
 import { maskPicture } from './diagramMasks';
@@ -51,7 +52,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop } from './diagramPassages';
-import { formLine, ringShape, shapeCup } from './diagramPen';
+import { drawShapes, formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
 import {
@@ -94,6 +95,9 @@ export const plays = {
   paintLine,
   showTiles,
   addEffect,
+  fixFaint,
+  hidePanels,
+  makeGlass,
   addGuideLine,
   changeCards,
   growBadge,
@@ -153,6 +157,7 @@ export const plays = {
   readCard,
   readChanges,
   readNotes,
+  drawShapes,
   ringShape,
   scrollShop,
   settleComment,
@@ -168,6 +173,7 @@ export const plays = {
   turnPaper,
   turnWrap,
   updateKit,
+  openAssets,
   writeBeside,
   writeDocument,
   writeLook,

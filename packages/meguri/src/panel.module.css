@@ -18,7 +18,7 @@
   margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
 }
 
-.title {
+.title.title {
   margin: 0;
   font-size: var(--najimu-text-s);
   font-weight: var(--najimu-weight-bold);

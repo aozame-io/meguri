@@ -1,7 +1,9 @@
 /** What the editor says about the rulers and the guide lines of a page, in each language. */
 import type { GuideAxis } from '@meguri-dev/core/internal';
 
-export type GuideWords = {
+import { SIGHT_WORDS, type SightWords } from './sightWords';
+
+export type GuideWords = SightWords & {
   rulers: string;
   showRulers: string;
   hideRulers: string;
@@ -14,6 +16,7 @@ export type GuideWords = {
 
 export const GUIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', GuideWords>> = {
   en: {
+    ...SIGHT_WORDS.en,
     rulers: 'Rulers and guide lines',
     showRulers: 'Show rulers',
     hideRulers: 'Hide rulers',
@@ -25,6 +28,7 @@ export const GUIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', GuideWords>> = {
     removeGuide: (line) => `Remove ${line}`,
   },
   ja: {
+    ...SIGHT_WORDS.ja,
     rulers: 'ものさしとガイド線',
     showRulers: 'ものさしを表示',
     hideRulers: 'ものさしを隠す',
@@ -36,6 +40,7 @@ export const GUIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', GuideWords>> = {
     removeGuide: (line) => `${line} を消す`,
   },
   zh: {
+    ...SIGHT_WORDS.zh,
     rulers: '标尺和参考线',
     showRulers: '显示标尺',
     hideRulers: '隐藏标尺',

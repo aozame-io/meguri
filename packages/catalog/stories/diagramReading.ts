@@ -62,6 +62,17 @@ export async function checkTables({ canvas }: Steps): Promise<void> {
   await expect(list.getByText(/loans\.member_id → members\.id/u)).toBeVisible();
 }
 
+/** Chooses one table in the list and puts it back. */
+export async function putBack({ canvas, userEvent }: Steps): Promise<void> {
+  const list = within(await canvas.findByRole('region', { name: 'What has changed' }));
+  await expect(list.queryByRole('button', { name: 'Put this back' })).toBeNull();
+  await userEvent.click(await list.findByRole('button', { name: /^books/u }));
+  await userEvent.click(await list.findByRole('button', { name: 'Put this back' }));
+  await waitFor(() => expect(list.queryByRole('button', { name: /^books/u })).toBeNull());
+  await userEvent.click(list.getByRole('button', { name: /^members/u }));
+  await expect(await list.findByRole('button', { name: 'Put this back' })).toBeVisible();
+}
+
 /** Opens the panel with the notes, goes to the form that is ready, and writes the colors another way. */
 export async function readNotes(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;

@@ -1,34 +1,52 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { createStage, newDiagram, type MenuAsked, type Stage } from '@meguri-dev/core';
+import {
+  createStage,
+  type Diagram,
+  newDiagram,
+  type MenuAsked,
+  type Stage,
+} from '@meguri-dev/core';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
-import { Notice, VisuallyHidden, useLocale } from '#najimu-ui';
+import { Notice, useLocale } from '#najimu-ui';
 
 import { useActionSearch } from './actionSearch';
 import { cx } from './cx';
-import { describe } from './describe';
 import { DiagramBar } from './diagramBar';
 import { isLimitedBy, type DiagramEditorProps } from './diagramEditorProps';
-import { download, OPENED, openedFile, type Failure, type Wanted } from './downloads';
+import { DocumentScreen } from './documentScreen';
+import { OPENED, type Failure } from './downloads';
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
-import type { ClickEvent } from './events';
+import type { OnAdded } from './events';
 import { FilePick } from './filePick';
 import { HtmlLeft, type LeftOut } from './htmlPart';
+import { makeWay } from './makeWay';
+import { show } from './opening';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
-import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
-import { printStage } from './printing';
-import { askFile } from './save';
+import {
+  listsPages,
+  NARROW_PANELS,
+  PANELS,
+  roomAround,
+  shownOf,
+  toggled,
+  type Panels,
+} from './panels';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
+import { Spoken } from './spoken';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
+import { useBare } from './useBare';
 import { useCatalogs } from './useCatalogs';
 import { useComments } from './useComments';
 import { useDetails } from './useDetails';
+import { useDocumentView } from './useDocumentView';
 import { useEarlier } from './useEarlier';
+import { useFiles } from './useFiles';
 import { useForms } from './useForms';
 import { useLoaded } from './useLoaded';
 import { useOwn } from './useOwn';
@@ -75,6 +93,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
     given: diagram,
     echoes: createEchoes(),
     screens: catalogs.screens,
+    told(next: Diagram) {
+      this.shown = next;
+      this.echoes.told(next);
+      this.props.onChange?.(next);
+    },
   });
   useEffect(() => {
     latestRef.current.props = props;
@@ -102,11 +125,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       onMenu: setAsked,
       noPicture: (isTooLarge) => setFailed(isTooLarge ? 'filmTooLarge' : 'noPicture'),
       onHtml: setLeft,
-      onChange(next) {
-        now.shown = next;
-        now.echoes.told(next);
-        now.props.onChange?.(next);
-      },
+      onChange: (next) => now.told(next),
       onState() {
         const next = [...shownOf(made.editor.state()), made.commands.isLost()];
         if (next.every((value, i) => value === before[i])) return;
@@ -122,6 +141,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, []);
   useRoom(stage, hostRef, panels, setPanels);
   useEarlier(stage, props.earlier, setPanels);
+  const view = useDocumentView(stage, props);
   const whitePaper = paper === 'white';
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly, whitePaper, scenario });
@@ -133,9 +153,8 @@ export function DiagramEditor(props: DiagramEditorProps) {
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
     now.shown = diagram;
-    setBegun(diagram);
-    stage.editor.open(diagram);
-    stage.commands.fit();
+    if (now.props.follows !== true) setBegun(diagram);
+    show(stage, diagram, now.props.follows);
   }, [stage, diagram]);
 
   // Another check may find something else in the same drawing
@@ -143,84 +162,79 @@ export function DiagramEditor(props: DiagramEditorProps) {
 
   const kits = useLoaded(stage, props, () => setFailed('noFormulas'));
 
-  const open = async ([file]: readonly File[]): Promise<void> => {
-    if (file === undefined || stage === undefined) return;
-    const next = await openedFile(file);
-    setFailed(typeof next === 'string' ? next : undefined);
-    if (typeof next === 'string') return;
-    setBegun(next);
-    stage.editor.open(next);
-    stage.commands.fit();
-    const now = latestRef.current;
-    now.shown = stage.editor.diagram();
-    now.echoes.told(now.shown);
-    now.props.onChange?.(now.shown);
-  };
-  const save = async (...wanted: Wanted): Promise<void> => {
-    if (stage !== undefined) setFailed(await download(stage, { name, words }, ...wanted));
-  };
+  const { files, choose } = useFiles(
+    stage,
+    { ...props, name, words },
+    {
+      input: fileRef,
+      setFailed,
+      opened(next) {
+        latestRef.current.told(next);
+        setBegun(next);
+        view.show('text');
+      },
+    },
+  );
   const toggle = (which: Parameters<typeof toggled>[1]): void =>
     setPanels((before: Panels) => toggled(before, which));
-  /** Where the list lies over the drawing, it makes way for what was just put there. */
-  const added = (by?: ClickEvent): void => {
-    // After a press the next key is for the new shape. Who uses the keyboard stays in the list
-    if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
-    if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
-  };
-  const { onSave } = props;
-  const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
+  const added: OnAdded = (by) => makeWay(by, hostRef.current, panels, setPanels);
   const actions = useActionSearch(hostRef, words, readOnly);
   const templates = useTemplateWindow(!isLimitedBy(props));
-  // Else they are in the panel on the left
-  const hasPageBar =
-    readOnly || panels.narrow || !panels.shapes || stage?.commands.hasSlides() === true;
+  const hasPageBar = readOnly || view.isRead || !listsPages(panels, stage);
+  const bare = useBare(stage, hostRef);
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
-      className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
+      className={cx(s['editor'], ...roomClasses(panels, isWriting), bare, className)}
       aria-label={label}
     >
-      <DiagramBar
-        stage={stage}
-        words={words}
-        locale={locale}
-        readOnly={readOnly}
-        templateWindow={templates}
-        screens={catalogs.screens}
-        isLimited={isLimitedBy(props)}
-        narrow={panels.narrow}
-        shapes={panels.shapes}
-        format={panels.format}
-        map={mapped}
-        onMap={() => setMapped(!mapped)}
-        onSearch={() => setSearches((times) => times + 1)}
-        onFind={actions.find}
-        onShapes={() => toggle('shapes')}
-        onFormat={() => toggle('format')}
-        commented={props.author !== undefined}
-        comments={panels.comments}
-        onComments={() => toggle('comments')}
-        inspect={panels.inspect}
-        onInspect={() => toggle('inspect')}
-        text={panels.text}
-        onText={() => toggle('text')}
-        onOpen={props.onOpen ?? (() => askFile(fileRef.current))}
-        onSave={saved}
-        onDownload={(...wanted) => {
-          void save(...wanted);
-        }}
-        onPrint={(look) => {
-          void printStage(stage, name, look);
-        }}
-      />
-      <FilePick inputRef={fileRef} accept={OPENED} onFiles={(files) => void open(files)} />
+      {view.isRead ? null : (
+        <DiagramBar
+          {...files}
+          stage={stage}
+          words={words}
+          locale={locale}
+          readOnly={readOnly}
+          templateWindow={templates}
+          screens={catalogs.screens}
+          isLimited={isLimitedBy(props)}
+          narrow={panels.narrow}
+          shapes={panels.shapes}
+          format={panels.format}
+          map={mapped}
+          onMap={() => setMapped(!mapped)}
+          onSearch={() => setSearches((times) => times + 1)}
+          onFind={actions.find}
+          onShapes={() => toggle('shapes')}
+          onFormat={() => toggle('format')}
+          commented={props.author !== undefined}
+          comments={panels.comments}
+          onComments={() => toggle('comments')}
+          inspect={panels.inspect}
+          onInspect={() => toggle('inspect')}
+          text={panels.text}
+          onText={() => toggle('text')}
+          view={view}
+        />
+      )}
+      <FilePick inputRef={fileRef} accept={OPENED} onFiles={choose} />
       {failed === undefined ? null : (
         <Notice tone="danger" alert onClose={() => setFailed(undefined)}>
           {words[failed]}
         </Notice>
       )}
       <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
-      <div className={s['body']}>
+      {view.isRead && stage !== undefined ? (
+        <DocumentScreen
+          {...files}
+          stage={stage}
+          words={words}
+          readOnly={readOnly}
+          screens={catalogs.screens}
+          view={view}
+        />
+      ) : null}
+      <div className={cx(s['body'], view.isRead && s['is-behind'])} inert={view.isRead}>
         {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
@@ -234,11 +248,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             own={own}
             onOwn={setOwn}
             begun={begun}
-            pages={
-              hasPageBar || stage === undefined ? null : (
-                <PageTabs stage={stage} words={words} readOnly={false} isList />
-              )
-            }
+            hasPages={!hasPageBar}
             onAdded={added}
             onFailed={setFailed}
           />
@@ -259,13 +269,11 @@ export function DiagramEditor(props: DiagramEditorProps) {
         />
         <OverCanvas
           stage={stage}
+          hostRef={hostRef}
           words={words}
           searches={searches}
           mapped={mapped}
-          onSearchClose={() => {
-            setSearches(0);
-            hostRef.current?.focus({ preventScroll: true });
-          }}
+          onSearchClose={() => setSearches(0)}
         />
         {stage === undefined ? null : (
           <SidePanels
@@ -276,22 +284,17 @@ export function DiagramEditor(props: DiagramEditorProps) {
             panels={panels}
             catalogs={catalogs.all}
             commenting={commenting}
-            onDownload={save}
+            onDownload={files.save}
             onText={() => toggle('text')}
             forms={forms}
           />
         )}
       </div>
       <TimePanel stage={stage} words={words} />
-      {stage === undefined || !hasPageBar ? null : (
+      {stage === undefined || !hasPageBar || view.isRead ? null : (
         <PageTabs stage={stage} words={words} readOnly={readOnly} />
       )}
-      <div id={helpId}>
-        <VisuallyHidden>{words.canvasHelp}</VisuallyHidden>
-      </div>
-      <VisuallyHidden status>
-        {stage === undefined || stage.editor.selection().length === 0 ? '' : describe(stage, words)}
-      </VisuallyHidden>
+      <Spoken id={helpId} stage={stage} words={words} />
     </section>
   );
 }

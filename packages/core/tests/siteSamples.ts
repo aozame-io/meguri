@@ -1,4 +1,5 @@
 /** Small prototypes for the tests of the pages that are built from them. */
+import type { Component } from '../src/component';
 import { newLine, newShape } from '../src/file/fresh';
 import {
   type Diagram,
@@ -83,3 +84,50 @@ export const cart: Diagram = {
     modes: [{ id: 'night', name: 'Night' }],
   },
 };
+
+const variant = (id: string, y: number, fill: string, more: Partial<Shape>): Shape =>
+  shape(id, [-300, y, 60, 30], {
+    look: { ...newShape('rectangle', layer.id, { x: 0, y: 0, width: 1, height: 1 }).look, fill },
+    ...more,
+  });
+const named = (name: string, kind: string, more: Partial<Component> = {}): Partial<Shape> => ({
+  component: { name, set: name, kind, ...more },
+});
+const copy = (id: string, of: Shape, more: Partial<Shape>): Shape => ({
+  ...of,
+  component: undefined,
+  id,
+  copyOf: of.id,
+  ...more,
+});
+const off = variant('off', 0, '#aaaaaa', named('Switch', 'Off', { press: 'on', hover: 'near' }));
+const on = variant('on', 40, '#00ff00', named('Switch', 'On', { press: 'off' }));
+const near = variant('near', 80, '#bbbbbb', named('Switch', 'Near'));
+const calm = variant('calm', 200, '#ffffff', {
+  ...named('Card', 'Calm', { hover: 'lit' }),
+  container: true,
+  box: { x: -300, y: 200, width: 160, height: 80 },
+});
+const lit = { ...calm, ...named('Card', 'Lit'), id: 'lit', box: { ...calm.box, y: 300 } };
+const inCalm = copy('in calm', off, {
+  parent: 'calm',
+  role: 'switch',
+  box: { x: 10, y: 10, width: 60, height: 30 },
+});
+/** A switch by itself, one in a card that the pointer lights, and one that also leads on. */
+export const switches: Diagram = drawn(
+  off,
+  on,
+  near,
+  calm,
+  inCalm,
+  { ...lit, look: { ...calm.look, fill: '#ffee88' } },
+  { ...inCalm, id: 'in lit', parent: 'lit' },
+  screen('Home', 0),
+  copy('alone', off, { parent: 'Home', box: { x: 20, y: 20, width: 60, height: 30 } }),
+  copy('card', calm, { parent: 'Home', box: { x: 20, y: 80, width: 160, height: 80 } }),
+  copy('in card', inCalm, { parent: 'card' }),
+  copy('way', on, { parent: 'Home', box: { x: 20, y: 200, width: 60, height: 30 } }),
+  screen('Next', 300),
+  leads('way', 'Next'),
+);

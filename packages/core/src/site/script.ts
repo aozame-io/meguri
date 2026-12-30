@@ -1,9 +1,8 @@
 /** The script of a page: first what happens on its screens, one line for each, and below how that is done. */
 import type { Passage } from '../passage';
-import type { Act } from '../play/doings';
 import type { Move } from '../play/moves';
 import type { Check, Setting } from '../trigger';
-import type { Happening } from './events';
+import type { Happening, SiteAct } from './events';
 import type { Memory } from './memory';
 import { PARTS, type PartName } from './scriptParts';
 
@@ -93,8 +92,9 @@ type Told = {
   readonly nameOf: Names;
   readonly memory: Memory;
 };
-function actOf(act: Act, { memory }: Told): string | undefined {
+function actOf(act: SiteAct, { memory }: Told): string | undefined {
   if ('back' in act) return 'back()';
+  if ('become' in act) return `become(${said(act.become.of)}, ${said(act.become.is)})`;
   if ('visit' in act) return `window.open(${said(act.visit)}, '_blank', 'noopener')`;
   return 'set' in act ? setOf(act.set, memory) : undefined;
 }
@@ -142,7 +142,7 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   const { screen, at: from, doing } = wired;
   const act = functionOf(wired, told);
   if (act === undefined) return undefined;
-  const uses = (['bringIntoSight', 'set', 'changeMode'] as const).filter((name) =>
+  const uses = (['bringIntoSight', 'become', 'set', 'changeMode'] as const).filter((name) =>
     act.includes(`${name}(`),
   );
   const { trigger } = doing;
@@ -150,6 +150,8 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
     line: `${name}(${[first, ...more].map(said).join(', ')}, ${act});`,
     parts: [...uses, name],
   });
+  if (doing.isQuiet === true)
+    return call('onMouse', from, trigger?.on === 'leave' ? 'pointerleave' : 'pointerenter');
   if (trigger === undefined) return call('onPress', from);
   if (trigger.on === 'key') return call('onKey', screen, trigger.key);
   if (trigger.on === 'wait') return call('onWait', screen, trigger.time);

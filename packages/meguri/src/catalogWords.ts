@@ -1,4 +1,7 @@
 import type { CatalogProblem } from '@meguri-dev/core';
+import { copyName } from '@meguri-dev/core/internal';
+
+import type { CatalogCopyProblem } from './diagramEditorProps';
 
 /** What the editor says about catalogs of components, in each language. */
 export type CatalogWords = {
@@ -12,6 +15,15 @@ export type CatalogWords = {
   openCatalog: string;
   openingCatalog: string;
   catalogProblems: Readonly<Record<CatalogProblem, string>>;
+  /** The buttons that take one from this computer. */
+  catalogHere: string;
+  catalogFolder: string;
+  catalogArchive: string;
+  /** Opens a small one on the web, to see what this is. */
+  sampleCatalog: string;
+  copyStates: Readonly<Record<'taking' | CatalogCopyProblem, string>>;
+  /** The drawing has parts of one that came from a computer. */
+  copyWanted: (name: string) => string;
   closeCatalog: (name: string) => string;
   /** The drawing has parts of a catalog that is not open. */
   catalogWanted: (address: string) => string;
@@ -40,7 +52,8 @@ export type CatalogWords = {
 export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> = {
   en: {
     catalogs: 'Catalogs',
-    noCatalogs: 'Open a published Soroe catalog to use its real components here.',
+    noCatalogs:
+      'Use the real components of your app here, from a catalog that Soroe or Storybook has built.',
     catalogAddress: 'Address of a catalog',
     addCatalog: 'Open this address',
     openCatalog: 'Open the catalog',
@@ -49,8 +62,20 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
       address: 'This is no web address.',
       unreachable:
         'There was no answer. The address may be wrong, or the catalog cannot be read from other sites.',
-      noCatalog: 'There is no Soroe catalog at this address.',
+      noCatalog: 'There is no catalog at this address.',
     },
+    catalogHere: 'From this computer',
+    catalogFolder: 'Folder',
+    catalogArchive: 'ZIP',
+    sampleCatalog: 'Try a sample',
+    copyStates: {
+      taking: 'Reading the files…',
+      noCatalog:
+        'There is no catalog in it. Choose the folder that the build has written, with “index.json” and “iframe.html” in it.',
+      notKept: 'There was no room to keep the catalog. It is here until you close the app.',
+    },
+    copyWanted: (name) =>
+      `This diagram has components of the catalog “${name}” from a computer. They are shown when you take in the same catalog here.`,
     closeCatalog: (name) => `Close the catalog “${name}”`,
     catalogWanted: (address) =>
       `This diagram has components of ${address}. They are shown when you open that catalog, which runs its code in a closed frame.`,
@@ -72,7 +97,7 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
   },
   ja: {
     catalogs: 'カタログ',
-    noCatalogs: '公開されている Soroe のカタログを開くと、本物のコンポーネントをここで使えます。',
+    noCatalogs: 'Soroe や Storybook で作ったカタログのコンポーネントを、本物のまま図に置けます。',
     catalogAddress: 'カタログの URL',
     addCatalog: 'この URL を開く',
     openCatalog: 'カタログを開く',
@@ -81,8 +106,20 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
       address: 'URL の形になっていません。',
       unreachable:
         '応答がありませんでした。URL が違うか、ほかのサイトからは読めないカタログの可能性があります。',
-      noCatalog: 'この URL に Soroe のカタログはありません。',
+      noCatalog: 'この URL にカタログはありません。',
     },
+    catalogHere: 'このパソコンから',
+    catalogFolder: 'フォルダー',
+    catalogArchive: 'ZIP',
+    sampleCatalog: '見本を試す',
+    copyStates: {
+      taking: 'ファイルを読んでいます…',
+      noCatalog:
+        'カタログが見つかりませんでした。ビルドで書き出したフォルダー（index.json と iframe.html が入っているもの）を選んでください。',
+      notKept: '空きが足りず、カタログを残せませんでした。アプリを閉じるまで使えます。',
+    },
+    copyWanted: (name) =>
+      `この図には、手元から取り込んだカタログ「${name}」のコンポーネントがあります。同じカタログを取り込むと表示されます。`,
     closeCatalog: (name) => `カタログ「${name}」を閉じる`,
     catalogWanted: (address) =>
       `この図には ${address} のコンポーネントがあります。カタログを開くと表示されます。カタログのコードは、切り離された枠の中で動きます。`,
@@ -104,7 +141,7 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
   },
   zh: {
     catalogs: '组件目录',
-    noCatalogs: '打开已发布的 Soroe 目录，即可在此使用真实的组件。',
+    noCatalogs: '可以把 Soroe 或 Storybook 生成的目录中的真实组件放到图表中。',
     catalogAddress: '目录的网址',
     addCatalog: '打开此网址',
     openCatalog: '打开目录',
@@ -112,8 +149,19 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     catalogProblems: {
       address: '这不是有效的网址。',
       unreachable: '没有响应。网址可能有误，或者该目录不允许其他网站读取。',
-      noCatalog: '此网址没有 Soroe 目录。',
+      noCatalog: '此网址没有组件目录。',
     },
+    catalogHere: '从这台电脑',
+    catalogFolder: '文件夹',
+    catalogArchive: 'ZIP',
+    sampleCatalog: '试用示例',
+    copyStates: {
+      taking: '正在读取文件…',
+      noCatalog: '没有找到组件目录。请选择构建生成的文件夹（其中有 index.json 和 iframe.html）。',
+      notKept: '空间不足，无法保存该目录。在关闭应用之前可以使用。',
+    },
+    copyWanted: (name) =>
+      `此图表包含从电脑导入的目录“${name}”的组件。在这里导入同一个目录后即可显示。`,
     closeCatalog: (name) => `关闭目录“${name}”`,
     catalogWanted: (address) =>
       `此图表包含 ${address} 的组件。打开该目录后即可显示。目录的代码会在隔离的框架中运行。`,
@@ -134,3 +182,9 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     copyCode: '复制代码',
   },
 };
+
+/** Why there is nothing to be seen of a part whose catalog is not open. */
+export function wantedWords(words: CatalogWords, address: string): string {
+  const name = copyName(address);
+  return name === undefined ? words.catalogWanted(address) : words.copyWanted(name);
+}

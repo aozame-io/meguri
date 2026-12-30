@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Comment, Diagram } from '../../core/src';
+import { PageId, sure } from '../../core/src/brands';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, click, open, thing, type Opened } from './editorStage';
 
@@ -33,7 +34,7 @@ const drawn = (first = COMMENTS, second: readonly Comment[] = []): Diagram => {
   const { pages, ...diagram } = drawing([at('a', 0), at('b', 200)]);
   const [page] = pages;
   if (page === undefined) throw new Error('no page');
-  const next = { ...page, id: 'two', name: 'Two', comments: second };
+  const next = { ...page, id: sure(PageId, 'two'), name: 'Two', comments: second };
   return { ...diagram, pages: [{ ...page, comments: first }, next] };
 };
 const PANEL = 'aside[aria-label="Comments"]';

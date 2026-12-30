@@ -4,7 +4,7 @@
  */
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
-export { copyName } from './catalog/copy';
+export { copyName, filesInZip } from './catalog/copy';
 export { codeOf, partWith } from './catalog/source';
 export {
   catalogsIn,
@@ -94,6 +94,7 @@ export {
 } from './editor/stacks';
 export { isForm } from './editor/kinds';
 export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
+export { type OrderName, ORDERS, type Ordering } from './ordering';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {
@@ -125,6 +126,8 @@ export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
 export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
+export type { Readable } from './contrast';
+export { MOST_NUDGE, type Nudges, nudgeOf, nudgesFrom } from './editor/nudges';
 export { partsAt } from './editor/styles';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
@@ -190,6 +193,7 @@ export { MOST_SHADE, SHADE } from './shade';
 export {
   EFFECT_KINDS,
   EFFECTS,
+  hasColor,
   MIXES,
   MOST_EFFECTS,
   soundEffects,

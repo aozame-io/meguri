@@ -149,6 +149,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
     otherSize: thing.otherSize,
     placed: pairMaybe(thing.placed),
     stack: thing.stack,
+    ordering: thing.ordering,
     sizing: thing.sizing,
     span: thing.span,
     floats: set(thing.floats === true),

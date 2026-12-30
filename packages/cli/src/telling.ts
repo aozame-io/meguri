@@ -6,7 +6,7 @@ const shortOf = (text: string): string => {
   const line = text.replaceAll(/\s+/gu, ' ').trim();
   return line.length > 40 ? `${line.slice(0, 39)}…` : line;
 };
-export function naming(thing: Thing): string {
+function naming(thing: Thing): string {
   const text = shortOf(plain(thing));
   const says = text === '' ? '' : ` “${text}”`;
   if (thing.kind !== 'line') return `${thing.id}${says}`;
@@ -34,7 +34,7 @@ const changeLines = ({ kind, thing, what, rows = [] }: Change): string[] => [
 ];
 export function tellChanges(diagram: Diagram, changes: readonly Change[]): string {
   if (changes.length === 0) return 'nothing has changed';
-  const names = new Map(diagram.pages.map(({ id, name }) => [id, name]));
+  const names = new Map<string, string>(diagram.pages.map(({ id, name }) => [id, name]));
   const pages = [...new Set(changes.map(({ page }) => page))];
   const linesOf = (page: string): string[] => {
     const lines = changes.filter((one) => one.page === page).flatMap(changeLines);

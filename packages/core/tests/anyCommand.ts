@@ -2,6 +2,7 @@
 import { LAYOUTS } from '../src/editor/layouts';
 import { withFloats, withGrid } from '../src/editor/stacks';
 import { MOTION_AGAIN, MOTION_KINDS, MOTION_WAYS } from '../src/motion';
+import { ORDERS } from '../src/ordering';
 import { COMBINES } from '../src/shapes/knots';
 import { TONE_WAYS } from '../src/tone';
 import { DATA_DOINGS } from './anyDataTable';
@@ -44,6 +45,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   chooseMore: choose,
   chooseAgain: choose,
   selectAll: ({ commands }) => commands.selectAll(),
+  selectOthers: ({ commands }) => commands.selectOthers(),
+  makeLegible: ({ commands }) => commands.makeLegible(),
   step: ({ commands }, chance) => commands.step(by(chance)),
   add: (told, chance) => roomy(told) && told.commands.add(chance.pick(FORMS) ?? '', point(chance)),
   addToMiddle: (told, { pick }) => roomy(told) && told.commands.addToMiddle(pick(FORMS) ?? ''),
@@ -58,6 +61,9 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   arrange: ({ commands }, { pick }) =>
     commands.arrange(pick(['front', 'back', 'forward', 'backward'] as const) ?? 'front'),
   chooseHome: ({ commands }) => commands.chooseHome(),
+  foresee: ({ commands }, { pick }) => commands.foresee(pick([undefined, ...LAYOUTS])),
+  orderInside: ({ commands }, { pick }) =>
+    commands.orderInside(pick([undefined, ...ORDERS.map((name) => ({ by: name }))])),
   layOut: ({ commands }, { pick }) => commands.layOut(pick(LAYOUTS) ?? 'down'),
   align: ({ commands }, { pick }) =>
     commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),
@@ -261,6 +267,10 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     ),
   keepMeasure: ({ commands }, chance) => commands.keepMeasure(isYes(chance)),
   compareWith: ({ editor, commands }) => commands.compareWith(editor.diagram()),
+  takeBack: ({ commands }, { pick }) => {
+    const change = pick((commands.changes() ?? []).filter((one) => commands.canTakeBack(one)));
+    if (change !== undefined) commands.takeBack(change);
+  },
   showNotes: ({ commands }, chance) => commands.showNotes(isYes(chance)),
   undo: ({ editor }) => editor.undo(),
   redo: ({ editor }) => editor.redo(),
@@ -283,8 +293,6 @@ export function askAll({ commands }: Told): void {
   commands.homes();
   commands.styles();
   commands.usedColors();
-  commands.contents();
-  commands.componentNames();
   commands.kits();
   commands.tags();
   commands.order();

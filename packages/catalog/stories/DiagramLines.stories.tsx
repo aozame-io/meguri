@@ -43,6 +43,12 @@ export const Freehand: Story = {
   play: inEnglish(plays.ringShape),
 };
 
+/** The tools for a rectangle, an ellipse and a text draw from corner to corner. R, O and T take them while nothing is chosen. With Shift the shape is as wide as high, and a single press puts one of the usual size. */
+export const DrawnByHand: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.drawShapes),
+};
+
 /** A flow chart from nothing: a question grows with its text, the arrow beside it adds the step that follows, and a double click on the line writes the answer there. */
 export const FirstFlow: Story = {
   args: { label: 'New flow', defaultDiagram: samples.empty },

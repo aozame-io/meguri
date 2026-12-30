@@ -5,7 +5,7 @@ import { darkOf, hasStyles, partsAt, stylesFor } from '@meguri-dev/core/internal
 
 import { BoldIcon, ItalicIcon, PlusIcon } from '#icons';
 import { useState } from '#jsx';
-import { Menu, MenuItem, Muted, ToolButton } from '#najimu-ui';
+import { Heading, Menu, MenuItem, Muted, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorChooser, ColorRow, NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
@@ -22,7 +22,9 @@ export function StylesPart({ commands, words }: StyleProps) {
   return (
     <section className={s['part']} aria-label={words.styles}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.styles}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.styles}
+        </Heading>
         <Menu label={words.addStyle} icon={<PlusIcon />}>
           <MenuItem
             title={words.styleOf.color}
@@ -141,7 +143,9 @@ export function StyledPart({ editor, commands, words }: PanelProps & { commands:
   return (
     <section className={s['part']} aria-label={words.styles}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.styles}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.styles}
+        </Heading>
         <Menu label={words.makeStyle} icon={<PlusIcon />}>
           {parts
             .filter(({ isSet }) => isSet)

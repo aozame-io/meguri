@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Diagram, Kit, OwnShape, Stage, StepKind } from '@meguri-dev/core';
 
-import { AppsIcon, LayersIcon, PlayIcon } from '#icons';
+import { AppsIcon, ComponentIcon, LayersIcon, PlayIcon } from '#icons';
 import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
 
@@ -15,6 +15,7 @@ import type { OnAdded } from './events';
 import { KitList } from './kitList';
 import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
+import { PageTabs } from './pageTabs';
 import { Palette } from './palette';
 import { SlideList } from './slideList';
 import { StepList } from './stepList';
@@ -33,8 +34,8 @@ export type ShapesPanelProps = {
   steps: readonly StepKind[] | undefined;
   /** The drawing as it was opened. One looks for shapes first when there is nothing in it, and else for what is there. */
   begun: Diagram | undefined;
-  /** The list of the pages, where it is not below the drawing. */
-  pages: ReactNode;
+  /** Whether the pages are listed here, and not below the drawing. */
+  hasPages: boolean;
   /** Components and styles of other drawings, from the app. */
   kits: readonly Kit[];
   catalogs: Catalogs;
@@ -63,7 +64,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
   const { className, isShown, stage, words, steps, kits, catalogs, name, own } = props;
   const { onOwn, onAdded, onFailed } = props;
   const first = steps === undefined && hasThings(props.begun) ? 'contents' : 'shapes';
-  const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents'>(first);
+  const [chosen, setChosen] = useState<'slides' | 'shapes' | 'contents' | 'assets'>(first);
   const id = useId();
   const ref = useRef<HTMLElement>(null);
   const scrolledRef = useRef(0);
@@ -103,6 +104,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
             : []),
           { id: 'contents', title: titleOf(<LayersIcon />, words.layers) },
           { id: 'shapes', title: titleOf(<AppsIcon />, title) },
+          ...(steps === undefined
+            ? [{ id: 'assets' as const, title: titleOf(<ComponentIcon />, words.assets) }]
+            : []),
         ]}
         selected={tab}
         onSelect={setChosen}
@@ -112,7 +116,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
         {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
         {tab === 'contents' && stage !== undefined ? (
           <>
-            {props.pages}
+            {props.hasPages ? (
+              <PageTabs stage={stage} words={words} readOnly={false} isList />
+            ) : null}
             <Outline stage={stage} words={words} />
           </>
         ) : null}
@@ -132,21 +138,6 @@ export function ShapesPanel(props: ShapesPanelProps) {
                 onAdded();
               }}
             />
-            {stage === undefined ? null : (
-              <ComponentList stage={stage} words={words} onAdded={onAdded} />
-            )}
-            {stage === undefined ? null : (
-              <KitList
-                stage={stage}
-                words={words}
-                offered={kits}
-                onAdded={onAdded}
-                onFailed={onFailed}
-              />
-            )}
-            {stage === undefined ? null : (
-              <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />
-            )}
             <OwnShapes
               shapes={own}
               onChange={onOwn}
@@ -155,6 +146,19 @@ export function ShapesPanel(props: ShapesPanelProps) {
               name={name}
               onAdded={onAdded}
               onFailed={() => onFailed('notOpened')}
+            />
+          </div>
+        ) : null}
+        {steps === undefined && stage !== undefined ? (
+          <div hidden={tab !== 'assets'}>
+            <ComponentList stage={stage} words={words} onAdded={onAdded} />
+            <CatalogList stage={stage} words={words} catalogs={catalogs} onAdded={onAdded} />
+            <KitList
+              stage={stage}
+              words={words}
+              offered={kits}
+              onAdded={onAdded}
+              onFailed={onFailed}
             />
           </div>
         ) : null}

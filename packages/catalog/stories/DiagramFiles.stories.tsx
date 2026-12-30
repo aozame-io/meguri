@@ -3,12 +3,13 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { drawBlock, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { turnSheets } from './diagramSheets';
 import { plays } from './plays';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
-import { markdown } from './sampleMarkdown';
+import { markdown, mdx } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -59,9 +60,21 @@ export const TextBeside: Story = {
   play: inEnglish(plays.writeBeside),
 };
 
-/** A file of Markdown has a page for each Mermaid diagram in it, called as the heading above. Saving changes only their text. */
+/** A file of Markdown is shown as it is read. Press a paragraph to write in it, right there. What is not touched stays in the file to the letter. */
 export const FromMarkdown: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
+  play: inEnglish(writeBlock),
+};
+
+/** Each Mermaid diagram in a file of Markdown is a page, called as the heading above. What is drawn on it changes the text of the diagram. */
+export const DiagramInMarkdown: Story = {
+  args: { label: 'How we ship', defaultDiagram: markdown },
+  play: inEnglish(drawBlock),
+};
+
+/** A file of MDX is written in like one of Markdown. The code in it, such as the tags of components, is shown as it is written and never run. */
+export const FromMdx: Story = {
+  args: { label: 'Refunds', defaultDiagram: mdx },
 };
 
 /** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */

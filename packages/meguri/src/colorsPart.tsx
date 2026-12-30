@@ -2,6 +2,8 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
+import { Heading } from '#najimu-ui';
+
 import { ColorRow } from './fields';
 import type { DiagramWords } from './words';
 
@@ -13,7 +15,9 @@ export function ColorsPart({ commands, words }: { commands: Commands; words: Dia
   if (colors.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.usedColors}>
-      <h3 className={s['title']}>{words.usedColors}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.usedColors}
+      </Heading>
       {colors.map(({ color, count }, i) => (
         <ColorRow
           // oxlint-disable-next-line react/no-array-index-key -- each keeps its place while its color changes

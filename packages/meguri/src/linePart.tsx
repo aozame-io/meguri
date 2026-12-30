@@ -14,7 +14,7 @@ import {
   type Body,
 } from '@meguri-dev/core/internal';
 
-import { Choice } from '#najimu-ui';
+import { Choice, Heading } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
@@ -97,7 +97,9 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
     ARROW_KEYS.includes(value) ? arrows : [...arrows, [value, value]];
   return (
     <section className={s['part']} aria-label={words.connector}>
-      <h3 className={s['title']}>{words.connector}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.connector}
+      </Heading>
       <ChooseRow
         label={words.route}
         value={routeOf(line)}

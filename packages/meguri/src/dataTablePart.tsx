@@ -3,7 +3,7 @@
 import type { Commands, Editor } from '@meguri-dev/core';
 
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '#icons';
-import { Button, Choice, Tool, ToolButton } from '#najimu-ui';
+import { Button, Choice, Heading, Tool, ToolButton } from '#najimu-ui';
 
 import { StandardRow, TypeRows } from './columnRows';
 import { ChooseRow, TextRow } from './fields';
@@ -44,7 +44,9 @@ function ColumnRows({ commands, words, chosen }: DataTableProps & { chosen: Chos
   return (
     <section className={s['part']} aria-label={words.dataColumn}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.dataColumn}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.dataColumn}
+        </Heading>
         <span className={s['tools']}>
           <ToolButton
             icon={<ArrowUpIcon />}
@@ -116,7 +118,9 @@ function TableRows({ editor, commands, words, chosen }: DataTableProps & { chose
   const parents = tables.filter(({ columns }) => columns.some(({ keys }) => keys.includes('PK')));
   return (
     <section className={s['part']} aria-label={words.dataTable}>
-      <h3 className={s['title']}>{words.dataTable}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.dataTable}
+      </Heading>
       <TextRow
         label={words.tableName}
         value={table.name}
@@ -175,7 +179,9 @@ export function DataTableList({ editor, commands, words }: DataTableProps) {
   if (all.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.dataTableList}>
-      <h3 className={s['title']}>{words.dataTableList}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.dataTableList}
+      </Heading>
       <ul className={s['layers']}>
         {all.map((table) => (
           <li key={table.id} className={s['layer']}>
@@ -207,7 +213,9 @@ export function DataProblems({ editor, commands, words }: DataTableProps) {
   if (all.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.dataProblems}>
-      <h3 className={s['title']}>{words.dataProblems}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.dataProblems}
+      </Heading>
       <ul className={s['problems']}>
         {all.map(({ kind, id, names: [table = '', column = ''] }) => (
           <li key={`${kind} ${id}`}>

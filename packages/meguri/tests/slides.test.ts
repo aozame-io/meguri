@@ -30,11 +30,11 @@ const shown = (): string | null => one('ol [aria-current="page"]').getAttribute(
 test('a plain drawing has no list of slides, and the File menu begins one', async () => {
   const editor = await open();
   const tabs = (): string[] => all('[role="tab"]').map(({ textContent }) => textContent);
-  expect(tabs()).toEqual(['Layers', 'Shapes']);
+  expect(tabs()).toEqual(['Layers', 'Shapes', 'Assets']);
   await click('File');
   await click('Make slides');
   await waitFor(() => listed().length > 0);
-  expect(tabs()).toEqual(['Slides', 'Layers', 'Shapes']);
+  expect(tabs()).toEqual(['Slides', 'Layers', 'Shapes', 'Assets']);
   expect(editor.now().pages[0]?.slide).toEqual(SLIDE_SIZES.wide);
   expect(listed()).toEqual(['Slide 1: Slide 1']);
   expect(one('.meguri-over [data-part="slot"]').textContent).toBe('Add a title');

@@ -15,7 +15,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
-import { Choice, Muted, ToolButton } from '#najimu-ui';
+import { Choice, Heading, Muted, ToolButton } from '#najimu-ui';
 
 import { CheckRows, WorthRow } from './checkRows';
 import { ChooseRow, NumberRow } from './fields';
@@ -152,7 +152,9 @@ export function DeedPart({ editor, commands, words, ids, shape }: DeedPartProps)
   return (
     <section className={s['part']} aria-label={words.passage}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.passage}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.passage}
+        </Heading>
         <ToolButton
           icon={<PlusIcon />}
           label={words.addDeed}

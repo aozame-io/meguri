@@ -1,12 +1,15 @@
 /** The commands that bring several things in order: lined up, in groups, locked. */
 import { middle, type Box } from '../canvas/geometry';
-import type { Page, Thing } from '../model';
+import type { Mark } from '../canvas/marks';
+import type { Page, Shape, Thing } from '../model';
+import type { Ordering } from '../ordering';
 import { around, familyOf, isLocked } from '../shapes/place';
-import { CELL, ROW } from '../shapes/tables';
+import { CELL, isTable, ROW } from '../shapes/tables';
 import { slideBox } from '../slide';
 import { topmost } from './copies';
 import type { Editor } from './editor';
 import { patched } from './edits';
+import { foreseenMarks } from './glowMarks';
 import { grouped, isGroup, ungrouped } from './groups';
 import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
 import { aligned, gapsIn, sameSize, spaced, spreadOut, type AlignTo, type Axis } from './lineUp';
@@ -79,6 +82,24 @@ export function arranging(editor: Editor) {
     }
     return inside.flatMap((thing) => (canBeLaidOut(thing) ? [thing.id] : []));
   };
+  const forPlaces = (): Map<string, Box> => {
+    const { placed } = editor.scene();
+    return new Map(
+      forLayout().flatMap((id): [string, Box][] => {
+        const box = placed.has(id) ? editor.bounds([id]) : undefined;
+        return box === undefined ? [] : [[id, box]];
+      }),
+    );
+  };
+  /** The chosen containers that can lay out what lies in them. */
+  const holding = (): Shape[] =>
+    editor
+      .chosen()
+      .flatMap((thing) =>
+        thing.kind === 'shape' && thing.container && thing.stack === undefined && !isTable(thing)
+          ? [thing]
+          : [],
+      );
   /** The container or the group that the chosen thing lies in. */
   const home = (): string | undefined => {
     const { family } = editor.scene();
@@ -101,12 +122,35 @@ export function arranging(editor: Editor) {
       space = { ...space, ...change };
     },
     layOut(name: LayoutName): void {
-      const { placed } = editor.scene();
-      const seen = forLayout().flatMap((id): [string, Box][] => {
-        const box = placed.has(id) ? editor.bounds([id]) : undefined;
-        return box === undefined ? [] : [[id, box]];
-      });
-      editor.edit((page) => laidOut(page, new Map(seen), name, space));
+      editor.edit((page) => laidOut(page, forPlaces(), name, space));
+    },
+    /** Shows where a layout would put everything, before anything is done; without a name, nothing any more. */
+    foresee(name: LayoutName | undefined): void {
+      const foreseen = name && {
+        ids: forLayout(),
+        page: laidOut(editor.page(), forPlaces(), name, space),
+      };
+      editor.set({ foreseen });
+    },
+    foreseen(): Mark[] {
+      const { foreseen, view } = editor.state();
+      return foreseen === undefined ? [] : foreseenMarks(foreseen, view);
+    },
+    /** How the only chosen container lays out what lies in it. `canOrder` is whether it could. */
+    ordering: (): { canOrder: boolean; now: Ordering | undefined } => {
+      const [holder] = holding();
+      return { canOrder: holder !== undefined, now: holder?.ordering };
+    },
+    /** From then on it does so by itself, after each edit. With nothing, everything stays where it is. */
+    orderInside(change: Partial<Ordering> | undefined): void {
+      const ids = holding().map(({ id }) => id);
+      editor.edit((page) =>
+        patched(page, ids, (thing): Thing => {
+          if (thing.kind !== 'shape') return thing;
+          const start: Ordering = thing.ordering ?? { by: 'down', ...LAYOUT_SPACE };
+          return { ...thing, ordering: change && { ...start, ...change } };
+        }),
+      );
     },
     /** How many shapes would be lined up. */
     inRow: (): number => shapes().length,

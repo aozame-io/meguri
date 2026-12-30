@@ -3,6 +3,7 @@ import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Handed } from './handover';
 import type { Motion } from './motion';
+import type { Ordering } from './ordering';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
 import type { Deed } from './trigger';
@@ -18,6 +19,8 @@ export type Scrolls = 'down' | 'across' | 'both';
 /** What a shape does with what lies in it, with its place in another, and with lines. */
 export type Arranged = Handed & {
   readonly stack?: Stack | undefined;
+  /** How it finds places by itself for what lies in it. A stack has a way of its own. */
+  readonly ordering?: Ordering | undefined;
   readonly sizing?: Sizing | undefined;
   /** In a stack with columns: over how many of them it goes. */
   readonly span?: number | undefined;

@@ -101,6 +101,13 @@
   min-height: 0;
 }
 
+/* Out of sight while the text around the diagrams is read, but as large as before */
+.editor .is-behind {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
 .shapes,
 .format {
   box-sizing: border-box;
@@ -123,6 +130,23 @@
 /* A text has longer lines than the names of the rows */
 .format.wide {
   width: 22rem;
+}
+
+/* Only the drawing. The parts stay on the page, so that what is open in them is so afterwards, and Ctrl+K finds them */
+.is-bare > :not(.body, dialog),
+.is-bare .shapes,
+.is-bare .format {
+  display: none;
+}
+
+.bare-button {
+  position: absolute;
+  inset-block-start: var(--najimu-space-s);
+  inset-inline-end: var(--najimu-space-s);
+  z-index: var(--najimu-layer-raised);
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+  border-radius: var(--najimu-radius-m);
 }
 
 /*

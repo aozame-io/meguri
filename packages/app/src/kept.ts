@@ -1,8 +1,10 @@
 /** Lists of texts that the app keeps from one start to the next. Where nothing can be kept, none are. */
+import { fitting, fittingOf, KeptText } from './checked';
+
 export function kept(key: string): readonly string[] | undefined {
   try {
-    const read: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return Array.isArray(read) ? read.filter((one) => typeof one === 'string') : undefined;
+    const text = localStorage.getItem(key);
+    return text === null ? undefined : fittingOf(KeptText, JSON.parse(text));
   } catch {
     return undefined;
   }
@@ -27,7 +29,7 @@ export function keepOpen(id: string | undefined): void {
 }
 export function wasOpen(): string | undefined {
   try {
-    return sessionStorage.getItem(OPEN) ?? undefined;
+    return fitting(KeptText, sessionStorage.getItem(OPEN));
   } catch {
     return undefined;
   }

@@ -10,12 +10,13 @@ import {
   drawPng,
   drawSvg,
   formNames,
+  openComments,
   writeDiagram,
   type Diagram,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
-import { answered, tellComments } from './comments';
+import { answered } from './comments';
 import { checked, earlier, given, opened, save, ToldError } from './files';
 import guide from './guide.md' with { type: 'text' };
 import { iconsFor } from './icons';
@@ -36,7 +37,6 @@ const OPTIONS = {
   by: { type: 'string' },
   dark: { type: 'boolean' },
   done: { type: 'boolean' },
-  all: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 } as const;
 const readArgs = () => parseArgs({ allowPositionals: true, options: OPTIONS });
@@ -138,8 +138,11 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     },
   },
   comments: {
-    takes: '<file> [--all]: what people wrote on the drawing and is not settled',
-    run: async (names, { all }) => say(tellComments(await opened(one(names)), all === true)),
+    takes: '<file>: what people wrote on the drawing and is not settled',
+    run: async (names) => {
+      const file = one(names);
+      say(openComments(await opened(file), { file }) || 'there are no open comments');
+    },
   },
   answer: {
     takes: '<file> <comment> [text] [--done] [--by name]: answers a comment, or settles it',

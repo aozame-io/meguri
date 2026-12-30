@@ -17,7 +17,7 @@ function quoted(text: string): string {
 const bare = (id: string): string => (/^[\w.:/>-]+$/u.test(id) ? id : JSON.stringify(id));
 const idOf = (id: string): string => `id=${bare(id)}`;
 /** Files of a text that is read into a drawing: their things get other ids each time, so only the words count. */
-const BARE = /\.(?:md|markdown|mmd|mermaid|sql|puml|plantuml|pu)$/iu;
+const BARE = /\.(?:mdx?|markdown|mmd|mermaid|sql|puml|plantuml|pu)$/iu;
 type Place = { readonly page: Page; readonly file: string | undefined };
 const isBare = ({ file = '' }: Place): boolean => BARE.test(file);
 const calledBy = (thing: Thing): string => line(thing.name ?? plain(thing.text));

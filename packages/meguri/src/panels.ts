@@ -1,3 +1,4 @@
+import type { Stage } from '@meguri-dev/core';
 import type { EditorState } from '@meguri-dev/core/internal';
 
 /** What the panels show of the editor. A drag that is going on is not among it, so they are not drawn with it. */
@@ -9,6 +10,8 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     fixed,
     whitePaper,
     rulers,
+    bare,
+    nudges,
     still,
     shaping,
     piecing,
@@ -29,6 +32,8 @@ export const shownOf = (state: EditorState): readonly unknown[] => {
     fixed,
     whitePaper,
     rulers,
+    bare,
+    nudges,
     still,
     shaping,
     piecing,
@@ -97,3 +102,8 @@ export const toggled = (before: Panels, which: Exclude<keyof Panels, keyof Room>
   ...(before.narrow || which !== 'shapes' ? RIGHT : {}),
   [which]: !before[which],
 });
+
+/** Whether the pages are in the panel on the left. Else they are below the drawing. */
+export function listsPages({ narrow, shapes }: Panels, stage: Stage | undefined): boolean {
+  return shapes && !narrow && stage?.commands.hasSlides() !== true;
+}

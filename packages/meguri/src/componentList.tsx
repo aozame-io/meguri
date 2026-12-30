@@ -3,7 +3,7 @@
 import type { Diagram, Stage, Thing } from '@meguri-dev/core';
 import { componentsOf, type Listed } from '@meguri-dev/core/internal';
 
-import { Tool } from '#najimu-ui';
+import { Heading, Tool } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
@@ -77,7 +77,9 @@ export function ComponentList({ stage, words, onAdded }: ComponentListProps) {
   if (componentsOf(diagram).length === 0) return null;
   return (
     <section className={s['owns']} aria-label={words.components}>
-      <h3 className={s['title']}>{words.components}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.components}
+      </Heading>
       <ComponentItems diagram={diagram} stage={stage} words={words} onAdded={onAdded} />
     </section>
   );
