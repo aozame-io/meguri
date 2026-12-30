@@ -94,9 +94,16 @@ export function PlacePart({ editor, commands, words, shape, narrow }: PlaceProps
   );
 }
 
+export type PagePartProps = PanelProps & {
+  commands: Commands;
+  math: boolean;
+  /** The switch for the soft colors was pressed. */
+  onSoft?: ((soft: boolean) => void) | undefined;
+};
 /** The page, while nothing on it is chosen. */
-export function PagePart({ editor, words, math }: PanelProps & { math: boolean }) {
+export function PagePart({ editor, commands, words, math, onSoft }: PagePartProps) {
   const page = editor.page();
+  const isSoft = commands.isSoft();
   const set = (change: Partial<Page>, group?: string): void => {
     editor.edit((now) => ({ ...now, ...change }), group === undefined ? {} : { group });
   };
@@ -116,6 +123,18 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
         words={words}
         onChange={(background) => set({ background }, 'background')}
       />
+      {isSoft === undefined ? null : (
+        <Choice
+          type="checkbox"
+          checked={isSoft}
+          onChange={(soft: boolean) => {
+            commands.setSoft(soft);
+            onSoft?.(soft);
+          }}
+        >
+          {words.softColors}
+        </Choice>
+      )}
       <div className={s['loose']} {...restIf(isUsual)}>
         {page.slide === undefined ? (
           <Choice

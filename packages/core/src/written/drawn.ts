@@ -4,6 +4,7 @@ import { keyOfArrow } from '../looks';
 import { plain, type Line, type Shape, type Thing } from '../model';
 import { around, type Family } from '../shapes/place';
 import { isTable, TABLE } from '../shapes/tables';
+import { plainLook } from '../soft';
 import { withNotes } from './notes';
 import {
   freeName,
@@ -57,13 +58,17 @@ export type Names = {
 };
 export type Drawn = { readonly saying: Saying; readonly names: Names };
 
-export const lookOf = ({ look, textLook }: Shape | Line): SaidLook => ({
-  fill: look.fill ?? NO_COLOR,
-  stroke: look.stroke ?? 'none',
-  strokeWidth: look.strokeWidth,
-  isDashed: look.dash.length > 0,
-  color: textLook.color,
-});
+export const lookOf = (thing: Shape | Line): SaidLook => {
+  // The soft colors are those of the editor: the text has nothing to say about them
+  const look = plainLook(thing);
+  return {
+    fill: look.fill ?? NO_COLOR,
+    stroke: look.stroke ?? 'none',
+    strokeWidth: look.strokeWidth,
+    isDashed: look.dash.length > 0,
+    color: thing.textLook.color,
+  };
+};
 /** As a text is read: without spaces at the ends of its lines. */
 const labelIn = (thing: Thing): string =>
   plain(thing.text)

@@ -73,6 +73,10 @@ export type DiagramEditorProps = {
   defaultOpenShapes?: readonly string[];
   /** A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them. */
   onOpenShapesChange?: (names: readonly string[]) => void;
+  /** Whether the shapes and lines of a new drawing begin in soft colors instead of black and white. A drawing that has shapes goes on as it is, and one from a `.drawio` file stays black and white. The panel of the page has a switch for it. */
+  softColors?: boolean;
+  /** That switch was pressed, for an app that keeps the choice for the next drawing. */
+  onSoftColorsChange?: (soft: boolean) => void;
   /** Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data. */
   workflow?: WorkflowOptions;
   /** What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written. */

@@ -843,3 +843,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-reading--document-in-a-folder
 
 `documentFolder` を渡すと、文書はアプリのフォルダーに保存されます。次に窓を開くとその文書が自動で見つかり、人が書いた文章を残したまま新しくできます。
+
+## diagrams-shapes--soft-colors
+
+新しい図の図形と線に、役割に合わせた薄い色を付けます。何も選んでいないときの書式から、白黒に戻せます。自分で選んだ色は変わりません。

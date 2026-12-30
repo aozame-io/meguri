@@ -37,6 +37,10 @@ export const PROPS_JA: Words = {
     '図形の一覧で、はじめに開いておく分類。`onOpenShapesChange` が渡した名前で指定します。省略すると `general` だけが開きます。',
   'A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.':
     '図形の一覧で、分類が開いたか閉じたときに呼ばれます。いま開いているすべての名前を渡すので、アプリで保存しておけます。',
+  'Whether the shapes and lines of a new drawing begin in soft colors instead of black and white. A drawing that has shapes goes on as it is, and one from a `.drawio` file stays black and white. The panel of the page has a switch for it.':
+    '新しい図の図形と線に、白黒ではなく薄い色を付けて始めるかどうか。図形が入っている図は今の色のまま続き、`.drawio` から開いた図は白黒のままです。ページの書式で切り替えられます。',
+  'That switch was pressed, for an app that keeps the choice for the next drawing.':
+    'その切り替えが押されたときに呼ばれます。次の図のために、アプリで選択を保存しておけます。',
   'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
     'アプリが `openCatalog` で開いたコンポーネントのカタログ。自分たちのデザインシステムのカタログなどを渡します。コンポーネントが図形と一緒に並び、図の中に本物が表示され、パネルで props を変えられます。',
   'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':
@@ -116,6 +120,10 @@ export const PROPS_ZH: Words = {
     '图形列表中一开始展开的分类，使用 `onOpenShapesChange` 给出的名称。省略时只展开 `general`。',
   'A kind was opened or closed in the list of shapes: the names of all that are open now, for an app that keeps them.':
     '图形列表中的分类展开或收起时调用，给出当前展开的所有名称，便于应用保存。',
+  'Whether the shapes and lines of a new drawing begin in soft colors instead of black and white. A drawing that has shapes goes on as it is, and one from a `.drawio` file stays black and white. The panel of the page has a switch for it.':
+    '新图中的图形和线是否一开始就使用浅色，而不是黑白。已有图形的图保持原样，从 `.drawio` 打开的图保持黑白。可以在页面的格式面板中切换。',
+  'That switch was pressed, for an app that keeps the choice for the next drawing.':
+    '按下该开关时调用，应用可以保存这个选择，用于下一张图。',
   'Catalogs of components that the app has opened with `openCatalog`, such as the one of its own design system. Their parts are listed with the shapes, are shown in the drawing as they really are, and take other props in the panel.':
     '应用用 `openCatalog` 打开的组件目录，例如自己的设计系统的目录。其中的组件会与图形一起列出，在图表中显示为真实的组件，并可在面板中更改 props。',
   'Addresses of more catalogs, which the reader opens and closes, when the app keeps them. With this or `defaultCatalogUrls` there is a field for an address; left out, only the `catalogs` of the app are there. The code of a catalog runs in a closed frame.':

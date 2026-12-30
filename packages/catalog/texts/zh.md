@@ -843,3 +843,7 @@ MongoDB 的设计。每个访问模式都有一条线，指向能够回答它的
 ## diagrams-reading--document-in-a-folder
 
 传入 `documentFolder` 后，文档会保存到应用的文件夹中。下次打开窗口时会自动找到该文档，更新时保留人写的文字。
+
+## diagrams-shapes--soft-colors
+
+新图中的图形和线按用途使用浅色。什么都没选中时，可以在格式面板中改回黑白。自己选的颜色不会改变。

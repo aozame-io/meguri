@@ -51,6 +51,7 @@ export function SidePanels(given: SidePanelsProps) {
     commands,
     words,
     math: props.formulas !== undefined,
+    onSoft: props.onSoftColorsChange,
     screens: props.screenList,
     catalogs,
     onDownload,
