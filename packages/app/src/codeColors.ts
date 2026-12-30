@@ -1,6 +1,6 @@
 /** Which letters of a code have which color. */
 export const HUES = ['keyword', 'string', 'number', 'comment', 'tag', 'attr'] as const;
-export type Hue = (typeof HUES)[number];
+type Hue = (typeof HUES)[number];
 /** From one letter up to another. They stand in the order of the text, and none is in another. */
 export type Colored = { readonly from: number; readonly to: number; readonly hue: Hue };
 
