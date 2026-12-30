@@ -42,6 +42,31 @@ test('what is written into the text later looks as the rest', () => {
   commands.write(thingId(group), `${FLOW} --> attic`);
   expect(colors(shape('attic'))).toEqual(STEP);
 });
+test('what becomes another kind of thing gets the color of that', () => {
+  const { commands, editor, shape, things } = softly();
+  commands.tell(FLOW);
+  const reform = (name: string, form: string): string[] => {
+    editor.select([shape(name).id]);
+    commands.reform(form);
+    return colors(shape(name));
+  };
+  expect(reform('room', 'rhombus')).toEqual(['#fef6e0', '#a06d1c']);
+  expect(reform('room', 'cylinder')).toEqual(['#e7f6ee', '#3d8a63']);
+  expect(reform('room', 'rectangle')).toEqual(STEP);
+  const group = things().find((one) => one.told?.text !== undefined)?.id ?? '';
+  const write = (text: string): void => commands.write(thingId(group), text);
+  write(FLOW.replace('door{door}', 'door[door]'));
+  expect(colors(shape('door'))).toEqual(STEP);
+  write(`${FLOW}\n  style door fill:#ff0000`);
+  expect(colors(shape('door'))[0]).toBe('#ff0000');
+});
+test('a color that somebody chose stays with another form', () => {
+  const { commands, editor, shape } = softly();
+  commands.tell(`${FLOW}\n  style room fill:#ff0000,stroke:#00ff00`);
+  editor.select([shape('room').id]);
+  commands.reform('rhombus');
+  expect(colors(shape('room'))).toEqual(['#ff0000', '#00ff00']);
+});
 test('colors that the text gives stay, and are still in it', () => {
   const { commands, shape, text } = softly();
   const own = `${FLOW}\n  style room fill:#ff0000,stroke:#00ff00`;

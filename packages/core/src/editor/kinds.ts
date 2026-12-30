@@ -4,6 +4,7 @@ import { newShape } from '../file/fresh';
 import type { Shape } from '../model';
 import { familyOf } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
+import { changedSoftly } from '../soft';
 import { withRoom } from './diamonds';
 import type { Editor } from './editor';
 import { patched } from './edits';
@@ -29,7 +30,7 @@ export function followed<T extends object>(now: T, was: T, is: T): T {
   return { ...is, ...Object.fromEntries(changed) };
 }
 
-export function reformed(shape: Shape, name: string): Shape {
+const inForm = (shape: Shape, name: string): Shape => {
   const was = newShape(shape.shape, NO_THING, shape.box);
   const is = freshShape(name, NO_THING, shape.box);
   const look = followed(shape.look, was.look, is.look);
@@ -43,7 +44,9 @@ export function reformed(shape: Shape, name: string): Shape {
     look: isCornered ? { ...look, rounded: isRounded(name) } : look,
     textLook: followed(shape.textLook, was.textLook, is.textLook),
   };
-}
+};
+export const reformed = (shape: Shape, name: string): Shape =>
+  changedSoftly(shape, (plain) => inForm(plain, name));
 
 export function kindCommands(editor: Editor) {
   const changeable = (): Shape[] => {
