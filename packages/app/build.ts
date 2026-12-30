@@ -12,6 +12,24 @@ import { finish } from '@okeru/pwa/finish';
 import { wordFiles } from '../meguri/wordFiles';
 import { manifest } from './manifest';
 
+/** このファイルと、これを動かす前に要るファイル。`import()` で後から読むものは入らない */
+async function neededBy(
+  dir: string,
+  file: string,
+  known: ReadonlySet<string>,
+): Promise<ReadonlySet<string>> {
+  if (known.has(file)) return known;
+  const code = await Bun.file(join(dir, file)).text();
+  const next = Array.from(
+    code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/(?<path>part-[^"]+\.js)"/gu),
+    ({ groups }) => groups?.['path'] ?? '',
+  );
+  return next.reduce<Promise<ReadonlySet<string>>>(
+    async (before, one) => neededBy(dir, one, await before),
+    Promise.resolve(new Set([...known, file])),
+  );
+}
+
 const SRC = join(import.meta.dir, 'src');
 
 async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
@@ -73,11 +91,10 @@ export async function buildApp(outdir: string): Promise<void> {
     return `./${found}`;
   };
   // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復 1 回分早く出る
-  const code = await Bun.file(join(outdir, named('.js'))).text();
-  const parts = Array.from(
-    code.matchAll(/(?:\bfrom|\bimport)\s*"(\.\/part-[^"]+\.js)"/gu),
-    ([, path]) => `<link rel="modulepreload" href="${path}" />`,
-  );
+  const main = named('.js').slice(2);
+  const parts = [...(await neededBy(outdir, main, new Set()))]
+    .filter((file) => file !== main)
+    .map((file) => `<link rel="modulepreload" href="./${file}" />`);
   const page = await Bun.file(join(SRC, 'index.html')).text();
   await Promise.all([
     Bun.write(
@@ -85,7 +102,7 @@ export async function buildApp(outdir: string): Promise<void> {
       page
         .replace('./main.css', named('.css'))
         .replace('./main.ts', named('.js'))
-        .replace('</head>', `${[...new Set(parts)].join('\n')}\n</head>`),
+        .replace('</head>', `${parts.join('\n')}\n</head>`),
     ),
     licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
   ]);
