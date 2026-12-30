@@ -135,7 +135,11 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.type('end');
     await lines('•one', '•二つ', '◦in', '1.last', 'end');
     await view.press('Escape');
-    expect(await seen<string>('window.edits === 1', 'window.file')).toContain(
+    // The lists say that they have no room around them: diagrams.net would leave some
+    const file = await seen<string>('window.edits === 1', 'window.file');
+    const room = / style=&quot;margin-top: 0px; margin-bottom: 0px;&quot;/gu;
+    expect(file.match(room)).toHaveLength(3);
+    expect(file.replaceAll(room, '')).toContain(
       'value="&lt;ul&gt;&lt;li&gt;one&lt;/li&gt;&lt;li&gt;二つ&lt;ul&gt;&lt;li&gt;in&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;ol&gt;&lt;li&gt;last&lt;/li&gt;&lt;/ol&gt;&lt;div&gt;end&lt;/div&gt;"',
     );
   }, 30_000);
