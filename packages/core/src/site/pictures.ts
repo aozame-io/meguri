@@ -6,6 +6,7 @@ import { sceneOf, type Scene } from '../draw/scene';
 import { sceneOfOnly } from '../draw/sceneOnly';
 import type { Measure } from '../draw/text';
 import { boundsWithTexts } from '../draw/textBounds';
+import type { Rule } from '../editor/placeRules';
 import { newLayer, type Page, type Shape } from '../model';
 import { naming, slugOf } from './names';
 
@@ -104,3 +105,12 @@ export const boxIn = (box: Box, corner: { readonly x: number; readonly y: number
   ...box,
   ...minus(box, corner),
 });
+export const px = (value: number): string => `${String(tidy(value))}px`;
+/** Where it lies, for CSS. */
+export const drawnRules = ({ box }: Drawn): Rule[] => [
+  ['position', 'absolute'],
+  ['left', px(box.x)],
+  ['top', px(box.y)],
+  ['width', px(box.width)],
+  ['height', px(box.height)],
+];

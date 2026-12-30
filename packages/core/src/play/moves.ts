@@ -63,8 +63,8 @@ function wholeOf(scene: Scene, id: ThingId): ThingId | undefined {
   const holding = under
     .filter(
       ({ shape, bounds }) =>
-        (area(bounds) > area(box) || (shape.clips === true && homes.has(shape.id))) &&
-        holdsBox(bounds, box),
+        // What a frame holds is on it, though it stands over the edge
+        homes.has(shape.id) || (area(bounds) > area(box) && holdsBox(bounds, box)),
     )
     // Of two that are as large, the one behind goes around the other
     .toReversed()

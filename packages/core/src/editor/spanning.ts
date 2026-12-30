@@ -36,7 +36,8 @@ export function spanning(
   const before = editor.selection();
   const pressed = sheetAt(editor, from);
   const start = pointOnGrid(pressed, gridOf(sheet, from));
-  const home = containerAt(scene, pressed);
+  // A press on the edge of a screen can be just beside it
+  const home = containerAt(scene, pressed) ?? containerAt(scene, start);
   const made = commands.withNew(
     what === 'frame' ? stampOf(what, frameName()) : what,
     pressed,

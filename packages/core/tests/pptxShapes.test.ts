@@ -53,7 +53,7 @@ describe('shapes', () => {
   });
   test('a text that is too wide for an ellipse is not broken by its form', async () => {
     const forms = await Promise.all(
-      ['Hi', 'Rather a long text for that'].map(async (text) => {
+      ['Hi', 'Rather a long text for that shape'].map(async (text) => {
         const slide = await slideOf(
           deck((layer) => [box(thingId('a'), layer, { shape: 'ellipse', text: [{ text }] })]),
         );
@@ -182,7 +182,7 @@ describe('texts', () => {
     const { textLook } = box(thingId('a'), '');
     const text = [{ text: 'mmmmmmmmmm' }];
     const inset = { top: 0, right: 20, bottom: 0, left: 20 };
-    const wide = 10 * 0.72 * 20;
+    const wide = 10 * 0.833 * 20;
     const shape = await written({
       text,
       box: { x: 0, y: 0, width: wide + 41, height: 40 },
