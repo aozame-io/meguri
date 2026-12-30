@@ -39,3 +39,22 @@ export async function giveForms(steps: Steps): Promise<void> {
   await userEvent.selectOptions(text.getByRole('combobox', { name: 'Weight' }), 'Bold');
   small.scrollIntoView();
 }
+
+/** Opens what there is beside the list of fonts. */
+export async function openFonts(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(4)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  const text = within(await canvas.findByRole('region', { name: 'Text' }));
+  await userEvent.selectOptions(text.getByRole('combobox', { name: 'Font' }), 'Noto Serif JP');
+  await waitFor(() =>
+    expect(text.getByRole('combobox', { name: 'Font' })).toHaveValue('Noto Serif JP'),
+  );
+  const more = text.getByLabelText('More about the font', { selector: 'summary' });
+  more.scrollIntoView();
+  await userEvent.click(more);
+  await expect(await canvas.findByText('Open a font file…')).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+}

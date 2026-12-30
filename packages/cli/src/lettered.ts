@@ -2,7 +2,7 @@
  * Says for each letter of an SVG file which font draws it. Resvg alone looks only at the first
  * font for bold and italic letters, and takes any font for a letter that this one does not have.
  */
-import { fontNamed, fontsWith, japaneseFont, plainFont, type Font } from './fonts';
+import { fontNamed, fontOf, fontsWith, japaneseFont, plainFont, type Font } from './fonts';
 
 type Part = { readonly text: string; readonly families: string | undefined };
 /** The tags and the texts of the file as they follow each other, and what each text asks for. */
@@ -45,6 +45,21 @@ const letterOf = (written: string): string => {
 };
 const isSeen = (letter: string): boolean => !/^[\s\p{C}\p{M}]/u.test(letter);
 
+const FACE = /@font-face\{font-family:'(?<family>[^']+)'[^}]*?base64,(?<file>[^)]+)\)\}/gu;
+/** The fonts that the drawing brings along, by their names. Those for the web are packed, and are not read here. */
+function broughtIn(svg: string): ReadonlyMap<string, Font> {
+  const files = Map.groupBy(svg.matchAll(FACE), ({ groups }) => groups?.['family'] ?? '');
+  return new Map(
+    [...files].flatMap(([family, all]): [string, Font][] => {
+      const bytes = all.map(
+        ({ groups }) => new Uint8Array(Buffer.from(groups?.['file'] ?? '', 'base64')),
+      );
+      const font = fontOf(bytes);
+      return font === undefined ? [] : [[family.toLowerCase(), font]];
+    }),
+  );
+}
+
 export type Lettered = {
   readonly drawn: string;
   readonly files: readonly Uint8Array[];
@@ -52,16 +67,19 @@ export type Lettered = {
   readonly missing: readonly string[];
 };
 export async function lettered(svg: string): Promise<Lettered> {
-  const parts = partsOf(svg);
+  const brought = broughtIn(svg);
+  const parts = partsOf(svg.replaceAll(FACE, ''));
   const texts = parts.flatMap(({ text, families }) =>
     families === undefined ? [] : [{ text, families }],
   );
   const plain = await plainFont();
   const asked = new Map(
     await Promise.all(
-      [...new Set(texts.map(({ families }) => families))].map(
-        async (families) => [families, (await fontNamed(namesIn(families))) ?? plain] as const,
-      ),
+      [...new Set(texts.map(({ families }) => families))].map(async (families) => {
+        const names = namesIn(families);
+        const own = brought.get(names[0]?.toLowerCase() ?? '');
+        return [families, own ?? (await fontNamed(names)) ?? plain] as const;
+      }),
     ),
   );
   const fontIn = (families: string): Font => asked.get(families) ?? plain;
@@ -100,7 +118,9 @@ export async function lettered(svg: string): Promise<Lettered> {
       )
       .join('');
   };
-  const used = new Set([...asked.values(), ...others]);
+  // For a letter that a font does not have, Resvg takes the first that has it. If that one had all letters of the text, it
+  // would draw all of them: ours, which have only Latin or only Japanese ones, come first
+  const used = new Set([...others, ...asked.values()]);
   return {
     drawn: parts.map(spelled).join(''),
     files: [...used].flatMap(({ files }) => files),

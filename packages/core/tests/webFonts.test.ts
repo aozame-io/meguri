@@ -135,7 +135,7 @@ describe('in a file', () => {
   });
 });
 test('a name with a word that begins with a number is put in quotes', () => {
-  expect(familyOf('M PLUS 1p')).toBe('"M PLUS 1p", Arial, sans-serif');
+  expect(familyOf('M PLUS 1p')).toBe("'M PLUS 1p', Arial, sans-serif");
   expect(familyOf('Times New Roman')).toBe('Times New Roman, Arial, sans-serif');
 });
 test('the sites that were allowed come back, and nothing else', () => {

@@ -1,12 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { THEMES, type Commands, type SlideTheme, type ThemeFonts } from '@meguri-dev/core';
+import {
+  THEMES,
+  type Commands,
+  type Diagram,
+  type SlideTheme,
+  type ThemeFonts,
+} from '@meguri-dev/core';
 import { THEME_NAMES } from '@meguri-dev/core/internal';
 
 import { Heading } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
-import { fontsIn } from './fonts';
+import { fontsFor } from './fonts';
 import type { DiagramWords } from './words';
 
 import p from './panel.module.css';
@@ -16,10 +22,17 @@ const isSame = (a: SlideTheme, b: SlideTheme | undefined): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
 /** The colors and fonts of all slides, while nothing is chosen. The colors are changed one by one among the styles. */
-export function ThemePart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function ThemePart({
+  commands,
+  diagram,
+  words,
+}: {
+  commands: Commands;
+  diagram: Diagram;
+  words: DiagramWords;
+}) {
   const now = commands.theme();
   const set = (theme: SlideTheme): void => commands.setTheme(theme, words.themeColors);
-  const fonts = fontsIn(words);
   const setFont = (part: keyof ThemeFonts, family: string): void => {
     const theme = now ?? THEMES.plain;
     set({ ...theme, fonts: { ...theme.fonts, [part]: family } });
@@ -63,7 +76,7 @@ export function ThemePart({ commands, words }: { commands: Commands; words: Diag
             key={part}
             label={words.themeFonts[part]}
             value={family}
-            options={fonts.some(([font]) => font === family) ? fonts : [[family, family], ...fonts]}
+            options={fontsFor(words, diagram, family)}
             onChange={(font) => setFont(part, font)}
           />
         );

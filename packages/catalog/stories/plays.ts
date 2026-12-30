@@ -69,7 +69,7 @@ import {
   readOneNote,
 } from './diagramReading';
 import { findComment, pointOut } from './diagramRemarks';
-import { giveForms, giveLines } from './diagramRoom';
+import { giveForms, giveLines, openFonts } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
@@ -93,6 +93,7 @@ export const plays = {
   makeChart,
   writeXml,
   giveForms,
+  openFonts,
   giveLines,
   addPaint,
   paintLine,

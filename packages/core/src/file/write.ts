@@ -212,7 +212,7 @@ function elementFor(thing: Thing): XmlElement {
   return { ...kept.around, attrs: withAboutIn(own, before, thing), children: inside };
 }
 
-function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlElement {
+function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles' | 'fonts'>): XmlElement {
   const kept = page.kept ?? BLANK_PAGE;
   const known = new Set(page.things.map((thing) => thing.id));
   // Layers lie in one cell that is nothing itself. A page of our own has none until it is written
