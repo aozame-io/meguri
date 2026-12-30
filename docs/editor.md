@@ -2058,6 +2058,9 @@ The editor takes the name as it is, and a file can be changed by whoever has it.
 let your server check what is saved. Two people who write at the same time each have a file of their own: the editor
 does not put them together.
 
+“Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
+chat of Claude Code or Codex to have them worked off.
+
 Without `author`, the comments of a file can be read.
 
 ## Measures and CSS

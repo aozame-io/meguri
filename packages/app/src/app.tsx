@@ -232,6 +232,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               label={title}
               name={title.replace(/\.[a-z]+$/iu, '')}
               file={formOf(title) === undefined ? undefined : title}
+              author={words.person}
               diagram={opened}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
