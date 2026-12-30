@@ -10,7 +10,7 @@ import { patched } from './edits';
 import { freedRow, freedTable } from './freedTables';
 import { isGroup } from './groups';
 import type { Joining } from './joining';
-import { drawnAmong, fitted, lineIn, NONE, withMeaning, type Drawn } from './meantTables';
+import { drawnAmong, fitted, hasPlan, lineIn, NONE, withMeaning, type Drawn } from './meantTables';
 
 const isRelation = (thing: Thing | undefined): thing is Line =>
   thing?.kind === 'line' && thing.means !== undefined;
@@ -66,8 +66,10 @@ export function meaningCommands(
   return {
     /** What `makeTables` would make of the chosen things, or nothing. */
     canMakeTables(): 'tables' | 'relations' | undefined {
-      const { shapes, lines } = drawn();
       const isLines = editor.chosen().every(({ kind }) => kind === 'line');
+      if (!isLines && !editor.state().fixed && hasPlan(editor.page(), editor.selection()))
+        return 'tables';
+      const { shapes, lines } = drawn();
       if (isLines) return lines.length === 0 ? undefined : 'relations';
       return shapes.size > 0 ? 'tables' : lines.length > 0 ? 'relations' : undefined;
     },

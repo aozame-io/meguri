@@ -9,6 +9,9 @@ import { buildCatalog } from '../build';
 
 type Result = { status: string; error?: string };
 
+/** Which stories a file takes: this one, from 0, of so many parts. */
+export type Part = readonly [part: number, of: number];
+
 export type CatalogPage = {
   view: () => Bun.WebView;
   /** Draws each story, runs its play function and axe, then `look`. Returns what is wrong, by story. */
@@ -16,10 +19,10 @@ export type CatalogPage = {
 };
 
 /**
- * Builds the catalog and opens it before the tests of a file. `half` takes every other story, from the first (0) or the
- * second (1): what looks at each story for long is two files, which run at the same time.
+ * Builds the catalog and opens it before the tests of a file. With `[1, 3]` it takes every third story, from the second
+ * on: what looks at each story for long is several files, which run at the same time.
  */
-export function catalogPage(half?: 0 | 1): CatalogPage {
+export function catalogPage([part, of]: Part = [0, 1]): CatalogPage {
   let dir: string;
   let view: Bun.WebView;
   let server: Bun.Server<undefined>;
@@ -35,7 +38,7 @@ export function catalogPage(half?: 0 | 1): CatalogPage {
     stories = Object.values(index.entries)
       .filter(({ type }) => type === 'story')
       .map(({ id }) => id)
-      .filter((_, i) => half === undefined || i % 2 === half);
+      .filter((_, i) => i % of === part);
     server = Bun.serve({
       port: 0,
       fetch: (request) => new Response(Bun.file(join(dir, new URL(request.url).pathname))),

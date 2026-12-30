@@ -10,6 +10,7 @@ import { plain, richOf, type Look, type Page, type Shape, type TextLook } from '
 import { isLocked, type Family } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { ROW } from '../written/sizes';
+import { beginningAt } from './across';
 import { meansOf } from './before';
 import { newRow, widened } from './dataRows';
 import { retied } from './edits';
@@ -33,8 +34,8 @@ function innerOf(family: Family, shape: Shape): Inner[] {
   const inside = (family.within.get(shape.id) ?? [])
     .filter(isPart)
     .map((one) => ({ shape: one, box: one.box, isInside: true }));
-  const beside = (family.within.get(shape.parent) ?? [])
-    .filter(isPart)
+  const { x, width } = shape.box;
+  const beside = beginningAt(family.within.get(shape.parent) ?? [], x - OVER, x + width + OVER)
     .filter(({ id, rotation }) => id !== shape.id && rotation === 0 && shape.rotation === 0)
     .map((one) => {
       const box = { ...one.box, x: one.box.x - shape.box.x, y: one.box.y - shape.box.y };
