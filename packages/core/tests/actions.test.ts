@@ -1,6 +1,7 @@
 /** Links that do something on the page instead of leading away from it. */
 import { expect, test } from 'bun:test';
 
+import { PageId, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
@@ -106,7 +107,7 @@ test('an action opens no more than a link may, and leads to other pages', async 
   expect(twice.commands.follow('press')).toBe(false);
   const page = await open(doing({ open: 'data:page/id,p1' }), true);
   page.commands.follow('press');
-  expect(page.editor.page().id).toBe('p1');
+  expect(page.editor.page().id).toBe(sure(PageId, 'p1'));
 });
 
 test('what is no list of actions is no such link', () => {

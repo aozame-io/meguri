@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { PageId, sure } from '../../core/src/brands';
 import type { Diagram } from '../../core/src/model';
 import { box, deck } from '../../core/tests/pptxDeck';
 import { clear, click, key, open, pointer } from './editorStage';
@@ -26,7 +27,7 @@ const first = deck((layer) => [
 ]);
 const second = deck(
   (layer) => [box('x', layer), box('y', layer, { enters: { turn: 1, as: 'once' } })],
-  { id: 'second', name: 'Two' },
+  { id: sure(PageId, 'second'), name: 'Two' },
 );
 const talk: Diagram = { ...first, pages: [...first.pages, ...second.pages] };
 const seen = (): string[] => all(`${WINDOW} [data-thing]`).map((el) => el.dataset['thing'] ?? '');

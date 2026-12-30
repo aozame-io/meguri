@@ -1,6 +1,7 @@
 /** What is not the same in an earlier file of a drawing. */
 import { describe, expect, test } from 'bun:test';
 
+import { PageId, sure } from '../src/brands';
 import { removed, withLine } from '../src/editor/edits';
 import { newLine } from '../src/file/fresh';
 import { readOwn } from '../src/file/ownRead';
@@ -65,8 +66,8 @@ describe('what has changed', () => {
     const was: Diagram = {
       ...editor.diagram(),
       pages: [
-        { ...page, id: 'other' },
-        { ...page, id: 'gone', name: 'Old', things: [at('old', 0)] },
+        { ...page, id: sure(PageId, 'other') },
+        { ...page, id: sure(PageId, 'gone'), name: 'Old', things: [at('old', 0)] },
       ],
     };
     hand.compareWith(was);

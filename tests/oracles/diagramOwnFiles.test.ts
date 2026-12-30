@@ -25,6 +25,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
+import { PageId, sure } from '../../packages/core/src/brands';
 import { readDiagram, writeDiagram } from '../../packages/core/src/file/open';
 import {
   SKETCH_FILLS,
@@ -199,7 +200,7 @@ const thing: Arbitrary<Thing> = constantFrom('layer', 'shape', 'line').chain(
   (kind): Arbitrary<Thing> => (kind === 'layer' ? layer : kind === 'shape' ? shape : line),
 );
 const page: Arbitrary<Page> = record({
-  id: words,
+  id: words.map((id) => sure(PageId, id)),
   name: words,
   things: tuple(layer, array(thing, { maxLength: 5 })).map(([first, more]) =>
     [first, ...more].map(withId),
