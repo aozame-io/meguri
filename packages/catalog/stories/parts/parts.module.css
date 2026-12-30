@@ -1,0 +1,60 @@
+/* As wide as the panels of the editor, which the parts are made for */
+.panel {
+  box-sizing: border-box;
+  width: 16rem;
+  max-width: 100%;
+  background: var(--najimu-surface);
+  border: 1px solid var(--najimu-border);
+}
+
+.rows {
+  padding: var(--najimu-space-m);
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
+  align-items: flex-start;
+}
+
+.drawing {
+  position: relative;
+  flex: 1 1 16rem;
+  height: 24rem;
+  border: 1px solid var(--najimu-border);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--najimu-space-m);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.icons li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+  text-align: center;
+}
+
+.icons svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.cards {
+  width: 14rem;
+  padding: 0;
+  margin: 0;
+}

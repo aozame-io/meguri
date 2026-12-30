@@ -18,4 +18,4 @@
 
 ## 编辑器的全部功能
 
-[目录](https://aozame-io.github.io/meguri/demo/catalog/)为每种图和每个工具都准备了故事，还可以修改编辑器的 props。它用 [Soroe](https://aozame-io.github.io/soroe/) 制作，源代码在 [`packages/catalog`](https://github.com/aozame-io/meguri/tree/main/packages/catalog)。
+[目录](https://aozame-io.github.io/meguri/demo/catalog/)为每种图和每个工具都准备了故事，还可以修改编辑器的 props。“组件”中逐个列出了构成编辑器的输入栏、图标、评论和面板等。它用 [Soroe](https://aozame-io.github.io/soroe/) 制作，源代码在 [`packages/catalog`](https://github.com/aozame-io/meguri/tree/main/packages/catalog)。
