@@ -127,3 +127,9 @@ export const OneScenario: Story = {
 export const FindingActions: Story = {
   play: inEnglish(plays.findAction),
 };
+
+/** The list of a page with many things, narrowed down by name. What the found ones lie in stays. */
+export const FindingInContents: Story = {
+  args: { readOnly: false, label: 'Products', defaultDiagram: samples.products },
+  play: inEnglish(plays.findEntry),
+};

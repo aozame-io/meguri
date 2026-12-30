@@ -188,6 +188,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 页面内容的列表。可以在这里选中、隐藏和锁定，拖动某一行可以更改顺序。
 
+## diagrams-reading--finding-in-contents
+
+按名称筛选内容较多的页面列表，找到的内容所在的容器会保留。
+
 ## diagrams-diagrameditor--variant-properties
 
 组件的变体可以按多个属性区分，这里是按钮的状态和尺寸。选中副本后，每个属性都有一个列表。

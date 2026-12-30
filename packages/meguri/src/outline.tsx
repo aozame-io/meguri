@@ -20,21 +20,23 @@ import {
   SquareDashedIcon,
 } from '#icons';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
-import { Heading, Muted, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
+import { Heading, Muted, SearchField, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
 
 import { cx } from './cx';
 import { dragEntry } from './dragEntry';
 import { EntryName } from './entryName';
-import type { PressEvent } from './events';
+import { valueOf, type FieldEvent, type PressEvent } from './events';
 import { layerNameOf } from './layerName';
 import { LayerMenu } from './layersPart';
 import { linesOf, useNear } from './nearLines';
-import { nameOfThing, type Naming } from './outlineNames';
+import { foundIn, holdersIn, nameOfThing, type Naming } from './outlineNames';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
 
+/** Fewer are seen at once. */
+const MANY = 12;
 type Item = TreeItem & {
   readonly id: ThingId;
   readonly entry: Entry;
@@ -93,6 +95,8 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
     return only === undefined || others.length > 0 ? [] : [only.id];
   });
   const [named, setNamed] = useState<string | undefined>(undefined);
+  /** The words that a name must have. */
+  const [wanted, setWanted] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const names = useId();
   const page = editor.page();
@@ -103,8 +107,12 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
     components: commands.componentNames(),
     layers: new Map(layersOf(page).map((one, i) => [one.id, layerNameOf(one, i, words)])),
   };
-  const contents = commands.contents();
-  const opened = new Set<string>(open);
+  const sought = wanted.trim().toLowerCase();
+  const whole = commands.contents();
+  const contents = sought === '' ? whole : foundIn(whole, sought, naming);
+  // What is found shows wherever it lies. What was open before is so again afterwards
+  const expanded = sought === '' ? open : holdersIn(contents);
+  const opened = new Set<string>(expanded);
   const lines = linesOf(contents, opened);
   const { near, reveal } = useNear(ref, lines, [last, named], ({ thing }) =>
     nameOfThing(thing, naming),
@@ -232,6 +240,15 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
         </Heading>
         <LayerMenu editor={editor} words={words} />
       </div>
+      {page.things.length < MANY && wanted === '' ? null : (
+        <div className={s['find']}>
+          <SearchField
+            aria-label={words.findEntry}
+            placeholder={words.findEntry}
+            onInput={(event: FieldEvent) => setWanted(valueOf(event))}
+          />
+        </div>
+      )}
       <div
         style={{
           paddingBlock: `calc(${String(near?.above ?? 0)} * var(--najimu-control-m)) calc(${String(near?.below ?? 0)} * var(--najimu-control-m))`,
@@ -241,11 +258,11 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
           className={s['tree']}
           label={words.contents}
           items={itemsOf(contents, naming, (id) => opened.has(id), near?.ids)}
-          expanded={open}
-          onExpand={setOpen}
+          expanded={expanded}
+          onExpand={sought === '' ? setOpen : () => undefined}
           selected={last}
           nameId={({ id }) => nameIdOf(names, id)}
-          empty={words.noContents}
+          empty={sought === '' ? words.noContents : words.noEntry}
         >
           {line}
         </Tree>

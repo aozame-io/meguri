@@ -1366,6 +1366,7 @@ in a container or a group is one step further in. In a frame with auto layout an
 - Drag a line to change what is in front, or drop it on a container to put it there. It keeps its place on the page. With
   the keyboard, Alt and the up or down arrow move a line past its neighbor.
 
+- Where there are many lines, “Find by name” above them leaves only those with the words in their name, and what they lie in.
 - Double-click a line, or press F2, to give the thing a name. The format panel has the same field. An empty name takes
   it away.
 

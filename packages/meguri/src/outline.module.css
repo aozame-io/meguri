@@ -35,6 +35,10 @@
   border-radius: var(--najimu-radius-s);
 }
 
+.find {
+  padding: 0 var(--najimu-space-xs) var(--najimu-space-xs);
+}
+
 .kind svg {
   width: var(--najimu-icon-s);
   height: var(--najimu-icon-s);
