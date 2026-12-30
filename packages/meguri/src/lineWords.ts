@@ -92,7 +92,7 @@ export const LINE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LineWords>> = {
       isometricDown: '等角（逆向き）',
     },
     upright: '図形の辺にまっすぐ当てる',
-    lineBody: '線の種類',
+    lineBody: '線の形',
     lineBodies: {
       single: '1 本線',
       double: '二重線',

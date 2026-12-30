@@ -44,7 +44,11 @@ export function LengthRow({ editor, commands, words, part, ...field }: LengthRow
   };
   return (
     <>
-      <div className={s['named-length']} data-named={chosen === undefined ? undefined : ''}>
+      <div
+        className={s['named-length']}
+        data-named={chosen === undefined ? undefined : ''}
+        data-offered={all.length === 0 ? undefined : ''}
+      >
         <NumberRow {...field} />
         <Menu label={called} icon={<HashIcon />} align="end" size="s">
           {all.map(({ id, title, length }) => (

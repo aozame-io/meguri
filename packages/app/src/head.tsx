@@ -30,7 +30,8 @@ function statusOf(state: State, words: Words): string {
   const { edited, inFile, outside } = state;
   if (edited && (inFile || state.kept === false)) return words.edited;
   if (outside !== undefined) return words.taken;
-  return !inFile && state.kept === true ? words.kept : '';
+  if (inFile) return words.saved;
+  return state.kept === true ? words.kept : '';
 }
 
 /** Where the reader is. */

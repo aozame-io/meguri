@@ -120,8 +120,14 @@
   grid-column: 1 / -1;
 }
 
+/* A finger does not hover: there it is seen where there are lengths to choose from. Without one it looked like a part of the number */
 @media (hover: none) {
-  .named-length > :last-child {
+  .named-length:not([data-offered]) > :last-child {
+    visibility: hidden;
+  }
+
+  .named-length[data-offered] > :last-child {
+    inset-inline-end: calc(5.5rem + var(--najimu-space-xs));
     opacity: 1;
   }
 }
