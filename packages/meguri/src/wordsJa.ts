@@ -287,7 +287,7 @@ export const ja: DiagramWords = {
   arrowNames: ARROW_NAMES.ja,
   tooLarge: 'このファイルは大きすぎます（上限は 500 MB、図形と線 200 万個）。',
   tooOld:
-    '古い形式（.vsd、.ppt）か、パスワードの付いたファイルは開けません。Visio で .vsdx、PowerPoint で .pptx にして保存してから、開いてください。',
+    '古い形式（.vsd、.ppt、.xls）か、パスワードの付いたファイルは開けません。Visio で .vsdx、PowerPoint で .pptx、Excel で .xlsx にして保存してから、開いてください。',
   notOpened: 'ファイルを開けませんでした。壊れているか、図のファイルではありません。',
   tooNew:
     'このファイルは、もっと新しい版のエディターで作られています。ページを読み込み直すか、更新を待ってください。',

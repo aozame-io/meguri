@@ -9,22 +9,16 @@ import { isLate, lateThings } from '../more/later';
 import { plantThings } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { readClasses } from './classes';
-import { CONTEXT_HEADER, readContexts } from './contexts';
 import { csvThings } from './csv';
 import { isCsv, readCsv } from './csvText';
 import { readEntities } from './entities';
 import { readFlow } from './flow';
 import { FLOW_HEADER } from './flowText';
 import { bare } from './lines';
-import { readIdeas } from './mindmap';
-import { ideaThings } from './mindThings';
 import { isPlainList, readPlainList } from './plainList';
-import { planThings } from './planThings';
-import { readSequence } from './sequence';
 import type { Sketch } from './sketch';
 import { isSql, leftOutOfSql, readSql, sketchOfTables } from './sql';
 import { unfinishedLine } from './sqlUnfinished';
-import { playedThings } from './staged';
 import { readStates } from './states';
 import { thingsOf, type Home } from './things';
 
@@ -38,10 +32,6 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
   [/^stateDiagram(?:-v2)?\b/u, sketched(readStates)],
   [/^classDiagram(?:-v2)?\b/u, sketched(readClasses)],
   [/^erDiagram\b/u, sketched(readEntities)],
-  [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
-  [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text).ideas, home)],
-  [/^gantt\b/iu, planThings],
-  [CONTEXT_HEADER, sketched(readContexts)],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */

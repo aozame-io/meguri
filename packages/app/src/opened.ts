@@ -30,12 +30,13 @@ export async function openedIn(
   return { diagram, at: place };
 }
 
-type Facts = Pick<State, 'edited' | 'isMore' | 'inFile'>;
+type Facts = Pick<State, 'edited' | 'isMore' | 'unread' | 'inFile'>;
 /** What the drawing itself says of the state. */
 export const factsOf = (now: Diagram, saved: Diagram | undefined, place: unknown): Facts => ({
   edited: now !== saved,
   isMore: isMoreThanTable(now),
+  unread: now.unread,
   inFile: place !== undefined,
 });
-export const isFact = (state: State, { edited, isMore }: Facts): boolean =>
-  state.edited === edited && state.isMore === isMore;
+export const isFact = (state: State, { edited, isMore, unread }: Facts): boolean =>
+  state.edited === edited && state.isMore === isMore && state.unread === unread;
