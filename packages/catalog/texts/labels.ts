@@ -56,6 +56,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'As Xml': 'XML で編集',
     'First Flow': '最初の流れ図',
     'On Paper': '紙に印刷する',
+    'Page Groups': 'ページのまとまり',
     'Text Beside': '図の横のテキスト',
     'Look As Text': '見た目を文字で編集',
     'From Drawio': '.drawio から開いた図',

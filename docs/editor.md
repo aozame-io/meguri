@@ -642,7 +642,13 @@ and making an auto layout or a component of it, and choosing the frame around it
 ## The pages
 
 The pages are below the drawing. Press one to show it, and press it twice to give it another name. The menu with the three
-dots duplicates the page, with everything on it but the comments, or moves it to the left or the right.
+dots duplicates the page, with everything on it but the comments, or moves it to the left or the right. With a mouse, you can
+drag a page to another place. “Sort the pages by name” puts “Page 2” before “Page 10”.
+
+With many pages, “Put in a new page group” in the same menu begins a group, and the other pages can be moved to it from there
+or by dragging them beside its pages. Press the name of the group to fold it: then only the page that is shown is seen. Drag
+the name to move all of its pages. Groups are saved in both forms of files. Other programs that open the `.drawio` file show
+all pages without them.
 
 ## The list of shapes
 

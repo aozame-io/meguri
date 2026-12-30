@@ -1,8 +1,9 @@
-/** The pages as a whole: a second one of a page, and their order. */
+/** The pages as a whole: a second one of a page, and where they stand. */
 import { newId } from '../id';
 import type { Page, Thing } from '../model';
 import type { Editor } from './editor';
 import { renamed } from './edits';
+import { pageFolderCommands } from './pageFolders';
 
 /** A page with the same things under ids of their own. What people said stays with the first one. */
 function secondOf(page: Page, name: string): Page {
@@ -22,26 +23,13 @@ function secondOf(page: Page, name: string): Page {
 
 export function pageCommands(editor: Editor) {
   return {
+    ...pageFolderCommands(editor),
     /** Puts a second one of the page that is shown behind it, and shows that. */
     duplicatePage(name: string): void {
       const next = secondOf(editor.drawn(), name);
       const at = editor.place() + 1;
       editor.editAll((diagram) => ({ ...diagram, pages: diagram.pages.toSpliced(at, 0, next) }));
       editor.showPage(next.id);
-    },
-    canMovePage(by: 1 | -1): boolean {
-      const to = editor.place() + by;
-      return to >= 0 && to < editor.diagram().pages.length;
-    },
-    /** Moves the page that is shown before the one in front of it, or behind the next one. */
-    movePage(by: 1 | -1): void {
-      const [page, at] = [editor.drawn(), editor.place()];
-      const { length } = editor.diagram().pages;
-      if (at + by < 0 || at + by >= length) return;
-      editor.editAll((diagram) => ({
-        ...diagram,
-        pages: diagram.pages.toSpliced(at, 1).toSpliced(at + by, 0, page),
-      }));
     },
   };
 }

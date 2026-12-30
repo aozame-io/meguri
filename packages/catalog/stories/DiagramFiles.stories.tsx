@@ -3,9 +3,11 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { foldGroup } from './diagramGroups';
 import { turnSheets } from './diagramSheets';
 import { plays } from './plays';
 import { bakery } from './sampleGliffy';
+import { grouped } from './sampleGroups';
 import { markdown } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
@@ -37,6 +39,12 @@ export const OnPaper: Story = {
 export const SheetsAndBackground: Story = {
   args: { label: 'A greenhouse', defaultDiagram: onSheets },
   play: inEnglish(turnSheets),
+};
+
+/** Pages in groups, below the drawing. The menu of the page puts it in one, and a press on the name of a group folds it. */
+export const PageGroups: Story = {
+  args: { label: 'A shop', defaultDiagram: grouped },
+  play: inEnglish(foldGroup),
 };
 
 /** A Mermaid flowchart with its text beside it: the drawing follows what is typed, and the text what is drawn. Comments and order stay. */
