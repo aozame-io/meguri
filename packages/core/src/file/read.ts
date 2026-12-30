@@ -6,6 +6,7 @@ import { commentsIn } from './comments';
 import { inflated } from './deflate';
 import { DiagramError } from './error';
 import { numberOf } from './find';
+import { asOurs } from './frames';
 import { measuresIn } from './handover';
 import { drawingInHtml, isHtml } from './inHtml';
 import { keptOf } from './kept';
@@ -21,12 +22,14 @@ import { soundThings } from './sound';
 import { pageId } from './values';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
-const thingsOf = (root: XmlElement | undefined): Thing[] =>
-  soundThings(
-    (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
-      const kept = keptOf(element);
-      return kept === undefined ? [] : [readCell(kept)];
-    }),
+const thingsOf = (root: XmlElement | undefined): readonly Thing[] =>
+  asOurs(
+    soundThings(
+      (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
+        const kept = keptOf(element);
+        return kept === undefined ? [] : [readCell(kept)];
+      }),
+    ),
   );
 
 async function pageOf(page: XmlElement, at: number): Promise<Page> {

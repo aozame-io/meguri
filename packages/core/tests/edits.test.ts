@@ -42,7 +42,8 @@ const within = (parent: string, cell: string): string =>
   cell.replace('parent="1"', `parent="${parent}"`);
 const TURNED =
   vertex('g', '', 'group;rotation=90;', 'x="0" y="0" width="100" height="100"') +
-  within('g', vertex('i', '', '', 'x="0" y="0" width="20" height="20"'));
+  // In the files it has its own place and turn on the sheet
+  within('g', vertex('i', '', 'rotation=90;', 'x="80" y="0" width="20" height="20"'));
 const ids = (page: Page): string[] => page.things.map((thing) => thing.id);
 
 describe('moving', () => {

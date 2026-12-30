@@ -21,6 +21,7 @@ import { exportsIn } from './exported';
 import { fadeIn, unseenIn } from './fades';
 import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
+import { listsIn, unlisted } from './listed';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
 import { numberIn } from './numbers';
@@ -112,7 +113,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
   ...(thing.kind === 'shape'
     ? {
         ...Object.fromEntries(
-          Object.entries(thing.params).map(([name, value]) => {
+          unlisted(thing.params).map(([name, value]) => {
             if (name === 'turns') return ['direction', TURNS[value]];
             if (name === LINE_DOWN) return ['line', 'vertical'];
             if (name === CELL_LINES) return ['tableRender', 'collapsed'];
@@ -122,6 +123,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
           }),
         ),
         ...(thing.shape === 'polygon' ? { [POINTS]: pointsFor(thing.params) } : {}),
+        ...listsIn(thing.params),
         rotation: numbered(thing.rotation),
         flipH: bit(thing.flipX),
         flipV: bit(thing.flipY),

@@ -73,9 +73,9 @@ test('each thing that a line can be made of is drawn in its own way', async () =
     expect(await again(now())).toHaveProperty('body', lineOf(now()).body);
     return [...done, one('[data-thing="l"]').innerHTML];
   }, Promise.resolve([]));
-  expect(kinds).toHaveLength(7);
+  expect(kinds).toHaveLength(9);
   // Without a color inside, a wire and a line with an edge look like any other
-  expect(new Set(drawn).size).toBe(5);
+  expect(new Set(drawn).size).toBe(7);
 });
 
 describe('fields that only some lines have', () => {
