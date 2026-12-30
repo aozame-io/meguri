@@ -57,10 +57,10 @@ export function asideOf(scene: Scene, beside: Box, box: Box, grid: number): Poin
   }
 }
 
-/** The name with the first number after it that nothing else has: “Phone”, “Phone 2”, “Phone 3”. */
+/** The name with the first number after it that nothing else has: “Phone”, “Phone 2”, “Phone 3”. In “1440 × 1024” the number is part of the name. */
 function free(name: string, taken: ReadonlySet<string>): string {
   if (!taken.has(name)) return name;
-  const stem = name.replace(/\s+\d+$/u, '');
+  const stem = name.replace(/(?<=[\p{L}\p{M}])\s+\d+$/u, '');
   let number = 2;
   // oxlint-disable-next-line no-restricted-syntax -- counts up to the first free name
   while (taken.has(`${stem} ${String(number)}`)) number += 1;

@@ -3,7 +3,7 @@
 import type { Color } from '@meguri-dev/core';
 import { colorOf } from '@meguri-dev/core/internal';
 
-import { useEffect, useLayoutEffect, useRef } from '#jsx';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from '#jsx';
 import {
   Button,
   Choice,
@@ -140,11 +140,13 @@ export type ColorChooserProps = {
   value: string;
   onChange: (value: Color) => void;
   words: ColorWords;
+  /** What stands below the colors. */
+  more?: ReactNode;
 };
 
 /** A button with a color, that opens what it is chosen with: its code first, to type or paste one. */
 export function ColorChooser(props: ColorChooserProps) {
-  const { label, value, onChange, words } = props;
+  const { label, value, onChange, words, more } = props;
   const take = (typed: string | undefined): void => {
     const color = colorOf(typed);
     if (color !== undefined) onChange(color);
@@ -168,6 +170,7 @@ export function ColorChooser(props: ColorChooserProps) {
           {words.pickColor}
         </Button>
       ) : null}
+      {more}
     </ColorPopover>
   );
 }
@@ -180,11 +183,14 @@ export type ColorRowProps = {
   standard?: Color;
   onChange: (value: Color | undefined) => void;
   words: ColorWords;
+  /** What the color is called, where it goes by a name. */
+  called?: string | undefined;
+  more?: ReactNode;
 };
 
 /** A color, with a check mark before it where there may be none. */
 export function ColorRow(props: ColorRowProps) {
-  const { label, value, standard, onChange, words } = props;
+  const { label, value, standard, onChange, words, called, more } = props;
   return (
     <div className={s['row']}>
       {standard === undefined ? (
@@ -200,9 +206,12 @@ export function ColorRow(props: ColorRowProps) {
           </Choice>
         </span>
       )}
-      {value === undefined ? null : (
-        <ColorChooser label={label} value={value} onChange={onChange} words={words} />
+      {called === undefined || value === undefined ? null : (
+        <span className={s['called']} title={called}>
+          {called}
+        </span>
       )}
+      {value === undefined ? null : <ColorChooser {...{ label, value, onChange, words, more }} />}
     </div>
   );
 }

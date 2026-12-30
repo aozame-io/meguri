@@ -199,7 +199,13 @@ export function FormatPanel({
       {shape === undefined ? null : <BpmnPart {...some} shape={shape} />}
       <StyledPart editor={editor} commands={commands} words={words} />
       <ColorsPart commands={commands} words={words} />
-      <LookPart {...some} look={look} shape={shape} byRule={isByRule(scene, first)} />
+      <LookPart
+        {...some}
+        commands={commands}
+        look={look}
+        shape={shape}
+        byRule={isByRule(scene, first)}
+      />
       {line === undefined ? null : <LinePart {...some} line={line} />}
       {shape === undefined ? null : <FilmPart commands={commands} words={words} shape={shape} />}
       {shape === undefined ? null : <PicturePart {...some} commands={commands} shape={shape} />}

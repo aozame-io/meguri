@@ -172,3 +172,33 @@ test('what a press and the pointer do goes into files, and along with copies of 
   commands.turnTo('hover', undefined);
   expect(commands.variants()?.turns.hover).toBeUndefined();
 });
+
+test('a variant stands in the screen of the first one, and on the right of it where there is no room', () => {
+  const small = { width: 60, height: 40 };
+  const { editor, commands } = open(
+    drawing([
+      made(thingId('screen'), [200, 200], {
+        parent: thingId('layer'),
+        container: true,
+        clips: true,
+        box: { x: 100, y: 0, width: 200, height: 200 },
+      }),
+      made(thingId('one'), [60, 40], {
+        parent: thingId('screen'),
+        box: { x: 20, y: 60, ...small },
+      }),
+    ]),
+  );
+  editor.select(thingIds('one'));
+  commands.makeComponent();
+  commands.addVariant('Off', 'Default');
+  const [off = ''] = editor.selection();
+  expect(get(editor.page(), off)).toMatchObject({
+    parent: thingId('screen'),
+    box: { x: 20, y: 140, ...small },
+  });
+  commands.addVariant('Third', 'Default');
+  const [third = ''] = editor.selection();
+  expect(get(editor.page(), third)).toMatchObject({ parent: thingId('layer') });
+  expect(get(editor.page(), third).box.x).toBeGreaterThanOrEqual(300);
+});
