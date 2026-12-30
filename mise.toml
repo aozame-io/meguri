@@ -203,6 +203,11 @@ description = "GPU で描くプログラム（packages/core/painter の Rust）�
 depends = ["setup"]
 run = "bun scripts/diagramEngine.ts build painter"
 
+[tasks."build:cutter"]
+description = "フォントを図の字だけに絞る HarfBuzz を、npm の harfbuzzjs から packages/core/src/cutting/harfbuzz.ts に入れる"
+depends = ["setup"]
+run = "bun scripts/fontCutter.ts"
+
 [tasks.pack]
 description = "npm に出す 3 つ（packages/core、packages/meguri、packages/soroe-addon）を、出す形で dist/ に書き出す"
 depends = ["setup"]

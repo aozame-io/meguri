@@ -10,6 +10,7 @@ import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
 import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
+import { cutFont } from './sampleCutFont';
 import {
   around,
   drawn,
@@ -82,6 +83,7 @@ export const samples = {
   picturePaints,
   badges,
   strays,
+  cutFont,
   webFont,
   faint,
   borders,

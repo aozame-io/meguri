@@ -110,6 +110,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Seen Through': 'ガラスと後ろのぼかし',
     'Finer Letters': '文字の細かい設定',
     'Fonts Of The Drawing': '図のフォント',
+    'Font With Some Letters': '一部の字だけのフォント',
     'Lines And Corners': '線と角',
     Effects: '効果',
     Crossings: '線の交差',

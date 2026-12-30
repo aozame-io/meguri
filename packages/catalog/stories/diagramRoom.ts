@@ -58,3 +58,12 @@ export async function openFonts(steps: Steps): Promise<void> {
   await expect(await canvas.findByText('Open a font file…')).toBeVisible();
   await userEvent.keyboard('{Escape}');
 }
+/** Chooses the sign, and reads what its font lacks. */
+export async function seeLetters(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await drawnThings(1)(steps);
+  canvas.getByRole('application', { name: 'Drawing' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await openFormat(canvas, userEvent);
+  await expect(await canvas.findByText(/^Not in it: /u)).toHaveTextContent('chm');
+}
