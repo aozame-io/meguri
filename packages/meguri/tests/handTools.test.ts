@@ -118,8 +118,8 @@ test('while points are shown, it chooses those', async () => {
 });
 
 const at = (id: string, x: number, y: number, size: number, fill?: string): Shape => {
-  const shape = made(id, [size, size], {
-    parent: 'layer',
+  const shape = made(thingId(id), [size, size], {
+    parent: LAYER,
     box: { x, y, width: size, height: size },
   });
   return { ...shape, look: { ...shape.look, fill } };

@@ -1,4 +1,5 @@
 /** Making shapes of the pieces that several cut each other into: a stroke over some joins them, and with Alt they go. */
+import type { ThingId } from '../brands';
 import type { Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import type { Page } from '../model';
@@ -37,7 +38,7 @@ function built(
   const whole = first === undefined || isGone ? undefined : madeOf(ways, 'unite');
   // The shape that is in front where the stroke began gives the look, and the shape itself when nothing else of it is left
   const giver = left[first?.top ?? -1];
-  const chosen: string[] = [];
+  const chosen: ThingId[] = [];
   const next = left.reduce((now, one) => {
     const { placed, way } = one;
     const { id, look } = placed.shape;
