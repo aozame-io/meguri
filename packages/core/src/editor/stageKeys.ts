@@ -42,6 +42,8 @@ export function holdKeys(
         return;
       }
       if (isOwn(event.target)) return;
+      // A part of the panels had a use for it, such as Delete on a key of a motion
+      if (!isHere && event.defaultPrevented) return;
       if (!isHere && !isBeside(host, whole, event.target)) return;
       if (!isHere && !isShortcut) {
         const all = { ...options, save: save() };
