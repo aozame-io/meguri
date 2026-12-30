@@ -190,7 +190,7 @@ test('downloads all pages as HTML, which opens again', async () => {
     await pick('What is chosen');
     await pick('HTML');
     expect(one('dialog:has(img)').querySelectorAll('select')).toHaveLength(1);
-    expect(one('dialog:has(img)').textContent).toContain('All pages in one file');
+    expect(one('dialog:has(img)').textContent).toContain('for those who only look');
   });
   await waitFor(() => saved.has('plan.html'));
   const html = saved.get('plan.html') ?? '';

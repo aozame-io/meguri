@@ -533,9 +533,15 @@ In an SVG the shapes move by themselves wherever it is shown, also in a README, 
 There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
 that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
-The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
-shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
-diagrams.net exports is opened too.
+The kind “HTML” makes one file with all pages that opens in any browser, for those who only
+look at the drawing. They move about in it, zoom, look for texts, go from page to page, and follow the links of the shapes. Lines flow
+and shapes move in it. The editor is not in it, so the file is small: a drawing with a few dozen shapes has 20 to 50 KB. It follows the light or dark
+theme of the reader, and can be opened here and edited again. The HTML that diagrams.net exports is opened too.
+
+[Slides](#slides) fill the window in it: the arrow keys, the space bar and a click go on to the next one, and “Full screen” leaves nothing else in sight. What comes up one by one is there from the start.
+
+Nothing that is written in a drawing can run in the file: the browser is told to run no script but the small one that moves the drawing. Where not even
+that is allowed, the pages stand below each other. Folding containers and links that do something on the page need the editor.
 
 On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page of the web of them: a ZIP with `index.html`,
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
