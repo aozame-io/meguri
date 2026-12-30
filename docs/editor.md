@@ -1218,6 +1218,8 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 - “Rings around the first one” puts the shape where the lines begin in the middle, and the others on rings around it.
 - “One circle” puts all of them on a circle.
 - “Groups by their lines” brings together what many lines join, which shows the groups in a large drawing.
+- “Tidy up where they stand” keeps the drawing as it is, and puts what stands roughly in a row or a column exactly in one.
+  What is too close goes apart.
 - “Move apart what overlaps” only moves shapes that lie on each other or have less than 10 pixels
   between them, by as little as it can.
 - “Only find new ways for the lines” leaves the shapes where they are.
@@ -1225,12 +1227,18 @@ With two or more shapes chosen, the buttons under “Arrange by the lines” fin
 “Space between” says how far apart they stand, and “The other way round” lets what goes down go up, and what goes to the
 right go to the left. Both are for the next press of a button. What only moves apart has a quarter of the space between.
 
+While you point at one of the buttons, dashed lines show where everything would go.
+
 With nothing chosen, all of the marked layer is arranged. With one container chosen, it is what lies in the container,
 which keeps its size, as long as lines join it there and it has no auto layout. What is locked stays, and so do lifelines. What lies in a container goes along with it, and
 a line to such a shape counts as a line to the container.
 
 The lines between the shapes find new ways, without the corners that were put in by hand. Moving apart leaves those
 as they are. One press of “Undo” brings everything back.
+
+A container can do this by itself. Choose it, and pick a way under “Arrange what is in it” in the part “Container” of the format
+panel. From then on, whatever you put into it, take out of it or join in it finds its place, and the container is as large as that
+asks for. “By hand” ends it. `.drawio` files keep it, with the words that diagrams.net has for its own layout containers.
 
 ## Containers
 

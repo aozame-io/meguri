@@ -19,6 +19,7 @@ import { Button, Choice } from '#najimu-ui';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import type { SomeProps } from './formatParts';
+import { OrderRows } from './orderRows';
 
 import s from './panel.module.css';
 
@@ -110,6 +111,7 @@ export function ContainerPart({
             }}
           />
         ) : null}
+        <OrderRows commands={commands} words={words} />
         {shape.container ? (
           <Button size="s" onClick={() => commands.fold(!shape.collapsed)}>
             {shape.collapsed ? words.unfold : words.fold}

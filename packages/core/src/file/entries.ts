@@ -24,6 +24,7 @@ import { jumpIn } from './jumps';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
 import { numberIn } from './numbers';
+import { orderingIn } from './orderings';
 import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
@@ -129,6 +130,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...componentIn(thing.component),
         ...wayIn(thing.way),
         ...stackIn(thing.stack),
+        ...orderingIn(thing.ordering),
         ...sizingIn(thing.sizing, thing.stack === undefined && canFitText(thing)),
         ...anchorsIn(thing.anchors),
         ...portsAs(thing.ports),
