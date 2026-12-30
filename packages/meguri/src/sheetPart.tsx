@@ -3,11 +3,9 @@
 import type { Page } from '@meguri-dev/core';
 import { PICTURES, picturesOf } from '@meguri-dev/core/internal';
 
-import { useRef } from '#jsx';
-import { Button } from '#najimu-ui';
+import { Button, FileButton } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
-import { FilePick } from './filePick';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 import { mmOf, paperFrom, PAPERS, type Paper } from './sheets';
@@ -36,7 +34,6 @@ const WIDE = 800;
 
 /** The sheets of paper that the page is for, and what lies behind the drawing. A slide has its own. */
 export function SheetPart({ editor, words }: PanelProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const page = editor.page();
   if (page.slide !== undefined) return null;
   const { paper, backdrop } = page;
@@ -132,10 +129,9 @@ export function SheetPart({ editor, words }: PanelProps) {
             </div>
           </>
         )}
-        <Button size="s" onClick={() => fileRef.current?.click()}>
+        <FileButton size="s" accept={PICTURES} onFiles={(files) => void bring(files)}>
           {words.choosePicture}
-        </Button>
-        <FilePick inputRef={fileRef} accept={PICTURES} onFiles={(files) => void bring(files)} />
+        </FileButton>
       </Fold>
     </section>
   );

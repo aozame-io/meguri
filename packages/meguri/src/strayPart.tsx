@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { Button, Heading, Tool } from '#najimu-ui';
+import { Button, Heading, RowButton } from '#najimu-ui';
 
 import type { DiagramWords } from './words';
 
@@ -22,13 +22,17 @@ export function StrayPart({ commands, words }: { commands: Commands; words: Diag
       <ul className={s['problems']}>
         {all.slice(0, SHOWN).map((stray) => (
           <li key={`${stray.color} ${stray.style.id}`}>
-            <Tool className={s['problem']} onClick={() => commands.styleStrays([stray])}>
-              <span className={s['compared']}>
-                <span className={s['swatch']} style={{ background: stray.color }} />
-                <span className={s['swatch']} style={{ background: stray.style.color }} />
-                {words.strayColor(stray.color, stray.style.name, stray.at.length)}
-              </span>
-            </Tool>
+            <RowButton
+              size="s"
+              title={
+                <span className={s['compared']}>
+                  <span className={s['swatch']} style={{ background: stray.color }} />
+                  <span className={s['swatch']} style={{ background: stray.style.color }} />
+                  {words.strayColor(stray.color, stray.style.name, stray.at.length)}
+                </span>
+              }
+              onClick={() => commands.styleStrays([stray])}
+            />
           </li>
         ))}
       </ul>

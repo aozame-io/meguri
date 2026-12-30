@@ -15,6 +15,6 @@ export async function foldGroup({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(pages.queryByRole('button', { name: 'Refund' })).toBeNull());
   await expect(pages.getByRole('button', { name: 'Payment' })).toHaveAttribute(
     'aria-current',
-    'page',
+    'true',
   );
 }

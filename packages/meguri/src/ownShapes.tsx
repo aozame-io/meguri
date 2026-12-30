@@ -5,7 +5,7 @@ import { plain } from '@meguri-dev/core/internal';
 
 import { EllipsisIcon, PlusIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Heading, Menu, MenuItem, Tool, ToolButton } from '#najimu-ui';
+import { Heading, Menu, MenuItem, RowButton, ToolButton } from '#najimu-ui';
 
 import { dragIn } from './dragIn';
 import type { ClickEvent, OnAdded, PressEvent } from './events';
@@ -38,22 +38,31 @@ function OneShape({ shape, stage, words, onAdded, onRemove }: OneProps) {
   }, [shape.drawing]);
   return (
     <li className={s['own']}>
-      <Tool
+      <RowButton
+        size="s"
+        truncate
         className={s['own-shape']}
         title={shape.name}
+        icon={
+          <span className={s['own-picture']}>
+            {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
+          </span>
+        }
+        actions={
+          <ToolButton
+            size="s"
+            icon={<TrashIcon />}
+            label={words.removeShape(shape.name)}
+            onClick={onRemove}
+          />
+        }
         disabled={read.things.length === 0}
         onPointerDown={(event: PressEvent) => dragIn(event, { stage, what: read.things, onAdded })}
         onClick={(event: ClickEvent) => {
           stage()?.commands.addToMiddle(read.things);
           onAdded(event);
         }}
-      >
-        <span className={s['own-picture']}>
-          {read.picture === '' ? null : <img src={read.picture} alt="" draggable={false} />}
-        </span>
-        <span className={s['own-name']}>{shape.name}</span>
-      </Tool>
-      <ToolButton icon={<TrashIcon />} label={words.removeShape(shape.name)} onClick={onRemove} />
+      />
     </li>
   );
 }
