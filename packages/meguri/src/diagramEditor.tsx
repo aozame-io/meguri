@@ -20,6 +20,7 @@ import { download, OPENED, openedFile, type Failure, type Wanted } from './downl
 import { Drawing } from './drawingMenu';
 import { createEchoes } from './echoes';
 import { filesOf, type ClickEvent, type FieldEvent } from './events';
+import { HtmlLeft, type LeftOut } from './htmlPart';
 import { OverCanvas } from './overCanvas';
 import { PageTabs } from './pageTabs';
 import { NARROW_PANELS, PANELS, roomAround, shownOf, toggled, type Panels } from './panels';
@@ -64,6 +65,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   // What went wrong with a file, until the next one
   const [failed, setFailed] = useState<Failure | undefined>(undefined);
   const [kept, setKept] = useState<readonly OwnShape[]>(props.defaultOwnShapes ?? []);
+  const [left, setLeft] = useState<LeftOut>([]);
   const commenting = useComments(stage, { words, on: panels.comments, author: props.author });
   const catalogs = useCatalogs(stage, props);
   // What the editor calls later is what the app passes now
@@ -102,6 +104,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
       onComment: (place) => now.comment(place),
       onMenu: setAsked,
       noPicture: (isTooLarge) => setFailed(isTooLarge ? 'filmTooLarge' : 'noPicture'),
+      onHtml: setLeft,
       onChange(next) {
         now.shown = next;
         now.echoes.told(next);
@@ -223,6 +226,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
           {words[failed]}
         </Notice>
       )}
+      <HtmlLeft left={left} words={words} onClose={() => setLeft([])} />
       <div className={s['body']}>
         {readOnly ? null : (
           <ShapesPanel

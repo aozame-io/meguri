@@ -13,6 +13,7 @@ import {
   relateOnce,
 } from './diagramDatabase';
 import { swapNumbered } from './diagramNumbers';
+import { drawHtmlCard } from './diagramPictures';
 import {
   drawOnAws,
   findEntities,
@@ -121,4 +122,10 @@ export const NumbersOnShapes: Story = {
 /** Every form that a shape can have, with the signs of BPMN. A form that changes is seen here. */
 export const AllForms: Story = {
   render: () => <DiagramView label="All forms" diagram={allForms} />,
+};
+
+/** HTML on the page as a picture of how it looks. It keeps its HTML, so it can be changed and drawn again. */
+export const PictureOfHtml: Story = {
+  args: { label: 'A card' },
+  play: inEnglish(drawHtmlCard),
 };
