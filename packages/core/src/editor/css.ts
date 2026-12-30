@@ -1,5 +1,6 @@
 /** The look of a thing in CSS, for whoever builds what was drawn. It is there to be read and copied, not to draw with. */
 import { tidy } from '../canvas/marks';
+import { shownOf } from '../layered';
 import type { Line, Look, Shape } from '../model';
 import { canPaint } from '../paint';
 import { radiusRule } from '../shapes/corners';
@@ -164,7 +165,7 @@ function lookRules(shape: Shape, named: Named): Rule[] {
         ? radiusRule(shape)
         : undefined;
   const isPlain = fill === undefined || gradient === undefined;
-  const paints = canPaint(shape) ? look.paints : undefined;
+  const paints = canPaint(shape) ? shownOf(look.paints) : undefined;
   const plain = isPlain
     ? fill
     : gradientTo === 'radial'

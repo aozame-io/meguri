@@ -4,6 +4,7 @@ import { mark, tidy, tidyPart, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { angleOf, GAP, inOrder, isPattern, SIZE, type Paint, type Stop } from '../paint';
 import { covering, longOf, middleOf } from '../paintPlaces';
+import { pictureFill } from './pictureFill';
 import { cutTo } from './pictureMarks';
 
 const nameOf = (text: string): string => `meguri-${text.replaceAll(/[^\w-]+/gu, '_')}`;
@@ -183,6 +184,7 @@ function marksOf(paint: Paint, size: Size, d: string): Mark[] {
   const [first] = paint.stops;
   if (paint.as === 'color')
     return [mark('path', { d, fill: first?.color, opacity: first?.opacity })];
+  if (paint.as === 'picture') return cutTo(d, pictureFill(paint, size));
   if (paint.as === 'radial') return cutTo(d, radial(paint, size));
   const middle = middleOf(isPattern(paint) ? { as: 'dots', stops: [] } : paint, size);
   if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), middle, [pattern(paint, size)]));

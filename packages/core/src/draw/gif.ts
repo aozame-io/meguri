@@ -67,14 +67,16 @@ type Part = { x: number; y: number; width: number; height: number };
 /** Where two pictures differ. One dot where they do not: a GIF has no empty pictures. */
 function changedPart(now: Uint32Array, before: Uint32Array, width: number): Part {
   let [left, top, right, bottom] = [Infinity, Infinity, -1, -1];
-  now.forEach((pixel, i) => {
-    if (pixel === before[i]) return;
-    const [x, y] = [i % width, Math.floor(i / width)];
-    left = Math.min(left, x);
-    right = Math.max(right, x);
-    top = Math.min(top, y);
-    bottom = y;
-  });
+  // oxlint-disable-next-line no-restricted-syntax -- a million dots and more in each of up to 200 pictures
+  for (let i = 0; i < now.length; i += 1)
+    if (now[i] !== before[i]) {
+      const x = i % width;
+      const y = (i - x) / width;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (top === Infinity) top = y;
+      bottom = y;
+    }
   return right === -1
     ? { x: 0, y: 0, width: 1, height: 1 }
     : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
@@ -106,11 +108,14 @@ export function gifWriter({ width, height, delay, samples }: GifOptions) {
       const part =
         last === undefined ? { x: 0, y: 0, width, height } : changedPart(picture, last, width);
       const numbers = new Uint8Array(part.width * part.height);
-      numbers.forEach((_, i) => {
-        const at = (part.y + Math.floor(i / part.width)) * width + part.x + (i % part.width);
+      let at = part.y * width + part.x;
+      // oxlint-disable-next-line no-restricted-syntax -- as above
+      for (let i = 0; i < numbers.length; i += 1) {
         const pixel = picture[at] ?? 0;
         numbers[i] = pixel === last?.[at] ? SAME : (numberOf[keyOf(pixel)] ?? 0);
-      });
+        // At the end of a row of the part, on to its next one
+        at += (i + 1) % part.width === 0 ? width - part.width + 1 : 1;
+      }
       parts.push(
         // Stays when the next one comes, and `SAME` shows what is there
         new Uint8Array([0x21, 0xf9, 4, 0b101, ...two(delay), SAME, 0]),
