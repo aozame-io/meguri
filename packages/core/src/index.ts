@@ -4,6 +4,7 @@
  */
 export { freshId } from './id';
 export { Color, CommentId, ModeId, NO_THING, PageId, StyleId, sure, ThingId } from './brands';
+export { withoutMark, wordsIn } from './file/letters';
 export { isRaw, jsonIn, type Raw } from './loose';
 export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
