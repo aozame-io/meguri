@@ -38,7 +38,7 @@ export const DIAGRAM_FILES = {
 
 /**
  * What `readDiagram` can open: the type → the ends of the names, as `showOpenFilePicker` takes them. A picture has to carry its
- * drawing. The old files of Visio and PowerPoint (`.vsd`, `.ppt`) are among them, as the error says what can be done with them.
+ * drawing. The old files of Visio, PowerPoint and Excel (`.vsd`, `.ppt`, `.xls`) are among them, as the error says what can be done with them.
  */
 export const OPENED_FILES = {
   [DIAGRAM_FILES.json.type]: [DIAGRAM_FILES.json.extension],
@@ -55,8 +55,11 @@ export const OPENED_FILES = {
   'application/vnd.ms-powerpoint.presentation.macroenabled.12': ['.pptm'],
   'application/vnd.openxmlformats-officedocument.presentationml.slideshow': ['.ppsx'],
   'application/vnd.openxmlformats-officedocument.presentationml.template': ['.potx'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+  'application/vnd.ms-excel.sheet.macroenabled.12': ['.xlsm'],
   'application/vnd.visio': ['.vsd'],
   'application/vnd.ms-powerpoint': ['.ppt'],
+  'application/vnd.ms-excel': ['.xls'],
   'application/gliffy+json': ['.gliffy'],
   [DIAGRAM_FILES.csv.type]: [DIAGRAM_FILES.csv.extension],
   'text/tab-separated-values': ['.tsv'],
@@ -96,7 +99,7 @@ async function textOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * Reads a drawing in the form of our own, in that of `.drawio`, or in that of `*.flow.json`: from a text, or from a file, which can also be a
- * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), a schema of Drizzle (`.ts`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
+ * picture that carries its drawing (`.drawio.svg`, `.drawio.png`) or a file of Visio (`.vsdx`), PowerPoint (`.pptx`), Excel (`.xlsx`), Gliffy (`.gliffy`), Mermaid (`.mmd`), PlantUML (`.puml`) or SQL with `CREATE TABLE` (`.sql`), a schema of Drizzle (`.ts`), or the table of a document of Lucidchart (`.csv`), which becomes one of our own form.
  * A text of Markdown or MDX is known by the end of its `name`, or by the diagrams of Mermaid in it, and each of those becomes a page. Throws a `DiagramError` when it is something else.
  */
 export async function readDiagram(
@@ -132,11 +135,11 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     if (isZip(bytes)) {
       // Loaded with the first such file: most pages never see one
       const { readOffice } = await import('../visio/office');
-      return readOffice(bytes);
+      return readOffice(bytes, name);
     }
     if (isOldOffice(bytes))
       throw new DiagramError(
-        'a file of an old Visio or PowerPoint (.vsd, .ppt), or one with a password: save it as .vsdx or .pptx there first',
+        'a file of an old Visio, PowerPoint or Excel (.vsd, .ppt, .xls), or one with a password: save it as .vsdx, .pptx or .xlsx there first',
         {
           isTooOld: true,
         },

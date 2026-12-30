@@ -7,8 +7,11 @@ import { newLine, newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { writeDrawio } from '../src/file/write';
 import { endAt, richOf } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { thingId } from './ids';
 import { open, told } from './toldEditor';
+
+await loadLate();
 
 const FLOW = 'flowchart TD\n  a[Order] --> b[Pay]\n  b --> c[Ship]';
 

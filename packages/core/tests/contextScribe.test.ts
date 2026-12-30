@@ -4,9 +4,12 @@ import { NO_THING } from '../src/brands';
 import { rehomed } from '../src/editor/containers';
 import { removed, withLook, withText } from '../src/editor/edits';
 import { plain, richOf, type Shape, type Thing } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { diagramFromText } from '../src/written/fromText';
 import { randomEdits } from './contextEdits';
 import { open, told, type Told } from './toldEditor';
+
+await loadLate();
 
 /** What the boxes say, without what is added when a text is read. */
 const bared = (texts: readonly string[]): string[] =>

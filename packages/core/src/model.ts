@@ -192,6 +192,8 @@ export type Page = {
 };
 /** `json` is the form of our own, `drawio` that of diagrams.net, `flow` a `*.flow.json` file: screens and moves, `md` a text of Markdown with diagrams of Mermaid, and `csv` a table of texts. */
 export type DiagramFormat = 'json' | 'drawio' | 'flow' | 'md' | 'csv';
+/** Of a workbook of Excel: colors and borders, merged cells, sums that we cannot work out, sheets that are hidden there, and pictures with charts. */
+export type Unread = 'look' | 'merged' | 'sums' | 'hidden' | 'pictures';
 export type Diagram = {
   readonly pages: readonly Page[];
   readonly styles?: Styles | undefined;
@@ -206,6 +208,8 @@ export type Diagram = {
   readonly markdown?: Markdown | undefined;
   /** How the file with its table was written. */
   readonly csv?: CsvForm | undefined;
+  /** What the file has that was not read into the drawing, for whoever opens it. It is not saved. */
+  readonly unread?: ReadonlySet<Unread> | undefined;
   readonly kept: XmlElement | undefined;
 };
 

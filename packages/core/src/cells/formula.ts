@@ -1,3 +1,4 @@
+/** Reads a sum in a cell, `=SUM(B2:B9) * 1.1`, and moves the cells that it names. Nothing in it is ever run as code. */
 import {
   columnAt,
   isFormula,
@@ -8,7 +9,6 @@ import {
   type Spot,
 } from './cells';
 import { FUNCTIONS, partsOf, type FunctionName } from './functions';
-/** Reads a sum in a cell, `=SUM(B2:B9) * 1.1`, and moves the cells that it names. Nothing in it is ever run as code. */
 import { columnName } from './rows';
 
 /** Of whole columns, `B:C`, the rows go on without an end. */

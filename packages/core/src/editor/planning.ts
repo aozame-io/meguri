@@ -4,11 +4,10 @@ import type { Point } from '../canvas/geometry';
 import { withTables } from '../database/only';
 import type { Measure } from '../draw/text';
 import type { Page, Shape, Thing } from '../model';
+import { plansHere } from '../more/later';
 import { familyOf, withInner } from '../shapes/place';
 import { anyOf } from '../shapes/things';
 import { keyed } from '../written/keys';
-import { scaleIn, stepOn } from '../written/planPlaces';
-import { planned } from '../written/planScribe';
 import { isPlan, placesAll, scribed, type Scope } from '../written/scribe';
 import type { Home } from '../written/things';
 import { moved } from './edits';
@@ -26,7 +25,7 @@ const hasDates = anyOf(isDated);
 function datesHeld(before: Page, after: Page, id: ThingId): Page {
   const chartIn = ({ things }: Page) => {
     const { byId, within } = familyOf(things);
-    const [group, scale] = [byId.get(id), scaleIn(within.get(id) ?? [])];
+    const [group, scale] = [byId.get(id), plansHere()?.scaleIn(within.get(id) ?? [])];
     return group?.kind === 'shape' && scale !== undefined
       ? { ...scale, left: group.box.x + scale.left }
       : undefined;
@@ -70,7 +69,7 @@ function relaid(page: Page, group: Shape, measure: Measure): Page {
   const way = { route: 'around', measure } as const;
   const home = { ...way, layer: group.id };
   const next = isDated(group)
-    ? planned(text, { family, things }, keyed(text, home))
+    ? plansHere()?.planned(text, { family, things }, keyed(text, home))
     : placed(text, { family, things }, home);
   // One that somebody made larger keeps its size: its text follows all the same
   if (next?.isInSize !== true) return page;
@@ -126,7 +125,7 @@ function chartStep(page: Page, ids: readonly ThingId[], by: Point): Point {
   const [home] = homes;
   const group = byId.get(home ?? '');
   if (homes.size !== 1 || !isDated(group)) return by;
-  const step = stepOn(group.told?.text ?? '', within.get(group.id) ?? []);
+  const step = plansHere()?.stepOn(group.told?.text ?? '', within.get(group.id) ?? []);
   return step === undefined ? by : { x: Math.sign(by.x) * step.x, y: Math.sign(by.y) * step.y };
 }
 export const nudged = (page: Page, ids: readonly ThingId[], by: Point): Page =>
