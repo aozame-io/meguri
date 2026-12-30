@@ -52,12 +52,18 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
   }
 }
 
-/** An editor has at least so many, and a drawing in a page of the app or under its text fewer. A picture of a drawing has nothing to press, and so no place to stop at. */
+/** An editor has at least so many. A drawing in a page of the app or under its text has fewer, and one beside a single part of the editor only what that part has. A picture of a drawing has nothing to press, and so no place to stop at. */
 const LEAST_STOPS = `(() => {
   const drawing = document.querySelector('[role="application"]');
   if (drawing === null) return 0;
-  return document.querySelector('.meguri-room') === null && drawing.closest('[inert]') === null ? 10 : 5;
+  if (document.querySelector('.meguri-room') !== null || drawing.closest('[inert]') !== null) return 5;
+  return document.querySelector('[aria-label="Diagram tools"]') === null ? 2 : 10;
 })()`;
+
+/** In the drawing Tab chooses the next shape, and the panel for it is drawn a moment later. A Tab before that would go to a field that is about to be gone. */
+const DRAWN = `document.activeElement?.role === 'application' ? new Promise((done) => {
+  requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
+}) : true`;
 
 async function tabOn(view: Bun.WebView): Promise<string[]> {
   const least = await view.evaluate<number>(LEAST_STOPS);
@@ -70,6 +76,8 @@ async function tabOn(view: Bun.WebView): Promise<string[]> {
     const at = await view.evaluate<Focused>(FOCUSED);
     if (at === null || at.again)
       return i < least ? ['the Tab key reaches nearly nothing'] : [...wrong];
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await view.evaluate(DRAWN);
     if (!at.seen) wrong.add(`no focus line on ${at.name}`);
     if (at.size === 0) wrong.add(`the focus is on ${at.name}, which is not visible`);
   }

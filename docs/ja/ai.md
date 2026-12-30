@@ -9,7 +9,7 @@ Node.js か Bun で動く 1 つのファイルです。何も入れる必要は�
 [meguri.mjs](https://aozame-io.github.io/meguri/cli/meguri.mjs)。リポジトリの `tools/` などに置くと、ネットワークが無くても
 動きます。そして `CLAUDE.md` か `AGENTS.md` に、こう書きます:
 
-```md
+```md translated
 図は `docs/` の `.megu` ファイル。作る前や直す前に `node tools/meguri.mjs guide` を読む。
 ```
 

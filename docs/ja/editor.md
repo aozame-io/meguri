@@ -121,14 +121,15 @@ PlantUML のファイル（`.puml`、`.plantuml`、`.pu`）も同じように開
 
 コードからは、テキストが 1 つだけの図を、そのテキストに書き戻せます。テキストがほかの所で変わったときは、図をそれに合わせられます。
 
-```ts
+```ts nocheck
 import { readDiagram, withTold, writeTold } from 'meguri';
 
 const diagram = await readDiagram(sql, { name: 'shop.sql' });
-writeTold(diagram); // 元のテキストのまま、図で変えた所だけが変わる
-withTold(diagram, newSql); // 残っている物の場所と見た目は変わらない
+writeTold(diagram);
+withTold(diagram, newSql);
 ```
 
+`writeTold` は元のテキストを返し、図で変えた所だけが変わります。`withTold` では、残っている物の場所と見た目は変わりません。
 書ける種類のテキストが 1 つだけでないときは、どちらも `DiagramError` を投げます。PlantUML は読み込むだけです。
 
 「ファイル」メニューの「Mermaid（.mmd）でダウンロード」は、ページを `.mmd` ファイルに書き出します。

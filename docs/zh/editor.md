@@ -121,14 +121,15 @@ PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，从 `@
 
 在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
 
-```ts
+```ts nocheck
 import { readDiagram, withTold, writeTold } from 'meguri';
 
 const diagram = await readDiagram(sql, { name: 'shop.sql' });
-writeTold(diagram); // 原来的文本，只有在图中更改的部分不同
-withTold(diagram, newSql); // 仍然存在的内容保持位置和外观
+writeTold(diagram);
+withTold(diagram, newSql);
 ```
 
+`writeTold` 返回原来的文本，只有在图中更改的部分不同。使用 `withTold` 时，仍然存在的内容保持位置和外观。
 如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
 
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
