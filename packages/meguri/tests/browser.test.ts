@@ -1,14 +1,11 @@
-/**
- * The editor as an app gets it from npm, bundled as an app would and opened in a real Chrome: that a mouse and the
- * keyboard of a browser reach it, that texts are measured with real fonts, and that both frameworks do the same.
- */
+/** The editor as an app gets it from npm, in a real Chrome: that its mouse, keys and fonts work, and the same in both frameworks. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
 import { handsOn } from '../../../tests/handsOn';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { FRAMEWORKS, sampleApp, type SampleApp } from './sampleApp';
+import { FRAMEWORKS, OPEN_KINDS, sampleApp, type SampleApp } from './sampleApp';
 
 warmChrome();
 
@@ -194,6 +191,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   test('puts a shape into a container with the mouse, and folds that by its sign', async () => {
     await view.navigate(`${app.url}${framework}.html`);
     await click('[data-thing="a"]');
+    await view.evaluate(OPEN_KINDS);
     await press('[aria-label="Container"]');
     await seen(`document.querySelectorAll('[data-thing]').length === 4`, '1');
     const [x, y] = await spotOf('[data-thing]:last-child');
@@ -238,7 +236,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await seen<string>('window.edits === 1', 'window.file')).toContain('shape=umlLifeline');
     await click('[aria-label="Find a shape"]');
     await view.press('Escape');
-    await press('details:not([open]):has([title="Class"]) > summary');
+    await view.evaluate(OPEN_KINDS);
     await seen(`document.querySelector('[open] [title="Class"]')`, '1');
   }, 30_000);
 
