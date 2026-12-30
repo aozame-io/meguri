@@ -11,11 +11,19 @@ import type { Home } from '../written/things';
 const NAMES =
   'pie|journey|timeline|quadrantChart|xychart(?:-beta)?|kanban|gitGraph|architecture(?:-beta)?|block(?:-beta)?|requirementDiagram|c4-beta|sankey(?:-beta)?';
 /** Words that lists of anything can begin with. These stand alone in their line. */
-const ALONE = 'packet|radar|treemap|treeView|venn|ishikawa|cynefin|wardley|usecase';
-const BEGINS = String.raw`(?:(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)|(?:${ALONE})(?:-beta)?[^\S\n]*:?[^\S\n]*(?:%%[^\n]*)?$)`;
+const ALONE =
+  'packet|radar|treemap|treeView|venn|ishikawa|cynefin|wardley|usecase|eventmodeling|railroad(?:-(?:ebnf|abnf|peg))?|zenuml';
+/** Data comes behind these, not only another word of a list. */
+const DATA = String.raw`(?:json|yaml)(?:-beta)?[^\S\n]*\n\s*(?:[{["'#\d-]|%%|(?:direction|class|classDef|style|accTitle|accDescr)\b|[^\s:]+@\{|[^\n:]+:(?:\s|$))`;
+/** All that such a text can be. */
+const INFO = String.raw`info(?:\s+showInfo)?\s*(?![\s\S])`;
+const BEGINS = String.raw`(?:(?:${NAMES})(?![\w-])(?![^\S\n]*-+>)|(?:${ALONE})(?:-beta)?[^\S\n]*:?[^\S\n]*(?:%%[^\n]*)?$|${DATA}|${INFO})`;
 const BEGIN = new RegExp(`(?<![\\s\\S])${BEGINS}`, 'imu');
 const SOMEWHERE = new RegExp(String.raw`^[^\S\n]*${BEGINS}`, 'imu');
 export const isLate = (start: string): boolean => BEGIN.test(start);
+/** Whether what is changed in the drawing finds no way into such a text. */
+export const isOneWay = (start: string): boolean =>
+  /^(?:json|yaml|zenuml|info)\b/u.test(start) && isLate(start);
 /** Whether there may be one in a text of any kind. */
 export const mayHaveLate = (text: string): boolean => SOMEWHERE.test(text);
 

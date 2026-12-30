@@ -55,7 +55,13 @@ export type Sheet = {
   /** `box` is on the sheet, whatever the shape lies in. */
   readonly draw: (key: string, form: string, box: Box, label: string, drawn?: Drawn) => Shape;
   /** A line that is joined with nothing. */
-  readonly rule: (key: string, points: readonly Point[], look?: SketchLook) => Line;
+  readonly rule: (
+    key: string,
+    points: readonly Point[],
+    look?: SketchLook,
+    /** Whether its corners are round. */
+    isRound?: boolean,
+  ) => Line;
   /** One between two shapes. */
   readonly join: (
     key: string,
@@ -86,7 +92,7 @@ export function sheetFor(home: Home): Sheet {
       const isRound = rounded ?? shape.look.rounded;
       return keep(key, { ...shape, ...change, look: { ...shape.look, rounded: isRound, body } });
     },
-    rule(key, points, look) {
+    rule(key, points, look, isRound = false) {
       const [first = { x: 0, y: 0 }, last = first] = [points[0], points.at(-1)];
       const line = newLine(layer, endOn(first), endOn(last), 'straight');
       const none = { ...line.end, head: 'none' };
@@ -94,7 +100,7 @@ export function sheetFor(home: Home): Sheet {
       return keep(
         key,
         looked(
-          { ...line, via, start: none, end: none, look: { ...line.look, rounded: false } },
+          { ...line, via, start: none, end: none, look: { ...line.look, rounded: isRound } },
           look,
         ),
       );

@@ -241,7 +241,7 @@ const [read, graphsRead, partsRead, systemsRead] = await Promise.all(
 );
 
 /** All of them on one page, three beside each other. */
-function side(
+export function side(
   diagrams: readonly Diagram[],
   [wide, high]: readonly [number, number],
   columns = 3,

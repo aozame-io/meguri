@@ -4,6 +4,7 @@ import { DiagramError, formatOf, type Commands, type Shape, type Stage } from '@
 import {
   databaseIn,
   hasDynamo,
+  isOnlyShown,
   isScribed,
   showsOnlyTables,
   tellsDrizzle,
@@ -138,7 +139,7 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
     <div ref={ref} className={s['beside']}>
       <FormField
         label={words.fromTextField}
-        hint={isScribed(text) ? bothWays : words.oneWay}
+        hint={isScribed(text) && !isOnlyShown(text) ? bothWays : words.oneWay}
         error={wrong}
       >
         {(control) => (

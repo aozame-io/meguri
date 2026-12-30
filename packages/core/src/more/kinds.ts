@@ -5,9 +5,12 @@ import { ARCHITECTURE } from './architecture';
 import { BLOCK } from './block';
 import { CONTEXT_BETA } from './contextBeta';
 import { CYNEFIN } from './cynefin';
+import { EVENT_MODEL } from './eventModel';
 import { GIT_GRAPH } from './gitgraph';
+import { INFO } from './info';
 import { ISHIKAWA } from './ishikawa';
 import { JOURNEY } from './journey';
+import { JSON_DATA, YAML_DATA } from './jsonYaml';
 import { KANBAN } from './kanban';
 import type { Kind } from './kind';
 import type { Late } from './later';
@@ -16,6 +19,7 @@ import { PACKET } from './packet';
 import { PIE } from './pie';
 import { QUADRANT_CHART } from './quadrant';
 import { RADAR } from './radar';
+import { RAILROAD } from './railroad';
 import { REQUIREMENT } from './requirement';
 import { SANKEY } from './sankey';
 import { TIMELINE } from './timeline';
@@ -25,6 +29,7 @@ import { USE_CASE } from './usecase';
 import { VENN } from './venn';
 import { WARDLEY } from './wardley';
 import { XYCHART } from './xychart';
+import { ZENUML } from './zenuml';
 
 const KINDS: readonly Kind[] = [
   PIE,
@@ -48,6 +53,12 @@ const KINDS: readonly Kind[] = [
   WARDLEY,
   USE_CASE,
   CONTEXT_BETA,
+  EVENT_MODEL,
+  RAILROAD,
+  JSON_DATA,
+  YAML_DATA,
+  ZENUML,
+  INFO,
 ];
 const kindOf = (text: string): Kind | undefined => {
   const start = bare(text).trimStart();

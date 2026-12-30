@@ -2,9 +2,42 @@
 import { DiagramError } from '../file/error';
 
 type Line = { readonly depth: number; readonly text: string; readonly number: number };
-const NAMED = /^(?<name>"[^"]*"|'[^']*'|[^\s"'#][^#]*?) ?:(?: +(?<value>.*))?$/u;
+const NAMED = /^(?<name>"[^"]*"|'[^']*'|[^\s"'#[{][^#]*?) ?:(?: +(?<value>.*))?$/u;
 
 const unquoted = (text: string): string => /^(["'])(.*)\1$/u.exec(text)?.[2] ?? text;
+/** `[80, 443]` and `{ a: 1 }`, where words need no quotes. Nothing when it is not closed. */
+function flowValue(text: string): unknown {
+  const words = [
+    ...text.matchAll(
+      /"(?:[^"\\]|\\.)*"|'[^']*'|[[\]{},]|(?<=["']):|:(?= |$)|(?:[^[\]{},:\s]|:(?! |$))(?:[^[\]{},:\s]|:(?! |$)|\s(?=\S))*/gu,
+    ),
+  ]
+    .map(([word]) => word.trim())
+    .filter((word) => word !== '');
+  let next = 0;
+  const value = (): unknown => {
+    const word = words[next];
+    // Nothing is said, as in `{ a: }`
+    if (word === undefined || /^[\]},]$/u.test(word)) return null;
+    next += 1;
+    if (word !== '[' && word !== '{') return plainValue(word);
+    const [close, all] = [word === '[' ? ']' : '}', [] as [string, unknown][]];
+    // oxlint-disable-next-line no-restricted-syntax -- goes on until the sign that closes it
+    while (next < words.length && words[next] !== close) {
+      const start = next;
+      const first = value();
+      const isNamed = words[next] === ':';
+      if (isNamed) next += 1;
+      all.push([String(first), isNamed ? value() : word === '[' ? first : null]);
+      if (words[next] === ',') next += 1;
+      if (next === start) return undefined;
+    }
+    next += 1;
+    return word === '[' ? all.map(([, one]) => one) : Object.fromEntries(all);
+  };
+  const found = value();
+  return next === words.length ? found : undefined;
+}
 /** A value in one line. */
 function plainValue(text: string): unknown {
   if (/^["']/u.test(text)) return unquoted(text);
@@ -13,7 +46,7 @@ function plainValue(text: string): unknown {
       return JSON.parse(text);
     } catch {
       // Without quotes it is no JSON
-      return text;
+      return flowValue(text) ?? text;
     }
   }
   if (/^(?:true|false)$/iu.test(text)) return text.toLowerCase() === 'true';
@@ -53,7 +86,17 @@ function blockOf(lines: readonly Line[]): unknown {
       if (/^-(?: |$)/u.test(line.text)) return [];
       const { name, value = '' } = NAMED.exec(line.text)?.groups ?? {};
       if (name === undefined) throw wrongAt(line);
-      if (value !== '') return [[unquoted(name), plainValue(value)]];
+      if (/^[|>][+-]?\d*[+-]?$/u.test(value)) {
+        const own = under(lines, i + 1, line.depth);
+        const least = Math.min(...own.map(({ depth }) => depth));
+        const said = own.map(
+          ({ depth, text }) => `${' '.repeat(Math.max(0, depth - least))}${text}`,
+        );
+        return [[unquoted(name), said.join(value.startsWith('|') ? '\n' : ' ')]];
+      }
+      // `&base` only names the value for others
+      const plainer = value.replace(/^&\S+(?: +|$)/u, '');
+      if (plainer !== '') return [[unquoted(name), plainValue(plainer)]];
       const next = lines[i + 1];
       const isList = next?.depth === line.depth && /^-(?: |$)/u.test(next.text);
       const end = heads.find((head) => head.i > i && !/^-(?: |$)/u.test(head.line.text))?.i;

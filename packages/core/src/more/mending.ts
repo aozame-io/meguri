@@ -37,6 +37,9 @@ function refEdits(
   const lives = refs.map(({ name }) => nameNow(name) !== undefined);
   if (lives.filter(Boolean).length < least) return undefined;
   const last = lives.lastIndexOf(true);
+  const [first, ending] = [refs[0]?.at[0], refs.at(-1)?.at[1]];
+  if (last === -1 && first !== undefined && ending !== undefined)
+    return [{ range: [first, ending], next: '' }];
   const [end, whole] = [refs[last]?.at[1], refs.at(-1)?.at[1]];
   const rest =
     last === refs.length - 1 || end === undefined || whole === undefined

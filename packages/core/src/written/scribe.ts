@@ -4,7 +4,7 @@ import { drizzleHere } from '../drizzle/later';
 import { isDesign } from '../dynamo/known';
 import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
-import { isLate, isPlotted, lateScribed } from '../more/later';
+import { isLate, isOneWay, isPlotted, lateScribed } from '../more/later';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
 import { rewriteContexts } from './contextMoves';
@@ -279,6 +279,8 @@ export const tellsEntities = (text: string): boolean =>
 /** Whether the text says where all stands, so that nothing is held where it was. */
 export const placesAll = (text: string): boolean =>
   isPlan(text) || (isLateText(innerOf(text)) && isPlotted(innerOf(text)));
+/** Whether the text shows in the drawing, but no change there has words in it. */
+export const isOnlyShown = (text: string): boolean => isOneWay(bare(innerOf(text)).trimStart());
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
   isLateText(innerOf(text)) ||
