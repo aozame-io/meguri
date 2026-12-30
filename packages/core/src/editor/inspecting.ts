@@ -11,6 +11,7 @@ import type { Editor } from './editor';
 import { filmCommands } from './films';
 import { handCommands } from './handing';
 import { motionRules } from './motionRules';
+import { outlineTextCommands } from './outlining';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
 import { repeatCommands } from './repeating';
@@ -39,6 +40,7 @@ export const readCommands = (editor: Editor) => ({
   ...motionCommands(editor),
   ...blendCommands(editor),
   ...sourceCommands(editor),
+  ...outlineTextCommands(editor),
   /** What can be read of the chosen things. */
   read(): Read | undefined {
     const scene = editor.scene();

@@ -160,6 +160,8 @@ const OPENING: ReadonlySet<string> = new Set([
   // “Another font…” asks for its name
   'Text / Font',
   'Text / Open a font file…',
+  // Letters are drawn by a browser for that
+  'Text / Make the letters a shape',
   'Auto layout / Limit how small and large it gets',
   'Arrange by the lines / Only find new ways for the lines',
   'Arrange by the lines / Space between',
