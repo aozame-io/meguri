@@ -1,7 +1,8 @@
 import { addons } from '@soroe/soroe/manager';
 
-import { NAMES, TITLES } from '../texts/labels';
+import { NAMES } from '../texts/labels';
 import { languageOf } from '../texts/language';
+import { TITLES } from '../texts/titles';
 
 let globals = (): Record<string, unknown> => ({});
 

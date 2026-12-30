@@ -49,6 +49,7 @@ function parted(page: Page, laid: Laid, id: string, at: Point): Page {
         text: [],
         name: undefined,
         told: undefined,
+        means: undefined,
         role: undefined,
         copyOf: undefined,
       };

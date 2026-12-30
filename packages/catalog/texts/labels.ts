@@ -1,29 +1,5 @@
-/** What the sidebar and the headings of the docs pages say in Japanese and Chinese. `DiagramEditor` is a name in the code. */
+/** What the sidebar and the headings of the docs pages say of stories in Japanese and Chinese. `DiagramEditor` is a name in the code. */
 type Words = Readonly<Record<string, string>>;
-
-/** Parts of titles: the groups, and what is no name in the code. */
-export const TITLES: Readonly<Record<string, Words>> = {
-  ja: {
-    Diagrams: '図',
-    Design: '画面のデザイン',
-    Reading: '見るだけのとき',
-    Files: 'ファイル',
-    Lines: '線',
-    Shapes: '図形',
-    Slides: 'スライド',
-    Workflow: 'ワークフロー',
-  },
-  zh: {
-    Diagrams: '绘图',
-    Design: '界面设计',
-    Reading: '仅供查看',
-    Files: '文件',
-    Lines: '线',
-    Shapes: '图形',
-    Slides: '幻灯片',
-    Workflow: '工作流',
-  },
-};
 
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
@@ -96,6 +72,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Relation Of Tables': 'テーブルどうしのリレーション',
     'Tables And Sql': 'テーブルと SQL',
     'Sql Of Drawn Tables': '描いたテーブルの SQL',
+    'Meaning Of A Drawing': '自由な図に意味を付ける',
     'Begin With A Text': 'テキストから始める',
     'Sheets And Background': '用紙と背景',
     'Own Offers': 'アプリの色とメニュー',
@@ -231,6 +208,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Relation Of Tables': '表之间的关系',
     'Tables And Sql': '表与 SQL',
     'Sql Of Drawn Tables': '手绘表的 SQL',
+    'Meaning Of A Drawing': '为自由绘制的图赋予含义',
     'Begin With A Text': '从文本开始',
     'Details Of The Form': '形状调整',
     'Sheets And Background': '纸张与背景',

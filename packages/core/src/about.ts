@@ -16,6 +16,7 @@ export type About = {
   /** Names that it shares with others, to choose and hide them together. None has a space in it. */
   readonly tags?: readonly string[] | undefined;
   readonly told?: Told | undefined;
+  readonly means?: Means | undefined;
 };
 
 export const datumOf = ({ data }: About, name: string): string | undefined => {
@@ -45,4 +46,12 @@ export type Told = {
   readonly text?: string | undefined;
   /** What a thing in there is called, so that it is found again when the text was changed. */
   readonly key?: string | undefined;
+};
+
+export const MEANINGS = ['table', 'column', 'relation'] as const;
+/** What something that was drawn freely stands for now. */
+export type Means = {
+  readonly as: (typeof MEANINGS)[number];
+  /** How it was before that, as `editor/before.ts` writes it, so that it can be so again. */
+  readonly was: string;
 };

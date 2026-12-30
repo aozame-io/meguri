@@ -102,16 +102,18 @@ export function referring(
   };
   const fits = (child: DataTable, parent: DataTable): boolean =>
     waiting(editor.page(), child, parent) !== undefined;
-  /** The page with the columns in a table that hold the key of another one, and the line between the two. */
+  /** The page with the columns in a table that hold the key of another one, and the line between the two, which comes last. `by` is the column where it is known already. */
   const withReference = (
     page: Page,
     child: DataTable,
     parent: DataTable,
+    by?: Column,
   ): { page: Page; column: string } | undefined => {
-    const waits = waiting(page, child, parent);
+    const waits = by ?? waiting(page, child, parent);
     const [key] = mainKeyOf(parent);
     if (waits !== undefined && key !== undefined) {
-      const next = withKey({ ...waits, type: typeToRefer(key.type) }, 'FK', true);
+      const type = key.type === '' ? waits.type : typeToRefer(key.type);
+      const next = withKey({ ...waits, type }, 'FK', true);
       const changed = wide(written(page, waits.id, next), child.id);
       const line = lineTo(changed, parent, child, { ...next, id: waits.id });
       return { page: inserted(changed, [line]), column: waits.id };
@@ -172,6 +174,7 @@ export function referring(
   return {
     lineTo,
     withReference,
+    waiting,
     /** A new table there, or in the middle of what is seen, whose name is typed next. */
     addTable(point?: Point): void {
       if (editor.state().fixed) return;

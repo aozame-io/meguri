@@ -1,10 +1,10 @@
 /** Components and their copies in a file. In a style they are words of our own, which diagrams.net keeps. */
-import type { Told } from '../about';
+import { MEANINGS, type Means, type Told } from '../about';
 import { ASKS, asksNothing, type Asks } from '../asks';
 import type { Component, Trait } from '../component';
 import type { Thing } from '../model';
 import type { Find } from './find';
-import { flag, list, partsOf, string, type Read } from './values';
+import { flag, list, oneOf, partsOf, string, type Read } from './values';
 
 const readTrait: Read<Trait> = (value, at) => {
   const { need } = partsOf(value, at);
@@ -85,6 +85,11 @@ export const readTold: Read<Told> = (value, at) => {
   };
 };
 
+export const readMeans: Read<Means> = (value, at) => {
+  const { need } = partsOf(value, at);
+  return { as: need('as', oneOf(...MEANINGS)), was: need('was', string) };
+};
+
 export const readAsks: Read<Asks | undefined> = (value, at) => {
   const { get } = partsOf(value, at);
   const [words, shown, swap] = ASKS.map((kind) => get<string | undefined>(kind, string, undefined));
@@ -105,12 +110,13 @@ export const asksIn = (asks: Asks = {}): Record<string, string | undefined> => (
   meguriPlace: asks.slot === true ? '1' : undefined,
 });
 
-type Links = 'copyOf' | 'role' | 'told' | 'name';
+type Links = 'copyOf' | 'role' | 'told' | 'means' | 'name';
 
 export function linksOf(find: Find): Pick<Thing, Links> {
   const [id = '', role = ''] = [find('meguriCopyOf'), find('meguriRole')];
   const name = find('meguriTitle') ?? '';
   const [text, key] = [find('meguriSource'), find('meguriSourceKey')];
+  const as = MEANINGS.find((one) => one === find('meguriMeans'));
   return {
     ...(id === '' ? {} : { copyOf: heard(id) }),
     ...(role === '' ? {} : { role: heard(role) }),
@@ -123,12 +129,14 @@ export function linksOf(find: Find): Pick<Thing, Links> {
             key: key === undefined ? undefined : heard(key),
           },
         }),
+    ...(as === undefined ? {} : { means: { as, was: heard(find('meguriWas') ?? '') } }),
   };
 }
 export const linksIn = ({
   copyOf,
   role,
   told,
+  means,
   name,
 }: Pick<Thing, Links>): Record<string, string | undefined> => ({
   meguriCopyOf: said(copyOf),
@@ -136,4 +144,6 @@ export const linksIn = ({
   meguriTitle: said(name),
   meguriSource: said(told?.text),
   meguriSourceKey: said(told?.key),
+  meguriMeans: means?.as,
+  meguriWas: said(means?.was),
 });

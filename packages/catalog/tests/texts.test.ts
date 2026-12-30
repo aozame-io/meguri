@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { buildCatalog, propsIn } from '../build';
-import { NAMES, TITLES } from '../texts/labels';
+import { NAMES } from '../texts/labels';
+import { TITLES } from '../texts/titles';
 import { DESCRIPTIONS, translate } from '../texts/translate';
 
 let dir: string;
