@@ -115,7 +115,7 @@ export default function OpenPlan() {
 
 “打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。编辑器把图保存为 `.megu`；在[应用](./app.md#sql-和-mermaid-文件)中，还可以把更改写回原来的文件。把 Mermaid 文本粘贴到页面上，同样会变成图。粘贴含有 `CREATE TABLE` 的 SQL，则会变成表。
 
-PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个 `@startuml`、`@startmindmap`、`@startwbs` 成为一页。
+PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，从 `@start…` 到 `@end…` 的每个图成为一页。
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
 
@@ -293,7 +293,7 @@ parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { d
 “文件”菜单中的“从文本生成图”会把文本变成图形和线，放在页面已有内容的下方。之后它们与其他图形和线一样，可以移动、写字和连接。可以使用的文本有：
 
 - [Mermaid](https://mermaid.js.org) 的流程图、状态图、类图、ER 图、时序图或思维导图
-- [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。思维导图（`@startmindmap`）和工作分解图（`@startwbs`）也可以读取
+- [PlantUML](https://plantuml.com) 从 `@startuml` 到 `@enduml` 的图：时序图、类图、对象图、ER 图、用例图、组件图、部署图、状态图或活动图。活动图的泳道会并排排列。也可以读取 C4 模型（`Person`、`Container`、`Rel` 等）和旧写法的活动图（`(*) --> "步骤"`），以及思维导图（`@startmindmap`）、工作分解图（`@startwbs`）、甘特图（`@startgantt`）和数据（`@startjson`、`@startyaml`）
 - SQL 的 `CREATE TABLE`，以及之后的外键和注释，例如 PostgreSQL 或 MySQL 的转储文件。每个表变成列出各列的[数据库表](#数据库表)，每个外键变成连接两列的线
 - 用逗号分隔的表格（CSV），或从电子表格复制的行。每一行变成一个图形，显示 `name` 列的值；没有 `name` 列时使用第一列
 - 带缩进的列表。缩进的行与上面的行相连；写成 `a -> b` 或 `a -> 线上的文字 -> b` 会用线连接两者

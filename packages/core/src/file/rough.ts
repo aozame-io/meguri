@@ -5,6 +5,7 @@
  */
 import type { Size } from '../canvas/view';
 import { arrowOf } from '../looks';
+import { isRaw } from '../loose';
 import { NO_ARROW, type Page, type Thing } from '../model';
 import type { Direction } from '../written/sketch';
 import { newLine, newShape } from './fresh';
@@ -37,8 +38,6 @@ function usualOf(kind: 'line' | 'shape', shape: string): Entry {
   news.set(key, usual);
   return usual;
 }
-const isParts = (value: unknown): value is Entry =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 /** `"from": "api"` for `"from": {"thing": "api"}`. */
 const endIn = (value: unknown): unknown => (typeof value === 'string' ? { thing: value } : value);
 /** `"end": "classic"` for `"end": {"head": "classic"}`. A name with `Hollow` at its end is not filled. */
@@ -47,7 +46,7 @@ const headIn = (value: unknown): unknown =>
 
 /** The thing with all its parts, as if the editor had written it. One that has all of them stays as it is. */
 export function wholeThing(value: unknown): unknown {
-  if (!isParts(value)) return value;
+  if (!isRaw(value)) return value;
   const kind = value['kind'] ?? ('from' in value || 'to' in value ? 'line' : 'shape');
   if (kind === 'line') {
     const { from, to, start, end } = value;
@@ -73,8 +72,8 @@ function over(usual: Entry, own: Entry): Entry {
   const look = (name: string): Entry => {
     const [before, after] = [usual[name], own[name]];
     if (before === undefined && after === undefined) return {};
-    if (after !== undefined && !isParts(after)) return { [name]: after };
-    return { [name]: { ...(isParts(before) ? before : {}), ...after } };
+    if (after !== undefined && !isRaw(after)) return { [name]: after };
+    return { [name]: { ...(isRaw(before) ? before : {}), ...after } };
   };
   return { ...usual, ...own, ...look('look'), ...look('textLook') };
 }

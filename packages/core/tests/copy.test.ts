@@ -6,6 +6,8 @@ import { copyName, copyOf, filesInZip, openCopy } from '../src/catalog/copy';
 import { catalogIn, readyFiles, rewritten } from '../src/catalog/copyFiles';
 import { CatalogError } from '../src/catalog/source';
 import { archiveOf } from '../src/draw/exports';
+import { DiagramError } from '../src/file/error';
+import { MOST } from '../src/outside';
 import { BUILT, inFolder } from './copySamples';
 
 setupDom();
@@ -111,6 +113,16 @@ test.each([
   const problem = await copyOf(inFolder('a/', built)).catch((error: unknown) => error);
   expect(problem).toBeInstanceOf(CatalogError);
   expect(problem).toMatchObject({ problem: 'noCatalog' });
+});
+test('a folder of more files than a catalog can have is too large', async () => {
+  const many = Array.from(
+    { length: MOST.files + 1 },
+    (_none, at) => [`a/${at}.js`, new Blob()] as const,
+  );
+  const found = new Map([...inFolder('a/', BUILT), ...many]);
+  const problem = await copyOf(found).catch((error: unknown) => error);
+  expect(problem).toBeInstanceOf(DiagramError);
+  expect(problem).toMatchObject({ isTooLarge: true });
 });
 test.each([
   ['https://a.example/', undefined],

@@ -72,6 +72,7 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
       taking: 'Reading the files…',
       noCatalog:
         'There is no catalog in it. Choose the folder that the build has written, with “index.json” and “iframe.html” in it.',
+      tooLarge: 'This catalog is too large. It can have 50,000 files, and 500 MB.',
       notKept: 'There was no room to keep the catalog. It is here until you close the app.',
     },
     copyWanted: (name) =>
@@ -116,6 +117,7 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
       taking: 'ファイルを読んでいます…',
       noCatalog:
         'カタログが見つかりませんでした。ビルドで書き出したフォルダー（index.json と iframe.html が入っているもの）を選んでください。',
+      tooLarge: 'このカタログは大きすぎます（上限は 5 万ファイル、500 MB）。',
       notKept: '空きが足りず、カタログを残せませんでした。アプリを閉じるまで使えます。',
     },
     copyWanted: (name) =>
@@ -158,6 +160,7 @@ export const CATALOG_WORDS: Readonly<Record<'en' | 'ja' | 'zh', CatalogWords>> =
     copyStates: {
       taking: '正在读取文件…',
       noCatalog: '没有找到组件目录。请选择构建生成的文件夹（其中有 index.json 和 iframe.html）。',
+      tooLarge: '此目录太大（上限为 5 万个文件，500 MB）。',
       notKept: '空间不足，无法保存该目录。在关闭应用之前可以使用。',
     },
     copyWanted: (name) =>

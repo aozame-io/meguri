@@ -1,7 +1,16 @@
 /** What the browser has kept, checked as it is read: what does not fit is left out, and takes nothing else with it. */
 import { expect, test } from 'bun:test';
 
-import { DraftOf, EntryOf, FileOf, fitting, fittingOf, PackedOf, VersionOf } from '../src/checked';
+import {
+  CopyOf,
+  DraftOf,
+  EntryOf,
+  FileOf,
+  fitting,
+  fittingOf,
+  PackedOf,
+  VersionOf,
+} from '../src/checked';
 import { fakeFile } from './fakes';
 
 const handle = fakeFile('a.megu', '');
@@ -50,4 +59,14 @@ test('an earlier state says when it was and how large it is, or it is none', () 
 test('an old draft without a name has none', () => {
   expect(fitting(DraftOf, { text: 'a', name: 3 })?.name).toBeUndefined();
   expect(fitting(DraftOf, { name: 'a' })).toBeUndefined();
+});
+test('a kept catalog has an address, a name, and files', () => {
+  const copy = {
+    address: 'catalog:A',
+    name: 'A',
+    files: new Map([['index.json', new Blob(['{}'])]]),
+  };
+  expect(fitting(CopyOf, copy)).toEqual(copy);
+  expect(fitting(CopyOf, { ...copy, files: {} })).toBeUndefined();
+  expect(fitting(CopyOf, { ...copy, files: new Map([['index.json', '{}']]) })).toBeUndefined();
 });

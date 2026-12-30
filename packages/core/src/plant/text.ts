@@ -3,14 +3,14 @@ import type { SketchLook } from '../written/sketch';
 import { labelOf } from '../written/words';
 
 const FENCE = /^\s*```(?:plantuml|puml|uml)[^\S\n]*(?=\n)/iu;
-const BEGIN = /^[^\S\n]*@start(?:uml|mindmap|wbs)\b[^\n]*$/mu;
+const BEGIN = /^[^\S\n]*@start(?:uml|mindmap|wbs|gantt|json|yaml)\b[^\n]*$/mu;
 export const isPlant = (text: string): boolean => FENCE.test(text) || BEGIN.test(text);
 
-/** Every diagram of a file, with the name that stands after its `@startuml`, `@startmindmap` or `@startwbs`. */
+/** Every diagram of a file, with the name that stands after its `@startuml`, `@startmindmap` and the like. */
 export function diagramsIn(text: string): { name: string | undefined; text: string }[] {
   const found = [
     ...text.matchAll(
-      /^[^\S\n]*@start(?<kind>uml|mindmap|wbs)\b(?<name>[^\n]*)\n[\s\S]*?^[^\S\n]*@end\k<kind>\b/gmu,
+      /^[^\S\n]*@start(?<kind>uml|mindmap|wbs|gantt|json|yaml)\b(?<name>[^\n]*)\n[\s\S]*?^[^\S\n]*@end\k<kind>\b/gmu,
     ),
   ].map((match) => {
     const name = (match.groups?.['name'] ?? '').replaceAll('"', '').trim();
@@ -65,7 +65,9 @@ export function cleaned(text: string): string {
     .replace(FENCE, '@startuml')
     .replace(/\n[^\S\n]*```[^\S\n]*\s*$/u, '');
   const start = BEGIN.exec(whole)?.index ?? 0;
-  const [inner = ''] = whole.slice(start).split(/^[^\S\n]*@end(?:uml|mindmap|wbs)\b/mu);
+  const [inner = ''] = whole
+    .slice(start)
+    .split(/^[^\S\n]*@end(?:uml|mindmap|wbs|gantt|json|yaml)\b/mu);
   const bare = BLOCKS.reduce((left, block) => left.replaceAll(block, blankOf), inner);
   const notes = defined(bare).replaceAll(NOTES, (_, head: string, lines: string) =>
     inOne(head, lines.replace(/\n$/u, '')),
