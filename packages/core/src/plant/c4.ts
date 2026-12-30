@@ -1,9 +1,14 @@
 /** The C4 model in PlantUML: `Person(user, "Customer", "Buys things")`, `Container(…)`, `Rel(user, app, "Uses", "HTTPS")`. */
+import { type Color, NO_COLOR } from '../brands';
 import { readLines } from '../written/lines';
 import { drafting, type Sketch, type SketchLook } from '../written/sketch';
 import { PASSED, saidIn } from './text';
 
-const looks = (fill: string, color = '#ffffff'): SketchLook => ({ fill, stroke: fill, color });
+const looks = (fill: Color, color: Color = '#ffffff'): SketchLook => ({
+  fill,
+  stroke: fill,
+  color,
+});
 /** What each kind is called in its box, how it looks, and whether it says what it is made with. */
 const KINDS = {
   Person: { said: 'Person', look: looks('#0b4884'), isMade: false },
@@ -79,7 +84,7 @@ export function readC4(text: string): Sketch {
         const said = type === '' ? (scope ?? '') : type;
         const title = saidIn(label ?? id);
         draft.openGroup(id, said === '' ? title : `${title} [${saidIn(said)}]`, {
-          look: { fill: 'none', stroke: '#6b7280', dash: [6, 4] },
+          look: { fill: NO_COLOR, stroke: '#6b7280', dash: [6, 4] },
         });
         if (close !== undefined) draft.closeGroup();
         return true;

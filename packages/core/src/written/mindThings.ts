@@ -11,9 +11,9 @@ import { sizeOf } from './sizes';
 import type { SketchLook, SketchNode } from './sketch';
 import { linesOf, shapesOf, type Home } from './things';
 
-const MIDDLE = { fill: '#fbf3c0', stroke: '#8a6d00' };
+const MIDDLE: SketchLook = { fill: '#fbf3c0', stroke: '#8a6d00' };
 /** For what comes from the middle, one after the other. */
-const COLORS = [
+const COLORS: readonly SketchLook[] = [
   { fill: '#d6e8fb', stroke: '#1f5fbf' },
   { fill: '#d8f0dc', stroke: '#1e7a3c' },
   { fill: '#fdeccf', stroke: '#b45f06' },

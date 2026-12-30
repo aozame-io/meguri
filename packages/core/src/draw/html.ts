@@ -1,7 +1,9 @@
 /** All pages as one HTML file, which opens in any browser, without anything else and without a script. */
 import { svgText } from '../canvas/marks';
+import { fontFace } from '../fontFile';
 import type { Diagram } from '../model';
 import { drawSvg, type SvgOptions } from './svg';
+import { fontRules } from './webFonts';
 
 export type HtmlOptions = Pick<
   SvgOptions,
@@ -26,9 +28,20 @@ const idOf = (page: number): string => `page-${String(page + 1)}`;
 export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
   const { title, lang, theme = 'auto', embed = true, ...rest } = options;
   const { pages } = diagram;
+  // Once, and not in the picture of each page
+  const faces = [
+    ...(diagram.fonts ?? []).map((font) => fontFace(font)),
+    fontRules({ things: pages.flatMap(({ things }) => things) }) ?? '',
+  ];
   const isOne = pages.length < 2;
   const sections = pages.map((page, i) => {
-    const svg = drawSvg(diagram, { ...rest, theme, page: i, embed: embed && i === 0 });
+    const svg = drawSvg(diagram, {
+      ...rest,
+      theme,
+      fonts: false,
+      page: i,
+      embed: embed && i === 0,
+    });
     const head = isOne ? '' : `<h2>${svgText(page.name)}</h2>`;
     return `<section id="${idOf(i)}">${head}<div>${svg}</div></section>`;
   });
@@ -40,7 +53,7 @@ export function drawHtml(diagram: Diagram, options: HtmlOptions = {}): string {
     '<meta name="viewport" content="width=device-width">',
     `<meta name="color-scheme" content="${SCHEMES[theme]}">`,
     `<title>${svgText(title ?? pages[0]?.name ?? '')}</title>`,
-    `<style>:root{color-scheme:${SCHEMES[theme]}}${STYLE}</style>`,
+    `<style>:root{color-scheme:${SCHEMES[theme]}}${STYLE}${faces.join('')}</style>`,
     ...(isOne ? [] : [`<nav>${links.join('')}</nav>`]),
     `<main>${sections.join('\n')}</main>`,
     '</html>\n',

@@ -1,10 +1,12 @@
 /** How the hand draws: with what, how wide, and whether only the pen does. For the one who draws, and not for the drawing. */
 import { boolean, type InferOutput, minValue, object, optional, pipe, safeParse } from 'valibot';
 
+import { Color, sure } from '../brands';
 import type { Pressed } from '../canvas/gestures';
 import { numberUpTo } from '../outside';
 
 export const [WIDEST, HARDEST] = [100, 10];
+const PAINT = sure(Color, '#ffd966');
 const SketchingKept = object({
   /** Fingers move the sheet then, and draw nothing. */
   onlyPen: optional(boolean(), false),
@@ -15,6 +17,8 @@ const SketchingKept = object({
   pressure: optional(pipe(numberUpTo(HARDEST), minValue(0)), 5),
   /** How wide the eraser is. */
   eraser: optional(pipe(numberUpTo(WIDEST), minValue(1)), 20),
+  /** What the bucket fills with. */
+  paint: optional(Color, PAINT),
 });
 export type Sketching = Readonly<InferOutput<typeof SketchingKept>>;
 export const SKETCHING: Sketching = {
@@ -23,6 +27,7 @@ export const SKETCHING: Sketching = {
   width: 8,
   pressure: 5,
   eraser: 20,
+  paint: PAINT,
 };
 
 /** What the browser has kept of it. What cannot be read is as at first. */

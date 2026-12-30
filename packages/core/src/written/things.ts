@@ -16,13 +16,14 @@ import {
   type Line,
   type Shape,
   type Thing,
+  type TextLook,
 } from '../model';
 import { lanesOf } from './lanes';
 import { breaksIn } from './lines';
 import { looked, written } from './looked';
 import { portsOf } from './ports';
 import { roomOf, ROW, RULE, sizeOf, titleHeight, type Size } from './sizes';
-import type { Direction, Sketch, SketchEdge, SketchNode } from './sketch';
+import type { Direction, Sketch, SketchEdge, SketchLook, SketchNode } from './sketch';
 
 /** Around what lies in a group. */
 const PAD = 20;
@@ -188,7 +189,7 @@ export function shapesOf(node: SketchNode, parent: ThingId, box: Box): Shape[] {
   const form = FORMS[node.shape] ?? node.shape;
   const below = node.isSmall === true ? ({ beside: { x: 0, y: 1 }, valign: 'top' } as const) : {};
   const shape = written(newShape(form, parent, box), node.label, below);
-  const note = node.shape === 'note' ? { fill: '#fff9c4' } : {};
+  const note: SketchLook = node.shape === 'note' ? { fill: '#fff9c4' } : {};
   const made = looked(shape, { ...note, ...node.look });
   const rounded = node.shape === 'roundedRectangle' || made.look.rounded;
   return [{ ...made, look: { ...made.look, rounded }, flipX: node.flipped === true }];
@@ -198,7 +199,7 @@ export function shapesOf(node: SketchNode, parent: ThingId, box: Box): Shape[] {
 function endText(line: Line, text: string | undefined, along: number): Shape[] {
   if (text === undefined || text === '') return [];
   const shape = newShape('text', line.id, { x: 0, y: 0, width: 0, height: 0 });
-  const look = { size: 11, wraps: false, back: '#ffffff' };
+  const look: Partial<TextLook> = { size: 11, wraps: false, back: '#ffffff' };
   return [{ ...written(shape, text, look), placed: { x: along, y: 0 } }];
 }
 const arrow = (key: string): Arrow => {

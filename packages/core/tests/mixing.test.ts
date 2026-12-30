@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { assert, constantFrom, double, property, record } from 'fast-check';
 
+import { Color, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { changedSince } from '../src/draw/sceneStep';
 import { drawSvg } from '../src/draw/svg';
@@ -48,7 +49,7 @@ const { shadow, inner, blur } = EFFECTS;
 const number = (min: number, max: number) => double({ min, max, noNaN: true });
 const anyEffect = record({
   as: constantFrom(...EFFECT_KINDS),
-  color: constantFrom('#ff0000', 'rgb(1 2 3)'),
+  color: constantFrom<Color[]>('#ff0000', sure(Color, 'rgb(1 2 3)')),
   opacity: number(-1, 2),
   x: number(-500, 500),
   y: number(-500, 500),
@@ -155,7 +156,7 @@ describe('files', () => {
     );
   test('keep the effects and each way to mix, and say nothing of the usual ones', async () => {
     const effects: Effect[] = [
-      { ...shadow, color: 'rgb(1 2 3)', x: -4.5, spread: 3 },
+      { ...shadow, color: sure(Color, 'rgb(1 2 3)'), x: -4.5, spread: 3 },
       { ...inner, opacity: 0.5 },
       { ...blur, blur: 7 },
     ];

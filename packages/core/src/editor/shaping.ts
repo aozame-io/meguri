@@ -1,5 +1,6 @@
 /** Moving the points of a form: with the pointer on the drawing, with the keys, and from the panel. */
 import { minus, type Point } from '../canvas/geometry';
+import { tiedKnots } from '../shapes/branching';
 import { isBare } from '../shapes/forms';
 import { dividedWay, movedKnot, turnedKnot, withKnot, type Way } from '../shapes/knots';
 import { withoutKnots } from '../shapes/parting';
@@ -24,9 +25,9 @@ export type Shaped = {
   readonly chosen: readonly number[];
 };
 
-/** The way with some of its points moved. */
+/** The way with some of its points moved, and with those that lie on them. */
 export const withMoved = (way: Way, indexes: readonly number[], by: Point): Way =>
-  indexes.reduce((all, index) => {
+  tiedKnots(way, indexes).reduce((all, index) => {
     const knot = all.knots[index];
     return knot === undefined ? all : withKnot(all, index, movedKnot(knot, by));
   }, way);
@@ -114,7 +115,7 @@ export function shapeCommands(editor: Editor) {
       const knot = now?.way.knots[index];
       if (now === undefined || knot === undefined) return;
       const { placed, way } = now;
-      const next = withKnot(way, index, movedKnot(knot, minus(point, knot.at)));
+      const next = withMoved(way, [index], minus(point, knot.at));
       put(placed, next, `${placed.shape.id} point ${String(index)}`);
     },
     /** A corner becomes round, and a round one a corner. */
@@ -134,7 +135,7 @@ export function shapeCommands(editor: Editor) {
       const now = shapedIn(editor);
       const gone = indexes ?? now?.chosen ?? [];
       if (now === undefined || gone.length === 0) return;
-      const next = withoutKnots(now.way, gone);
+      const next = withoutKnots(now.way, tiedKnots(now.way, gone));
       if (next === undefined) {
         editor.edit((page) => removed(page, [now.placed.shape.id]), { select: [] });
         return;

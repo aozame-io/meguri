@@ -1,5 +1,13 @@
 /** Bending the way of a line by hand: the places it can be taken by, and the points it then goes through. */
-import { awayFrom, between, distance, minus, type Point } from '../canvas/geometry';
+import {
+  awayFrom,
+  between,
+  distance,
+  minus,
+  type Point,
+  type PointOn,
+  type Unit,
+} from '../canvas/geometry';
 import type { Line, Page, Thing } from '../model';
 import { isSlanted } from '../routing';
 import { withoutStraight } from './orthogonal';
@@ -66,8 +74,10 @@ export const withoutBend = (points: readonly Point[], { kind, index }: Bend): Po
 const HERE: Point = { x: 0, y: 0 };
 
 /** How far a point is from the nearest place on the way. */
-export const awayFromWay = (points: readonly Point[], from: Point): number =>
-  Math.min(...points.slice(1).map((end, i) => awayFrom(from, points[i] ?? end, end)));
+export const awayFromWay = <U extends Unit>(
+  points: readonly PointOn<U>[],
+  from: PointOn<U>,
+): number => Math.min(...points.slice(1).map((end, i) => awayFrom(from, points[i] ?? end, end)));
 
 /** What puts the middle of the text of a line at a point: its place along the line, how far beside, and the rest. */
 export function textPlace(

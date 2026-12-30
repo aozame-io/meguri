@@ -239,6 +239,12 @@ export const FinerLetters: Story = {
   play: inEnglish(plays.giveForms),
 };
 
+/** Another font for a card. The button beside the list puts font files into the drawing, so that the letters are the same for whoever opens it. */
+export const FontsOfTheDrawing: Story = {
+  args: { label: 'Type', defaultDiagram: samples.setLetters },
+  play: inEnglish(plays.openFonts),
+};
+
 /** What the format panel makes of a drawn line: a filled shape with the ends and the dashes of it. The leaf has grown on every side, and still goes by a few points. */
 export const LinesAsShapes: Story = {
   args: { label: 'A leaf', defaultDiagram: samples.leaf },
@@ -267,6 +273,12 @@ export const PicturesAsPaints: Story = {
 export const PaintedLines: Story = {
   args: { label: 'Lines', defaultDiagram: samples.paintedLines },
   play: inEnglish(plays.paintLine),
+};
+
+/** Lines as from a hand: with ink, a pencil, a dry brush, chalk, spray or beads, thinner in some places, or wavering. */
+export const LinesByHand: Story = {
+  args: { label: 'Lines', defaultDiagram: samples.handLines },
+  play: inEnglish(plays.brushLine),
 };
 
 /** Lines inside or outside of the edge, on one side only or with round dashes, and a radius for each corner. */

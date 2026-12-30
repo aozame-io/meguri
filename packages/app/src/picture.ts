@@ -34,7 +34,7 @@ export function pictureOf(diagram: Diagram): string | undefined {
   if (diagram.markdown?.blocks.length === 0) return pictureOfText(writeDiagram(diagram, 'md'));
   if ((diagram.pages[0]?.things.length ?? 0) > THINGS) return undefined;
   try {
-    const picture = drawSvg(diagram);
+    const picture = drawSvg(diagram, { fonts: false });
     return picture.length > MOST ? undefined : picture;
   } catch {
     return undefined;

@@ -3,7 +3,7 @@ import type { Diagram } from 'meguri/preact';
 
 import type { Failure } from './failure';
 import type { Outside } from './outside';
-import type { Past } from './past';
+import type { Given, Past } from './past';
 import type { FileHandle } from './platform';
 import type { Entry } from './shelf';
 
@@ -83,6 +83,8 @@ export type Session = {
   lay: (over: Over | undefined) => void;
   /** The drawing as its file would have it now. */
   text: () => string;
+  /** The same for others. */
+  given: () => Promise<Given>;
   past: () => Promise<Past>;
   readVersion: (key: string) => Promise<Diagram>;
   /** The drawing is as it was then. How it is now comes into the history. */

@@ -1,4 +1,5 @@
 /** The colors and lines of a shape. */
+import type { Color } from '../brands';
 import { LOOK, NO_ARROW, type Arrow, type Look } from '../model';
 import { mixed, type Palette } from './colors';
 import type { Sheet } from './sheet';
@@ -86,7 +87,7 @@ export function lookOf(sheet: Sheet, paints: Paints, isLine = false): Look {
   // One number for the whole shape: with a line that is not as clear, the filling is mixed with the paper
   const isWhole =
     isLine || fill === undefined || stroke.stroke === undefined || clear === clearLine;
-  const faded = (color: string | undefined): string | undefined =>
+  const faded = (color: Color | undefined): Color | undefined =>
     color === undefined || isWhole || clear === 0 ? color : mixed(color, '#ffffff', clear);
   return {
     ...LOOK,

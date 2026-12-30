@@ -2,7 +2,7 @@
 import { unfolding } from './sampleActions';
 import { asking } from './sampleAsks';
 import { badges } from './sampleBadges';
-import { borders, lines as paintedLines } from './sampleBorders';
+import { borders, handLines, lines as paintedLines } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { cards, cardsBefore } from './sampleCards';
 import { cart } from './sampleCart';
@@ -10,6 +10,7 @@ import { catalog, orderSent } from './sampleCatalog';
 import { columns } from './sampleColumns';
 import { products, sizes } from './sampleComponents';
 import { wired } from './sampleCrossings';
+import { cutFont } from './sampleCutFont';
 import {
   around,
   drawn,
@@ -78,10 +79,12 @@ export const samples = {
   room,
   setLetters,
   paintedLines,
+  handLines,
   paints,
   picturePaints,
   badges,
   strays,
+  cutFont,
   webFont,
   faint,
   borders,

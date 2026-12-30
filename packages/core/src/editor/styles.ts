@@ -1,5 +1,5 @@
 /** Styles in the editor: made, changed, and given to what is chosen. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import { newId } from '../id';
 import { allStyles } from '../kit';
 import { plain, type Page } from '../model';
@@ -125,7 +125,7 @@ export function styleCommands(editor: Editor) {
     ...modeCommands(editor),
     /** Those of the drawing itself, and not of its kits, as they are in its mode. */
     styles: (): Styles => inMode(stylesNow(), stylesNow().mode),
-    addColorStyle(name: string, color: string): void {
+    addColorStyle(name: string, color: Color): void {
       put((styles) => ({ ...styles, colors: [...styles.colors, { id: newId(), name, color }] }));
     },
     /** Whatever it is for: the ids are of all of them together. */

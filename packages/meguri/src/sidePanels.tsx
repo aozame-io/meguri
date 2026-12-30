@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Catalog, Stage } from '@meguri-dev/core';
+import type { Catalog, Screens, Stage } from '@meguri-dev/core';
 
 import { useLayoutEffect, useRef } from '#jsx';
 
@@ -11,6 +11,7 @@ import type { Wanted } from './downloads';
 import { FormatPanel } from './formatPanel';
 import { InspectPanel } from './inspectPanel';
 import type { Panels } from './panels';
+import { presented } from './presented';
 import { StepPanel } from './stepPanel';
 import { TextPanel } from './textPanel';
 import type { Commenting } from './useComments';
@@ -27,6 +28,7 @@ export type SidePanelsProps = {
   locale: string;
   panels: Panels;
   catalogs: readonly Catalog[];
+  screens: Screens | undefined;
   commenting: Commenting;
   onDownload: (...wanted: Wanted) => Promise<void>;
   onText: () => void;
@@ -53,6 +55,7 @@ export function SidePanels(given: SidePanelsProps) {
     catalogs,
     onDownload,
     onText,
+    toPresent: () => presented(stage, given.screens),
     narrow: panels.narrow,
     forms: given.forms,
   };

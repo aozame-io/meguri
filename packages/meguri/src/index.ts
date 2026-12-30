@@ -22,6 +22,8 @@ export {
   type CatalogFiles,
   type CatalogProblem,
   changeTables,
+  cutFonts,
+  type CutFonts,
   type Chart,
   type ChartKind,
   type ChartRow,

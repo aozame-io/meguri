@@ -105,9 +105,9 @@ test('a line that leaves at a side or at the top goes on to do that', async () =
     expect(lineOf(await anew(diagram)).leans).toBe(leans);
   });
   await Promise.all(all);
-  // From the top or the bottom of both, though their sides face each other
+  // The piece across lies in both, so there is nothing to go down for
   const down = await drawnFrom(line('edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;'));
-  expect(down).toMatch(/d="M100 (?:40|100)/u);
+  expect(down).toMatch(/d="M160 70L/u);
   expect(await drawnFrom(line('edgeStyle=elbowEdgeStyle;rounded=0;'))).toContain('d="M160 70');
 });
 test('each sign at the end of a line is one of its own', async () => {

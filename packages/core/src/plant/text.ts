@@ -1,4 +1,6 @@
 /** What the kinds of PlantUML text have in common: what is left out of it, and how a label is written, and looks. */
+import type { Color } from '../brands';
+import { colorOf } from '../file/color';
 import type { SketchLook } from '../written/sketch';
 import { labelOf } from '../written/words';
 
@@ -98,11 +100,11 @@ export const saidIn = (text: string): string =>
   );
 
 /** `red`, `#red`, `#FF0000`, and the first one of `#red-blue`. */
-export function colorIn(text: string): string | undefined {
+export function colorIn(text: string): Color | undefined {
   const name = /^#?(?<name>[\da-z]+)/iu.exec(text.trim())?.groups?.['name'];
   if (name === undefined) return undefined;
   if (/^(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/iu.test(name)) return `#${name}`;
-  return /^[a-z]+$/iu.test(name) ? name.toLowerCase() : undefined;
+  return /^[a-z]+$/iu.test(name) ? colorOf(name.toLowerCase()) : undefined;
 }
 const merged = (looks: readonly SketchLook[]): SketchLook =>
   Object.fromEntries(looks.flatMap((look) => Object.entries(look)));

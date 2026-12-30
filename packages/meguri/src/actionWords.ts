@@ -9,6 +9,7 @@ export type ActionWords = {
   openingHint: string;
   openingAgain: string;
   openingOff: string;
+  tryOpening: string;
   /** The name of the list, and of one in it. */
   linkSteps: string;
   stepNumber: (number: number) => string;
@@ -36,6 +37,7 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
     openingHint: 'These steps go on by themselves while the page is presented.',
     openingAgain: 'Begin again at the end',
     openingOff: 'Pause these steps',
+    tryOpening: 'Try it',
     linkSteps: 'What the link does',
     stepNumber: (number) => `Step ${String(number)}`,
     stepKinds: {
@@ -72,6 +74,7 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
     openingHint: '発表でこのページが出ると、順番に動きます。',
     openingAgain: '終わったら最初から繰り返す',
     openingOff: '今は動かさない',
+    tryOpening: '試しに動かす',
     linkSteps: 'リンクの動作',
     stepNumber: (number) => `動作 ${String(number)}`,
     stepKinds: {
@@ -108,6 +111,7 @@ export const ACTION_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ActionWords>> = {
     openingHint: '演示到此页面时，会按顺序自动进行。',
     openingAgain: '结束后从头重复',
     openingOff: '暂不播放',
+    tryOpening: '试着播放',
     linkSteps: '链接的动作',
     stepNumber: (number) => `动作 ${String(number)}`,
     stepKinds: {

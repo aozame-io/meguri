@@ -1,4 +1,5 @@
 /** Charts of a PowerPoint file: their numbers and colors. The numbers are those that the file shows. */
+import type { Color } from '../brands';
 import { soundChart, CHART, type Chart, type ChartKind } from '../chart';
 import { newShape } from '../file/fresh';
 import { el, type XmlElement } from '../file/xml';
@@ -67,10 +68,10 @@ function chartIn(file: XmlElement, { painter, theme }: DeckWork): Chart | undefi
   );
   const count =
     Math.max(0, ...[labels, ...values].map((cells) => Math.max(0, ...cells.keys()))) + 1;
-  const accent = (at: number): string =>
+  const accent = (at: number): Color =>
     theme.inkIn(el('solidFill', {}, [el('schemeClr', { val: `accent${String((at % 6) + 1)}` })]))
       ?.color ?? '#808080';
-  const colorIn = (holder: XmlElement | undefined, at: number): string => {
+  const colorIn = (holder: XmlElement | undefined, at: number): Color => {
     const own = into(holder, 'spPr');
     const line = strokeIn([into(own, 'ln')], painter).look.stroke;
     const fill = fillIn(own, painter)?.look;
