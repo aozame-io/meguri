@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { assert, constantFrom, double, property, record } from 'fast-check';
 
 import { Color, sure } from '../src/brands';
+import { drawHtml } from '../src/draw/html';
 import { sceneOf } from '../src/draw/scene';
 import { changedSince } from '../src/draw/sceneStep';
 import { drawSvg } from '../src/draw/svg';
@@ -128,6 +129,8 @@ describe('mixing', () => {
     expect(drawSvg(diagram)).toMatch(/<g style="mix-blend-mode:screen"><g clip-path=/u);
     expect(drawSvg(diagram)).not.toContain('isolation');
     expect(drawSvg(diagram, { background: '#ffffff' })).toContain('style="isolation:isolate"');
+    // Inside of a page, what lies behind the picture is no part of it
+    expect(drawHtml(diagram)).toContain('style="isolation:isolate"');
   });
 });
 

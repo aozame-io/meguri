@@ -80,6 +80,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From Mdx': 'MDX の文章',
     'Whole Document': '文章全体を直す',
     'Picture With Settings': '画像や HTML に書き出す',
+    'Svg For Every Screen': 'SVG を見る人の画面に合わせる',
     'Screens As Code': '動く画面を HTML・CSS・JS に書き出す',
     'Bundled Lines': '束ねた線',
     'Texts On Lines': '線の文字',

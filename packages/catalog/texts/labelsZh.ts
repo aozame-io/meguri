@@ -44,6 +44,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Mdx': 'MDX 文档',
   'Whole Document': '编辑整个文档',
   'Picture With Settings': '导出图片或 HTML',
+  'Svg For Every Screen': '让 SVG 跟随查看者的屏幕',
   'Screens As Code': '把可操作的界面导出为 HTML、CSS、JS',
   'Bundled Lines': '捆扎的线',
   'Texts On Lines': '线上的文字',
