@@ -20,6 +20,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
+import { ModeId, StyleId, sure } from '../../packages/core/src/brands';
 import type { Thing } from '../../packages/core/src/model';
 import { PASSAGE_PLACES, PASSAGES, type Passage } from '../../packages/core/src/passage';
 import { createPlayer, type Player } from '../../packages/core/src/play/player';
@@ -76,10 +77,17 @@ type Made = { ways: Way[]; deeds: Deed[][]; acts: Act[] };
 const STYLES: Styles = {
   colors: [],
   texts: [],
-  lengths: [{ id: 'count', name: 'Count', length: 1 }],
-  words: [{ id: 'said', name: 'Said', words: 'small' }],
-  switches: [{ id: 'on', name: 'On', on: true, modes: { night: { on: false } } }],
-  modes: [{ id: 'night', name: 'Night' }],
+  lengths: [{ id: sure(StyleId, 'count'), name: 'Count', length: 1 }],
+  words: [{ id: sure(StyleId, 'said'), name: 'Said', words: 'small' }],
+  switches: [
+    {
+      id: sure(StyleId, 'on'),
+      name: 'On',
+      on: true,
+      modes: { [sure(ModeId, 'night')]: { on: false } },
+    },
+  ],
+  modes: [{ id: sure(ModeId, 'night'), name: 'Night' }],
 };
 
 const trigger: Arbitrary<Trigger> = oneof(
@@ -95,22 +103,22 @@ const passage: Arbitrary<Passage> = record({
 });
 const when: Arbitrary<Check | undefined> = option(
   constantFrom<Check[]>(
-    { style: 'count', how: 'more', than: 2 },
-    { style: 'count', how: 'less', than: 2 },
-    { style: 'on', how: 'is', than: true },
-    { style: 'said', how: 'isNot', than: 'small' },
+    { style: sure(StyleId, 'count'), how: 'more', than: 2 },
+    { style: sure(StyleId, 'count'), how: 'less', than: 2 },
+    { style: sure(StyleId, 'on'), how: 'is', than: true },
+    { style: sure(StyleId, 'said'), how: 'isNot', than: 'small' },
   ),
   { nil: undefined },
 );
 const deed: Arbitrary<Deed> = record({
   does: constantFrom<Deed[]>(
     { does: 'back' },
-    { does: 'add', style: 'count', by: 1 },
-    { does: 'add', style: 'count', by: -1 },
-    { does: 'set', style: 'said', to: '' },
-    { does: 'set', style: 'said', to: 'small' },
-    { does: 'turn', style: 'on' },
-    { does: 'mode', mode: 'night' },
+    { does: 'add', style: sure(StyleId, 'count'), by: 1 },
+    { does: 'add', style: sure(StyleId, 'count'), by: -1 },
+    { does: 'set', style: sure(StyleId, 'said'), to: '' },
+    { does: 'set', style: sure(StyleId, 'said'), to: 'small' },
+    { does: 'turn', style: sure(StyleId, 'on') },
+    { does: 'mode', mode: sure(ModeId, 'night') },
     { does: 'mode', mode: undefined },
   ),
   trigger: option(trigger, { nil: undefined }),
@@ -154,7 +162,7 @@ const thingsOf = ({ ways, deeds }: Made): Thing[] => [
       shape(thingId(idOf(i, 'small')), x, {
         box: { x: x + 60, y: 60, width: 50, height: 50 },
         deeds: own,
-        styled: { shown: 'on', words: 'said' },
+        styled: { shown: sure(StyleId, 'on'), words: sure(StyleId, 'said') },
         text: [{ text: 'small' }],
       }),
     ];

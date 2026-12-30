@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { ModeId, StyleId, sure } from '../../core/src/brands';
 import { newLine } from '../../core/src/file/fresh';
 import { endAt, type Diagram } from '../../core/src/model';
 import type { Styles } from '../../core/src/style';
@@ -16,12 +17,12 @@ afterEach(clear);
 
 const section = 'section[aria-label="While you try the screens"]';
 const STYLES: Styles = {
-  colors: [{ id: 'ink', name: 'Ink', color: '#112233' }],
+  colors: [{ id: sure(StyleId, 'ink'), name: 'Ink', color: '#112233' }],
   texts: [],
-  lengths: [{ id: 'count', name: 'Count', length: 2 }],
-  words: [{ id: 'hello', name: 'Hello', words: 'Hi' }],
-  switches: [{ id: 'agreed', name: 'Agreed', on: false }],
-  modes: [{ id: 'night', name: 'Night' }],
+  lengths: [{ id: sure(StyleId, 'count'), name: 'Count', length: 2 }],
+  words: [{ id: sure(StyleId, 'hello'), name: 'Hello', words: 'Hi' }],
+  switches: [{ id: sure(StyleId, 'agreed'), name: 'Agreed', on: false }],
+  modes: [{ id: sure(ModeId, 'night'), name: 'Night' }],
 };
 const page = (container = true): Diagram =>
   drawing([
@@ -101,19 +102,19 @@ test('a style gets another value, in the field that suits it', async () => {
   await push('Add something that it does');
   expect(optionsOf('Does')).toEqual(['back', 'set', 'work', 'add', 'turn', 'mode']);
   await choose('Does', 'set');
-  expect(deedsIn(editor)).toMatchObject([{ does: 'set', style: 'hello', to: 'Hi' }]);
+  expect(deedsIn(editor)).toMatchObject([{ does: 'set', style: sure(StyleId, 'hello'), to: 'Hi' }]);
   await type('Value', 'Welcome');
-  expect(deedsIn(editor)).toMatchObject([{ style: 'hello', to: 'Welcome' }]);
+  expect(deedsIn(editor)).toMatchObject([{ style: sure(StyleId, 'hello'), to: 'Welcome' }]);
   await type('Value', '');
-  expect(deedsIn(editor)).toMatchObject([{ style: 'hello', to: '' }]);
+  expect(deedsIn(editor)).toMatchObject([{ style: sure(StyleId, 'hello'), to: '' }]);
   await choose('Style', 'agreed');
   await choose('Value', 'on');
-  expect(deedsIn(editor)).toMatchObject([{ style: 'agreed', to: true }]);
+  expect(deedsIn(editor)).toMatchObject([{ style: sure(StyleId, 'agreed'), to: true }]);
   await choose('Style', 'count');
   await type('Value', '7');
-  expect(deedsIn(editor)).toMatchObject([{ style: 'count', to: 7 }]);
+  expect(deedsIn(editor)).toMatchObject([{ style: sure(StyleId, 'count'), to: 7 }]);
   await choose('Style', 'ink');
-  expect(deedsIn(editor)).toMatchObject([{ style: 'ink', to: '#112233' }]);
+  expect(deedsIn(editor)).toMatchObject([{ style: sure(StyleId, 'ink'), to: '#112233' }]);
 });
 test('a length gets more, a switch turns, and the mode changes', async () => {
   const editor = await opened(STYLES);
@@ -123,11 +124,11 @@ test('a length gets more, a switch turns, and the mode changes', async () => {
   await type('By', '-3');
   // What begins it stays with every kind
   expect(deedsIn(editor)).toMatchObject([
-    { does: 'add', style: 'count', by: -3, trigger: { on: 'down' } },
+    { does: 'add', style: sure(StyleId, 'count'), by: -3, trigger: { on: 'down' } },
   ]);
   await choose('Does', 'turn');
   expect(deedsIn(editor)).toMatchObject([
-    { does: 'turn', style: 'agreed', trigger: { on: 'down' } },
+    { does: 'turn', style: sure(StyleId, 'agreed'), trigger: { on: 'down' } },
   ]);
   await choose('Does', 'mode');
   expect(deedsIn(editor)).toMatchObject([{ does: 'mode', mode: 'night' }]);
@@ -141,7 +142,9 @@ test('a value is worked out, and a condition is written, with the names of the s
   await choose('Does', 'work');
   await choose('Style', 'count');
   const told = (): string => one(`${section} [aria-label="Does 1"]`).textContent;
-  expect(deedsIn(editor)).toMatchObject([{ does: 'work', style: 'count', term: '{count} + 1' }]);
+  expect(deedsIn(editor)).toMatchObject([
+    { does: 'work', style: sure(StyleId, 'count'), term: '{count} + 1' },
+  ]);
   expect(told()).toContain('Now: 3');
   await type('Expression', '(Count + 5) * 2');
   expect(deedsIn(editor)).toMatchObject([{ term: '({count} + 5) * 2' }]);
@@ -171,7 +174,7 @@ test('it does several things, each under its own condition', async () => {
   await choose('How', 'more', second);
   expect(deedsIn(editor)).toEqual([
     { does: 'back' },
-    { does: 'back', when: { style: 'count', how: 'more', than: 2 } },
+    { does: 'back', when: { style: sure(StyleId, 'count'), how: 'more', than: 2 } },
   ]);
   await type('This value', '5');
   expect(deedsIn(editor)?.[1]?.when).toMatchObject({ than: 5 });
@@ -190,7 +193,13 @@ test('a style that is gone is shown as none, and another one can be chosen', asy
         made(thingId('first'), [100, 100], {
           parent: thingId('layer'),
           container: true,
-          deeds: [{ does: 'turn', style: 'gone', when: { style: 'gone', how: 'is', than: 1 } }],
+          deeds: [
+            {
+              does: 'turn',
+              style: sure(StyleId, 'gone'),
+              when: { style: sure(StyleId, 'gone'), how: 'is', than: 1 },
+            },
+          ],
         }),
       ]),
       styles: STYLES,
@@ -199,14 +208,16 @@ test('a style that is gone is shown as none, and another one can be chosen', asy
   await press(thing('first'), 50, 10);
   expect([listOf('Style').value, listOf('Only if').value]).toEqual(['', '']);
   await choose('Style', 'agreed');
-  expect(deedsIn(editor)).toMatchObject([{ does: 'turn', style: 'agreed' }]);
+  expect(deedsIn(editor)).toMatchObject([{ does: 'turn', style: sure(StyleId, 'agreed') }]);
 });
 test('a line goes on only if a style is so', async () => {
   const editor = await opened(STYLES);
   await press(thing('way'), 200, 50);
   await choose('Only if', 'agreed');
   const line = () => thingsOf(editor.now()).find(({ id }) => id === 'way');
-  expect(line()).toMatchObject({ when: { style: 'agreed', how: 'is', than: false } });
+  expect(line()).toMatchObject({
+    when: { style: sure(StyleId, 'agreed'), how: 'is', than: false },
+  });
   await choose('This value', 'on');
   expect(line()).toMatchObject({ when: { than: true } });
 });

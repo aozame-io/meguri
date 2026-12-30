@@ -1,6 +1,7 @@
 /** Modes with values of their own, and what files and kits keep of them. */
 import { describe, expect, test } from 'bun:test';
 
+import { ModeId, StyleId, sure } from '../src/brands';
 import { patched, removed } from '../src/editor/edits';
 import { kitFrom } from '../src/editor/kits';
 import { readDiagram, writeDiagram } from '../src/file/open';
@@ -34,14 +35,14 @@ describe('modes', () => {
     expect(wordsOf(editor, ...BUTTONS)).toEqual(['Buy', 'Buy']);
     expect(fillsOf(editor, 'one-button')).toEqual(['#ffffff']);
     expect(hiddenOf(editor, 'one-badge')).toEqual([false]);
-    commands.showMode(other);
+    commands.showMode(sure(ModeId, other));
     expect(wordsOf(editor, 'two-button')).toEqual(['Kaufen']);
   });
   test('a frame has one for all that lies in it', () => {
     const { editor, commands, words, other } = inTwo();
     commands.showMode(undefined);
     editor.select(thingIds('two'));
-    commands.giveMode(other);
+    commands.giveMode(sure(ModeId, other));
     expect(wordsOf(editor, ...BUTTONS)).toEqual(['Buy', 'Kaufen']);
     expect(hiddenOf(editor, 'one-badge', 'two-badge')).toEqual([false, true]);
     // Without a mode there is still only one value to change
@@ -54,7 +55,7 @@ describe('modes', () => {
     const { editor, commands, other } = inTwo();
     commands.showMode(undefined);
     editor.select(thingIds('two'));
-    commands.giveMode(other);
+    commands.giveMode(sure(ModeId, other));
     editor.edit((page) =>
       patched(page, ['one-button'], (thing) => ({ ...thing, parent: thingId('two') })),
     );
@@ -73,9 +74,9 @@ describe('modes', () => {
     const { editor, commands, words, other } = inTwo();
     commands.showMode(undefined);
     editor.select(thingIds('two'));
-    commands.giveMode(other);
+    commands.giveMode(sure(ModeId, other));
     editor.select(thingIds('one-badge', 'two-badge'));
-    commands.applyStyle('words', words);
+    commands.applyStyle('words', sure(StyleId, words));
     expect(wordsOf(editor, 'one-badge', 'two-badge')).toEqual(['Buy', 'Kaufen']);
   });
   test('a new one begins as the one that is shown, and a deleted one leaves nothing', () => {
@@ -83,17 +84,17 @@ describe('modes', () => {
     const third = mode('Third');
     expect(wordsOf(editor, 'one-button')).toEqual(['Kaufen']);
     commands.changeWordStyle(words, { words: 'Comprar' });
-    commands.showMode(other);
+    commands.showMode(sure(ModeId, other));
     expect(wordsOf(editor, 'one-button')).toEqual(['Kaufen']);
-    commands.renameMode(other, 'German');
+    commands.renameMode(sure(ModeId, other), 'German');
     expect(commands.styles().modes?.map(({ name }) => name)).toEqual(['German', 'Third']);
-    commands.removeMode(other);
+    commands.removeMode(sure(ModeId, other));
     expect(commands.styles().mode).toBeUndefined();
     expect(wordsOf(editor, 'one-button')).toEqual(['Buy']);
     expect(JSON.stringify(editor.diagram().styles)).not.toContain(other);
-    commands.showMode(third);
+    commands.showMode(sure(ModeId, third));
     expect(wordsOf(editor, 'one-button')).toEqual(['Comprar']);
-    commands.removeMode(third);
+    commands.removeMode(sure(ModeId, third));
     expect(JSON.stringify(editor.diagram().styles)).not.toContain('Comprar');
     editor.undo();
     expect(wordsOf(editor, 'one-button')).toEqual(['Comprar']);
@@ -122,15 +123,20 @@ describe('modes', () => {
     expect(commands.styles().colors[0]).toMatchObject({ color: '#112233', dark: undefined });
   });
   test('without any, the styles are the same object', () => {
-    const styles: Styles = { colors: [{ id: 'a', name: 'A', color: '#000000' }], texts: [] };
-    expect(inMode(styles, 'gone')).toBe(styles);
-    const moded = { ...styles, modes: [{ id: 'm', name: 'M' }] };
-    expect(inMode(moded, 'm')).toBe(inMode(moded, 'm'));
+    const styles: Styles = {
+      colors: [{ id: sure(StyleId, 'a'), name: 'A', color: '#000000' }],
+      texts: [],
+    };
+    expect(inMode(styles, sure(ModeId, 'gone'))).toBe(styles);
+    const moded = { ...styles, modes: [{ id: sure(ModeId, 'm'), name: 'M' }] };
+    expect(inMode(moded, sure(ModeId, 'm'))).toBe(inMode(moded, sure(ModeId, 'm')));
     expect(inEachMode(moded)).toHaveLength(3);
   });
   test('frames that lie in each other in a circle do not hang it', () => {
     const { editor } = inTwo();
-    editor.edit((page) => patched(page, ['two'], (thing) => ({ ...thing, mode: 'gone' })));
+    editor.edit((page) =>
+      patched(page, ['two'], (thing) => ({ ...thing, mode: sure(ModeId, 'gone') })),
+    );
     editor.edit((page) =>
       patched(page, ['one'], (thing) => ({ ...thing, parent: thingId('two') })),
     );
@@ -152,7 +158,7 @@ describe('files and kits', () => {
     commands.changeSwitchStyle(shown, { on: false });
     commands.changeColorStyle(fill, { color: '#123456', dark: '#abcdef' });
     editor.select(thingIds('two'));
-    commands.giveMode(other);
+    commands.giveMode(sure(ModeId, other));
     const { styles } = editor.diagram();
     const read = await Promise.all(
       (['drawio', 'json'] as const).map((format) =>
@@ -163,7 +169,7 @@ describe('files and kits', () => {
       expect(diagram.styles).toEqual(styles);
       const [page] = diagram.pages;
       if (page === undefined) throw new Error('no page');
-      expect(get(page, 'two').mode).toBe(other);
+      expect(get(page, 'two').mode).toBe(sure(ModeId, other));
       expect(get(page, 'one-button').styled).toMatchObject({ words, fill });
       const again = begun(diagram);
       commandsOf(again).showMode(undefined);
@@ -187,7 +193,7 @@ describe('files and kits', () => {
     commands.changeWordStyle(own, { words: 'Order' });
     expect(wordsOf(editor, ...BUTTONS)).toEqual(['Order', 'Order']);
     commands.changeLengthStyle(radius, { length: 7 });
-    expect(get(editor.page(), 'one-badge').styled?.radius).toBe(radius);
+    expect(get(editor.page(), 'one-badge').styled?.radius).toBe(sure(StyleId, radius));
     editor.edit((page) => removed(page, thingIds('one')));
     expect(wordsOf(editor, 'two-button')).toEqual(['Order']);
   });

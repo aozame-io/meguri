@@ -1,5 +1,5 @@
 /** The theme of a PowerPoint file, and the colors that go by it. */
-import type { Color } from '../brands';
+import type { Color, StyleId } from '../brands';
 import { colorOf } from '../file/color';
 import { elementsOf, type XmlElement } from '../file/xml';
 import { themeStyle, type SlideTheme, type ThemeColor } from '../theme';
@@ -164,7 +164,7 @@ const byScheme = (
     ? []
     : NAMES.filter((name) => (map[SCHEME[name]] ?? SCHEME[name]) === scheme);
 /** The style of the drawing that an ink goes by, if its color is that of the style. */
-export type StyleOf = (ink: Ink | undefined, isTitle?: boolean) => string | undefined;
+export type StyleOf = (ink: Ink | undefined, isTitle?: boolean) => StyleId | undefined;
 export const stylesBy =
   (theme: SlideTheme | undefined, map: Readonly<Record<string, string>>): StyleOf =>
   (ink, isTitle = false) => {

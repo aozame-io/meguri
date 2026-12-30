@@ -17,7 +17,17 @@ import {
   type Worth,
 } from '../trigger';
 import { heard, numberOf, said, type Find } from './find';
-import { idIn, number, oneOf, partsOf, string, thingId, type Read } from './values';
+import {
+  idIn,
+  modeId,
+  number,
+  oneOf,
+  partsOf,
+  string,
+  styleId,
+  thingId,
+  type Read,
+} from './values';
 
 const DEED = 'meguriDeeds';
 
@@ -61,10 +71,14 @@ export function checkOf(text: string | undefined): Check | undefined {
     const term = heard(word) ?? '';
     return term === '' ? undefined : { term };
   }
-  const [style, how, than] = [heard(name), CHECKS.find((one) => one === word), worthOf(value)];
-  return style === undefined || style === '' || how === undefined || than === undefined
+  const [style, how, than] = [
+    heard(name) ?? '',
+    CHECKS.find((one) => one === word),
+    worthOf(value),
+  ];
+  return style === '' || how === undefined || than === undefined
     ? undefined
-    : { style, how, than };
+    : { style: styleId(style, 'a style'), how, than };
 }
 export const checkIn = (check: Check | undefined): string | undefined =>
   check &&
@@ -95,10 +109,11 @@ function doesOf(text: string): Does | undefined {
     const how = FILM_ACTS.find((one) => one === name);
     return how && filmAct(how, numberOf(value, 0), idIn(heard(more)));
   }
-  const style = heard(name) ?? '';
   if (does === 'back') return { does };
-  if (does === 'mode') return { does, mode: style === '' ? undefined : style };
-  if (style === '') return undefined;
+  const named = heard(name) ?? '';
+  if (does === 'mode') return { does, mode: named === '' ? undefined : modeId(named, 'a mode') };
+  if (named === '') return undefined;
+  const style = styleId(named, 'a style');
   if (does === 'turn') return { does, style };
   if (does === 'work') {
     const term = heard(value) ?? '';
@@ -162,7 +177,7 @@ export const readCheck: Read<Check> = (value, at) => {
   const term = get('term', string, undefined);
   if (term !== undefined) return { term };
   return {
-    style: need('style', string),
+    style: need('style', styleId),
     how: need('how', oneOf(...CHECKS)),
     than: need('than', readWorth),
   };
@@ -179,12 +194,12 @@ export const readDeed: Read<Deed> = (value, at) => {
   };
   const does = need('does', oneOf(...DEEDS));
   if (does === 'back') return { ...own, does };
-  if (does === 'mode') return { ...own, does, mode: get('mode', string, undefined) };
+  if (does === 'mode') return { ...own, does, mode: get('mode', modeId, undefined) };
   if (does === 'film') {
     const how = need('how', oneOf(...FILM_ACTS));
     return { ...own, ...filmAct(how, get('time', number, 0), get('film', thingId, undefined)) };
   }
-  const style = need('style', string);
+  const style = need('style', styleId);
   if (does === 'turn') return { ...own, does, style };
   if (does === 'work') return { ...own, does, style, term: need('term', string) };
   return does === 'add'

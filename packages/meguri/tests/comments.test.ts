@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Comment, Diagram } from '../../core/src';
+import { CommentId, sure } from '../../core/src/brands';
 import { readDrawio } from '../../core/src/file/read';
 import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
@@ -19,7 +20,7 @@ const pair = async (comments?: readonly Comment[]): Promise<Diagram> => {
   return { ...diagram, pages: [{ ...page, comments }] };
 };
 const BY_KEN: Comment = {
-  id: 'ken',
+  id: sure(CommentId, 'ken'),
   by: 'Ken',
   at: '2026-12-24T09:30:00.000Z',
   text: 'Is this right?',

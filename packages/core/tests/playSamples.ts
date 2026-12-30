@@ -1,5 +1,5 @@
 /** Small drawings of screens for the tests of playing them. */
-import { PageId, type ThingId, sure } from '../src/brands';
+import { ModeId, PageId, StyleId, type ThingId, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { newLine, newShape } from '../src/file/fresh';
@@ -18,14 +18,26 @@ import { thingId } from './ids';
 
 /** One style of each kind, and a mode. */
 export const PLAY_STYLES: Styles = {
-  colors: [{ id: 'ink', name: 'Ink', color: '#111111', modes: { night: { color: '#eeeeee' } } }],
-  texts: [],
-  lengths: [{ id: 'count', name: 'Count', length: 2 }],
-  words: [
-    { id: 'hello', name: 'Hello', words: 'Hello', modes: { night: { words: 'Good night' } } },
+  colors: [
+    {
+      id: sure(StyleId, 'ink'),
+      name: 'Ink',
+      color: '#111111',
+      modes: { [sure(ModeId, 'night')]: { color: '#eeeeee' } },
+    },
   ],
-  switches: [{ id: 'agreed', name: 'Agreed', on: false }],
-  modes: [{ id: 'night', name: 'Night' }],
+  texts: [],
+  lengths: [{ id: sure(StyleId, 'count'), name: 'Count', length: 2 }],
+  words: [
+    {
+      id: sure(StyleId, 'hello'),
+      name: 'Hello',
+      words: 'Hello',
+      modes: { [sure(ModeId, 'night')]: { words: 'Good night' } },
+    },
+  ],
+  switches: [{ id: sure(StyleId, 'agreed'), name: 'Agreed', on: false }],
+  modes: [{ id: sure(ModeId, 'night'), name: 'Night' }],
 };
 
 export const all = (selector: string): HTMLElement[] => [

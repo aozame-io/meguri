@@ -2,7 +2,9 @@
  * The part of meguri that knows no framework and no design system: drawings and their files, pictures of them, drawings
  * from a text, and the drawing on the screen.
  */
-export { Color, NO_THING, PageId, sure, ThingId } from './brands';
+export { freshId } from './id';
+export { Color, CommentId, ModeId, NO_THING, PageId, StyleId, sure, ThingId } from './brands';
+export { isRaw, jsonIn, type Raw } from './loose';
 export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';

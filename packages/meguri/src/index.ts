@@ -14,6 +14,7 @@ export {
   NO_THING,
   sure,
   ThingId,
+  CommentId,
   archiveOf,
   type Arrow,
   type Catalog,

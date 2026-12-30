@@ -1,7 +1,7 @@
 /** Whole slides, tables and charts that come back from a PowerPoint file that was written here. */
 import { describe, expect, test } from 'bun:test';
 
-import { NO_THING } from '../src/brands';
+import { NO_THING, StyleId, sure } from '../src/brands';
 import { SAMPLE_CHART, type Chart } from '../src/chart';
 import { tableWith } from '../src/editor/cellTexts';
 import { freshShape } from '../src/editor/newShapes';
@@ -83,7 +83,7 @@ describe('slides', () => {
     expect(slots(pages[0] ?? slide)).toEqual(slots(slide));
   });
   test('keep the theme, and the shapes that go by it', async () => {
-    const styled = { fill: 'theme-accent2' };
+    const styled = { fill: sure(StyleId, 'theme-accent2') };
     const color = themeOf(forest)?.colors.accent2;
     const before = deck((layer) => [
       called('it', layer, {
