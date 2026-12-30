@@ -15,11 +15,13 @@ import {
   type Stop,
 } from '@meguri-dev/core/internal';
 
-import { PlusIcon, TrashIcon } from '#icons';
+import { PlusIcon } from '#icons';
 import { Button, ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { PictureRows } from './pictureRows';
+import { StackTools } from './stackTools';
 import { StopRows, type PaintRowsProps } from './stopRows';
 
 import s from './panel.module.css';
@@ -72,7 +74,9 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
     onChange((now) => ({ ...now, ...change }), group);
   return (
     <>
-      {isGradient ? (
+      {as === 'picture' ? (
+        <PictureRows words={words} paint={paint} onChange={onChange} />
+      ) : isGradient ? (
         <StopRows words={words} paint={paint} onChange={onChange} />
       ) : (
         <ColorRow
@@ -97,7 +101,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(angle) => set({ angle }, 'angle')}
         />
       )}
-      {isGradient || as === 'color' ? null : (
+      {isGradient || as === 'color' || as === 'picture' ? null : (
         <NumberRow
           label={words.patternGap}
           value={gap}
@@ -107,7 +111,7 @@ function PaintRows({ words, paint, onChange }: PaintRowsProps) {
           onChange={(next) => set({ gap: next }, 'gap')}
         />
       )}
-      {isGradient || as === 'color' || as === 'checks' ? null : (
+      {isGradient || ['color', 'checks', 'picture'].includes(as) ? null : (
         <NumberRow
           label={words.patternSize}
           value={size}
@@ -221,17 +225,16 @@ export function PaintsPart({
                 options={PAINT_KINDS.map((kind) => [kind, paintKinds[kind]] as const)}
                 onChange={(as) => setOne(i, (now) => turnedInto(now, as, look.fill))}
               />
-              {isBlend(paint) && paint.stops.length < MOST_STOPS ? (
-                <ToolButton
-                  icon={<PlusIcon />}
-                  label={words.addStop}
-                  onClick={() => setOne(i, (now) => ({ ...now, stops: withStop(now) }))}
-                />
-              ) : null}
-              <ToolButton
-                icon={<TrashIcon />}
-                label={words.removePaint(i + 1)}
-                onClick={() => set((now) => now.toSpliced(i, 1))}
+              <StackTools
+                one={paint}
+                at={i}
+                top={paints.length - 1}
+                labels={{
+                  hide: words.hidePaint(i + 1),
+                  up: words.raisePaint(i + 1),
+                  remove: words.removePaint(i + 1),
+                }}
+                onChange={set}
               />
             </div>
             {isBlend(paint) && ids.length === 1 ? (
@@ -251,6 +254,14 @@ export function PaintsPart({
               paint={paint}
               onChange={(change, group) => setOne(i, change, group)}
             />
+            {isBlend(paint) && paint.stops.length < MOST_STOPS ? (
+              <Button
+                size="s"
+                onClick={() => setOne(i, (now) => ({ ...now, stops: withStop(now) }))}
+              >
+                {words.addStop}
+              </Button>
+            ) : null}
           </div>
         ))
         .toReversed()}

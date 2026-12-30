@@ -1,4 +1,5 @@
 /** Paints of a shape over its fill: colors that turn into others, and patterns. The first lies at the bottom. */
+import type { Hideable } from './layered';
 import type { Shape } from './model';
 import { isBare } from './shapes/forms';
 import { isLane } from './shapes/lanes';
@@ -6,7 +7,8 @@ import { CELL, TABLE } from './shapes/tables';
 
 const BLENDS = ['linear', 'radial', 'conic', 'diamond'] as const;
 const PATTERNS = ['dots', 'lines', 'grid', 'checks', 'grain'] as const;
-export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'color'] as const;
+export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'picture', 'color'] as const;
+export const PAINT_FITS = ['whole', 'stretch', 'tile'] as const;
 export type PaintKind = (typeof PAINT_KINDS)[number];
 /** A color, and where it is on the way from 0 to 1. */
 export type Stop = {
@@ -15,7 +17,7 @@ export type Stop = {
   /** From 0 to 1. Left out, nothing is seen through it. */
   readonly opacity?: number | undefined;
 };
-export type Paint = {
+export type Paint = Hideable & {
   readonly as: PaintKind;
   /** At least one. A pattern and a plain color have the first. */
   readonly stops: readonly Stop[];
@@ -32,8 +34,19 @@ export type Paint = {
   readonly down?: number | undefined;
   /** How far one from the middle goes. Left out it is 1, and the last color is at the edges of the shape. */
   readonly reach?: number | undefined;
+  /** Of a `picture`, as a `data:` address. Without one, nothing is drawn. */
+  readonly image?: string | undefined;
+  /** How large that picture is by itself, in pixels. */
+  readonly wide?: number | undefined;
+  readonly high?: number | undefined;
+  /** How it lies in the shape. Left out, it fills the shape, and what does not fit is cut off. */
+  readonly fit?: (typeof PAINT_FITS)[number] | undefined;
+  /** For `tile`: how many times as large as by itself each one is. */
+  readonly scale?: number | undefined;
 };
 export const isBlend = ({ as }: Paint): boolean => BLENDS.some((one) => one === as);
+/** Its colors that are seen: a picture keeps those of the kind that it was before. */
+export const stopsSeen = ({ as, stops }: Paint): readonly Stop[] => (as === 'picture' ? [] : stops);
 export const isPattern = ({ as }: Paint): boolean => PATTERNS.some((one) => one === as);
 /** What is left out, as it is then. */
 export const GAP = 12;
@@ -53,7 +66,7 @@ const known = (value: number | undefined, least: number, most: number): number |
 const placed = (value: number | undefined): number | undefined =>
   value === undefined || Math.abs(value - 0.5) < 0.005 ? undefined : known(value, -1, 2);
 
-function soundPaint({ as, stops, angle, gap, size, opacity, ...round }: Paint): Paint {
+function soundPaint({ as, stops, off, angle, gap, size, opacity, ...round }: Paint): Paint {
   const all = stops.slice(0, MOST_STOPS).map(({ at, color, opacity: own }) => {
     const [place, seen] = [within(at, 0, 1), part(own)];
     return seen === undefined ? { at: place, color } : { at: place, color, opacity: seen };
@@ -65,11 +78,17 @@ function soundPaint({ as, stops, angle, gap, size, opacity, ...round }: Paint): 
     opacity: part(opacity),
     across: placed(round.across),
     down: placed(round.down),
+    image: round.image,
+    wide: known(round.wide, 1, 1e5),
+    high: known(round.high, 1, 1e5),
+    fit: round.fit,
+    scale: round.scale === 1 ? undefined : known(round.scale, 0.01, 100),
     reach: round.reach === 1 ? undefined : known(round.reach, 0.05, 4),
   };
   return {
     as,
     stops: all,
+    ...(off && { off }),
     ...Object.fromEntries(Object.entries(made).filter(([, one]) => one !== undefined)),
   };
 }

@@ -38,6 +38,7 @@ import { flag, numberOf, oneOf, type Find } from './find';
 import { textFlowOf } from './flows';
 import { readHtml } from './html';
 import { jumpOf } from './jumps';
+import { asRead } from './kept';
 import { effectsOf } from './mixing';
 import { FIXED, lookup, PARAMS, shapeOf, TURNS } from './names';
 import { paintsOf } from './paints';
@@ -257,17 +258,9 @@ function shapeFrom(common: Common, cell: XmlElement, find: Find, shape: string):
   return { ...made, sizing: sizingOf(find, fitsText, made.textLook.wraps) };
 }
 
-const CARRIERS = new Set(['object', 'UserObject']);
-
-/** The cell that an element of a page is or carries; nothing for what is no cell. */
-export function keptOf(element: XmlElement): Kept | undefined {
-  if (element.name === 'mxCell') return { cell: element, around: undefined };
-  const cell = CARRIERS.has(element.name) ? elementsOf(element, 'mxCell').at(0) : undefined;
-  return cell === undefined ? undefined : { cell, around: element };
-}
-
 /** Reads a cell. `around` is the `object` that carries it, whose attributes are then the id and the text. */
-export function readCell(kept: Kept): Thing {
+export const readCell = (kept: Kept): Thing => asRead(thingFrom(kept));
+function thingFrom(kept: Kept): Thing {
   const { cell, around } = kept;
   const style = parseStyle(cell.attrs['style'] ?? '');
   const find = lookup(style);

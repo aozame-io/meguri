@@ -33,7 +33,11 @@ const lookBy = (look: Look, by: number): Look => ({
   ...change('effects', look.effects, (all) =>
     all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread')),
   ),
-  ...change('paints', look.paints, (all) => all.map((paint) => times(paint, by, 'gap', 'size'))),
+  ...change('paints', look.paints, (all) =>
+    all.map((paint) =>
+      times(paint.fit === 'tile' ? { scale: 1, ...paint } : paint, by, 'gap', 'size', 'scale'),
+    ),
+  ),
   ...change('sketch', look.sketch, (sketch) => times(sketch, by, 'gap', 'weight')),
 });
 const lettersBy = (look: TextLook, by: number): TextLook => ({

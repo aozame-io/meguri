@@ -227,6 +227,12 @@ export const GradientsAndPatterns: Story = {
   play: inEnglish(plays.addPaint),
 };
 
+/** Pictures as paints: filling the shape, all of them, stretched, turned, side by side, and below a gradient. */
+export const PicturesAsPaints: Story = {
+  args: { label: 'Paints', defaultDiagram: samples.picturePaints },
+  play: inEnglish(plays.showTiles),
+};
+
 /** Lines inside or outside of the edge, on one side only or with round dashes, and a radius for each corner. */
 export const LinesAndCorners: Story = {
   args: { label: 'Lines', defaultDiagram: samples.borders },

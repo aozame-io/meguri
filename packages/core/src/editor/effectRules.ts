@@ -1,6 +1,7 @@
 /** The shadows, the blur and the mixing of a shape in the words of CSS. */
 import { tidy } from '../canvas/marks';
 import { blurOf } from '../effects';
+import { shownOf } from '../layered';
 import type { Look } from '../model';
 import { SHADE, type Shade } from '../shade';
 import { toneRule, type Tone } from '../tone';
@@ -30,9 +31,9 @@ export function effectRules(
   casts: boolean,
   tone: Tone = {},
 ): (readonly [name: string, value: string | undefined])[] {
-  const { effects = [], shadow, shade = SHADE, mix } = look;
+  const { shadow, shade = SHADE, mix } = look;
   const all = [
-    ...(casts ? effects.filter(({ as }) => as !== 'blur') : []),
+    ...(casts ? (shownOf(look.effects) ?? []).filter(({ as }) => as !== 'blur') : []),
     ...(shadow ? [shade] : []),
   ];
   const blur = blurOf(look);
