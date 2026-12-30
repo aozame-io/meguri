@@ -137,6 +137,7 @@ When `look` says that lines or texts lie on each other: give the line `leans` or
 For a project that goes step by step (要件定義, 基本設計, 詳細設計, 製造, テスト, 移行), `meguri project new docs/shop "Shop"` writes a folder of Markdown and CSV files to fill in; what is there already stays. `プロジェクト.md` says which numbers and words are used. Each requirement (`REQ-001`), design (`BD-001`, `DD-001`), test (`UT-`, `IT-`, `ST-`, `AT-`), task (`WBS-`), review finding (`RV-`) and issue (`IS-`) has a number: a row in a table, or a heading `## BD-001 注文画面` with a line `元: REQ-001, REQ-002` below it.
 
 - `meguri project docs/shop` says how far it is, and names each gap with its file and line: a requirement without a design or a test, a failed test without an issue, a task that is late. Run it after each change, and put right what you caused.
+- The drawings of the basic design are the pages of `02_基本設計/設計の図.megu`. Keep the ids of its pages, and after a change run `meguri document 02_基本設計/設計の図.megu -o 02_基本設計/基本設計書.md --lang ja` in the folder.
 - Change only the rows you mean to. Never give a number to something else, and do not delete a requirement: set its `状態` to `取り下げ`.
 - Do not write `OK` for a test that you did not run, and do not tick a point in `工程の完了判定.md`: people decide that.
 - `meguri project schedule docs/shop -o plan.mmd` makes a Gantt chart of the tasks. It is a copy: the days are changed in `WBS.csv`.
