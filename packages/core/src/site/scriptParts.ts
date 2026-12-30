@@ -1,5 +1,7 @@
 /** The parts of the script of a page, as they are written into it. Only those that a page needs are there. */
 
+import { BECOME, ON_MOUSE } from './variantParts';
+
 const BASE = `
 /** The screens on the way here, each with how it came. The last one is in front. */
 let way = [];
@@ -288,6 +290,8 @@ export const PARTS = {
   onKey: ON_KEY,
   onWait: ON_WAIT,
   bringIntoSight: SCROLL_TO,
+  onMouse: ON_MOUSE,
+  become: BECOME,
   set: SET,
   changeMode: CHANGE_MODE,
   base: BASE,

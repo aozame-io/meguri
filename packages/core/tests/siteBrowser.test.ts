@@ -6,7 +6,7 @@ import { handsOn } from '../../../tests/handsOn';
 import { guessed } from '../src/draw/text';
 import { siteFiles } from '../src/site/files';
 import { buildSite } from '../src/site/site';
-import { cart, shop } from './siteSamples';
+import { cart, shop, switches } from './siteSamples';
 
 warmChrome();
 
@@ -15,7 +15,7 @@ let view: Bun.WebView;
 
 beforeAll(async () => {
   const files = new Map<string, Blob>(
-    Object.entries({ shop, cart }).flatMap(([folder, diagram]) => {
+    Object.entries({ shop, cart, switches }).flatMap(([folder, diagram]) => {
       const site = buildSite(diagram, { measure: guessed });
       return (site === undefined ? [] : siteFiles(site)).map(
         ({ name, file }) => [`/${folder}/${name}`, file] as const,
@@ -104,4 +104,42 @@ test('the screens remember what was done on them', async () => {
   ).toBe('rgb(17, 34, 51)');
   await press('order');
   await until('thanks');
+});
+
+test('components become other variants by a press and under the mouse', async () => {
+  await view.navigate(`${server.url.href}switches/index.html`);
+  await until('home');
+  const visible = (name: string): Promise<string[]> =>
+    view.evaluate<string[]>(
+      `[...document.querySelectorAll('[data-of="${name}"]')].filter((one) => one.checkVisibility()).map(({ id }) => id)`,
+    );
+  const press = (id: string): Promise<unknown> =>
+    view.evaluate(`document.querySelector('#${id}').click()`);
+  const mouse = (id: string, event: string, pointerType = 'mouse'): Promise<unknown> =>
+    view.evaluate(
+      `document.querySelector('#${id}').dispatchEvent(new PointerEvent('${event}', { pointerType: '${pointerType}' }))`,
+    );
+  await mouse('switch-off', 'pointerenter', 'touch');
+  expect(await visible('switch')).toEqual(['switch-off']);
+  await mouse('switch-off', 'pointerenter');
+  expect(await visible('switch')).toEqual(['switch-near']);
+  await press('switch-near');
+  // It is gone already
+  await mouse('switch-near', 'pointerleave');
+  expect(await visible('switch')).toEqual(['switch-on']);
+  // What was pressed in a card stays when the card is another one
+  await press('switch-off-2');
+  await mouse('card-calm', 'pointerenter');
+  expect([await visible('card'), await visible('switch-2')]).toEqual([
+    ['card-lit'],
+    ['switch-on-3'],
+  ]);
+  // All variants lead on
+  await press('switch-on-4');
+  await until('next');
+  await view.evaluate('back()');
+  await until('home');
+  expect(await visible('switch-3')).toEqual(['switch-off-4']);
+  await press('switch-off-4');
+  await until('next');
 });
