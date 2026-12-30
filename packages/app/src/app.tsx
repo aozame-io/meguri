@@ -143,6 +143,11 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
             <span className={s['edited']} role="status">
               {statusOf(state, words)}
             </span>
+            {state.before === undefined ? null : (
+              <Button size="s" onClick={() => session.review(!state.reviews)}>
+                {state.reviews ? words.reviewed : words.review}
+              </Button>
+            )}
             {atList || shelf === undefined ? null : (
               <Button size="s" emphasis="quiet" onClick={() => session.list()}>
                 {words.list}
@@ -247,6 +252,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              earlier={state.reviews ? state.before : undefined}
               follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}

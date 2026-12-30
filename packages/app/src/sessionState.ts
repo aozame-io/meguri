@@ -26,6 +26,10 @@ export type State = {
   readonly opened: Diagram;
   /** Whether `opened` is the drawing that was there, changed by another program, and what came of it. */
   readonly outside: Outside | undefined;
+  /** The drawing before other programs changed it, until the reader has seen what they did. */
+  readonly before: Diagram | undefined;
+  /** Whether it is shown what they did. */
+  readonly reviews: boolean;
   /** Whether something would be lost: it is not in its file, or not kept in the app. */
   readonly edited: boolean;
   /** Whether it belongs to a file. */
@@ -51,6 +55,8 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   name: undefined,
   opened,
   outside: undefined,
+  before: undefined,
+  reviews: false,
   edited: false,
   inFile: false,
   kept,
@@ -95,6 +101,8 @@ export type Session = {
   refresh: () => Promise<void>;
   /** Brings in what another program did to the file. */
   look: () => Promise<void>;
+  /** Shows what other programs changed, or takes it as seen. */
+  review: (shown: boolean) => void;
   answer: (yes: boolean) => void;
   /** Takes the way on that loses nothing. */
   instead: () => void;
@@ -108,8 +116,11 @@ export type Session = {
   dismiss: () => void;
 };
 
-/** What a session does with the answer to a question. */
+/** What a session does with the answer to a question, and when the reader looks at what came from outside. */
 export const answersOf = (state: () => State, set: (next: Partial<State>) => void) => ({
+  review(shown: boolean): void {
+    set(shown ? { reviews: true } : { reviews: false, before: undefined });
+  },
   answer(yes: boolean): void {
     const { question } = state();
     if (question === undefined) return;
