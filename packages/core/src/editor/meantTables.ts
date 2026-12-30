@@ -3,7 +3,7 @@ import type { ThingId } from '../brands';
 import { databaseIn } from '../database/tables';
 import type { Measure } from '../draw/text';
 import type { Line, Page, Shape } from '../model';
-import { familyOf, withInner } from '../shapes/place';
+import { familyOf, withInner, type Family } from '../shapes/place';
 import { freeName } from './dataRows';
 import { sidesOf, withRelation } from './drawnRelations';
 import { planFor, withTable, type Plan } from './drawnTables';
@@ -17,14 +17,36 @@ export type Drawn = {
 };
 export const NONE: Drawn = { shapes: new Map(), lines: [] };
 
+/** The chosen things, with what lies in the groups among them. */
+const wholeOf = (family: Family, ids: readonly ThingId[]): Set<ThingId> =>
+  new Set([
+    ...ids,
+    ...withInner(
+      family,
+      ids.filter((id) => isGroup(family.byId.get(id))),
+    ),
+  ]);
+/**
+ * Whether a chosen box could surely be a table, found at the first one: the panel asks after each step of a drag. A box
+ * that is a row of another goes along with that, so one is enough. For a note it depends on the others.
+ */
+export function hasPlan(page: Page, ids: readonly ThingId[]): boolean {
+  const family = familyOf(page.things);
+  return [...wholeOf(family, ids)].some((id) => {
+    const thing = family.byId.get(id);
+    return (
+      thing?.kind === 'shape' && thing.shape !== 'note' && planFor(family, thing) !== undefined
+    );
+  });
+}
+
 /**
  * What of the chosen things can get a meaning: their boxes, and the lines between those and other tables. `isSaid` tells
  * that each one was named by itself.
  */
 export function drawnAmong(page: Page, ids: readonly ThingId[], isSaid = false): Drawn {
   const family = familyOf(page.things);
-  const groups = ids.filter((id) => isGroup(family.byId.get(id)));
-  const chosen = new Set([...ids, ...withInner(family, groups)]);
+  const chosen = wholeOf(family, ids);
   const plans = new Map<string, Plan | undefined>();
   const planOf = (shape: Shape): Plan | undefined => {
     if (!plans.has(shape.id)) plans.set(shape.id, planFor(family, shape));

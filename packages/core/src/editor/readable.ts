@@ -21,6 +21,8 @@ type Drawn = Shape | Line;
 const WHITE: Light = [1, 1, 1];
 /** So many are looked at. In more, nobody would go through the list. */
 const MOST = 2000;
+/** For each text all things of the page are looked at. More than so many looks would hold up the panel at each step. */
+const MOST_LOOKS = 1_000_000;
 
 /** What the shape puts over the light that is there; nothing where that is more than one color. */
 function under(placed: Placed, at: Point, below: Light | undefined): Light | undefined {
@@ -130,9 +132,12 @@ export function readableCommands(editor: Editor) {
     return back && worst(toldOf(thing, back));
   };
   return {
-    /** How well the chosen texts can be read, by the one that is the hardest. Nothing over a picture or a gradient. */
-    legible: (): Told | undefined =>
-      worst(editor.chosen().flatMap((thing) => toldFor(thing) ?? [])),
+    /** How well the chosen texts can be read, by the one that is the hardest. Nothing over a picture or a gradient, and for very many. */
+    legible(): Told | undefined {
+      const chosen = editor.chosen();
+      if (chosen.length * editor.scene().order.length > MOST_LOOKS) return undefined;
+      return worst(chosen.flatMap((thing) => toldFor(thing) ?? []));
+    },
     /** The texts of the page that are hard to read, from the hardest on. */
     faintTexts(): FaintText[] {
       const { order } = editor.scene();
