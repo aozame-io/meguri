@@ -11,6 +11,7 @@ import type { Moment } from './moments';
 import type { Nudges } from './nudges';
 import type { Piecing } from './pieces';
 import type { Shaping } from './shaping';
+import { SKETCHING, type Sketching } from './sketching';
 import type { Standard } from './standard';
 
 /** What is drawn by a drag from corner to corner. A text goes where the press is. */
@@ -66,6 +67,8 @@ export type EditorState = {
   readonly bare: boolean;
   /** How far the arrow keys move something. */
   readonly nudges: Nudges;
+  /** How the hand draws. */
+  readonly sketching: Sketching;
   /** The id of a scenario that stands out from what it does not pass. */
   readonly scenario: string | undefined;
   /** Whether what flows along the lines stands still. */
@@ -110,6 +113,7 @@ export const beginning = (moment: Moment): EditorState => ({
   seenAs: undefined,
   bare: false,
   nudges: {},
+  sketching: SKETCHING,
   scenario: undefined,
   still: false,
   noted: false,
