@@ -147,6 +147,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'First Dialog': '第一个对话框',
   'Held To Sides': '随容器变化',
   Contents: '内容列表',
+  'Finding In Contents': '按名称查找内容',
   'Variant Properties': '变体的属性',
   Reactions: '组件的交互',
   Kits: '组件集',

@@ -184,6 +184,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'First Dialog': 'はじめてのダイアログ',
     'Held To Sides': '入れ物に合わせて動く',
     Contents: '中身の一覧',
+    'Finding In Contents': '中身を名前で探す',
     'Variant Properties': '種類の項目',
     Reactions: '部品の動き',
     Kits: '部品集',
