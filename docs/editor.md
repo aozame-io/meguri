@@ -146,7 +146,7 @@ form of Visio.
 [made from a text](#from-a-text). The drawing keeps the text, so either can be changed. The editor saves it as `.megu`, and the
 [app](./app.md#files-of-sql-and-mermaid) can also write the changes back into the file. A Mermaid text that is pasted on the page becomes a diagram in the same way, and SQL with `CREATE TABLE` becomes tables.
 
-Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
+Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each diagram in one, from its `@start…` to its `@end…`, becomes a page.
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
@@ -386,7 +386,9 @@ like any others from then on: they can be moved, written on and joined. The text
   relationship diagram, a sequence diagram or a mind map
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
-  Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) are read too
+  The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
+  Mind maps (`@startmindmap`), work breakdowns (`@startwbs`), Gantt charts (`@startgantt`) and data (`@startjson`,
+  `@startyaml`) are read too
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
