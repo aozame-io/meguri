@@ -2,6 +2,7 @@
 import { easeRule } from '../ease';
 import type { Passage } from '../passage';
 import type { Move } from '../play/moves';
+import { padButton } from '../play/pads';
 import { scriptOfTerm, workedOut } from '../term';
 import type { Check, Setting } from '../trigger';
 import type { Happening, SiteAct } from './events';
@@ -179,7 +180,12 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   if (doing.isQuiet === true)
     return call('onMouse', from, trigger?.on === 'leave' ? 'pointerleave' : 'pointerenter');
   if (trigger === undefined) return call('onPress', from);
-  if (trigger.on === 'key') return call('onKey', screen, trigger.key);
+  if (trigger.on === 'key') {
+    const button = padButton(trigger.key);
+    return button === undefined
+      ? call('onKey', screen, trigger.key)
+      : call('onPad', screen, button);
+  }
   if (trigger.on === 'wait') return call('onWait', screen, trigger.time);
   if (trigger.on === 'moment') return call('onVideo', from, trigger.time);
   if (trigger.on === 'end') return call('onVideo', from, null);

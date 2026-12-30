@@ -1,7 +1,7 @@
 /** The parts of the script of a page, as they are written into it. Only those that a page needs are there. */
 
 import { DIRECT, ON_VIDEO } from './scriptFilms';
-import { ON_KEY } from './scriptKeys';
+import { ON_KEY, ON_PAD } from './scriptKeys';
 import { BECOME, ON_MOUSE } from './variantParts';
 
 const BASE = `
@@ -277,6 +277,7 @@ export const PARTS = {
   whileOver: WHILE_OVER,
   whilePressed: WHILE_PRESSED,
   onKey: ON_KEY,
+  onPad: ON_PAD,
   onWait: ON_WAIT,
   onVideo: ON_VIDEO,
   direct: DIRECT,

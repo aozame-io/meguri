@@ -541,7 +541,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
 `index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
-You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it.
+You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it. The buttons of a game controller work as well.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.

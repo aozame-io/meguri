@@ -1,5 +1,5 @@
 /** The buttons of a game controller, named as on the most common one. */
-const NAMES = [
+export const PAD_BUTTONS = [
   'A',
   'B',
   'X',
@@ -21,6 +21,9 @@ const NAMES = [
 /** Before the name, where it stands in the place of a key. */
 const PAD = 'Pad ';
 export const isOfPad = (key: string): boolean => key.startsWith(PAD);
+/** The button by itself. Nothing for a key. */
+export const padButton = (key: string): string | undefined =>
+  isOfPad(key) ? key.slice(PAD.length) : undefined;
 
 /** Tells of each button when it goes down. The browser has no event for it, so it is asked for each frame. Gives what ends it. */
 export function watchPads(view: Window | null, press: (key: string) => void): () => void {
@@ -35,7 +38,7 @@ export function watchPads(view: Window | null, press: (key: string) => void): ()
         .getGamepads()
         .flatMap((pad, which) =>
           (pad?.buttons ?? []).flatMap(({ pressed }, i) =>
-            pressed ? [`${String(which)} ${NAMES[i] ?? String(i)}`] : [],
+            pressed ? [`${String(which)} ${PAD_BUTTONS[i] ?? String(i)}`] : [],
           ),
         ),
     );

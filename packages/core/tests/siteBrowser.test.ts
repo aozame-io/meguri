@@ -6,7 +6,18 @@ import { handsOn } from '../../../tests/handsOn';
 import { guessed } from '../src/draw/text';
 import { siteFiles } from '../src/site/files';
 import { buildSite } from '../src/site/site';
-import { cart, shop, switches } from './siteSamples';
+import { thingId } from './ids';
+import { button, cart, drawn, leads, screen, shop, switches } from './siteSamples';
+
+const onPad = (from: string, to: string) =>
+  leads(from, to, { trigger: { on: 'key', key: 'Pad A' } });
+const pads = drawn(
+  ...['One', 'Two', 'Three'].map((id, i) => screen(id, i * 300)),
+  button('a', thingId('One'), 0),
+  button('b', thingId('Two'), 0),
+  onPad('a', 'Two'),
+  onPad('b', 'Three'),
+);
 
 warmChrome();
 
@@ -15,7 +26,7 @@ let view: Bun.WebView;
 
 beforeAll(async () => {
   const files = new Map<string, Blob>(
-    Object.entries({ shop, cart, switches }).flatMap(([folder, diagram]) => {
+    Object.entries({ shop, cart, switches, pads }).flatMap(([folder, diagram]) => {
       const site = buildSite(diagram, { measure: guessed });
       return (site === undefined ? [] : siteFiles(site)).map(
         ({ name, file }) => [`/${folder}/${name}`, file] as const,
@@ -142,4 +153,20 @@ test('components become other variants by a press and under the mouse', async ()
   expect(await visible('switch-3')).toEqual(['switch-off-4']);
   await press('switch-off-4');
   await until('next');
+});
+
+test('a button of a game controller goes on by one screen, however long it is held', async () => {
+  await view.navigate(`${server.url.href}pads/index.html`);
+  await until('one');
+  const hold = (pressed: boolean): Promise<unknown> =>
+    view.evaluate(
+      `void (navigator.getGamepads = () => [null, { buttons: [{ pressed: ${String(pressed)} }] }])`,
+    );
+  await hold(true);
+  await until('two');
+  await hold(false);
+  await view.evaluate('new Promise((done) => setTimeout(done, 100))');
+  await until('two');
+  await hold(true);
+  await until('three');
 });
