@@ -15,7 +15,7 @@ import type { DiagramOwnWords } from './words';
 import type { WorkflowOptions } from './workflow';
 
 /** `noCatalog`: there is none in those files. `notKept`: it is open, but only until the app is closed. */
-export type CatalogCopyProblem = 'noCatalog' | 'notKept';
+export type CatalogCopyProblem = 'noCatalog' | 'notKept' | 'tooLarge';
 export type DiagramEditorProps = {
   /** What the drawing is, in a few words: the name of the editor for screen readers. */
   label: string;

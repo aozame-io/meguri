@@ -2,6 +2,7 @@
  * The code of a story, as a catalog gives it: what the component gets there, and the same code with other props. Read as
  * far as it is plain: a value that is worked out is known to be there, and not what it is.
  */
+import { jsonIn } from '../loose';
 import { isPropValue, type Props, type PropValue } from './values';
 
 type Attribute = {
@@ -46,12 +47,8 @@ const plainText = (text: string): string =>
 export function valueOf(code: string): PropValue | undefined {
   const text = /^(?<quote>['"`])(?<inside>[^'"`\\$]*)\k<quote>$/u.exec(code.trim())?.groups;
   if (text !== undefined) return text['inside'];
-  try {
-    const value: unknown = JSON.parse(code);
-    return isPropValue(value) ? value : undefined;
-  } catch {
-    return undefined;
-  }
+  const value = jsonIn(code);
+  return isPropValue(value) ? value : undefined;
 }
 
 const NAME = /\s*(?<name>[:@\w][\w:.-]*)(?:=(?<quoted>"[^"]*"|'[^']*'))?/uy;

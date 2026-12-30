@@ -1,15 +1,8 @@
 /** Catalogs of components from the reader's computer. The app has a copy of their files, so they are there without a network. */
 import { copyOf, openCopy, type Catalog, type CatalogCopy, type CatalogFiles } from 'meguri/preact';
 
+import { CopyOf, fitting } from './checked';
 import { openStore, type Store } from './store';
-
-const isCopy = (found: unknown): found is CatalogCopy =>
-  typeof found === 'object' &&
-  found !== null &&
-  'address' in found &&
-  'name' in found &&
-  'files' in found &&
-  found.files instanceof Map;
 
 const storiesOf = ({ parts }: Catalog): string[] =>
   parts.flatMap(({ stories }) => stories.map(({ id }) => id));
@@ -37,8 +30,8 @@ export function catalogCopies(
         const keys = await store.keys();
         const found = await Promise.all(
           keys.map(async (key) => {
-            const copy = await store.read(key);
-            return isCopy(copy) ? openCopy(copy).catch(() => undefined) : undefined;
+            const copy = fitting(CopyOf, await store.read(key));
+            return copy ? openCopy(copy).catch(() => undefined) : undefined;
           }),
         );
         return found.filter((one) => one !== undefined);

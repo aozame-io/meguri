@@ -1,4 +1,5 @@
 /** The drawing in an HTML file: one of ours, or one that diagrams.net exported. */
+import { jsonIn, rawIn, textIn } from '../loose';
 import { DiagramError } from './error';
 import { parseXml } from './xml';
 
@@ -8,17 +9,7 @@ export const isHtml = (text: string): boolean =>
 /** What a value between quotes says, whose signs are written as in XML. */
 const valueIn = (written: string): string => parseXml(`<a v="${written}"/>`).attrs['v'] ?? '';
 
-const xmlIn = (json: string): string | undefined => {
-  let told: unknown;
-  try {
-    told = JSON.parse(json);
-  } catch {
-    return undefined;
-  }
-  return typeof told === 'object' && told !== null && 'xml' in told && typeof told.xml === 'string'
-    ? told.xml
-    : undefined;
-};
+const xmlIn = (json: string): string | undefined => textIn(rawIn(jsonIn(json))['xml']);
 
 /** The text of its `.drawio` file. Nothing of the HTML is run or shown. */
 export function drawingInHtml(text: string): string {

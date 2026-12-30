@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { CatalogFiles } from '@meguri-dev/core';
+import { DiagramError, type CatalogFiles } from '@meguri-dev/core';
 import { filesInZip } from '@meguri-dev/core/internal';
 
 import { PlusIcon } from '#icons';
@@ -74,8 +74,8 @@ function CopyButtons({ words, take }: Taking) {
     setState('taking');
     try {
       setState(await take(await read()));
-    } catch {
-      setState('noCatalog');
+    } catch (error) {
+      setState(error instanceof DiagramError && error.isTooLarge ? 'tooLarge' : 'noCatalog');
     }
   };
   return (

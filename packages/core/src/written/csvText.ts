@@ -1,5 +1,6 @@
 /** Reads a table with commas, and the lines before it that say what becomes of it, as diagrams.net has them. */
 import { DiagramError } from '../file/error';
+import { isRaw, jsonIn } from '../loose';
 import { cannotRead } from './lines';
 
 export type Row = ReadonlyMap<string, string>;
@@ -30,13 +31,10 @@ const TABLES = new Set(['styles', 'labels', 'vars']);
 
 /** The names and texts of an object of JSON. */
 function entriesIn(json: string): Map<string, string> | undefined {
-  try {
-    const value: unknown = JSON.parse(json);
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
-    return new Map(Object.entries(value).map(([name, one]) => [name, String(one)]));
-  } catch {
-    return undefined;
-  }
+  const value = jsonIn(json);
+  return isRaw(value)
+    ? new Map(Object.entries(value).map(([name, one]) => [name, String(one)]))
+    : undefined;
 }
 
 function connectionIn(json: string): Connection | undefined {

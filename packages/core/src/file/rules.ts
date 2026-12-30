@@ -1,4 +1,5 @@
 /** The rules of a page in a file. In a `.drawio` file they are JSON in an attribute of the cell that all others lie in. */
+import { jsonIn, listIn } from '../loose';
 import { RULE_SIGNS, type Rule } from '../rule';
 import { DiagramError } from './error';
 import { list, number, oneOf, partsOf, record, string, type Read } from './values';
@@ -43,15 +44,7 @@ export const ruleAs = (rule: Rule): object =>
 
 /** The rules in the text of the attribute. One that we do not know is passed over. */
 function rulesOf(text: string | undefined): readonly Rule[] | undefined {
-  if (text === undefined) return undefined;
-  let all: unknown;
-  try {
-    all = JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-  if (!Array.isArray(all)) return undefined;
-  const found = all.flatMap((one: unknown): Rule[] => {
+  const found = listIn(jsonIn(text))?.flatMap((one): Rule[] => {
     try {
       return [readRule(one, RULES)];
     } catch (error) {
@@ -59,7 +52,7 @@ function rulesOf(text: string | undefined): readonly Rule[] | undefined {
       throw error;
     }
   });
-  return found.length === 0 ? undefined : found;
+  return found?.length === 0 ? undefined : found;
 }
 /** The rules that the outermost cell of a page carries. */
 export const rulesIn = (around: XmlElement | undefined): readonly Rule[] | undefined =>
