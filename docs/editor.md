@@ -1600,6 +1600,17 @@ lie on a box, one below the other, are read as well. A column that is called `id
 “Back to a free drawing” makes them the shapes and lines that they were, with what you have changed since. The file keeps how they were, so this
 works after it was saved, too.
 
+Who writes a `.megu` file without the editor, such as an AI, needs no more than `means`. `readDiagram` makes the table or the relation of it:
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+Leave out `was`, which holds how a thing was before. In a `.drawio` file, `meguriMeans=table` in the style says the same.
+
 ### Only tables
 
 With `only="database"` an app has nothing but tables drawn, and only what they need: a button that adds a table, the relations, SQL beside the drawing (“Edit as SQL”), and the check of the

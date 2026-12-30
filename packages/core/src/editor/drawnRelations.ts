@@ -8,6 +8,7 @@ import { familyOf, isLocked, placeOf, type Family } from '../shapes/place';
 import { beforeOf, isSaid, meansOf, type Change } from './before';
 import { signOf, withKey, withRows, written } from './dataRows';
 import { patched } from './edits';
+import type { Joining } from './joining';
 
 /** How far from a box a line may end that is meant to end there. */
 const NEAR = 12;
@@ -56,15 +57,6 @@ export function sidesOf(
 const RATIO = /^(?<from>[1１nm*多])\s*(?:[:：対-]|to)\s*(?<to>[1１nm*多])$/iu;
 const isMany = (sign = ''): boolean => !/^[1１]$/u.test(sign);
 
-export type Joining = {
-  readonly withReference: (
-    page: Page,
-    child: DataTable,
-    parent: DataTable,
-    by?: Column,
-  ) => { page: Page; column: string } | undefined;
-  readonly waiting: (page: Page, child: DataTable, parent: DataTable) => Column | undefined;
-};
 const tied = (id: string): End => ({ thing: id, at: undefined, point: undefined });
 const columnAt = (end: End, table: DataTable): Column | undefined =>
   table.columns.find((one) => one.id === end.thing && !has(one, 'PK'));
@@ -79,7 +71,7 @@ const cornerOf = (page: Page, shape: Shape): Point => placeOf(familyOf(page.thin
 export function withRelation(
   page: Page,
   line: Line,
-  { withReference, waiting }: Joining,
+  { withReference, waiting }: Pick<Joining, 'withReference' | 'waiting'>,
   isTurned = false,
 ): Page {
   const { tables, references, crowds } = databaseIn(page);

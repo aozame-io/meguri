@@ -1128,6 +1128,17 @@ export const listOf = (diagram: Diagram): string[] =>
 
 点按“恢复为自由图形”，即可变回原来的图形和线，期间修改的内容会保留。原来的形状也保存在文件中，因此保存并重新打开后仍可恢复。
 
+不使用编辑器而直接编写 `.megu` 文件时（例如由 AI 编写），只需写上 `means`，`readDiagram` 就会把它变成表或关系：
+
+```json
+{ "kind": "shape", "id": "users", "parent": "layer", "shape": "rectangle", "box": [0, 0, 160, 80],
+  "text": "users\nid bigint\nmail text", "means": { "as": "table" } },
+{ "kind": "line", "id": "has", "parent": "layer", "from": { "thing": "users" }, "to": { "thing": "orders" },
+  "means": { "as": "relation" } }
+```
+
+保存原来形状的 `was` 不需要写。在 `.drawio` 文件中，在样式里写 `meguriMeans=table` 效果相同。
+
 ### 只绘制表
 
 加上 `only="database"` 后，编辑器只用于绘制表，并且只保留 ER 图所需的功能：添加表的按钮、关系、显示在图旁的 SQL（“用 SQL 编辑”）和表的检查。双击空白处也可以在那里添加表，添加后可以直接输入名称。双击表或列，会转到面板中的输入栏；类型和常用的默认值可以从列表中选择。表的宽度始终随文字变化。拖动列时，整张表会一起移动；列的顺序用面板中的箭头调整。空间足够时，面板会并排显示表的设置和所选列的设置。

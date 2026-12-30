@@ -17,6 +17,7 @@ import {
 } from '../model';
 import { chartAs } from './charts';
 import { commentAs } from './comments';
+import { meansAs } from './components';
 import { kitAs } from './kits';
 import { TYPE, VERSION } from './ownRead';
 import { ruleAs } from './rules';
@@ -68,7 +69,7 @@ function thingAs(thing: Thing, pictures: Pictures): unknown {
     role: thing.role,
     asks: thing.asks,
     told: thing.told,
-    means: thing.means,
+    means: thing.means && meansAs(thing.means),
     styled: styledAs(thing.styled),
     darks: thing.darks,
     enters: thing.enters,

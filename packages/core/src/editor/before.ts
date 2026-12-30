@@ -33,7 +33,7 @@ export const isSaid = (a: string, b: string): boolean => spaced(a) === spaced(b)
 
 /** Nothing for what never had a meaning, and for what somebody else wrote there. */
 export function beforeOf({ means }: Thing): Before | undefined {
-  if (means === undefined) return undefined;
+  if (means?.was === undefined) return undefined;
   try {
     const { need } = partsOf(parseJson(means.was), 'was');
     return {

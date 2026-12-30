@@ -52,6 +52,9 @@ export const MEANINGS = ['table', 'column', 'relation'] as const;
 /** What something that was drawn freely stands for now. */
 export type Means = {
   readonly as: (typeof MEANINGS)[number];
-  /** How it was before that, as `editor/before.ts` writes it, so that it can be so again. */
-  readonly was: string;
+  /**
+   * How it was before that, as `editor/before.ts` writes it, so that it can be so again. Whoever writes a file leaves it
+   * out: `file/meant.ts` makes a table or a relation of it when the file is opened.
+   */
+  readonly was?: string | undefined;
 };
