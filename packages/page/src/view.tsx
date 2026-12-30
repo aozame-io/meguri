@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { createStage, type Diagram, type Stage } from '@meguri-dev/core';
-import { Button, Link, Tool, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import { createStage, pointTo, type Diagram, type Stage } from '@meguri-dev/core';
+import { Button, CopyButton, Link, Tool, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 
 import { useEffect, useRef, useState } from '#jsx';
 
@@ -75,6 +75,14 @@ export function View({ language, words, told, diagram, earlier, kept, link }: Vi
           <Button size="s" emphasis="quiet" onClick={() => stage?.commands.fit()}>
             {words.fit}
           </Button>
+          {/* With nothing chosen it is all of the page */}
+          {stage === undefined ? null : (
+            <CopyButton
+              text={pointTo(stage.editor.page(), stage.editor.selection(), { file: told.name })}
+              label={words.point}
+              copiedLabel={words.pointed}
+            />
+          )}
           {link === undefined ? null : (
             <Link href={link} target="_blank" rel="noreferrer">
               {words.edit}

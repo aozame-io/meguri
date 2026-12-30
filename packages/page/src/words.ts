@@ -5,6 +5,9 @@ export type Words = {
   readonly pages: string;
   readonly fit: string;
   readonly edit: string;
+  /** The button that copies which part is meant, for the chat of the AI. */
+  readonly point: string;
+  readonly pointed: string;
   /** How many things are not as they were. */
   readonly changed: (counts: Readonly<Record<Change['kind'], number>>) => string;
   /** The button that goes to the next one of them. */
@@ -20,6 +23,8 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pages: 'Pages',
     fit: 'Show all',
     edit: 'Edit in meguri',
+    point: 'Copy “here” for the AI',
+    pointed: 'Copied',
     changed: ({ new: added, changed, gone }) =>
       `Added ${String(added)}, changed ${String(changed)}, removed ${String(gone)}`,
     next: 'Show next',
@@ -30,6 +35,8 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pages: 'ページ',
     fit: '全体を表示',
     edit: 'meguri で編集',
+    point: 'AI用に「ここ」をコピー',
+    pointed: 'コピーしました',
     changed: ({ new: added, changed, gone }) =>
       `追加 ${String(added)}、変更 ${String(changed)}、削除 ${String(gone)}`,
     next: '次の変更へ',
@@ -40,6 +47,8 @@ const WORDS: Readonly<Record<Language, Words>> = {
     pages: '页面',
     fit: '显示全部',
     edit: '在 meguri 中编辑',
+    point: '复制“这里”给 AI',
+    pointed: '已复制',
     changed: ({ new: added, changed, gone }) =>
       `新增 ${String(added)}，修改 ${String(changed)}，删除 ${String(gone)}`,
     next: '下一处更改',
