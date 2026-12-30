@@ -29,13 +29,15 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
-        "@najimu/icons": "0.2.1-alpha.3",
-        "@najimu/theme": "0.2.1-alpha.3",
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@meguri-dev/project": "workspace:*",
+        "@najimu/icons": "0.2.1-alpha.5",
+        "@najimu/theme": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.5",
         "@okeru/pwa": "0.1.1",
         "@okeru/webview": "0.1.1",
         "mathjax-full": "3.2.2",
         "meguri": "workspace:*",
+        "pdfjs-dist": "6.5.438",
         "preact": "11.3.0",
         "valibot": "1.6.0",
       },
@@ -52,8 +54,8 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/aws-icons": "workspace:*",
-        "@najimu/theme": "0.2.1-alpha.3",
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@najimu/theme": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.5",
         "@soroe/addon-a11y": "0.1.0",
         "@soroe/soroe": "0.1.0",
         "meguri": "workspace:*",
@@ -71,6 +73,8 @@
         "@meguri-dev/app": "workspace:*",
         "@meguri-dev/aws-icons": "workspace:*",
         "@meguri-dev/core": "workspace:*",
+        "@meguri-dev/project": "workspace:*",
+        "@okeru/pwa": "0.1.1",
         "@resvg/resvg-wasm": "2.6.2",
         "@types/subset-font": "2.3.0",
         "subset-font": "2.10.0",
@@ -80,6 +84,7 @@
       "name": "@meguri-dev/core",
       "version": "0.0.0",
       "dependencies": {
+        "marked": "^18.4.4",
         "valibot": "^1.6.0",
       },
       "devDependencies": {
@@ -92,7 +97,7 @@
       "name": "@meguri-dev/demo",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@najimu/ui": "0.2.1-alpha.5",
         "meguri": "workspace:*",
         "preact": "11.3.0",
       },
@@ -105,8 +110,8 @@
         "marked": "^18.4.4",
       },
       "devDependencies": {
-        "@najimu/icons": "0.2.1-alpha.3",
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@najimu/icons": "0.2.1-alpha.5",
+        "@najimu/ui": "0.2.1-alpha.5",
         "preact": "11.3.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -117,10 +122,14 @@
       "version": "0.0.0",
       "devDependencies": {
         "@meguri-dev/core": "workspace:*",
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@najimu/ui": "0.2.1-alpha.5",
         "preact": "11.3.0",
         "valibot": "1.6.0",
       },
+    },
+    "packages/project": {
+      "name": "@meguri-dev/project",
+      "version": "0.0.0",
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
@@ -131,7 +140,7 @@
         "preact": "^11.3.0",
       },
       "devDependencies": {
-        "@najimu/ui": "0.2.1-alpha.3",
+        "@najimu/ui": "0.2.1-alpha.5",
         "@soroe/soroe": "0.1.0",
       },
       "peerDependencies": {
@@ -142,7 +151,7 @@
       "name": "@meguri-dev/site",
       "version": "0.0.0",
       "devDependencies": {
-        "@najimu/theme": "0.2.1-alpha.3",
+        "@najimu/theme": "0.2.1-alpha.5",
         "vitepress": "2.0.0-alpha.21",
         "vue": "3.5.48",
       },
@@ -214,17 +223,43 @@
 
     "@meguri-dev/page": ["@meguri-dev/page@workspace:packages/page"],
 
+    "@meguri-dev/project": ["@meguri-dev/project@workspace:packages/project"],
+
     "@meguri-dev/site": ["@meguri-dev/site@workspace:site"],
 
     "@meguri-dev/soroe-addon": ["@meguri-dev/soroe-addon@workspace:packages/soroe-addon"],
 
-    "@najimu/core": ["@najimu/core@0.2.1-alpha.3", "", { "dependencies": { "@najimu/theme": "0.2.1-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-BTYfECJtuBkvKbAecr4/5amyRV3wYUdH/RU2d04K/aYG7Xq/O2NkZLEfahoWImIDY0gaPoLmFzAaAMs5HIvrEg=="],
+    "@najimu/core": ["@najimu/core@0.2.1-alpha.5", "", { "dependencies": { "@najimu/theme": "0.2.1-alpha.5" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-BrZfvSgpN00oqP/oDcXgPRvu9vIB8SpUwY581INrZ0J/WYJdcWuXnQlAGaVvwsRmojZ3Wh1gFAchcqLclxJjPQ=="],
 
-    "@najimu/icons": ["@najimu/icons@0.2.1-alpha.3", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-x01pDSzxvEtAe4AFvGT0lAjE8tRMciJ9L+tzGpRPH4n+DnliO1TsrFeEuokgVYa/+IByTYNGwyol+mG/pPX4sQ=="],
+    "@najimu/icons": ["@najimu/icons@0.2.1-alpha.5", "", { "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-Ac8E1/ACI+19MDCyUhDbVhvfDJDd2dhMJXZJ9f86Rc3HwYUqSmpTbiHi6IqM71IVEDU014JkkEvfOBZzGQVi7w=="],
 
-    "@najimu/theme": ["@najimu/theme@0.2.1-alpha.3", "", {}, "sha512-ThUPEDdk/TtkBWnwTNREej34cDKKRxW2ZGTrPLKzLzXZ2Lp4y39KjlxNWpcgn9/70ROCqr1XUXn8iBEkmbzHOg=="],
+    "@najimu/theme": ["@najimu/theme@0.2.1-alpha.5", "", {}, "sha512-iYmVQkVAqCaAGfFLt1LUd/Nd87GkgYTnJlL+GbVab+txjLUg2PU+/57tdbwix5MUdB63myqpd++183zN8P3r2Q=="],
 
-    "@najimu/ui": ["@najimu/ui@0.2.1-alpha.3", "", { "dependencies": { "@najimu/core": "0.2.1-alpha.3", "@najimu/theme": "0.2.1-alpha.3" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-ZWmTgaceUd0LnRqnVJW4OSIcknfMhYwoidevVCWuWx5nAWP35EjV7JqEI6RH7FdtJwLaT3IuZMAEij1qqrQnvg=="],
+    "@najimu/ui": ["@najimu/ui@0.2.1-alpha.5", "", { "dependencies": { "@najimu/core": "0.2.1-alpha.5", "@najimu/theme": "0.2.1-alpha.5" }, "peerDependencies": { "hono": ">=5", "preact": ">=11", "react": ">=19" }, "optionalPeers": ["hono", "preact", "react"] }, "sha512-xggHq3RFtMZWlSs4K4O+73fMKX+LUMpS3SGTrpcl81m6sWenp4VaJ/KMq/iFxH+6rXRxLwBkDKMd61cvP5sOgg=="],
+
+    "@napi-rs/canvas": ["@napi-rs/canvas@1.2.1", "", { "optionalDependencies": { "@napi-rs/canvas-android-arm64": "1.2.1", "@napi-rs/canvas-darwin-arm64": "1.2.1", "@napi-rs/canvas-darwin-x64": "1.2.1", "@napi-rs/canvas-linux-arm-gnueabihf": "1.2.1", "@napi-rs/canvas-linux-arm64-gnu": "1.2.1", "@napi-rs/canvas-linux-arm64-musl": "1.2.1", "@napi-rs/canvas-linux-riscv64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-musl": "1.2.1", "@napi-rs/canvas-win32-arm64-msvc": "1.2.1", "@napi-rs/canvas-win32-x64-msvc": "1.2.1" } }, "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA=="],
+
+    "@napi-rs/canvas-android-arm64": ["@napi-rs/canvas-android-arm64@1.2.1", "", { "os": "android", "cpu": "arm64" }, "sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw=="],
+
+    "@napi-rs/canvas-darwin-arm64": ["@napi-rs/canvas-darwin-arm64@1.2.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-DazlaWwTa1xIdROpA8e95ttU4yNedl6brXbqBm+upoQ/1WIpmDu4zwanYp6ftGIbrjMld/OjJK15kFrDPWLoEQ=="],
+
+    "@napi-rs/canvas-darwin-x64": ["@napi-rs/canvas-darwin-x64@1.2.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-XU9zFjeRusfeP49/Dk4CNqvMzxOiBtrl6Qoyndp2Wxk0LhJxgiUhhSMGLIripipZZKfKJOo1h/k8FswMVk0PuA=="],
+
+    "@napi-rs/canvas-linux-arm-gnueabihf": ["@napi-rs/canvas-linux-arm-gnueabihf@1.2.1", "", { "os": "linux", "cpu": "arm" }, "sha512-24R1MI8ZcWSrqU5rD+hRelWsoExMc4Bo8vRbIIge4f5X97P4pvrPMIMV0e5szSyU9y5aF8gA+CCXwWWRwFthYg=="],
+
+    "@napi-rs/canvas-linux-arm64-gnu": ["@napi-rs/canvas-linux-arm64-gnu@1.2.1", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-2pxxAlQ3wTYxqZnuqXhQbE4sTvLC1/dYkuPpudggCgvQXRb6KYm6K01UAL2kWqpkTqFmy6kHfIjLJ/86vQhOnQ=="],
+
+    "@napi-rs/canvas-linux-arm64-musl": ["@napi-rs/canvas-linux-arm64-musl@1.2.1", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-+Ksk8ilbmbA4oMu+BfOL/WZMeDY0Z40TblthqS8Ssr6K7MFXh9707O1H3uJcVx3H7plXWsDuycGai20FBRO0sg=="],
+
+    "@napi-rs/canvas-linux-riscv64-gnu": ["@napi-rs/canvas-linux-riscv64-gnu@1.2.1", "", { "os": "linux", "cpu": "none", "libc": "glibc" }, "sha512-B7Y0cljUn/kTmDiSJ7q94axEvQMJLoJZX8FDf8+JdvAkQiUR2tHnDomGIxtHsvXGmzf3UE736YdtvNLEfCDjdg=="],
+
+    "@napi-rs/canvas-linux-x64-gnu": ["@napi-rs/canvas-linux-x64-gnu@1.2.1", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-1/7y8Yx589PcQE8Xuvc0ZLRwEsjA1FonfV+ZWUS4s+pwI6Aa5i+VHUhAv+pR1692A+mIjuaH5FpH89+CFK0Nng=="],
+
+    "@napi-rs/canvas-linux-x64-musl": ["@napi-rs/canvas-linux-x64-musl@1.2.1", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-fiO90vFdt9Kq3v+sPHSczzbpRi2CTMx6NQdfD31zfJFeouXVR8EeiGyHpXuV5wwE6ui7IQLmVTHq7Uz3V0xq/w=="],
+
+    "@napi-rs/canvas-win32-arm64-msvc": ["@napi-rs/canvas-win32-arm64-msvc@1.2.1", "", { "os": "win32", "cpu": "arm64" }, "sha512-COZrzxhGGpWwP+3xMtppDz3J7ycLKsIZfClKxAmJRZFR5sVmiujy+ShnMyzmQtzTzpFInxkzQ35maAxYjR88kA=="],
+
+    "@napi-rs/canvas-win32-x64-msvc": ["@napi-rs/canvas-win32-x64-msvc@1.2.1", "", { "os": "win32", "cpu": "x64" }, "sha512-oPzPLrFlox/NAcqVVT8mHaXF0FsQ2XXX3nWy/l5yV/NksxBf9V/nnCes+O5fz+xzzwDNVjL5EOk7+siz5HmfCA=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
@@ -765,6 +800,8 @@
     "parse-entities": ["parse-entities@4.0.2", "", { "dependencies": { "@types/unist": "^2.0.0", "character-entities-legacy": "^3.0.0", "character-reference-invalid": "^2.0.0", "decode-named-character-reference": "^1.0.0", "is-alphanumerical": "^2.0.0", "is-decimal": "^2.0.0", "is-hexadecimal": "^2.0.0" } }, "sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw=="],
 
     "parse-standard-args": ["parse-standard-args@0.3.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0" }, "peerDependencies": { "@clack/prompts": ">=0.11" }, "optionalPeers": ["@clack/prompts"] }, "sha512-SH663jox6V7vxSZgroZJw9DgvSbcNHWOnjHjgvsPyj0/+OIbFraNJyDQbA+ATaAUIi0OGAmV27bIGUgcAEM41g=="],
+
+    "pdfjs-dist": ["pdfjs-dist@6.5.438", "", { "optionalDependencies": { "@napi-rs/canvas": "^1.0.13" } }, "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA=="],
 
     "perfect-debounce": ["perfect-debounce@2.1.0", "", {}, "sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g=="],
 

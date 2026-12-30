@@ -8,7 +8,7 @@ import { writeDiagram } from '../../core/src/file/open';
 import { newDiagram, newPage, richOf, type Diagram } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
-import { clear, click, open, press, said, thing, thingsOf } from './editorStage';
+import { clear, click, give, open, press, said, thing, thingsOf } from './editorStage';
 
 setupDom();
 afterEach(clear);
@@ -36,11 +36,8 @@ const parts = (color: Color, words = 'Buy'): Diagram => {
 const fills = (diagram: Diagram): (string | undefined)[] =>
   thingsOf(diagram).flatMap((each) => (each.kind === 'layer' ? [] : [each.look.fill]));
 const choose = async (text: string, name: string): Promise<void> => {
-  const field = one(`${LIST} input`);
-  const files = [new File([text], name)];
-  Object.defineProperty(field, 'files', { value: files, configurable: true });
-  field.dispatchEvent(new Event('change', { bubbles: true }));
-  await flush();
+  await click('Open a kit');
+  await give([new File([text], name)]);
 };
 
 test('a component of the app comes with its kit, and follows the next version when asked to', async () => {

@@ -276,7 +276,8 @@ describe('the props', () => {
     expect(named('Undo')).toHaveProperty('disabled', false);
     await again(pair);
     await waitFor(() => all('[data-thing]').length === 3);
-    expect(named('Undo')).toHaveProperty('disabled', true);
+    // The bar is drawn after the drawing
+    await waitFor(() => named('Undo').matches(':disabled'));
   });
   test('the words of the locale, and the app’s own', async () => {
     await open({ diagram: pair, locale: 'ja-JP', words: { shapes: '部品' } });

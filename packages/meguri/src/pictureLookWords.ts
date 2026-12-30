@@ -6,6 +6,14 @@ export type PictureLookWords = {
   htmlHolds: string;
   /** The same for the screens as a page of the web. */
   siteHolds: string;
+  /** The same for the code of a component. */
+  reactHolds: string;
+  copyCode: string;
+  codeCopied: string;
+  /** Over all that few need to set. */
+  pictureSettings: string;
+  /** Among the colors: light or dark, as the screen on which it is opened. */
+  readerPage: string;
   fileKind: string;
   pictureOf: string;
   wholePage: string;
@@ -32,9 +40,16 @@ export type PictureLookWords = {
 export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLookWords>> = {
   en: {
     exportWith: 'Export (PNG, SVG, HTML)…',
-    htmlHolds: 'All pages in one file, which opens in any browser. The links work in it.',
+    htmlHolds:
+      'A small file for those who only look: it opens in any browser, with all pages, zoom, search and links.',
     siteHolds:
       'The screens of this page as a ZIP: open index.html, and they go on when you press them. The code is there to be read and built on.',
+    reactHolds:
+      'Code for an app that is made with React: put the file into it, and use it as a component. Nothing else is needed.',
+    copyCode: 'Copy the code',
+    codeCopied: 'Copied',
+    pictureSettings: 'More settings',
+    readerPage: 'The screen of the reader',
     fileKind: 'File',
     pictureOf: 'Shows',
     wholePage: 'The whole page',
@@ -57,9 +72,15 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   ja: {
     exportWith: '書き出す（PNG、SVG、HTML など）…',
     htmlHolds:
-      'すべてのページが 1 つのファイルに入り、どのブラウザーでも開けます。リンクも使えます。',
+      '見てもらうだけの軽いファイルです。どのブラウザーでも開けて、拡大、文字の検索、ページの切り替え、リンクが使えます。',
     siteHolds:
       'このページの画面が ZIP に入ります。index.html を開くと、押して画面を進められます。そのまま続きを書けるコードです。',
+    reactHolds:
+      'React で作ったアプリに置くコードです。ファイルを入れて、部品として使います。ほかに入れるものはありません。',
+    copyCode: 'コードをコピー',
+    codeCopied: 'コピーしました',
+    pictureSettings: '細かい設定',
+    readerPage: '見る人に合わせる',
     fileKind: 'ファイル',
     pictureOf: '写すもの',
     wholePage: 'ページ全体',
@@ -81,9 +102,14 @@ export const PICTURE_LOOK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PictureLook
   },
   zh: {
     exportWith: '导出（PNG、SVG、HTML 等）…',
-    htmlHolds: '所有页面都在一个文件中，可用任何浏览器打开，链接也有效。',
+    htmlHolds: '供查看用的小文件，可用任何浏览器打开，包含所有页面，支持缩放、查找文字和链接。',
     siteHolds:
       '本页的界面会打包成 ZIP。打开 index.html，点按即可切换界面。代码清晰易读，可以在此基础上继续开发。',
+    reactHolds: '用于 React 应用的代码：把文件放进去，作为组件使用，无需安装其他东西。',
+    copyCode: '复制代码',
+    codeCopied: '已复制',
+    pictureSettings: '更多设置',
+    readerPage: '跟随查看者的屏幕',
     fileKind: '文件',
     pictureOf: '内容',
     wholePage: '整个页面',

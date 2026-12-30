@@ -32,7 +32,7 @@ import { portsAs } from './ports';
 /** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
-import { slotIn } from './slides';
+import { showsIn, slotIn } from './slides';
 import { spacingIn } from './spacings';
 import { anchorsIn, sizingIn, stackIn } from './stacks';
 import { styledIn } from './styles';
@@ -143,6 +143,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
         ...exportsIn(thing.exports),
         ...chartIn(thing.chart),
         ...slotIn(thing.slot),
+        ...showsIn(thing.shows),
         ...deedsIn(thing.deeds),
         // A lane takes things in without being told, so it has to be told not to
         dropTarget: thing.container ? undefined : '0',

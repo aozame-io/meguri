@@ -3,7 +3,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, clear, draw, one } from '../../../tests/stage';
+import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
+import type { Diagram } from '../../core/src/model';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { printed, type PrintLook } from '../src/printing';
 import { PrintWindow } from '../src/printWindow';
@@ -15,11 +17,13 @@ afterEach(clear);
 const page = (width: number, height: number): string =>
   cells(vertex('a', '', '', `x="0" y="0" width="${String(width)}" height="${String(height)}"`));
 /** Opens the window for a drawing with these pages, and gives what was printed. */
-async function open(...pages: readonly string[]): Promise<PrintLook[]> {
+const open = async (...pages: readonly string[]): Promise<PrintLook[]> =>
+  openFor(await readDrawio(fileOf(...pages)));
+async function openFor(diagram: Diagram, at = 0): Promise<PrintLook[]> {
   const asked: PrintLook[] = [];
   draw(PrintWindow, {
     id: 'print',
-    of: { diagram: await readDrawio(fileOf(...pages)), page: 0, chosen: [], formulas: undefined },
+    of: { diagram, page: at, chosen: [], formulas: undefined },
     words: en,
     onPrint(look: PrintLook) {
       asked.push(look);
@@ -143,4 +147,52 @@ test('without frames there is no such choice', async () => {
   await open(page(100, 100));
   const options = [...(field('Paper')?.querySelectorAll('option') ?? [])].map(({ value }) => value);
   expect(options).not.toContain('frames');
+});
+
+/** A diagram that the first slide shows, a page that nothing shows, and two slides, of which one shows the other. */
+const talk = (): Promise<Diagram> => {
+  const slide = { width: 1280, height: 720 };
+  const shape = (id: string, text: string) => ({ id, text, box: [0, 0, 120, 60] });
+  const showing = (id: string, shows: string) => ({
+    id,
+    shape: 'image',
+    box: [100, 100, 600, 300],
+    shows,
+  });
+  const pages = [
+    { id: 'plan', name: 'Plan', things: [shape('a', 'Only the plan')] },
+    { id: 'more', name: 'More', things: [shape('b', 'Beside the talk')] },
+    { id: 's1', name: '1', slide, things: [shape('c', 'First slide'), showing('d', 'plan')] },
+    { id: 's2', name: '2', slide, things: [shape('e', 'Second slide'), showing('f', 's1')] },
+  ];
+  return readDiagram(JSON.stringify({ type: 'meguri', version: 1, pages }));
+};
+const sheetsOf = (html: string): number => html.split('<div class="sheet').length - 1;
+
+test('a diagram that is on a slide has no sheet of its own, unless that is asked for', async () => {
+  const diagram = await talk();
+  // The page that is open is the one that is left out
+  const asked = await openFor(diagram, 0);
+  expect(said()).toBe('3 sheets');
+  expect(preview()).toContain('Beside the talk');
+  button().click();
+  await set('Pages', 'all');
+  expect(said()).toBe('4 sheets');
+  expect(preview()).toContain('Only the plan');
+  button().click();
+  await set('Pages', 'this');
+  expect(said()).toBe('1 sheet');
+  button().click();
+  const made = asked.map((look) => printed(diagram, 'Talk', {}, look));
+  expect(made.map(sheetsOf)).toEqual([3, 4, 1]);
+  expect(made[0]).not.toContain('>Only the plan<');
+  expect(made[0]).toContain('First slide');
+  expect(made[1]).toContain('Only the plan');
+  expect(made[2]).toContain('Only the plan');
+});
+
+test('a drawing without such pages has the choices as before', async () => {
+  await open(page(100, 100), page(100, 100));
+  const options = [...(field('Pages')?.querySelectorAll('option') ?? [])];
+  expect(options.map(({ textContent }) => textContent)).toEqual(['All pages', 'This page']);
 });

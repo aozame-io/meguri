@@ -14,6 +14,17 @@
   border-radius: var(--najimu-radius-s);
 }
 
+/* It is scrolled with the keys */
+.read:focus-visible {
+  outline: 2px solid var(--najimu-accent-text);
+  outline-offset: 2px;
+}
+
+.ask {
+  margin-block: var(--najimu-space-xs);
+  color: var(--najimu-text-muted);
+}
+
 .code {
   overflow: auto;
 }
@@ -42,6 +53,18 @@
 .missing {
   padding: 0 var(--najimu-space-2xs);
   border: 1px dashed var(--najimu-border);
+}
+
+/* The window that makes a document of the drawing */
+.making {
+  display: grid;
+  gap: var(--najimu-space-m);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
 }
 
 /* The text in place of the drawing. That stays behind it, with all that can be undone */

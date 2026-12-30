@@ -10,6 +10,8 @@ import type { DiagramWords } from './words';
 
 export type SpeakerOptions = {
   readonly diagram: Diagram;
+  /** The pages that follow each other, counted from 0. */
+  readonly inTurn: readonly number[];
   readonly formulas: Formulas | undefined;
   readonly words: DiagramWords;
   readonly lang: string;
@@ -68,7 +70,7 @@ const STEPS: Readonly<Record<string, 1 | -1>> = {
 
 /** Opens the window. Nothing when the browser does not. */
 export function openSpeakerView(options: SpeakerOptions): SpeakerView | undefined {
-  const { diagram, formulas, words, lang, step, onClose } = options;
+  const { diagram, inTurn, formulas, words, lang, step, onClose } = options;
   const opened = window.open('', '', 'popup,width=960,height=640');
   if (opened === null) return undefined;
   const { document: page } = opened;
@@ -157,12 +159,15 @@ export function openSpeakerView(options: SpeakerOptions): SpeakerView | undefine
   return {
     show(at, { came, canGo, canGoBack }) {
       const { pages } = diagram;
-      const isLast = at >= pages.length - 1;
-      place.textContent = words.pageOf(at + 1, pages.length, pages[at]?.name ?? '');
+      const after = inTurn.find((one) => one > at);
+      const name = pages[at]?.name ?? '';
+      place.textContent = inTurn.includes(at)
+        ? words.pageOf(inTurn.indexOf(at) + 1, inTurn.length, name)
+        : name;
       now.src = pictureOf(at, came);
-      next.hidden = isLast;
-      if (!isLast) next.src = pictureOf(at + 1);
-      nextName.textContent = isLast ? words.speakerEnd : words.speakerNext;
+      next.hidden = after === undefined;
+      if (after !== undefined) next.src = pictureOf(after);
+      nextName.textContent = after === undefined ? words.speakerEnd : words.speakerNext;
       const { notes: written = words.noNotes } = pages[at] ?? {};
       // Who has scrolled down to read goes on there while things come up
       if (at !== shownAt) {

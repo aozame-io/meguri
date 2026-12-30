@@ -1,12 +1,20 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Stage } from '@meguri-dev/core';
-import { FILMS, isComposing, isScreen, PICTURES, stampOf } from '@meguri-dev/core/internal';
+import {
+  FILMS,
+  isComposing,
+  isScreen,
+  NAMED_SCREEN,
+  PICTURES,
+  stampOf,
+} from '@meguri-dev/core/internal';
 
 import { ImageIcon, TypeIcon } from '#icons';
-import { useMemo, useRef, useState } from '#jsx';
+import { useRef, useState } from '#jsx';
 import { Accordion, Heading, SearchField, Tool } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import { dragIn } from './dragIn';
 import {
   valueOf,
@@ -16,12 +24,10 @@ import {
   type PressEvent,
   type SearchKeyEvent,
 } from './events';
-import { FilePick } from './filePick';
 import { HtmlButton } from './htmlPart';
 import { IconSetList, Later, PartList } from './iconSetList';
 import { areSetsFirst, goesBy, OFFERED, partsFor, shapesFor } from './offered';
 import { ShapeIcon } from './shapeIcon';
-import { usedOn } from './usedShapes';
 import { useIconSets } from './useIconSets';
 import { useOpenKinds } from './useOpenKinds';
 import type { DiagramWords } from './words';
@@ -35,6 +41,8 @@ type OfferProps = {
   onAdded: OnAdded;
 };
 export type PaletteProps = OfferProps & {
+  /** The shapes that are on the page. */
+  used: readonly string[];
   /** Files were chosen to be put on the page as pictures. */
   onPictures: (files: readonly File[]) => void;
 };
@@ -58,9 +66,9 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
         if (typeof what !== 'string' && isScreen(shape)) stage()?.commands.addScreen(what);
         else stage()?.commands.addToMiddle(what);
         onAdded(event);
-        // A text is there to be written. In its field, an input method has the first letter too
+        // A text is there to be written, and a small screen to get a name. In its field, an input method has the first letter too
         const [added] = stage()?.editor.selection() ?? [];
-        if (shape === 'text' && event.detail > 0 && added !== undefined)
+        if ((shape === 'text' || shape === NAMED_SCREEN) && event.detail > 0 && added !== undefined)
           stage()?.commands.type(added);
       }}
     >
@@ -70,19 +78,17 @@ function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: st
 }
 
 function PictureButton({ words, onPictures }: Pick<PaletteProps, 'words' | 'onPictures'>) {
-  const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <>
-      <Tool
-        className={s['shape']}
-        title={words.picture}
-        aria-label={words.picture}
-        onClick={() => fileRef.current?.click()}
-      >
-        <ImageIcon />
-      </Tool>
-      <FilePick inputRef={fileRef} accept={`${PICTURES},${FILMS}`} multiple onFiles={onPictures} />
-    </>
+    <Tool
+      className={s['shape']}
+      title={words.picture}
+      aria-label={words.picture}
+      onClick={() =>
+        askFiles({ accept: `${PICTURES},${FILMS}`, multiple: true, onFiles: onPictures })
+      }
+    >
+      <ImageIcon />
+    </Tool>
   );
 }
 
@@ -98,7 +104,7 @@ function addFirst(event: SearchKeyEvent, found: HTMLElement | null): void {
 }
 
 /** The shapes to put on the page: a press puts one in the middle, a drag puts one in its place. */
-export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
+export function Palette({ stage, words, used, onAdded, onPictures }: PaletteProps) {
   const [wanted, setWanted] = useState('');
   const offer = { stage, words, onAdded };
   const sets = useIconSets(words.offers?.iconSets, words.offers?.locale);
@@ -109,8 +115,6 @@ export function Palette({ stage, words, onAdded, onPictures }: PaletteProps) {
     [...OFFERED.map(([kind]) => kind), ...sets.all.map(({ set }) => set.name)],
     words.offers,
   );
-  const page = stage()?.editor.page();
-  const used = useMemo(() => (page === undefined ? [] : usedOn(page)), [page]);
   const isFinding = wanted.trim() !== '';
   const found = isFinding ? shapesFor(wanted, words) : undefined;
   const inSets = sets.all.map(({ set, parts }) => ({

@@ -3,7 +3,7 @@
 import { SLIDE_SIZES, type Commands } from '@meguri-dev/core';
 import { SLIDE_LAYOUTS, slideSizeOf } from '@meguri-dev/core/internal';
 
-import { LayoutIcon } from '#icons';
+import { LayoutIcon, PlusIcon } from '#icons';
 import { useEffect, useRef } from '#jsx';
 import { Heading, Menu, MenuItem, Muted, TextArea } from '#najimu-ui';
 
@@ -20,6 +20,7 @@ export function SlidePart({ editor, commands, words }: PanelProps & { commands: 
   const { slide } = editor.page();
   if (slide === undefined) return null;
   const size = slideSizeOf(slide);
+  const diagrams = commands.pagesToShow();
   return (
     <>
       <section className={s['part']} aria-label={words.slide}>
@@ -52,6 +53,16 @@ export function SlidePart({ editor, commands, words }: PanelProps & { commands: 
             ))}
           </Menu>
         </div>
+        {diagrams.length === 0 ? null : (
+          <div className={s['row']}>
+            <span className={s['name']}>{words.showDiagram}</span>
+            <Menu label={words.showDiagram} icon={<PlusIcon />}>
+              {diagrams.map(({ id, name }) => (
+                <MenuItem key={id} title={name} onClick={() => commands.showOnSlide(id)} />
+              ))}
+            </Menu>
+          </div>
+        )}
       </section>
       <TurnsPart editor={editor} commands={commands} words={words} />
       <NotesPart key={editor.page().id} editor={editor} commands={commands} words={words} />

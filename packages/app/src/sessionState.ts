@@ -16,8 +16,8 @@ type Question = {
   instead?: () => void;
 };
 
-/** The earlier states, or the link with the drawing in it. */
-export type Over = 'history' | 'link';
+/** The earlier states, the link with the drawing in it, files that are only looked at, or the project in the folder. */
+export type Over = 'history' | 'link' | 'files' | 'project';
 
 export type State = {
   /** The name of the file, or the one that a drawing of the app was given. Missing for a new one. */
@@ -32,10 +32,16 @@ export type State = {
   readonly reviews: boolean;
   /** Whether something would be lost: it is not in its file, or not kept in the app. */
   readonly edited: boolean;
+  /** Whether there is more in it than one table: a file of CSV keeps nothing else. */
+  readonly isMore: boolean;
+  /** What of its workbook of Excel is not in it. */
+  readonly unread: Diagram['unread'];
   /** Whether it belongs to a file. */
   readonly inFile: boolean;
   /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
   readonly kept: boolean | undefined;
+  /** The row of a table that it was opened for, from 0. */
+  readonly row: number | undefined;
   /** Whether it came with a link (link.ts). It is a copy, and with the first change one of the drawings of the app. */
   readonly fromLink: boolean;
   /** Its id in the list. Missing for a new one with nothing in it, and while the list is shown. */
@@ -44,6 +50,8 @@ export type State = {
   readonly atList: boolean;
   /** What is shown over the drawing. */
   readonly over: Over | undefined;
+  /** A file that is looked at by itself, such as a PDF. Else it is the open folder. */
+  readonly alone: File | undefined;
   /** What is in the list, the last one first. */
   readonly entries: readonly Entry[];
   readonly question: Question | undefined;
@@ -58,12 +66,16 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   before: undefined,
   reviews: false,
   edited: false,
+  isMore: false,
+  unread: undefined,
   inFile: false,
   kept,
+  row: undefined,
   fromLink: false,
   current: undefined,
   atList: false,
   over: undefined,
+  alone: undefined,
   entries: [],
   question: undefined,
   failed: undefined,
@@ -89,8 +101,8 @@ export type Session = {
   readVersion: (key: string) => Promise<Diagram>;
   /** The drawing is as it was then. How it is now comes into the history. */
   restore: (diagram: Diagram) => Promise<void>;
-  /** Opens the file the app was started with. */
-  launch: (handle: FileHandle) => void;
+  /** Opens the file the app was started with, or one that was found. `row`: the one to go to in a table. */
+  launch: (handle: FileHandle, row?: number) => void;
   /** Opens the drawing of a link, by what is behind its `#`. Ends when it is there, or when the reader is asked something. */
   follow: (hash: string) => Promise<void>;
   save: () => Promise<void>;
@@ -118,8 +130,14 @@ export type Session = {
   dismiss: () => void;
 };
 
-/** What a session does with the answer to a question, and when the reader looks at what came from outside. */
+/** Only the drawing is shown. */
+export const UNCOVERED = { over: undefined, alone: undefined } as const;
+
+/** What a session shows, what it does with the answer to a question, and when the reader looks at what came from outside. */
 export const answersOf = (state: () => State, set: (next: Partial<State>) => void) => ({
+  lay: (over: Over | undefined): void => set({ over, alone: undefined }),
+  say: (failed: Failure): void => set({ failed }),
+  dismiss: (): void => set({ failed: undefined }),
   review(shown: boolean): void {
     set(shown ? { reviews: true } : { reviews: false, before: undefined });
   },

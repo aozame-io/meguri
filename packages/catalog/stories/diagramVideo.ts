@@ -6,13 +6,23 @@ import type { Steps } from './diagramPanels';
 import { listShapes } from './listShapes';
 import { BALL } from './sampleVideo';
 
+/** Keeps the window of the browser closed: where nobody can choose in it, it is given up at once, and the field goes with it. */
+const hold = (event: Event): void => {
+  if (event.target instanceof HTMLInputElement) event.preventDefault();
+};
+
 /** Puts another video on the page from a file, and plays the one on the phone. */
 export async function playVideo(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
   await drawnThings(4)(steps);
   const file = new File([Uint8Array.fromBase64(BALL)], 'ball.webm', { type: 'video/webm' });
   await listShapes({ canvas, userEvent });
-  const field = canvasElement.querySelector<HTMLInputElement>('input[type="file"][accept*="webm"]');
+  document.addEventListener('click', hold);
+  await userEvent.click(canvas.getByRole('button', { name: 'Picture or video from a file' }));
+  document.removeEventListener('click', hold);
+  const field = document.querySelector<HTMLInputElement>(
+    'body > input[type="file"][accept*="webm"]',
+  );
   if (field === null) throw new Error('no field for files');
   await userEvent.upload(field, file);
   await drawnThings(5)(steps);

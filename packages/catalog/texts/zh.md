@@ -48,6 +48,10 @@
 
 从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
 
+## diagrams-slides--shown-page
+
+幻灯片可以显示同一张图的其他页面。修改原页面后，幻灯片上的画面也会随之更新。
+
 ## diagrams-slides--slide-show
 
 用工具栏上的“演示”开始。演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
@@ -55,6 +59,10 @@
 ## diagrams-slides--themes
 
 选择主题后，所有幻灯片的颜色和字体都会统一。颜色也会成为样式，之后添加的图形也会使用。
+
+## diagrams-slides--write-a-talk
+
+可以用文字写出整个演示，每个 --- 之间的部分成为一张幻灯片。窗口中预先写好的草稿用于请大家一起做决定。
 
 ## diagrams-reading--finding-comments
 
@@ -87,6 +95,10 @@
 ## diagrams-files--picture-with-settings
 
 在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
+
+## diagrams-files--svg-for-every-screen
+
+SVG 可以跟随查看者的屏幕，显示为浅色或深色。窗口中会并排显示两种效果，也可以复制代码。不常用的设置已折叠起来。
 
 ## diagrams-files--screens-as-code
 
@@ -408,6 +420,14 @@ AI 在 Markdown 文件中更改的地方，会在文中原处显示以前和现�
 
 空白页面上会直接显示模板的入口。“应用原型”是一个小商店应用，可以马上试用页面。自己制作的页面，选中按钮并在“点按后前往”中选择去向即可连接。
 
+## diagrams-screens
+
+用来绘制应用页面流程的 `DiagramEditor`。
+
+## diagrams-screens--screens-by-name
+
+页面流程图可以从页面名称开始画。在图形列表中点按“页面”并输入名称，再按 Tab，就会出现已连好线的下一个页面。线上写明做什么，括号中写明在什么情况下。同一张图可以直接试用。
+
 ## diagrams-design--frame-sizes
 
 同一页上并排放着大小不同的框架。在格式面板的“框架大小”中，可以按名称选择 A4、B4、手机页面、社交媒体图片等。用下面的按钮可以交换宽和高。
@@ -540,6 +560,26 @@ Mermaid 的甘特图。把条形拖到另一天，等待它的任务会一起移
 
 Mermaid 的 C4 图。修改方框中的文字，或把方框拖到另一个边界，文本也会改变。方框的第二行是种类和所用技术。
 
+## diagrams-files--from-charts-and-boards
+
+Mermaid 的图表和看板：饼图、XY 图、象限图、时间线、用户旅程图和看板。修改文本，图会改变；修改图，文本也会改变。拖动一个点，数值会改变；把卡片移到另一列，它就属于那一列。
+
+## diagrams-files--from-graphs
+
+由文本决定位置的 Mermaid 图：Git 图、架构图、方块图、需求图和桑基图。修改文字、画线或拖动方块，文本也会改变。流的粗细由写在上面的数值决定。
+
+## diagrams-files--from-parts
+
+展示事物构成的 Mermaid 图：数据包、雷达图、矩形树图、文件树、韦恩图、鱼骨图、Cynefin 和沃德利地图。拖动雷达图上的点或沃德利地图中的部件，数值会随之改变。矩形树图的大小由写在上面的数值决定。
+
+## diagrams-files--from-systems
+
+展示谁做什么的 Mermaid 图：用例图、泳道图、智能体流程，以及 C4 的新写法。把图形从一个框拖到另一个框，文字里也会跟着移动。
+
+## diagrams-files--from-rules
+
+展示规则、事件、调用和数据的 Mermaid 图：事件建模、语法的铁路图、ZenUML 和 YAML。事件的名称和语法里的词也可以在图上修改，其余的在文字里修改。ZenUML、JSON 和 YAML 只用于显示。
+
 ## diagrams-files--from-markdown
 
 Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
@@ -551,6 +591,14 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-files--from-mdx
 
 MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
+
+## diagrams-files--from-csv
+
+CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，也能计算、排序和筛选。没有改动的行在文件中一字不变。
+
+## diagrams-files--chart-of-table
+
+表格上方的“制作图表”会在旁边的页面上生成图表。图表随表格中的数字变化，也能返回原表格。
 
 ## diagrams-files--whole-document
 
@@ -630,7 +678,15 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 
 ## diagrams-shapes--database-tables
 
-数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
+数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、Drizzle）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
+
+## diagrams-shapes--tables-as-drizzle
+
+同样的表，写成 Drizzle 的 schema（TypeScript）。“文件”菜单中的“导出表（SQL、Drizzle）…”可以按 PostgreSQL、MySQL 或 SQLite 导出。把 schema 粘贴到页面上，就会变成表。
+
+## diagrams-shapes--design-for-dynamo-db
+
+DynamoDB 的设计，从“要读取什么”（访问模式）开始。每个访问模式都有一条线，指向能够回答它的键或索引；只能读取整个表（Scan）时，线是红色的。这里添加一个索引后，线会随之改变。通过“文件”菜单可以导出为 CloudFormation。
 
 ## diagrams-shapes--relation-of-tables
 
@@ -767,3 +823,11 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-workflow--filling-in
 
 `FormFields` 把组成的字段排列在填写页面上。宽度较窄时，列数会减少。
+
+## diagrams-reading--document-of-a-drawing
+
+可以用图的内容生成 Markdown 格式的设计文档、决定记录或界面一览。修改图后再次生成时，人写的文字会保留。
+
+## diagrams-reading--document-in-a-folder
+
+传入 `documentFolder` 后，文档会保存到应用的文件夹中。下次打开窗口时会自动找到该文档，更新时保留人写的文字。

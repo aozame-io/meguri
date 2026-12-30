@@ -24,6 +24,8 @@ export type Reference = {
   onDelete: string | undefined;
   /** The same when its key changes. */
   onUpdate: string | undefined;
+  /** Said by a relation of the program alone, which the database knows nothing of. */
+  isLoose?: boolean;
 };
 
 /** What of the text has no place in the drawing, by the words that SQL has for it, and how often. */
@@ -54,7 +56,7 @@ export function referenceAt(
   };
 }
 
-function mark({ columns }: Table, names: readonly string[], key: ColumnKey): void {
+export function mark({ columns }: Table, names: readonly string[], key: ColumnKey): void {
   columns
     .filter((column) => names.some((name) => sameName(name, column.name)))
     .forEach((column) => {
@@ -62,7 +64,7 @@ function mark({ columns }: Table, names: readonly string[], key: ColumnKey): voi
     });
 }
 /** Several columns get one number, and their places where they are not in the order of the rows. */
-function markTogether(table: Table, names: readonly string[], kind: 'UK' | 'IX'): void {
+export function markTogether(table: Table, names: readonly string[], kind: 'UK' | 'IX'): void {
   if (names.length < 2) {
     mark(table, names, kind);
     return;

@@ -8,6 +8,7 @@ import { tidy } from '../canvas/marks';
 import type { Diagram, End, Line, Page, Shape, TextLook, Thing } from '../model';
 import { sameLetters } from '../runs';
 import { withAboutIn } from './about';
+import { withOwnColors } from './cloudNames';
 import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { asInFiles } from './frames';
@@ -181,6 +182,7 @@ function elementFor(thing: Thing): XmlElement {
   const before = isAsRead(thing) ? thing : readCell(kept);
   let { cell } = kept;
   let style = styleFor(cell.attrs['style'] ?? '', before, thing);
+  if (before !== thing && thing.kind === 'shape') style = withOwnColors(style, thing.look);
   const attrs: Record<string, string | undefined> = {};
   const owner: Record<string, string | undefined> = { id: thing.id };
   if (!sameLetters(before.text, thing.text)) {

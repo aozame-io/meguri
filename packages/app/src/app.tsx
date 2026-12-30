@@ -10,14 +10,15 @@ import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
 import { FileOf, fittingOf } from './checked';
+import { documentFolderOf } from './documentFolder';
 import { DrawingList } from './drawingList';
 import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
 import { handOn } from './handOn';
 import { HeadEnd, HeadStart, type HeadProps } from './head';
-import { History } from './historyLater';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
+import { Files, History, Project } from './overLater';
 import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
@@ -73,9 +74,13 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [ownShapes, setOwnShapes] = useOwnShapes();
   /** The file whose note was closed. */
   const [noted, setNoted] = useState<Diagram | undefined>(undefined);
+  /** The same for the words of what is missing from a workbook. */
+  const [read, setRead] = useState<Diagram['unread']>(undefined);
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
   const { over } = state;
+  /** What lies over it takes the whole window. */
+  const isCovered = over === 'history' || over === 'files' || over === 'project';
   /** It is still as it came with a link. */
   const isLinked = state.fromLink && current === undefined;
   /** Nobody else keeps it. */
@@ -132,7 +137,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['app']}>
         {/* The drawing stays as it is below the history, with all that can be undone */}
-        <div className={s['under']} inert={over === 'history'}>
+        <div className={s['under']} inert={isCovered}>
           {atList ? (
             <header className={s['head']}>
               <HeadStart {...head} />
@@ -161,6 +166,12 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
           )}
+          {opened !== noted && inFile && formOf(title) === 'csv' && state.isMore ? (
+            <Notice onClose={() => setNoted(opened)}>{words.onlyTable}</Notice>
+          ) : null}
+          {state.unread === undefined || state.unread === read ? null : (
+            <Notice onClose={() => setRead(state.unread)}>{words.unread(state.unread)}</Notice>
+          )}
           {atList && shelf !== undefined ? (
             <DrawingList
               entries={entries}
@@ -177,11 +188,13 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              tableRow={state.row}
               earlier={state.reviews ? state.before : undefined}
               follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
               fileItems={fileItems(session, words)}
+              documentFolder={documentFolderOf(ofFolder, session, shelf)}
               barStart={<HeadStart {...head} />}
               barEnd={<HeadEnd {...head} />}
               onSave={() => void session.save()}
@@ -209,6 +222,23 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         </div>
         {over === 'history' ? (
           <History language={language} name={words.history} session={session} title={title} />
+        ) : null}
+        {over === 'project' && ofFolder.folder !== undefined ? (
+          <Project
+            language={language}
+            title={words.project}
+            folder={ofFolder.folder.handle}
+            session={session}
+          />
+        ) : null}
+        {over === 'files' ? (
+          <Files
+            language={language}
+            words={words}
+            session={session}
+            alone={state.alone}
+            folder={ofFolder.folder}
+          />
         ) : null}
       </main>
     </UiProvider>

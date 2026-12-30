@@ -9,6 +9,7 @@ import { familyOf, isOnLine } from '../shapes/place';
 import { axesRule, formsRule, isVertical } from '../textFlow';
 import { isComposing } from './composing';
 import { withRoom } from './diamonds';
+import { endsTyping } from './drafts';
 import type { Editor } from './editor';
 import { removed, withText, withTextLook } from './edits';
 import { alignRule, caseRule } from './flowRules';
@@ -168,8 +169,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     event.stopPropagation();
     // Enter and Escape of an input method choose or drop its suggestion
     if (isComposing(event) || open === undefined) return;
-    const { field, id } = open;
-    const { key } = event;
+    const [{ field, id }, { key }] = [open, event];
     const isShortcut = event.ctrlKey || event.metaKey;
     const sign = KEYS[event.shiftKey ? key.toUpperCase() : key.toLowerCase()];
     if (isShortcut && !event.altKey && sign !== undefined) {
@@ -184,7 +184,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     } else if (key === 'Tab') {
       close();
       options.next?.(id, event.shiftKey ? -1 : 1);
-    } else if (key === 'Escape' || (key === 'Enter' && isShortcut)) close();
+    } else if (endsTyping(editor, id, event)) close();
     else return;
     event.preventDefault();
   };

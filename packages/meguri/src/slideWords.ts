@@ -28,6 +28,14 @@ export type SlideWords = {
   slideLayouts: Readonly<Record<SlideLayout, string>>;
   /** What an empty place on a slide says while it is edited. */
   slidePrompts: Readonly<Record<Slot, string>>;
+  /** Puts a page of the drawing on the slide, as a picture that stays like it. */
+  showDiagram: string;
+  /** Above what is said of such a picture. */
+  shownPage: string;
+  shownPageHint: string;
+  openShownPage: string;
+  /** The window for the text of a whole talk. */
+  slidesFrom: string;
   theme: string;
   /** All that are offered, for screen readers. */
   themes: string;
@@ -70,6 +78,11 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: 'Blank',
     },
     slidePrompts: { title: 'Add a title', subtitle: 'Add a subtitle', body: 'Add text' },
+    showDiagram: 'Show a page of this drawing',
+    shownPage: 'A page of this drawing',
+    shownPageHint: 'It is drawn anew when that page is changed.',
+    openShownPage: 'Open the page',
+    slidesFrom: 'Write a talk',
     theme: 'Theme',
     themes: 'Colors and fonts',
     themeNames: {
@@ -121,6 +134,11 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '白紙',
     },
     slidePrompts: { title: '見出しを入力', subtitle: '小見出しを入力', body: '本文を入力' },
+    showDiagram: 'この図のページを載せる',
+    shownPage: 'この図のページ',
+    shownPageHint: '元のページを直すと、ここも変わります。',
+    openShownPage: '元のページを開く',
+    slidesFrom: '発表を書く',
     theme: 'テーマ',
     themes: '色とフォント',
     themeNames: {
@@ -177,6 +195,11 @@ export const SLIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SlideWords>> = {
       blank: '空白',
     },
     slidePrompts: { title: '输入标题', subtitle: '输入副标题', body: '输入正文' },
+    showDiagram: '显示此图的页面',
+    shownPage: '此图的页面',
+    shownPageHint: '修改原页面后，这里也会随之更新。',
+    openShownPage: '打开原页面',
+    slidesFrom: '撰写演示',
     theme: '主题',
     themes: '颜色和字体',
     themeNames: {

@@ -1,15 +1,26 @@
 /** Diagrams that are made of a text, and made anew when that text is changed. */
 import type { ThingId } from '../brands';
 import type { Only } from '../database/only';
+import { loadDrizzle } from '../drizzle/later';
+import { mayBeDynamoFile } from '../dynamo/known';
+import { asDesign, loadDynamo } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import { routeFor } from '../file/fresh';
 import { newId } from '../id';
 import type { Page, Shape, Thing } from '../model';
+import { loadLate } from '../more/later';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { around, familyOf } from '../shapes/place';
 import { scribed } from '../written/scribe';
-import { halfTypedLine, isMermaid, tellsTables, writtenThings } from '../written/written';
+import {
+  halfTypedLine,
+  isMermaid,
+  tellsDesign,
+  tellsDrizzle,
+  tellsTables,
+  writtenThings,
+} from '../written/written';
 import type { Editor } from './editor';
 import { retold, type Way } from './retelling';
 import { gathered, scopeOf } from './tellingScope';
@@ -37,6 +48,9 @@ type TellingOptions = {
 export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: TellingOptions) {
   // A text can be typed or pasted from now on
   void loadPlant();
+  void loadDynamo();
+  void loadLate();
+  void loadDrizzle();
   const way = (): Way => ({ route: routeFor(editor.diagram()), measure: editor.measure });
   /** The text of a group as the page has it now, and the page where all that it is about has its keys. */
   type Now = { readonly page: Page; readonly group: Shape };
@@ -58,7 +72,8 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
   };
   /** The page before somebody began to type in the text of a group, and after the last letter. */
   let writing: { group: string; before: Page; after: Page; step: string } | undefined;
-  const thingsIn = (text: string): readonly Thing[] => {
+  const thingsIn = (said: string): readonly Thing[] => {
+    const text = asDesign(said);
     const home = { ...way(), layer: editor.layer() };
     // The screens of a flow are no parts of anything
     return editor.diagram().format === 'flow'
@@ -66,10 +81,16 @@ export function tellingCommands(editor: Editor, { stamp, isInSight, bring }: Tel
       : toldGroup(text, editor.page(), home);
   };
   return {
-    /** What a text of Mermaid or PlantUML tells, or nothing for any other text; that of tables also from SQL. */
+    /** What a text of Mermaid or PlantUML tells, or nothing for any other text; that of tables also from SQL and Drizzle. */
     toldIn(text: string, only?: Only): readonly Thing[] | undefined {
       try {
-        return isMermaid(text) || isPlant(text) || only !== undefined || tellsTables(text)
+        return isMermaid(text) ||
+          isPlant(text) ||
+          only !== undefined ||
+          tellsTables(text) ||
+          tellsDrizzle(text) ||
+          tellsDesign(text) ||
+          mayBeDynamoFile(text)
           ? thingsIn(text)
           : undefined;
       } catch {

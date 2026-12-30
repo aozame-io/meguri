@@ -44,7 +44,7 @@ const folderOf = async (name: string, from: string): Promise<string> =>
   dirname(await Bun.resolve(`${name}/package.json`, from));
 
 /** 束ねて配る、他の人のコードのライセンス。Preact（MIT）、MathJax と、その化学式の読み取り（どちらも Apache-2.0）、
- * GPU で描くプログラムに入っている Rust の部品（MIT など）、フォントを絞る HarfBuzz（Old MIT）、AWS のアイコン（CC BY-ND 2.0）。 */
+ * GPU で描くプログラムに入っている Rust の部品（MIT など）、フォントを絞る HarfBuzz（Old MIT）、AWS のアイコン（CC BY-ND 2.0）、PDF を描く PDF.js（Apache-2.0）。 */
 async function licenses(): Promise<string> {
   const mathjax = await Bun.resolve('mathjax-full/LICENSE', import.meta.dir);
   const parser = await Bun.resolve('mhchemparser/LICENSE.txt', dirname(mathjax));
@@ -54,10 +54,18 @@ async function licenses(): Promise<string> {
   const crates = join(await folderOf('@meguri-dev/core', editor), 'licenses.txt');
   const aws = join(await folderOf('@meguri-dev/aws-icons', import.meta.dir), 'icons');
   const harfbuzz = join(dirname(crates), 'harfbuzz.txt');
-  const [framework, first, second, painter, cutter, credit, icons] = await Promise.all(
-    [preact, mathjax, parser, crates, harfbuzz, join(aws, 'README.md'), join(aws, 'LICENSE')].map(
-      (file) => Bun.file(file).text(),
-    ),
+  const pdfjs = join(await folderOf('pdfjs-dist', import.meta.dir), 'LICENSE');
+  const [framework, first, second, painter, cutter, credit, icons, pdf] = await Promise.all(
+    [
+      preact,
+      mathjax,
+      parser,
+      crates,
+      harfbuzz,
+      join(aws, 'README.md'),
+      join(aws, 'LICENSE'),
+      pdfjs,
+    ].map((file) => Bun.file(file).text()),
   );
   return [
     `preact (https://preactjs.com)\n\n${framework}`,
@@ -66,6 +74,7 @@ async function licenses(): Promise<string> {
     `meguri-painter\n\n${painter}`,
     `HarfBuzz (https://github.com/harfbuzz/harfbuzz)\n\n${cutter}`,
     `aws-icons-for-plantuml (https://github.com/awslabs/aws-icons-for-plantuml)\n\n${credit}\n\n${icons}`,
+    `PDF.js (https://github.com/mozilla/pdf.js)\n\n${pdf}`,
   ].join('\n\n');
 }
 
@@ -102,6 +111,15 @@ async function dropCopies(outdir: string, main: string, parts: readonly string[]
     }),
   );
 }
+
+/** PDF に入っていない文字（日本語など）と、JPEG 2000 や JBIG2 の画像、色を読むもの。PDF の中のプログラムを動かす quickjs は入れない。 */
+const PDF_PARTS = [
+  'cmaps/*',
+  'standard_fonts/*',
+  'iccs/*',
+  'wasm/{jbig2,openjpeg,qcms}*',
+  'wasm/LICENSE_{JBIG2,OPENJPEG,QCMS,PDFJS_JBIG2,PDFJS_OPENJPEG,PDFJS_QCMS}',
+];
 
 export async function buildApp(outdir: string): Promise<void> {
   await rm(outdir, { recursive: true, force: true });
@@ -154,12 +172,24 @@ export async function buildApp(outdir: string): Promise<void> {
     ),
     licenses().then((text) => Bun.write(join(outdir, 'licenses.txt'), text)),
   ]);
+  // PDF.js が、文字や画像の一部を読むときだけ取りに行くファイル
+  const pdfjs = await folderOf('pdfjs-dist', import.meta.dir);
+  await Promise.all(
+    PDF_PARTS.map(async (part) => {
+      const names = await Array.fromAsync(new Bun.Glob(part).scan({ cwd: pdfjs }));
+      await Promise.all(
+        names.map((name) => Bun.write(join(outdir, 'pdf', name), Bun.file(join(pdfjs, name)))),
+      );
+    }),
+  );
   // The icons, the manifest and the service worker, and their tags in the page
   const { warnings } = await finish(outdir, {
     base: './',
     root: import.meta.dir,
     icon: 'src/icons/icon.png',
     manifest,
+    // どの PDF にも要るものではないので、入れたときに全員へは配らない
+    leaveOut: (name) => name.startsWith('pdf/'),
   });
   warnings.forEach((warning) => {
     console.warn(`okeru: ${warning}`);

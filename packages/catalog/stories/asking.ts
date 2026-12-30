@@ -10,7 +10,7 @@ export async function itemOf({ canvas, userEvent }: Steps, name: string): Promis
   await menu.findAllByRole('menuitem');
   // Some have a shortcut after their name
   const isIt = (said: string): boolean => said.startsWith(name);
-  const more = menu.queryByRole('menuitem', { name: 'More…' });
+  const more = menu.queryByRole('menuitem', { name: 'More' });
   if (more !== null && menu.queryByRole('menuitem', { name: isIt }) === null)
     await userEvent.click(more);
   return menu.findByRole('menuitem', { name: isIt });

@@ -12,6 +12,7 @@ import { isLet } from '../database/only';
 import { isOwnPaper } from '../draw/dark';
 import type { Formulas } from '../draw/formulas';
 import { boundsOfAll, sceneOf, type Scene } from '../draw/scene';
+import { withShown } from '../draw/shown';
 import { withFormulas } from '../draw/text';
 import type { DrawOptions } from '../draw/thingParts';
 import { newPage, type Diagram, type Page, type Thing } from '../model';
@@ -26,7 +27,7 @@ import { beginning, type EditorState } from './editorState';
 import { withText } from './edits';
 import { layerOf } from './layers';
 import { withCopies } from './linking';
-import { followed, momentOf, withCommentsOf, type Moment } from './moments';
+import { eachChanged, followed, momentOf, withCommentsOf, type Moment } from './moments';
 import { pageEdits } from './pageEdits';
 import { withPatterns } from './patternsKept';
 import { withStyles } from './restyling';
@@ -45,9 +46,9 @@ export function createEditor(
   let state: EditorState = beginning(momentOf(diagram));
   let drawing: DrawOptions = { measure, live: true, colors: 'both' };
   let scene: Scene | undefined;
-  /** The page without the text that is being typed: the field shows that. */
   /** What is chosen, kept until that or the page changes: every part of the panels asks for it. */
   let chosen: { of: Page['things']; by: Selection<ThingId>; things: readonly Thing[] } | undefined;
+  /** The page without the text that is being typed: the field shows that. */
   let bare: { page: Page; typing: string; shown: Page } | undefined;
 
   const now = (): Moment => state.history.now.value;
@@ -66,36 +67,32 @@ export function createEditor(
   /** Another moment that is no step to go back to: what is chosen, or which page is shown. */
   const aside = (change: Partial<Moment>): void => {
     const { history } = state;
-    set({
-      history: { ...settle(history), now: { value: { ...now(), ...change }, group: undefined } },
-    });
+    const last = { value: { ...now(), ...change }, group: undefined };
+    set({ history: { ...settle(history), now: last } });
   };
   const commit = (next: Partial<Moment>, group?: string): void => {
     if (state.fixed) return;
-    const { diagram: to } = next;
-    const isRefused = to && !isLet(only?.(), now().diagram, to);
-    const history = record(state.history, { ...now(), ...next }, group);
-    set({ draft: undefined, ...(isRefused !== true && { history }) });
+    const before = now();
+    const value = { ...before, ...next };
+    value.diagram = withShown(value.diagram, before.diagram);
+    const isRefused = !isLet(only?.(), before.diagram, value.diagram);
+    set({ draft: undefined, ...(!isRefused && { history: record(state.history, value, group) }) });
   };
-  const withPage = (next: Page): Diagram => {
-    const { diagram: all } = now();
-    return { ...all, pages: all.pages.map((one) => (one.id === next.id ? next : one)) };
-  };
+  const withPage = (next: Page, { diagram: all } = now()): Diagram => ({
+    ...all,
+    pages: all.pages.map((one) => (one.id === next.id ? next : one)),
+  });
   const step = (history: History<Moment>): void => {
     if (state.fixed) return;
-    const value = withCommentsOf(history.now.value, now());
-    set({
-      draft: undefined,
-      typing: undefined,
-      history: { ...history, now: { ...history.now, value } },
-    });
+    const last = { ...history.now, value: withCommentsOf(history.now.value, now()) };
+    set({ draft: undefined, typing: undefined, history: { ...history, now: last } });
   };
   /** The page after an edit, in order. With the `group` of the last edit, both are one step. */
   const inOrder = (next: Page, was = drawn(), group?: string): Page => {
     const { past, now: last } = state.history;
     const isStep = group !== undefined && group === last.group;
     const base = isStep ? past.at(-1)?.value.diagram.pages.find(({ id }) => id === was.id) : was;
-    const fitted = only?.() === undefined ? next : fittedTables(was, next, measure);
+    const fitted = fittedTables(was, next, measure, only?.() !== undefined);
     return settled(was, withPatterns(was, fitted, measure), drawing.measure, base);
   };
   /** The drawing after an edit, on all pages: things follow their styles, and copies their components. */
@@ -224,7 +221,7 @@ export function createEditor(
     editAll(change: (diagram: Diagram) => Diagram, group?: string): void {
       const { diagram: before } = now();
       const next = change(before);
-      if (next !== before) commit({ diagram: inStep(next) }, group);
+      if (next !== before) commit({ diagram: inStep(eachChanged(before, next, inOrder)) }, group);
     },
     /**
      * Changes the comments of the page, also of a drawing that is only looked at. It is no step to go back to: undo is

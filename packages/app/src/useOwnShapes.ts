@@ -53,7 +53,8 @@ export function useOwnShapes(
         // One can have been added before the others were read
         const early = nowRef.current.isRead ? NONE : nowRef.current.shapes;
         nowRef.current.isRead = true;
-        show([...old, ...early]);
+        // Without any, the whole app would be drawn once more for nothing, right at the start
+        if (old.length > 0 || nowRef.current.shapes.length > 0) show([...old, ...early]);
         if (early.length > 0) await write(store, nowRef.current.shapes, nowRef.current.odd);
       } catch {
         // Nothing is written either: that would take the place of those that could not be read

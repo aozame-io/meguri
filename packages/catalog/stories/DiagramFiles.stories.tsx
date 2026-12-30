@@ -4,16 +4,20 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { drawTable, orderRows } from './diagramCells';
 import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { sales } from './sampleCells';
 import { contexts } from './sampleContexts';
 import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
+import { boards, graphs, parts, systems } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
+import { rules } from './sampleRules';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
 
@@ -32,6 +36,11 @@ type Story = StoryObj<DiagramEditorProps>;
 /** “Export (PNG, SVG, HTML)…” in the File menu shows the picture before it is downloaded: its size, its margin, and what is behind it. */
 export const PictureWithSettings: Story = {
   play: inEnglish(plays.makePicture),
+};
+
+/** An SVG can go by the screen of whoever opens it. The window shows both that it can become, and copies its code. The settings that few need are folded away. */
+export const SvgForEveryScreen: Story = {
+  play: inEnglish(plays.makeLiveSvg),
 };
 
 /** Screens can be exported as “HTML/CSS/JS”: a page of the web on which a press goes on to the next one, with code to build on. It works in the window already. */
@@ -87,6 +96,18 @@ export const FromMdx: Story = {
   play: inEnglish(readDocument),
 };
 
+/** A file of CSV is a table to work in: with the keys of a spreadsheet, sums, an order and a filter. Rows that nobody changes stay in the file to the letter. */
+export const FromCsv: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(orderRows),
+};
+
+/** “Make a chart” over a table puts one on a page beside it. It follows the numbers, and leads back to them. */
+export const ChartOfTable: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(drawTable),
+};
+
 /** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */
 export const WholeDocument: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
@@ -121,6 +142,31 @@ export const FromGantt: Story = {
 /** A C4 diagram of Mermaid. Write on a box or drag it to another boundary, and the text says so. The second line of a box tells what it is, and what it is made with. */
 export const FromC4: Story = {
   args: { label: 'A library', defaultDiagram: contexts },
+};
+
+/** Charts and boards of Mermaid: a pie, an XY chart, a quadrant chart, a timeline, a user journey and a Kanban board. Each follows its text, and the text follows what is changed there: a point that is dragged gets other numbers, and a card in another column belongs to that one. */
+export const FromChartsAndBoards: Story = {
+  args: { label: 'A year in the greenhouse', defaultDiagram: boards },
+};
+
+/** Mermaid diagrams whose text says where all stands: a git graph, an architecture, blocks, requirements and a Sankey diagram. Write on them, draw a line or drag a block, and the text says so. How wide a flow is comes from its number. */
+export const FromGraphs: Story = {
+  args: { label: 'Building a greenhouse', defaultDiagram: graphs },
+};
+
+/** Mermaid diagrams that show what something is made of: a packet, a radar, a treemap, a tree of files, sets, causes, a Cynefin and a Wardley map. Drag a dot of the radar or a part of the Wardley map, and its number changes. The sizes of a treemap come from its numbers. */
+export const FromParts: Story = {
+  args: { label: 'What a greenhouse needs', defaultDiagram: parts },
+};
+
+/** Mermaid diagrams of who does what: use cases, a swimlane diagram, the flow of an agent, and the newer way to write C4. What is moved from one frame to another is moved in the text too. */
+export const FromSystems: Story = {
+  args: { label: 'Who looks after the plants', defaultDiagram: systems },
+};
+
+/** Mermaid diagrams of rules, events, calls and data: event modeling, a grammar as a railroad diagram, ZenUML and YAML. The names of the events and the words of the rules can be changed in the drawing, all else in the text. ZenUML, JSON and YAML are only shown. */
+export const FromRules: Story = {
+  args: { label: 'The rules of a greenhouse', defaultDiagram: rules },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */

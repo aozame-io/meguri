@@ -8,7 +8,7 @@ import {
   type Stage,
   writeDiagram,
 } from '@meguri-dev/core';
-import { hasExports } from '@meguri-dev/core/internal';
+import { hasDynamo, hasExports } from '@meguri-dev/core/internal';
 
 import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
@@ -16,21 +16,27 @@ import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
-import type { FileItem } from './diagramEditorProps';
+import type { DocumentFolder, FileItem } from './diagramEditorProps';
 import type { DocumentWindowProps } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
+import type { DrawnDocumentProps } from './drawnDocument';
+import { drawnPages } from './drawnPages';
 import { keysOf } from './keyNames';
+import { later } from './later';
 import { PictureWindow, type Pictured } from './pictureWindow';
 import { presented, type Presented } from './presented';
 import { PresentLater } from './presentLater';
 import type { PrintLook } from './printing';
 import { PrintWindow } from './printWindow';
+import { TalkWindow } from './talkWindow';
 import type { TemplateWindow } from './templateWindow';
 import { useLater } from './useLater';
 import type { DiagramWords } from './words';
 import { XmlWindow, type Written } from './xmlWindow';
 
 export type FileMenuProps = {
+  /** What the drawing is called. */
+  name: string;
   stage: Stage | undefined;
   words: DiagramWords;
   readOnly: boolean;
@@ -48,6 +54,7 @@ export type FileMenuProps = {
   onDownload: (...wanted: Wanted) => void;
   onPrint: (look: PrintLook) => void;
   fileItems: readonly FileItem[] | undefined;
+  documentFolder: DocumentFolder | undefined;
 };
 
 /** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. So is Markdown. */
@@ -56,11 +63,11 @@ const FILES: Readonly<Record<DiagramFormat, readonly FileKind[]>> = {
   drawio: ['drawio', 'json', 'mmd'],
   flow: ['flow', 'json', 'drawio'],
   md: ['md', 'json', 'drawio', 'mmd'],
+  csv: ['csv', 'json', 'drawio'],
 };
 
 const picturedNow = ({ editor }: Stage): Pictured => ({
-  diagram: editor.diagram(),
-  page: editor.place(),
+  ...drawnPages(editor.diagram(), editor.place()),
   chosen: editor.selection(),
   formulas: editor.formulas(),
 });
@@ -71,6 +78,11 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
   turn: (before?.turn ?? 0) + 1,
 });
 
+const DynamoWindow = later(() => import('./dynamoWindow'));
+const DrawnDocument = later<DrawnDocumentProps>(async () => {
+  const loaded = await import('./drawnDocument');
+  return { View: loaded.DrawnDocument };
+});
 const documentWindow = () => import('./documentWindow');
 function WholeDocument(props: DocumentWindowProps) {
   const parts = useLater(documentWindow);
@@ -84,7 +96,11 @@ export function FileMenu(props: FileMenuProps) {
   const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
   const databaseId = useId();
   const [databased, setDatabased] = useState<Databased | undefined>(undefined);
+  const [isDynamoOpen, setIsDynamoOpen] = useState(false);
+  const drawnId = useId();
+  const [drawn, setDrawn] = useState(false);
   const [whole, setWhole] = useState(false);
+  const [talks, setTalks] = useState(false);
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
   const [began, setBegan] = useState<Presented | undefined>(undefined);
@@ -101,7 +117,12 @@ export function FileMenu(props: FileMenuProps) {
   const editor = stage?.editor;
   const hasSlides = stage?.commands.hasSlides() === true;
   // The form that the drawing came in is the first
-  const files = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
+  const inForm = FILES[editor === undefined ? 'json' : formatOf(editor.diagram())];
+  /** A table is no picture: it goes into a file of its own kind. */
+  const isTable = editor?.drawn().cells !== undefined;
+  const files = isTable
+    ? [...new Set<FileKind>([...inForm.filter((kind) => kind !== 'mmd'), 'csv'])]
+    : inForm;
   return (
     <>
       <Menu label={words.file} icon={<FileIcon />}>
@@ -141,8 +162,8 @@ export function FileMenu(props: FileMenuProps) {
                   title={hasSlides ? words.addSlide : words.makeSlides}
                   onClick={() => {
                     const count = editor?.diagram().pages.length ?? 0;
-                    const name = words.slideName(hasSlides ? count + 1 : 1);
-                    stage?.commands.addSlide(name, hasSlides ? 'content' : 'cover');
+                    if (hasSlides) stage.commands.addSlide(words.slideName(count + 1));
+                    else setTalks(true);
                   }}
                 />
               </>
@@ -163,38 +184,66 @@ export function FileMenu(props: FileMenuProps) {
             onClick={() => setDatabased(databasedNow(stage))}
           />
         ) : null}
-        <MenuSeparator />
-        <MenuItem
-          title={words.exportWith}
-          opens={pictureId}
-          onClick={() => {
-            void show();
-          }}
-        />
-        {editor === undefined || !hasExports(editor.diagram()) ? null : (
+        {editor === undefined || !hasDynamo(editor.page()) ? null : (
+          <MenuItem title={words.asDynamo} onClick={() => setIsDynamoOpen(true)} />
+        )}
+        {isTable || files.includes('md') ? null : (
+          <MenuItem title={words.toDocument} onClick={() => setDrawn(true)} />
+        )}
+        {isTable ? null : <MenuSeparator />}
+        {isTable ? null : (
+          <MenuItem
+            title={words.exportWith}
+            opens={pictureId}
+            onClick={() => {
+              void show();
+            }}
+          />
+        )}
+        {isTable || editor === undefined || !hasExports(editor.diagram()) ? null : (
           <MenuItem title={words.downloads.exports} onClick={() => onDownload('exports')} />
         )}
-        <MenuSeparator />
-        <MenuItem
-          title={words.print}
-          opens={printId}
-          onClick={() => {
-            void show();
-          }}
-        />
-        <MenuItem
-          title={words.present}
-          onClick={() => {
-            if (stage !== undefined) setBegan(presented(stage, props.screens));
-          }}
-        />
+        {isTable ? null : (
+          <>
+            <MenuSeparator />
+            <MenuItem
+              title={words.print}
+              opens={printId}
+              onClick={() => {
+                void show();
+              }}
+            />
+            <MenuItem
+              title={words.present}
+              onClick={() => {
+                if (stage !== undefined) setBegan(presented(stage, props.screens));
+              }}
+            />
+          </>
+        )}
       </Menu>
       {stage === undefined || readOnly ? null : (
         <XmlWindow id={xmlId} stage={stage} written={written} words={words} />
       )}
+      {isDynamoOpen && stage !== undefined ? (
+        <DynamoWindow stage={stage} words={words} onClose={() => setIsDynamoOpen(false)} />
+      ) : null}
       <DatabaseWindow id={databaseId} of={databased} words={words} />
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
+      {talks && stage !== undefined ? (
+        <TalkWindow stage={stage} words={words} onClose={() => setTalks(false)} />
+      ) : null}
+      {drawn && stage !== undefined ? (
+        <DrawnDocument
+          id={drawnId}
+          stage={stage}
+          name={props.name}
+          folder={props.documentFolder}
+          words={words}
+          onClose={() => setDrawn(false)}
+        />
+      ) : null}
       {whole && stage !== undefined ? (
         <WholeDocument
           id={documentId}

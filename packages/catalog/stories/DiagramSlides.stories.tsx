@@ -18,10 +18,22 @@ export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
 
-/** “Make slides” in the File menu begins. The plus button asks for a layout, and adds a slide with places for its texts. */
+/** “Make slides” in the File menu asks for a text, or begins with an empty slide. The plus button asks for a layout, and adds a slide with places for its texts. */
 export const FirstSlides: Story = {
   args: { defaultDiagram: samples.empty },
   play: inEnglish(plays.makeSlides),
+};
+
+/** A whole talk is written as a text, where each part between dashes becomes a slide. The window begins with one that asks others to decide. */
+export const WriteATalk: Story = {
+  args: { defaultDiagram: samples.empty },
+  play: inEnglish(plays.writeTalk),
+};
+
+/** A slide shows a page of the same drawing. The picture on it follows that page. */
+export const ShownPage: Story = {
+  args: { defaultDiagram: samples.planned },
+  play: inEnglish(plays.followPlan),
 };
 
 /** A theme gives all slides its colors and fonts. The colors are styles too, and a shape that is added has them. */

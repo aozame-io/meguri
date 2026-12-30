@@ -1,6 +1,7 @@
 /** The types of columns, and the names that each database has for them. */
 import { describe, expect, test } from 'bun:test';
 
+import { databaseOf, diagramFromText } from '../src';
 import type { ColumnText } from '../src/database/row';
 import { DIALECTS, typeIn, typeToRefer, typeWord, valueIn } from '../src/database/types';
 
@@ -29,6 +30,14 @@ describe('types', () => {
     expect(inAll('bigint(20)')).toEqual(['bigint', 'bigint(20)', 'bigint']);
     expect(inAll('character varying(20)')[1]).toBe('varchar(20)');
     expect(inAll('my_type')).toEqual(['my_type', 'my_type', 'my_type']);
+  });
+  test('of two words are read from a dump', () => {
+    const dump =
+      "CREATE TABLE a (b character varying(20) DEFAULT 'x'::character varying NOT NULL, c text CHARACTER SET utf8);";
+    expect(databaseOf(diagramFromText(dump)).tables[0]?.columns).toMatchObject([
+      { type: 'character varying(20)', standard: "'x'::character varying", keys: ['NN'] },
+      { type: 'text' },
+    ]);
   });
   test('that count up', () => {
     expect(inAll('bigserial', { keys: ['PK'] })).toEqual(['bigserial', 'bigint+', 'INTEGER+']);

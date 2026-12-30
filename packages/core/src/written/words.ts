@@ -1,4 +1,5 @@
 /** What the kinds of Mermaid text have in common: how a label is written, and looks. */
+import { NO_COLOR, type Color } from '../brands';
 import { colorOf } from '../file/color';
 import type { SketchLook } from './sketch';
 
@@ -40,8 +41,8 @@ export function labelOf(text: string): string {
     .trim();
 }
 
-export const colorIn = (value = ''): string | undefined =>
-  value === 'none' ? value : colorOf(value);
+export const colorIn = (value = ''): Color | undefined =>
+  value === 'none' ? NO_COLOR : colorOf(value);
 
 /** `fill:#f9f,stroke:#333,stroke-width:4px` */
 export function lookIn(text: string): SketchLook {

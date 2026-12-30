@@ -58,17 +58,20 @@ export type FaintText = { readonly id: ThingId; readonly ratio: number };
 /** What is behind the texts, each time for the things as they are now. */
 function lookingBehind(scene: Scene) {
   const paper = laidOn(scene.page.background ?? '#ffffff', 1, WHITE) ?? WHITE;
+  const drawn = scene.order.map(({ id }) => scene.placed.get(id));
   return (thing: Drawn): Light | undefined => {
     const at = spotOf(scene, thing);
     if (at === undefined) return undefined;
     const { back, beside } = thing.textLook;
     const isInside = beside.x === 0 && beside.y === 0;
-    const last = scene.order.findIndex(({ id }) => id === thing.id);
-    const below = scene.order
-      .slice(0, isInside ? last + 1 : last)
-      .flatMap(({ id }) => scene.placed.get(id) ?? [])
-      .filter((placed) => isOn(placed, at))
-      .reduce<Light | undefined>((light, placed) => under(placed, at, light), paper);
+    const own = scene.order.findIndex(({ id }) => id === thing.id);
+    const end = isInside ? own + 1 : own;
+    // For each text all things are gone through, so nothing is made on the way
+    const below = drawn.reduce<Light | undefined>(
+      (light, placed, i) =>
+        i < end && placed !== undefined && isOn(placed, at) ? under(placed, at, light) : light,
+      paper,
+    );
     return back === undefined ? below : laidOn(back, 1, below ?? WHITE);
   };
 }
@@ -125,6 +128,9 @@ const cleared = (thing: Drawn, back: Light): Drawn => {
   };
 };
 
+/** Asked for with each step of the panel, also when only something else than the drawing has changed. */
+const faint = new WeakMap<Scene, readonly FaintText[]>();
+
 export function readableCommands(editor: Editor) {
   const toldFor = (thing: Thing): Told | undefined => {
     if (!isWritten(thing)) return undefined;
@@ -139,15 +145,20 @@ export function readableCommands(editor: Editor) {
       return worst(chosen.flatMap((thing) => toldFor(thing) ?? []));
     },
     /** The texts of the page that are hard to read, from the hardest on. */
-    faintTexts(): FaintText[] {
-      const { order } = editor.scene();
+    faintTexts(): readonly FaintText[] {
+      const scene = editor.scene();
+      const { order } = scene;
       if (order.length > MOST) return [];
-      return order
+      const known = faint.get(scene);
+      if (known !== undefined) return known;
+      const found = order
         .flatMap((thing) => {
           const told = toldFor(thing);
           return told?.level === 'low' ? [{ id: thing.id, ratio: told.ratio }] : [];
         })
         .toSorted((a, b) => a.ratio - b.ratio);
+      faint.set(scene, found);
+      return found;
     },
     /** Makes the color of these texts lighter or darker, until they can be read. */
     makeLegible(ids: readonly string[] = editor.selection()): void {

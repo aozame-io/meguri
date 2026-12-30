@@ -14,7 +14,10 @@ import { routeFor } from './fresh';
 /** Those that somebody made one of in the editor know how they were before. */
 const saidIn = ({ things }: Page): ThingId[] =>
   things
-    .filter(({ means }) => means !== undefined && means.was === undefined && means.as !== 'column')
+    .filter(
+      ({ means }) =>
+        means?.was === undefined && (means?.as === 'table' || means?.as === 'relation'),
+    )
     .map(({ id }) => id);
 
 /** The drawing with tables and relations of all that is said to be one, and the same one where there is nothing like that. */

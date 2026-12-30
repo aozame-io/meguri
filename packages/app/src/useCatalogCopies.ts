@@ -20,6 +20,8 @@ export function useCatalogCopies(): Given {
   useEffect(() => {
     const start = async (): Promise<void> => {
       const kept = await copies.all();
+      // Nothing is said then: the whole app would be drawn once more, right at the start
+      if (kept.length === 0) return;
       // One may have been taken in while they were read
       const taken = new Set(nowRef.current.map(({ address }) => address));
       change([...kept.filter(({ address }) => !taken.has(address)), ...nowRef.current]);

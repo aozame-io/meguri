@@ -89,13 +89,8 @@ export function TextPart({
   ] as const;
   const { isWritten, list: listNow } = listsSeen(editor.page(), ids);
   const isLined = editor
-    .page()
-    .things.some(
-      (thing) =>
-        thing.kind !== 'layer' &&
-        ids.includes(thing.id) &&
-        thing.text.some((run) => run.underline === true),
-    );
+    .chosen()
+    .some((thing) => thing.kind !== 'layer' && thing.text.some((run) => run.underline === true));
   const { top, middle, bottom } = words.valigns;
   const { inset } = look;
   return (

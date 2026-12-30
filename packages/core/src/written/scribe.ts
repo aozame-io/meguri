@@ -1,30 +1,28 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import { NO_THING, type ThingId } from '../brands';
+import { drizzleHere } from '../drizzle/later';
+import { isDesign } from '../dynamo/known';
+import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
+import { isLate, isOneWay, isPlotted, lateScribed } from '../more/later';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
-import { rewriteContexts } from './contextMoves';
-import { CONTEXT_HEADER, DYNAMIC } from './contexts';
-import { contextTongue } from './contextScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
 import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
+import { FLOW_HEADER } from './flowText';
 import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
 import { rewriteLines } from './lineScribe';
-import { scribedIdeas } from './mindScribe';
-import { planned } from './planScribe';
 import { nameAfter, renamed, renamesOf, type Renames } from './renames';
 import type { Rewritten, Saying } from './saying';
-import { scribedScore } from './sequenceScribe';
 import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
-import { tellsTables } from './written';
+import { tellsTables, writesDrizzle } from './written';
 
 type Scribe = {
-  readonly header: RegExp;
   readonly tongue: Tongue;
   readonly rewrite: (text: string, was: Saying, now: Saying, renames: Renames) => Rewritten;
   /** The text said in another way, that has a name for everything. */
@@ -32,9 +30,9 @@ type Scribe = {
   /** Whether all may be written anew where the old text cannot be mended. */
   readonly isAnew?: boolean;
 };
-const SCRIBES: readonly Scribe[] = [
+const SCRIBES: readonly (Scribe & { readonly header: RegExp })[] = [
   {
-    header: /^(?:flowchart(?:-elk)?|graph)\b/u,
+    header: FLOW_HEADER,
     tongue: FLOW_TONGUE,
     rewrite: rewriteFlow,
     tidied: namedGroups,
@@ -57,29 +55,29 @@ const SCRIBES: readonly Scribe[] = [
     rewrite: rewriteLines(STATE_GRAMMAR),
     isAnew: true,
   },
-  { header: DYNAMIC, tongue: contextTongue(true), rewrite: rewriteContexts, isAnew: true },
-  { header: CONTEXT_HEADER, tongue: contextTongue(false), rewrite: rewriteContexts, isAnew: true },
 ];
 
 const GANTT = /^gantt\b/iu;
 const SEQUENCE = /^sequenceDiagram\b/u;
 /** Kinds that are told in a way of their own. */
-const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
-  [SEQUENCE, scribedScore],
-  [/^mindmap(?!\S)/u, scribedIdeas],
-  [GANTT, planned],
-];
-const ownScribe = (text: string): typeof scribedScore | undefined => {
-  const start = bare(text).trimStart();
-  return (
-    OWN.find(([header]) => header.test(start))?.[1] ??
-    (tellsTables(text) ? scribedTables : undefined)
-  );
+export type OwnScribe = (
+  text: string,
+  scope: Scope,
+  told: Keyed,
+  tell: (text: string) => Keyed | undefined,
+) => Scribed | undefined;
+/** A schema of Drizzle, as soon as what writes it is there. */
+const scribedSchema: OwnScribe = (text, scope, old, read) =>
+  scribedTables(text, scope, old, read, drizzleHere());
+const ownScribe = (text: string): OwnScribe | undefined => {
+  if (isDesign(text)) return dynamoHere()?.scribedDesign;
+  if (tellsTables(text)) return scribedTables;
+  return writesDrizzle(text) ? scribedSchema : undefined;
 };
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };
 
 /** What the text says, or nothing where it cannot be read. */
-function tellingOf(text: string, home: Home): Keyed | undefined {
+export function tellingOf(text: string, home: Home): Keyed | undefined {
   try {
     return keyed(text, home);
   } catch {
@@ -150,10 +148,11 @@ function keysFor(
   return new Map(found.flatMap(([id, key]) => (key === undefined ? [] : [[id, key] as const])));
 }
 
-const scribeFor = (text: string): Scribe | undefined => {
+const scribeFor = (text: string): (typeof SCRIBES)[number] | undefined => {
   const start = bare(text).trimStart();
   return SCRIBES.find(({ header }) => header.test(start));
 };
+const isLateText = (text: string): boolean => isLate(bare(text).trimStart());
 const FENCED = /^(?<open>\s*```[^\n]*\n)(?<inner>[\s\S]*?)(?<close>\n[^\S\n]*```\s*)$/u;
 
 /**
@@ -211,9 +210,29 @@ function mended(
     : checked(rewrite(header, NOTHING, now, new Map()));
 }
 
+/** The same, and where the text has no names for all, from one that has. */
+export function mendedBy(
+  scribe: Scribe,
+  text: string,
+  scope: Scope,
+  home: Home,
+): Scribed | undefined {
+  const old = tellingOf(text, home)?.things;
+  return (
+    mended(text, scope, scribe, home, old) ??
+    (scribe.tidied === undefined || old === undefined
+      ? undefined
+      : mended(scribe.tidied(text), scope, scribe, home, old))
+  );
+}
+
 /** The text for what is in the scope now. Nothing for a kind of text that is only read. */
 export function scribed(whole: string, scope: Scope, home: Home): Scribed | undefined {
   const { open = '', inner = whole, close = '' } = FENCED.exec(whole)?.groups ?? {};
+  if (isLateText(inner)) {
+    const next = lateScribed(inner, scope, home);
+    return next && { ...next, text: `${open}${next.text}${close}` };
+  }
   const own = ownScribe(inner);
   if (own !== undefined) {
     const told = tellingOf(inner, home);
@@ -221,13 +240,7 @@ export function scribed(whole: string, scope: Scope, home: Home): Scribed | unde
     return next === undefined ? undefined : { ...next, text: `${open}${next.text}${close}` };
   }
   const scribe = scribeFor(inner);
-  if (scribe === undefined) return undefined;
-  const old = tellingOf(inner, home)?.things;
-  const found =
-    mended(inner, scope, scribe, home, old) ??
-    (scribe.tidied === undefined || old === undefined
-      ? undefined
-      : mended(scribe.tidied(inner), scope, scribe, home, old));
+  const found = scribe && mendedBy(scribe, inner, scope, home);
   return found === undefined ? undefined : { ...found, text: `${open}${found.text}${close}` };
 }
 
@@ -244,7 +257,11 @@ export function scribedSql(scope: Scope, home: Home): Scribed | undefined {
 
 /** What a text says of the way that all goes: with another one, everything finds a new place. */
 export const waysIn = (text: string): string =>
-  [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]
+  [
+    ...bare(text).matchAll(
+      /^\s*(?:flowchart(?:-elk)?|graph|(?:swimlane|agentflow)(?:-beta)?|direction)\s+(?<to>[A-Z]{2})\b/gmu,
+    ),
+  ]
     .map(({ groups }) => groups?.['to'] ?? '')
     .join(' ');
 const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;
@@ -258,6 +275,13 @@ export const isFlowchart = (text: string): boolean =>
 /** Whether a text is an ER diagram of Mermaid. */
 export const tellsEntities = (text: string): boolean =>
   scribeFor(innerOf(text))?.tongue === ENTITY_TONGUE;
+/** Whether the text says where all stands, so that nothing is held where it was. */
+export const placesAll = (text: string): boolean =>
+  isPlan(text) || (isLateText(innerOf(text)) && isPlotted(innerOf(text)));
+/** Whether the text shows in the drawing, but no change there has words in it. */
+export const isOnlyShown = (text: string): boolean => isOneWay(bare(innerOf(text)).trimStart());
 /** Whether changes in the drawing find their way into such a text. */
 export const isScribed = (text: string): boolean =>
-  ownScribe(innerOf(text)) !== undefined || scribeFor(innerOf(text)) !== undefined;
+  isLateText(innerOf(text)) ||
+  ownScribe(innerOf(text)) !== undefined ||
+  scribeFor(innerOf(text)) !== undefined;

@@ -3,6 +3,7 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { lettersMissing } from './cutting/letters';
+export { loadCsv } from './cells/later';
 export { fontRights } from './fontFile';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
@@ -22,7 +23,7 @@ export { fitsAddress, isNarrow } from './catalog/values';
 export { measuring } from './draw/text';
 export { UNDERLINE } from './draw/underlines';
 export { soundAxes, soundForms } from './textFlow';
-export { isScribed } from './written/scribe';
+export { isOnlyShown, isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
 export type { AskKind } from './asks';
@@ -100,6 +101,7 @@ export { FARTHEST_TILT, FLAT, type Tilt } from './tilt';
 export { FARTHEST_REPEAT, MOST_REPEATS, type Repeat } from './repeat';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
+export { pagesOnSlides } from './draw/showing';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export {
   canStack,
@@ -123,6 +125,7 @@ export {
   iconParams,
   isRounded,
   isScreen,
+  NAMED_SCREEN,
   LANE_ON_SIDE,
   PLAIN_FRAME,
   SECTION,
@@ -184,11 +187,13 @@ export {
 export type { DatabaseProblem } from './database/checks';
 export { type ColumnKey, COUNTS_UP } from './database/row';
 export { databaseIn } from './database/tables';
+export type { DynamoProblem } from './dynamo/checks';
+export { hasDynamo } from './dynamo/known';
+export type { DynamoTitles } from './dynamo/write';
 export { showsOnlyTables } from './file/mermaid';
-export { type SheetTitles, sheetOf } from './database/tableSheet';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
-export { leftOutOf, tellsTables } from './written/written';
+export { leftOutOf, tellsDrizzle, tellsTables } from './written/written';
 export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';

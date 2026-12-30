@@ -3,8 +3,6 @@ import type { SetPart } from '@meguri-dev/core';
 import {
   BPMN_SHAPES,
   DATA_TABLE,
-  FRAME,
-  SECTION,
   ITEM_LIST,
   LANE_ON_SIDE,
   LANE_TABLE,
@@ -14,6 +12,7 @@ import {
 } from '@meguri-dev/core/internal';
 
 import { ICON_KINDS } from './cloudWords';
+import { SCREENS } from './offeredScreens';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import type { DiagramWords } from './words';
 
@@ -51,10 +50,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'message',
     ],
   ],
-  [
-    'screens',
-    ['phoneScreen', 'tabletScreen', 'desktopScreen', 'paperFrame', 'dialogScreen', FRAME, SECTION],
-  ],
+  ['screens', SCREENS],
   ['containers', ['swimlane', LANE_ON_SIDE, ITEM_LIST, TITLED_TABLE, LANE_TABLE]],
   [
     'flowchart',

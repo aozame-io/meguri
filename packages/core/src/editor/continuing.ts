@@ -8,6 +8,7 @@ import { around, familyOf, type Family } from '../shapes/place';
 import { cellAt, gridOf, isTable, spotOf } from '../shapes/tables';
 import { stepAfter, stepStamp } from '../workflow/editing';
 import { stepOf, type WorkflowRules } from '../workflow/workflow';
+import { emptyScreen, isDraft } from './drafts';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { reformed } from './kinds';
@@ -18,12 +19,15 @@ import { likeStandardLine } from './standard';
 
 /** Room for a word on the line, such as Yes. */
 const BESIDE = 80;
+/** What somebody does on a screen takes more of them. */
+const BESIDE_SCREEN = 160;
 const BOX = 'rectangle';
 /** After one of these comes a step, and hardly ever another one of them. */
 export const BEFORE_STEP: ReadonlySet<string> = new Set(['rhombus', 'terminator']);
 
 /** What the next one looks like: the same, or after a question or a start the step before it, or else a plain one. */
 function patternOf(family: Family, page: Page, from: Shape): Shape {
+  if (isDraft(from)) return emptyScreen(from);
   if (!BEFORE_STEP.has(from.shape)) return from;
   const before = page.things
     .filter((thing) => thing.kind === 'line')
@@ -107,9 +111,10 @@ function continuedTo(
   const way = WAYS[side];
   const pattern = next ?? patternOf(family, page, from);
   const { width, height } = pattern.box;
+  const gap = isDraft(from) && way.x !== 0 ? BESIDE_SCREEN : BESIDE;
   const beside = (one: Box): Point => ({
-    x: one.x + (one.width - width) / 2 + way.x * ((one.width + width) / 2 + BESIDE),
-    y: one.y + (one.height - height) / 2 + way.y * ((one.height + height) / 2 + BESIDE),
+    x: one.x + (one.width - width) / 2 + way.x * ((one.width + width) / 2 + gap),
+    y: one.y + (one.height - height) / 2 + way.y * ((one.height + height) / 2 + gap),
   });
   const lane = family.byId.get(from.parent);
   const isOut = (box: Box): boolean => lane?.kind === 'shape' && leaves(box, lane);
@@ -169,6 +174,8 @@ export const continuing = (editor: Editor, { show, workflow, onSide }: Continuin
     const next = continuedTo(editor.page(), from.id, side, lineOf, other ?? step);
     if (next === undefined) return;
     editor.edit(() => next.page, { select: [next.id] });
+    // A name is all that such a screen has
+    if (isDraft(from) && other === undefined) editor.set({ typing: next.id });
     // With the arrows beside it
     show(2 * AWAY);
   },

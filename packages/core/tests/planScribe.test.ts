@@ -7,11 +7,14 @@ import { inserted, moved, removed, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { newShape } from '../src/file/fresh';
 import { plain, richOf, type Page, type Shape, type Thing } from '../src/model';
+import { loadLate } from '../src/more/later';
 import { keyedThings } from '../src/written/keys';
 import { DAY } from '../src/written/planDates';
 import { readPlan } from '../src/written/plans';
 import { thingId, thingIds } from './ids';
 import { open, told, type Told } from './toldEditor';
+
+await loadLate();
 
 const TEXT = `gantt
   title The plan
@@ -211,6 +214,8 @@ const TEXTS = [
   'gantt\n  dateFormat YYYY-MM-DD HH:mm\n  inclusiveEndDates\n  Start :milestone, 2025-01-06 09:00, 5m\n  Do it :crit, x, 2025-01-06 10:30, 90m\n  Rest :after x, 2025-01-06 15:00\n  click x href "https://example.com"',
   '---\ntitle: x\n---\ngantt\n  %% note\n  dateFormat DD.MM.YY\n  section One\n  A :03.02.25, 1M\n  section None\n  section Two\n  B :1w',
 ];
+/** Each copy gets an id of its own, as in the editor. */
+let made = 0;
 /** The drawing is always the one that its text makes. */
 function isAsTold(all: Told): void {
   const text = all.text();
@@ -255,7 +260,7 @@ test('whatever is done, the drawing and its text say the same', () => {
           () => all.editor.edit((page) => withText(page, one.id, richOf(name))),
           () => all.editor.edit((page) => (tasks.length < 3 ? page : removed(page, [one.id]))),
           () => {
-            const copy = { ...one, id: thingId(`n${String(all.things().length)}${String(b)}`) };
+            const copy = { ...one, id: thingId(`n${String((made += 1))}`) };
             all.editor.edit((page) => moved(inserted(page, [copy]), thingIds(copy.id), by));
           },
         ];

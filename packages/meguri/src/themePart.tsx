@@ -48,8 +48,8 @@ export function ThemePart({
           const { paper, title, accent1, accent2, accent3 } = theme.colors;
           return (
             <PictureCard
+              size="s"
               key={name}
-              className={s['theme']}
               title={words.themeNames[name]}
               pressed={isSame(theme, now)}
               onClick={() => set(theme)}

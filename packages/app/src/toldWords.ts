@@ -1,4 +1,6 @@
 /** The words of files whose text a drawing is made of: Mermaid and SQL. */
+import type { Diagram } from 'meguri/preact';
+
 import { outsideWords, type OutsideWords } from './outsideWords';
 
 export type ToldWords = OutsideWords & {
@@ -6,6 +8,38 @@ export type ToldWords = OutsideWords & {
   readonly told: string;
   /** A change that such a file has no words for. */
   readonly notTold: string;
+  /** A table that has more with it than its file of CSV can hold. */
+  readonly onlyTable: string;
+  /** What of a workbook of Excel is not in the tables. */
+  readonly unread: (what: ReadonlySet<Unread>) => string;
+};
+
+type Unread = NonNullable<Diagram['unread']> extends ReadonlySet<infer One> ? One : never;
+const listed = (
+  names: Readonly<Record<Unread, string>>,
+  what: ReadonlySet<Unread>,
+  between: string,
+): string => [...what].map((one) => names[one]).join(between);
+const EN: Readonly<Record<Unread, string>> = {
+  look: 'colors, borders and the look of results (such as ¥ and %)',
+  merged: 'merged cells',
+  sums: 'some sums (their results are here)',
+  hidden: 'hidden sheets',
+  pictures: 'pictures and charts',
+};
+const JA: Readonly<Record<Unread, string>> = {
+  look: '色、罫線、計算結果の書式（¥ や % など）',
+  merged: 'セルの結合',
+  sums: '一部の計算式（結果の値だけ入れました）',
+  hidden: '非表示のシート',
+  pictures: '画像とグラフ',
+};
+const ZH: Readonly<Record<Unread, string>> = {
+  look: '颜色、边框和计算结果的格式（如 ¥ 和 %）',
+  merged: '合并的单元格',
+  sums: '部分公式（只保留了结果）',
+  hidden: '隐藏的工作表',
+  pictures: '图片和图表',
 };
 
 const en: ToldWords = {
@@ -13,17 +47,29 @@ const en: ToldWords = {
   told: 'This diagram is made of the text in its file. Saving changes only what you changed, and leaves the rest of the text as it is. Places, colors and notes beside it are not in the file: the app remembers them for you.',
   notTold:
     'The file was not changed: its text has no words for one of the changes in the diagram. They are still in the app. “Save as” with .megu keeps all of them in a file.',
+  onlyTable:
+    'The file of CSV holds only the text of the table. Charts and other pages are not in it: the app remembers them for you. “Save as” with .megu keeps all of them in a file.',
+  unread: (what) =>
+    `The tables of the Excel file are here, without its ${listed(EN, what, ', ')}. The file itself is not changed: “Save” makes a new one.`,
 };
 const ja: ToldWords = {
   ...outsideWords.ja,
   told: 'ファイルの中の文字から作った図です。保存すると、変えた所だけがファイルに書き込まれ、ほかの文字はそのまま残ります。場所、色、横に置いたメモなどはファイルに入らず、このアプリが覚えています。',
   notTold:
     'ファイルは変えていません。図の変更の中に、このファイルの書き方では書けないものがあります。変更はアプリに残っています。「名前を付けて保存」で .megu を選ぶと、全部ファイルに残せます。',
+  onlyTable:
+    'CSV のファイルに入るのは、表の文字だけです。グラフやほかのページはファイルに入らず、このアプリが覚えています。「名前を付けて保存」で .megu を選ぶと、全部ファイルに残せます。',
+  unread: (what) =>
+    `Excel のファイルから表を読み込みました。次のものは入っていません: ${listed(JA, what, '、')}。元のファイルは変わりません。保存すると新しいファイルになります。`,
 };
 const zh: ToldWords = {
   ...outsideWords.zh,
   told: '此图由文件中的文本生成。保存时只写入您更改的部分，其余文本保持不变。位置、颜色和旁边的便签等不在文件中，由应用替您记住。',
   notTold:
     '文件没有更改：图中有些更改无法用此文件的写法表达。更改仍保存在应用中。用“另存为”选择 .megu，可以把全部内容保存到文件。',
+  onlyTable:
+    'CSV 文件只保存表格中的文字。图表和其他页面不在文件中，由应用替您记住。用“另存为”选择 .megu，可以把全部内容保存到文件。',
+  unread: (what) =>
+    `已从 Excel 文件读取表格，以下内容未读取：${listed(ZH, what, '、')}。原文件不会更改，保存时会生成新文件。`,
 };
 export const toldWords = { en, ja, zh };

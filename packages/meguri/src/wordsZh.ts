@@ -137,6 +137,7 @@ export const zh: DiagramWords = {
   open: '打开…',
   save: '保存',
   downloads: {
+    csv: '下载 .csv',
     json: '下载 .megu',
     drawio: '下载 .drawio',
     mmd: '下载 Mermaid（.mmd）',
@@ -286,7 +287,7 @@ export const zh: DiagramWords = {
   arrowNames: ARROW_NAMES.zh,
   tooLarge: '此文件太大（上限为 500 MB，200 万个图形和连线）。',
   tooOld:
-    '这是旧格式（.vsd、.ppt）或带密码的文件，无法打开。请先在 Visio 中另存为 .vsdx，或在 PowerPoint 中另存为 .pptx。',
+    '这是旧格式（.vsd、.ppt、.xls）或带密码的文件，无法打开。请先在 Visio 中另存为 .vsdx，在 PowerPoint 中另存为 .pptx，或在 Excel 中另存为 .xlsx。',
   notOpened: '无法打开此文件。文件已损坏，或不是图表文件。',
   tooNew: '此文件由更新版本的编辑器创建。请重新加载页面，或等待更新。',
   notInMermaid: '此页面上没有可用 Mermaid 表示的内容。',

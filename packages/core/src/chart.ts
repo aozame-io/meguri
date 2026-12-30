@@ -1,11 +1,13 @@
 /** Charts: numbers in a table, drawn as columns, bars, lines or the parts of a circle. */
-import type { Color } from './brands';
+import type { Color, PageId } from './brands';
 
 export const CHART_KINDS = ['column', 'bar', 'line', 'pie'] as const;
 export type ChartKind = (typeof CHART_KINDS)[number];
 /** Nothing where a number is missing: that is not 0. */
 type ChartValue = number | undefined;
 export type ChartRow = { readonly label: string; readonly values: readonly ChartValue[] };
+/** The part of a table that a chart shows, such as `A1:C9` of that page. */
+export type ChartSource = { readonly page: PageId; readonly range: string };
 export type Chart = {
   readonly as: ChartKind;
   /** What is counted: a column of the table, and a color. The parts of a circle are those of the first one. */
@@ -15,8 +17,14 @@ export type Chart = {
   readonly stacked?: boolean | undefined;
   /** Each number is written where it is drawn. */
   readonly numbers?: boolean | undefined;
+  /** The series that are drawn as lines over the columns, by their places. */
+  readonly lines?: readonly number[] | undefined;
+  /** The least and the most number beside it. Left out, they come from the numbers. */
+  readonly range?: readonly [number, number] | undefined;
   /** One for each series, or for each part of a circle. Those left out are the usual ones. */
   readonly colors?: readonly Color[] | undefined;
+  /** Where its numbers come from. They follow when those change. */
+  readonly from?: ChartSource | undefined;
 };
 
 /** The name of the form of a new one. */
@@ -77,13 +85,14 @@ const soundValue = (value: ChartValue): ChartValue =>
     ? undefined
     : Math.min(LARGEST, Math.max(-LARGEST, value));
 /** With a place in each row for each series, whatever a file says. */
-export function soundChart(chart: Chart): Chart {
+export function soundChart({ range, ...chart }: Chart): Chart {
   const series = chart.series.slice(0, MOST_SERIES);
   const rows = chart.rows.slice(0, MOST_ROWS).map(({ label, values }) => ({
     label,
     values: series.map((_, i) => soundValue(values[i])),
   }));
-  return { ...chart, series, rows };
+  const [least = 0, most = 0] = (range ?? []).map(soundValue);
+  return { ...chart, series, rows, ...(least < most ? { range: [least, most] } : {}) };
 }
 
 /** The chart as the cells of a table: the names of the series above, and the label of each row before its numbers. */

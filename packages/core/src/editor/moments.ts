@@ -34,3 +34,16 @@ export const withCommentsOf = (moment: Moment, { diagram: { pages } }: Moment): 
 };
 const commented = (page: Page, comments: Page['comments']): Page =>
   page.comments === comments ? page : { ...page, comments };
+/** The drawing with something done to each page that an edit changed. New pages stay as they come. */
+export function eachChanged(
+  before: Diagram,
+  next: Diagram,
+  change: (page: Page, was: Page) => Page,
+): Diagram {
+  const old = new Map(before.pages.map((page) => [page.id, page]));
+  const pages = next.pages.map((page) => {
+    const was = old.get(page.id);
+    return was === undefined || was === page ? page : change(page, was);
+  });
+  return pages.every((page, i) => page === next.pages[i]) ? next : { ...next, pages };
+}

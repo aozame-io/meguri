@@ -54,16 +54,15 @@ export class XmlError extends Error {
   override name = 'XmlError';
 }
 
+const BREAKS = /\r\n|[\n\r\t]/gu;
 function attrsOf(text: string): Record<string, string> {
+  if (text === '') return {};
   const found: [string, string][] = [];
+  // By the numbers of the groups, as an object of their names for every attribute takes longer than all else here
   // oxlint-disable-next-line no-restricted-syntax -- runs for every element of a file
-  for (const { groups } of text.matchAll(ATTR))
-    if (groups?.['name'] !== undefined)
-      // A line break counts as a space here, unless it is written as a number
-      found.push([
-        groups['name'],
-        decoded((groups['double'] ?? groups['single'] ?? '').replaceAll(/\r\n|[\n\r\t]/gu, ' ')),
-      ]);
+  for (const [, name = '', double, single = ''] of text.matchAll(ATTR))
+    // A line break counts as a space here, unless it is written as a number
+    found.push([name, decoded((double ?? single).replaceAll(BREAKS, ' '))]);
   // Not by assignment: a file may name an attribute `__proto__`
   return Object.fromEntries(found);
 }

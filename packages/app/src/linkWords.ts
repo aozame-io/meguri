@@ -6,6 +6,8 @@ export type LinkWords = {
   readonly badLink: string;
   /** There is more in a file or a link than can be opened. */
   readonly tooLarge: string;
+  /** A file of an old program for the office, or one with a password. */
+  readonly tooOld: string;
   /** Above a drawing that came with a link. */
   readonly fromLink: string;
   /** The button, and the window that makes a link. */
@@ -33,7 +35,10 @@ const en: LinkWords = {
   person: 'Person',
   badLink:
     'This link is not whole, so its diagram could not be opened. Ask for the link once more, or for the diagram as a file.',
-  tooLarge: 'This file is too large. It can have 500 MB, and 2 million shapes and lines.',
+  tooLarge:
+    'This file is too large. It can have 500 MB, 2 million shapes and lines, and a table of 500,000 rows and 2 million cells.',
+  tooOld:
+    'This file is of an old form (.vsd, .ppt, .xls), or has a password. Save it as .vsdx, .pptx or .xlsx in the program that it is from, and open that.',
   fromLink:
     'A diagram made with meguri. Press a shape twice to change its text, and “Share” to send your version back.',
   share: 'Share',
@@ -59,7 +64,10 @@ const ja: LinkWords = {
   person: '人',
   badLink:
     'リンクが途中で切れているか、壊れているため、図を開けませんでした。もう一度リンクを送ってもらうか、ファイルでもらってください。',
-  tooLarge: 'このファイルは大きすぎます（上限は 500 MB、図形と線 200 万個）。',
+  tooLarge:
+    'このファイルは大きすぎます（上限は 500 MB、図形と線 200 万個、表 50 万行・200 万セル）。',
+  tooOld:
+    '古い形式（.vsd、.ppt、.xls）か、パスワードの付いたファイルは開けません。元のソフトで .vsdx、.pptx、.xlsx にして保存してから、開いてください。',
   fromLink: 'meguri の図が届きました。2 回押すと文字を直せます。直した図は「共有」で返せます。',
   share: '共有',
   link: 'リンクで見せる',
@@ -83,7 +91,9 @@ const ja: LinkWords = {
 const zh: LinkWords = {
   person: '人',
   badLink: '此链接不完整或已损坏，无法打开其中的图。请对方重新发送链接，或者发送文件。',
-  tooLarge: '此文件太大（上限为 500 MB，200 万个图形和连线）。',
+  tooLarge: '此文件太大（上限为 500 MB，200 万个图形和连线，表格 50 万行、200 万个单元格）。',
+  tooOld:
+    '无法打开旧格式（.vsd、.ppt、.xls）或带密码的文件。请在原来的程序中另存为 .vsdx、.pptx 或 .xlsx 后再打开。',
   fromLink: '收到一张 meguri 的图。点按两次可以修改文字，改好后点按“分享”发回给对方。',
   share: '分享',
   link: '用链接分享',

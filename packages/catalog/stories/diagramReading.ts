@@ -186,3 +186,30 @@ export async function loseDrawing(steps: Steps): Promise<void> {
   await fireEvent.wheel(drawing, { deltaX: 9000, deltaY: 9000 });
   await expect(await canvas.findByRole('button', name)).toBeVisible();
 }
+
+/** Opens the window that makes a document of the drawing. */
+async function documentWindow({ canvas, userEvent }: Steps) {
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(
+    await canvas.findByRole('menuitem', { name: 'Make a document of the drawing…' }),
+  );
+  return within(await canvas.findByRole('dialog', { name: 'Make a document of the drawing' }));
+}
+export async function makeDocument(steps: Steps): Promise<void> {
+  const made = await documentWindow(steps);
+  await expect(await made.findByRole('heading', { level: 1 })).toHaveTextContent('design');
+  await expect(await made.findByRole('img')).toBeVisible();
+}
+/** Saves it, and opens the window once more. */
+export async function renewInFolder(steps: Steps): Promise<void> {
+  const { userEvent } = steps;
+  const made = await documentWindow(steps);
+  const save = await made.findByRole('button', { name: 'Save to the folder' });
+  // Not before the folder is read: until then nobody knows whether a document is there
+  await waitFor(() => expect(save).toBeEnabled());
+  await userEvent.click(save);
+  await expect(await made.findByText('Saved: “docs/shop-design.md”')).toBeVisible();
+  await userEvent.click(await made.findByRole('button', { name: 'Close' }));
+  const again = await documentWindow(steps);
+  await expect(await again.findByText(/“docs\/shop-design\.md” as it will be/u)).toBeVisible();
+}

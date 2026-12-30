@@ -37,8 +37,9 @@ function titleOf({ name, things }: Page): string {
   return written === '' ? name : written;
 }
 
+export type SlideListProps = { stage: Stage; words: DiagramWords };
 /** The slides as small pictures: to show one, to put it elsewhere, and to add more. */
-export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords }) {
+export function SlideList({ stage, words }: SlideListProps) {
   const { editor, commands } = stage;
   const diagram = editor.diagram();
   const { pages } = diagram;
@@ -101,6 +102,7 @@ export function SlideList({ stage, words }: { stage: Stage; words: DiagramWords 
               {i + 1}
             </span>
             <PictureCard
+              size="s"
               className={s['slide']}
               title={<span className={s['title']}>{titleOf(page)}</span>}
               ratio={page.slide === undefined ? 16 / 9 : page.slide.width / page.slide.height}

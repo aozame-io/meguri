@@ -1,5 +1,6 @@
 /** The parts of the script of a page, as they are written into it. Only those that a page needs are there. */
 
+import { CHOOSE } from './scriptChoice';
 import { DIRECT, ON_VIDEO } from './scriptFilms';
 import { ON_KEY, ON_PAD } from './scriptKeys';
 import { BECOME, ON_MOUSE } from './variantParts';
@@ -268,7 +269,6 @@ function changeMode(name) {
   set({ ...modes[name] });
 }
 `;
-
 /** In the order that they are written in. */
 export const PARTS = {
   onPress: ON_PRESS,
@@ -282,6 +282,7 @@ export const PARTS = {
   onVideo: ON_VIDEO,
   direct: DIRECT,
   bringIntoSight: SCROLL_TO,
+  choose: CHOOSE,
   onMouse: ON_MOUSE,
   become: BECOME,
   set: SET,

@@ -1,3 +1,4 @@
+import type { Look } from '../model';
 /**
  * What the icons of cloud services in `.drawio` files are for. The icons belong to their providers and are not in core: one
  * of our own pictures, for the same kind of thing, stands in their place, and the name in the file stays.
@@ -5,7 +6,7 @@
  */
 import { CLOUD_DEVICES } from '../shapes/cloudForms';
 import type { CLUSTER_DEVICES } from '../shapes/clusterForms';
-import type { StyleMap } from './style';
+import { parseStyle, patchStyle, type StyleMap } from './style';
 
 type Ours = keyof typeof CLOUD_DEVICES | keyof typeof CLUSTER_DEVICES;
 
@@ -190,14 +191,35 @@ const STROKE = '#3b5b8c';
 /** Whether a line has the color that it was read with: no one chose another one for it. */
 export const isOwnStroke = (stroke: string | undefined): boolean =>
   stroke === undefined || [STROKE, '#ffffff'].includes(stroke.toLowerCase());
+/** Somebody chose the colors here, so they mean what they say, also where they say none. */
+const CHOSEN = 'meguriOwnColors';
 /** A color that our picture has and the icon does not say: white lines are meant for the icon, and would not be seen. */
 export function cloudColor(style: StyleMap, key: string): string | undefined {
   if (key !== 'strokeColor' && key !== 'fillColor') return undefined;
+  if (style.get(CHOSEN) === '1') return undefined;
   const shape = style.get('shape') ?? (pictured(style) === undefined ? '' : 'image');
   if (cloudFor(shape, style) === undefined) return undefined;
   const own = style.get(key)?.toLowerCase();
   const isSeen = own !== undefined && own !== 'none' && (key === 'fillColor' || own !== '#ffffff');
   return isSeen ? undefined : key === 'fillColor' ? FILL : STROKE;
+}
+
+/** The style with a word about its colors, when they would be read as others than these. */
+export function withOwnColors(
+  style: string,
+  { fill, stroke }: Pick<Look, 'fill' | 'stroke'>,
+): string {
+  const own = parseStyle(style);
+  const [toFill, toStroke] = [cloudColor(own, 'fillColor'), cloudColor(own, 'strokeColor')];
+  const isRight =
+    (toFill === undefined || toFill === fill) && (toStroke === undefined || toStroke === stroke);
+  return isRight
+    ? style
+    : patchStyle(style, {
+        fillColor: fill ?? 'none',
+        strokeColor: stroke ?? 'none',
+        [CHOSEN]: '1',
+      });
 }
 
 /** The names that new ones are written with: those of Kubernetes where there are such, and else our own. */

@@ -9,6 +9,8 @@ export type ChartWords = {
   chartNumbers: string;
   /** The button that opens the table with the numbers. */
   editNumbers: string;
+  /** In place of these when the numbers come from a page that is a table. */
+  toTable: string;
   editNumbersHint: string;
   /** The names of the fields of that table, for screen readers. */
   chartSeries: (at: number) => string;
@@ -25,6 +27,7 @@ export const CHART_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ChartWords>> = {
     chartStacked: 'On each other',
     chartNumbers: 'Show the numbers',
     editNumbers: 'Edit the numbers…',
+    toTable: 'Open the table',
     editNumbersHint:
       'You can paste cells from a spreadsheet. A row or a column with nothing in it is left out.',
     chartSeries: (at) => `Name of column ${String(at)}`,
@@ -39,6 +42,7 @@ export const CHART_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ChartWords>> = {
     chartStacked: '積み上げる',
     chartNumbers: '数字を表示',
     editNumbers: '数字を直す…',
+    toTable: '元の表を開く',
     editNumbersHint:
       '表計算ソフトのセルを貼り付けられます。何も入っていない行と列は、グラフに出ません。',
     chartSeries: (at) => `${String(at)} 列目の名前`,
@@ -53,6 +57,7 @@ export const CHART_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ChartWords>> = {
     chartStacked: '堆叠',
     chartNumbers: '显示数字',
     editNumbers: '编辑数字…',
+    toTable: '打开原表格',
     editNumbersHint: '可以粘贴电子表格中的单元格。空的行和列不会显示在图表中。',
     chartSeries: (at) => `第 ${String(at)} 列的名称`,
     chartRow: (at) => `第 ${String(at)} 行的名称`,

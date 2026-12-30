@@ -1,6 +1,7 @@
 /** The tables of a database that are drawn on a page, and what they refer to. */
 import { datumOf } from '../about';
 import type { ThingId } from '../brands';
+import { isDynamo } from '../dynamo/known';
 import { plain, type Diagram, type Line, type Page, type Shape, type Thing } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { columnOf, noteOf, ON_DELETE, ON_UPDATE, type ColumnKey, type ColumnText } from './row';
@@ -46,7 +47,7 @@ export function rowsOf(
   shape: Shape,
   isTable = shape.means?.as === 'table',
 ): readonly Shape[] | undefined {
-  if (shape.shape !== 'swimlane') return undefined;
+  if (shape.shape !== 'swimlane' || isDynamo(shape)) return undefined;
   const inner = (family.within.get(shape.id) ?? []).filter((one) => one.kind === 'shape');
   const isRow = ({ shape: form, box, placed, sizing }: Shape): boolean =>
     form === 'text' &&
@@ -166,6 +167,8 @@ export function databaseIn(
   const tables = seen.flatMap((thing) =>
     thing.kind === 'shape' ? tableOf(family, thing, known.has(thing.id) || undefined) : [],
   );
+  // On most pages there is none, and then no line refers to anything
+  if (tables.length === 0) return { tables, references: [], crowds: [] };
   const byId = new Map(tables.map((table) => [table.id, table]));
   const sideOf = (id: string | undefined): Side | undefined => {
     const thing = family.byId.get(id ?? '');

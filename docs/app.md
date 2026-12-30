@@ -60,23 +60,52 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 
 ## A folder of drawings
 
-In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
+“Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
+computer, those in the folders within it, the [files of Markdown and MDX](./editor.md#files-of-markdown), and [tables](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
-- The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
+- In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
+  the browser asks once more.
+- Safari and Firefox only give the app a copy of the folder. All of it can be read, but “Save” makes a new file, and after a new start or
+  a change by another program, the folder is opened again.
 - The app only reads the folder. Before it changes a file, the browser asks.
 - Folders with a dot at the start of their name and `node_modules` are left out, and at most 500 files are looked at.
 
+### All files of the folder
+
+“All files” beside the name of the folder shows everything in it as a tree, with the chosen file beside it.
+
+- PDFs, page by page, with text that can be selected. One with a password is not shown.
+- Texts such as code, CSV and JSON. They are changed in place, and “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet.
+- Pictures.
+- Drawings and Markdown. “Edit” opens them in the editor.
+
+When you leave, or when another program changed the file in the meantime, the app asks first. Marks at the start of a file and the ends of its lines stay as they were. A text of more than 1 MB is only shown, up to that length, and so is one in Shift_JIS. In Safari and Firefox, which cannot write into a folder, all texts are only shown.
+
+A PDF or a picture is only shown, not changed. “Open” also takes a single PDF. What a PDF or a picture brings to be run is never run.
+
+### The documents of a project
+
+“Project documents” beside the name of the folder is for software that is made step by step, as is common in Japan: requirements, basic design, detailed design, coding, tests, going live. In a folder without them, “Put the documents in” writes a set of Markdown and CSV files, in Japanese. Files that are there already stay as they are, and `プロジェクト.md` says how all of it is written. The pictures and the list of screens in the basic design come from the drawing `設計の図.megu` that is put in with it: draw there, then choose “Make a document of the drawing…”. Only Chrome and Edge can write into a folder.
+
+Each requirement, design and test has a number and says what it comes from: a row in a table, or a heading such as `## BD-001 注文画面` with a line `元: REQ-001` below it. From that, the app shows:
+
+- how far each step is, compared with what was planned by today, and the tasks as a Gantt chart
+- what has to be put right: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing
+- what was made of each requirement, up to the tests and their results
+- how many tests went well, and how many bugs they found
+
+A step that nobody has begun is not told as a gap. Press a number or a place to open its file; a table opens with that row chosen, so that you can put it right and save. Changes by other programs show when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
+
 ## Files of SQL and Mermaid
 
-A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
+A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](./editor.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
 into it.
 
-- Only what you changed is written. Comments, indents and all other statements stay as they are.
+- Only what you changed is written. A `.dynamo` file is the exception: it is written anew, with the same rows. Comments, indents and all other statements stay as they are.
 - Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody,
   share a link or save the drawing as `.megu`.
 - When another program or an AI changed the file, open it again: new tables and boxes are there, and all others keep their place and color.
@@ -112,6 +141,8 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
+- “Open” also takes a [table](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
+  such as a chart, is not kept there. A workbook of Excel (`.xlsx`) is only read, and is saved as a new file.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
   another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.

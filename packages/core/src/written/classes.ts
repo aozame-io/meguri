@@ -14,8 +14,10 @@ export const HEADS: Readonly<Record<string, string>> = {
   '>': 'open',
   '()': 'oval',
 };
+/** Either end can have each of them, whichever way it points. */
+const HEAD = String.raw`(?:<\||\|>|\*|o|<|>|\(\))`;
 export const RELATION = new RegExp(
-  String.raw`^(?<from>${NAME})\s*(?<startLabel>"[^"]*")?\s*(?<start><\||\*|o|<|\(\))?(?<line>--|\.\.)(?<end>\|>|\*|o(?![\p{L}\p{N}_])|>|\(\))?\s*(?<endLabel>"[^"]*")?\s*(?<to>${NAME})\s*(?::(?<label>.*))?$`,
+  String.raw`^(?<from>${NAME})\s*(?<startLabel>"[^"]*")?\s*(?<start>${HEAD})?(?<line>--|\.\.)(?<end>${HEAD}(?<!o(?=[\p{L}\p{N}_])))?\s*(?<endLabel>"[^"]*")?\s*(?<to>${NAME})\s*(?::(?<label>.*))?$`,
   'du',
 );
 export const CLASS = new RegExp(

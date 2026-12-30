@@ -137,6 +137,7 @@ export const en: DiagramWords = {
   open: 'Open…',
   save: 'Save',
   downloads: {
+    csv: 'Download .csv',
     json: 'Download .megu',
     drawio: 'Download .drawio',
     mmd: 'Download Mermaid (.mmd)',
@@ -274,7 +275,7 @@ export const en: DiagramWords = {
   arrowNames: ARROW_NAMES.en,
   tooLarge: 'This file is too large. It can have 500 MB, and 2 million shapes and lines.',
   tooOld:
-    'This file is of an old form (.vsd, .ppt), or has a password. Save it as .vsdx in Visio or as .pptx in PowerPoint, and open that.',
+    'This file is of an old form (.vsd, .ppt, .xls), or has a password. Save it as .vsdx, .pptx or .xlsx in the program that it is from, and open that.',
   notOpened: 'This file could not be opened. It is damaged, or it is not a diagram.',
   tooNew:
     'This file was made by a later version of this editor. Load the page again, or ask for an update.',

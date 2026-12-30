@@ -17,21 +17,25 @@ Node.js か Bun で動く 1 つのファイルです。何も入れる必要は�
 
 ## AI が使うコマンド
 
-| コマンド                                   | すること                                                                                                         |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `guide`                                    | 図の書き方と、作業の進め方を出す                                                                                 |
-| `tidy plan.megu`                           | 場所の決まっていないものを並べ、点検して、ファイルに書く                                                         |
-| `check plan.megu`                          | 間違い、重なり、はみ出しを知らせる                                                                               |
-| `draw plan.megu -o plan.png`               | 画像にする（PNG か SVG）                                                                                         |
-| `changes plan.megu --since main`           | 前のコミットから変わった所を出す                                                                                 |
-| `comments plan.megu`                       | 人が図に書いたコメントのうち、解決していないものを並べる                                                         |
-| `answer plan.megu <コメント> "直した"`     | コメントに返事をする。`--done` を付けると解決にする                                                              |
-| `decisions plan.megu`                      | 決めたことを、理由と反対意見と一緒に並べる                                                                       |
-| `comment plan.megu <id> "…" --as decision` | 図形にコメントを書く。この例は決定として                                                                         |
-| `page plan.megu -o plan.html`              | Claude や Codex のアプリの中で図を見られる、1 つの HTML にする。解決していないコメントと、決めたことの理由も並ぶ |
-| `link plan.megu`                           | 図の写しを[アプリ](./app.md)で開くリンクを作る                                                                   |
-| `take <リンク> -o plan.megu`               | アプリで直してリンクで返した図を、ファイルに書く                                                                 |
-| `shapes`、`icons lambda, sqs`              | 図形の名前を並べる。AWS のロゴを探す                                                                             |
+| コマンド                                   | すること                                                                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guide`                                    | 図の書き方と、作業の進め方を出す                                                                                                             |
+| `tidy plan.megu`                           | 場所の決まっていないものを並べ、点検して、ファイルに書く                                                                                     |
+| `check plan.megu`                          | 間違い、重なり、はみ出しを知らせる                                                                                                           |
+| `draw plan.megu -o plan.png`               | 画像にする（PNG か SVG）                                                                                                                     |
+| `slides talk.md -o talk.megu`              | 文章からスライドを作る。文章や載せた図を直したら、もう一度                                                                                   |
+| `changes plan.megu --since main`           | 前のコミットから変わった所を出す                                                                                                             |
+| `comments plan.megu`                       | 人が図に書いたコメントのうち、解決していないものを並べる                                                                                     |
+| `answer plan.megu <コメント> "直した"`     | コメントに返事をする。`--done` を付けると解決にする                                                                                          |
+| `decisions plan.megu`                      | 決めたことを、理由と反対意見と一緒に並べる                                                                                                   |
+| `comment plan.megu <id> "…" --as decision` | 図形にコメントを書く。この例は決定として                                                                                                     |
+| `document plan.megu -o design.md`          | 設計書、決めたことの記録（`--kind decisions`）、画面の一覧（`--kind screens`）を Markdown で作る。もう一度使うと、人の文章を残して新しくする |
+| `page plan.megu -o plan.html`              | Claude や Codex のアプリの中で図を見られる、1 つの HTML にする。解決していないコメントと、決めたことの理由も並ぶ                             |
+| `folder docs -o site`                      | 見るだけの人のための[ページのフォルダー](#図をほかの人に見せる)を作る                                                                        |
+| `link plan.megu`                           | 図の写しを[アプリ](./app.md)で開くリンクを作る                                                                                               |
+| `take <リンク> -o plan.megu`               | アプリで直してリンクで返した図を、ファイルに書く                                                                                             |
+| `shapes`、`icons lambda, sqs`              | 図形の名前を並べる。AWS のロゴを探す                                                                                                         |
+| `project docs/shop`                        | [開発の資料](./app.md#開発の資料と進み具合)の進み具合と、抜けを知らせる。`project new docs/shop "店"` でひな形を作る                         |
 
 道具はどこにも何も送りません。図は、まるごとリンクの中に入っています。
 
@@ -39,6 +43,69 @@ Node.js か Bun で動く 1 つのファイルです。何も入れる必要は�
 
 同じパソコンの[アプリ](./app.md#ほかのプログラムがファイルを変えたとき)でファイルを開いておくと、AI の書いたものがその場で図に出ます。同時に自分で
 直すこともできます。
+
+## 図をほかの人に見せる
+
+見るだけの人には、アプリもファイルも要りません。`folder` は、フォルダーの中の図（`.megu`、`.drawio`、Mermaid）を全部、軽いページにします。一覧のページも付きます:
+
+```sh
+node tools/meguri.mjs folder docs -o site
+```
+
+1 ページは 15〜40 KB ほどで、ほかのファイルは要りません。動かす、拡大する、文字を探す、リンクをたどる、スライドを進めることができます。編集はできず、図のファイルも入っていません。フォルダーは、ファイルを置けるサーバーならどこにでも置けます。`--since main` を付けると、main から変わった所が一覧と図に出ます。
+
+### プルリクエストごとに公開する
+
+プルリクエストの図を GitHub Pages に置いて、住所をコメントに書く例です。`gh-pages` というブランチを作り、リポジトリの設定の Pages で選んでおきます。**公開したものは誰でも開けます**。非公開のリポジトリでも同じです（Pages を非公開にできるプランを除く）。
+
+```yaml
+name: drawings
+on:
+  pull_request:
+    paths: ['docs/**']
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: drawings
+jobs:
+  preview:
+    # A pull request from a fork may not write
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.base_ref }}
+      NUMBER: ${{ github.event.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: node tools/meguri.mjs folder docs -o /tmp/site --since "origin/$BASE"
+      - name: publish
+        run: |
+          git worktree add pages gh-pages
+          rm -rf "pages/pr-$NUMBER"
+          cp -r /tmp/site "pages/pr-$NUMBER"
+          cd pages
+          git add .
+          git -c user.name=drawings -c user.email=drawings@users.noreply.github.com commit -m "drawings of #$NUMBER" || exit 0
+          git push origin gh-pages
+          cd ..
+          gh pr comment "$NUMBER" --edit-last --create-if-none --body "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/pr-$NUMBER/"
+```
+
+マージしたあとも、ページは残ります。要らなくなったら、ブランチから `pr-<番号>` のフォルダーを消してください。
+
+### アプリにする
+
+`--app "図のまとめ"` を付けると、開いた人がスマホやパソコンにインストールできます。アイコンは `--icon icon.png` で選べます。インストールすると、通信が無くても開けます。次につながったときに新しくなります。増えるのは 25 KB ほどです。
+
+`.exe` のように自分の窓で開くプログラムにするには、同じフォルダーを [@okeru/webview](https://aozame-io.github.io/okeru/webview/) に渡します:
+
+```sh
+bunx @okeru/webview site --id com.example.drawings
+```
+
+動かしたパソコンの OS のものだけができます。Windows、macOS、Linux の分は、CI などでそれぞれ動かしてください。署名は付かないので、自分の証明書で署名するまで、ダウンロードした人に Windows と macOS が警告を出します。自動の更新もありません。ほとんどの場合は、ページをインストールしてもらう方が簡単です。
 
 ## 図は短く書ける
 
@@ -67,3 +134,29 @@ AI が書くのは、何があって、何と何がつながるかだけです�
 
 場所の決まっているものは動きません。人が並べた図に AI が図形を足しても、置かれるのは新しいものだけです。ファイルでは 1 つのものが
 1 行なので、プルリクエストでも変わった所が読めます。
+
+アプリの画面も短く書けます。画面は `{ "id": "login", "shape": "screen", "text": "ログイン" }`、次の画面への線には
+`"text": "ログインを押す [正しいとき]"` のように、することと、どんなときかを書きます。こうして書いた[画面遷移図](editor.md#画面遷移図)は、
+アプリでそのまま試せます。
+
+## スライド
+
+発表用には、AI が Markdown の文章を書き、`slides` がそれをスライドにします。「注文 API を分けるかどうかをチームで決めるための 5 枚を、`docs/order.megu` の構成図を載せて作って」のように頼みます。
+
+```md
+# Shall we split the order API?
+
+To be decided on Friday
+
+---
+
+## How it would look
+
+- Orders go on when the stock is slow
+
+![](order.megu)
+
+<!-- What only the speaker sees -->
+```
+
+書き方は[アプリと同じ](./editor.md#発表を文章で書く)です。文章と同じ場所の画像や図は、`![](order.megu#ページ-1)`、`![](plan.mmd)`、`![](screen.png)` のように名前で載ります。文章や図を直したら、同じコマンドでスライドも新しくなります。手で動かした場所、変えた色、足したもの、コメントは残ります。`draw talk.megu --page all -o talk.png` で、1 枚ずつ画像にできます。
