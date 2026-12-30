@@ -27,7 +27,6 @@ import { printStage } from './printing';
 import { askFile } from './save';
 import { ShapesPanel } from './shapesPanel';
 import { SidePanels } from './sidePanels';
-import { TableBar } from './tableBar';
 import { useTemplateWindow } from './templateWindow';
 import { TimePanel } from './timePanel';
 import { useCatalogs } from './useCatalogs';
@@ -98,7 +97,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
       search: () => setSearches((times) => times + 1),
       ...(now.screens && { screens: (...given) => now.screens?.(...given) }),
       workflow: () => now.props.workflow,
-      only: () => now.props.only,
       onDetails: () => now.details((times) => times + 1),
       whole: host.closest('section'),
       onComment: (place) => now.comment(place),
@@ -130,7 +128,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   }, [stage, readOnly, whitePaper, scenario]);
   useEffect(() => {
     const now = latestRef.current;
-    // hono/jsx runs an effect again though nothing it names has changed
+    // It runs for a new stage too, which has this drawing already
     if (diagram === undefined || stage === undefined || diagram === now.given) return;
     now.given = diagram;
     if (now.echoes.isBack(diagram) || diagram === now.shown) return;
@@ -168,23 +166,21 @@ export function DiagramEditor(props: DiagramEditorProps) {
     if (by?.detail !== 0) hostRef.current?.focus({ preventScroll: true });
     if (panels.narrow) setPanels((before: Panels) => ({ ...before, shapes: false }));
   };
-  const { onSave, templates: own = [] } = props;
+  const { onSave } = props;
   const saved = onSave && (() => stage && onSave(stage.editor.diagram()));
   const actions = useActionSearch(hostRef, words, readOnly);
-  const templates = useTemplateWindow(!isLimitedBy(props) || own.length > 0);
-  const Bar = props.only === undefined ? DiagramBar : TableBar;
+  const templates = useTemplateWindow(!isLimitedBy(props));
   const isWriting = stage?.editor.state().typing !== undefined;
   return (
     <section
       className={cx(s['editor'], ...roomClasses(panels, isWriting), className)}
       aria-label={label}
     >
-      <Bar
+      <DiagramBar
         stage={stage}
         words={words}
         locale={locale}
         readOnly={readOnly}
-        templates={own}
         templateWindow={templates}
         screens={catalogs.screens}
         isLimited={isLimitedBy(props)}
@@ -228,7 +224,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
         </Notice>
       )}
       <div className={s['body']}>
-        {readOnly || props.only !== undefined ? null : (
+        {readOnly ? null : (
           <ShapesPanel
             className={s['shapes']}
             isShown={panels.shapes}
@@ -254,7 +250,6 @@ export function DiagramEditor(props: DiagramEditorProps) {
           words={words}
           readOnly={readOnly}
           asked={asked}
-          items={props.menuItems}
           templates={readOnly ? undefined : templates}
           actions={actions}
           onForms={forms.show}

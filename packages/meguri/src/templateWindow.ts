@@ -7,7 +7,7 @@ export type TemplateWindow = {
   asked: boolean;
   ask: () => void;
 };
-/** `isOffered` is not so where an app has steps of its own but no templates: ours have none of its steps. */
+/** `isOffered` is not so where an app has steps of its own: the templates have none of them. */
 export function useTemplateWindow(isOffered: boolean): TemplateWindow | undefined {
   const id = useId();
   const [asked, setAsked] = useState(false);

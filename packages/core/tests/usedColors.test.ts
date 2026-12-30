@@ -73,3 +73,19 @@ test('a shape that gets another color this way goes by its style no longer', () 
   commands.changeUsedColor(0, BLUE);
   expect(get(editor.page(), 'a').styled).toBeUndefined();
 });
+test('a picture over the fill has none, whatever was there before', () => {
+  const { editor, commands } = open(colored('card', RED), colored('other', RED));
+  editor.edit((page) => ({
+    ...page,
+    things: page.things.map((thing) =>
+      thing.kind === 'shape'
+        ? {
+            ...thing,
+            look: { ...thing.look, paints: [{ as: 'picture', stops: [{ at: 0, color: BLUE }] }] },
+          }
+        : thing,
+    ),
+  }));
+  editor.select(['card', 'other']);
+  expect(commands.usedColors()).toEqual([{ color: RED, count: 2 }]);
+});

@@ -104,17 +104,16 @@ export function FromText({ id, stage, words }: FromTextProps) {
   const { editor, commands } = stage;
   const [last, setLast] = useState('');
   const [isLeft, setIsLeft] = useState(false);
-  const isAny = words.offers?.only === undefined;
-  const title = isAny ? words.fromText : words.fromSql;
+  const title = words.fromText;
   return (
     <>
       <TextWindow
         id={id}
         title={title}
-        hint={isAny ? words.fromTextHint : words.fromSqlHint}
+        hint={words.fromTextHint}
         text=""
         action={words.insert}
-        unknown={isAny ? words.unknownText : words.onlyTables}
+        unknown={words.unknownText}
         take={(text) => {
           const before = editor.diagram();
           commands.tell(text);

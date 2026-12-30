@@ -124,21 +124,6 @@
   width: 22rem;
 }
 
-/* Where only tables are drawn: with room for a table and its column beside each other, if the drawing keeps enough of it */
-.body:has(> .tables) {
-  container: with-tables / inline-size;
-}
-
-.format.tables {
-  container: tables / inline-size;
-}
-
-@container with-tables (width >= 54rem) {
-  .format.tables {
-    width: 29rem;
-  }
-}
-
 /*
  * Around the drawing, for the menu of the right button. Two classes, as wherever a part of Najimu gets another look here:
  * which stylesheet comes last is up to the bundler of the app
@@ -269,6 +254,31 @@
   text-overflow: ellipsis;
   font: inherit;
   white-space: nowrap;
+}
+
+.folder {
+  display: flex;
+  flex: none;
+  gap: var(--najimu-space-2xs);
+  padding-inline-end: var(--najimu-space-2xs);
+  border-inline-end: 1px solid var(--najimu-border);
+}
+
+.tabs .folder-name {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+  padding-inline-start: var(--najimu-space-xs);
+  color: var(--najimu-text-muted);
+}
+
+/* Where a page that is dragged would go */
+.tabs [data-drop="before"] {
+  box-shadow: -2px 0 0 var(--najimu-accent);
+}
+
+.tabs [data-drop="after"] {
+  box-shadow: 2px 0 0 var(--najimu-accent);
 }
 
 .tabs .page[aria-current] {

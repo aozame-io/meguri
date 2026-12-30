@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { OwnShape, Stage } from '@meguri-dev/core';
+import type { Stage } from '@meguri-dev/core';
 import {
   drawnAlone,
   type Language,
@@ -15,28 +15,12 @@ import {
 import { useEffect, useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions } from '#najimu-ui';
 
-import { NOTHING, opened, pictured, type Read } from './keptDrawing';
+import { pictured, type Read } from './keptDrawing';
 import { SetPlans } from './setPlans';
 import { Card, type Insert } from './templateCard';
 import type { DiagramWords } from './words';
 
 import s from './templates.module.css';
-
-function OwnCard({ template, insert }: { template: OwnShape; insert: Insert }) {
-  const [read, setRead] = useState<Read>(NOTHING);
-  useEffect(() => {
-    let isNow = true;
-    const open = async (): Promise<void> => {
-      const next = await opened(template.drawing);
-      if (isNow) setRead(next);
-    };
-    void open();
-    return () => {
-      isNow = false;
-    };
-  }, [template.drawing]);
-  return <Card name={template.name} read={read} onPick={() => insert(read.things)} />;
-}
 
 /** Drawn once: the bar around the window is drawn again with every edit. */
 const pictures = new WeakMap<readonly string[], Read>();
@@ -88,26 +72,14 @@ export type FromTemplateProps = {
   stage: Stage;
   words: DiagramWords;
   language: Language;
-  /** Those of the app. */
-  own: readonly OwnShape[];
-  /** Whether ours are left out. */
-  onlyOwn: boolean;
   /** Whether it was opened yet: before that the pictures are not drawn. */
   shown: boolean;
 };
 
 /** A window with drawings to begin with, which puts the one that is pressed on the page. */
-export function FromTemplate({
-  id,
-  stage,
-  words,
-  language,
-  own,
-  onlyOwn,
-  shown,
-}: FromTemplateProps) {
+export function FromTemplate({ id, stage, words, language, shown }: FromTemplateProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const ours = useOurs(shown && !onlyOwn);
+  const ours = useOurs(shown);
   const insert: Insert = (things) => {
     stage.commands.stampBelow(things);
     stage.commands.fit();
@@ -116,19 +88,7 @@ export function FromTemplate({
   return (
     <Dialog id={id} title={words.fromTemplate} description={words.fromTemplateHint} wide>
       <div ref={ref} className={s['templates']}>
-        {!shown || own.length === 0 ? null : (
-          <section aria-label={words.ownTemplates}>
-            <h3 className={s['title']}>{words.ownTemplates}</h3>
-            <ul className={s['cards']}>
-              {own.map((template, at) => (
-                // Two may have the same name and drawing
-                // eslint-disable-next-line react/no-array-index-key
-                <OwnCard key={at} template={template} insert={insert} />
-              ))}
-            </ul>
-          </section>
-        )}
-        {shown && !onlyOwn
+        {shown
           ? TEMPLATE_KINDS.map((kind) => (
               <section key={kind} aria-label={words.templateKinds[kind]}>
                 <h3 className={s['title']}>{words.templateKinds[kind]}</h3>

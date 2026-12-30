@@ -2,7 +2,7 @@
 import { unfolding } from './sampleActions';
 import { asking } from './sampleAsks';
 import { badges } from './sampleBadges';
-import { borders } from './sampleBorders';
+import { borders, lines as paintedLines } from './sampleBorders';
 import { process } from './sampleBpmn';
 import { cards, cardsBefore } from './sampleCards';
 import { cart } from './sampleCart';
@@ -43,7 +43,7 @@ import { moded } from './sampleModes';
 import { welcomed } from './sampleMotions';
 import { moving } from './sampleMoving';
 import { office } from './sampleNetwork';
-import { paints } from './samplePaints';
+import { paints, picturePaints } from './samplePaints';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
@@ -74,7 +74,9 @@ export const samples = {
   signs,
   steps,
   room,
+  paintedLines,
   paints,
+  picturePaints,
   badges,
   borders,
   effects,

@@ -2,8 +2,9 @@
 import { expect, test } from 'bun:test';
 
 import { mark, type Mark } from '../src/canvas/marks';
-import { shade, writeThing, type Flat, type Stamped } from '../src/painter/flat';
+import { shade, writeThing, type Flat } from '../src/painter/flat';
 import { NotDrawnError } from '../src/painter/looks';
+import type { Stamped } from '../src/painter/stamped';
 
 function flat(of: Mark, isDark = false) {
   const to: Flat = { numbers: [], texts: [] };

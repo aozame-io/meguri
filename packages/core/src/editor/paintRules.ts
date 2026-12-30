@@ -48,9 +48,22 @@ function pictures(paint: Paint, tone: Tone): string[] {
     ],
     // It has no word for that
     grain: () => [],
+    // As long as its address is, nobody could read the rest. The words say what to put there
+    picture: () =>
+      paint.image === undefined
+        ? []
+        : [
+            `url("picture.${/^data:image\/(?<kind>\w+)/u.exec(paint.image)?.groups?.['kind'] ?? 'png'}") ${lying(paint)}`,
+          ],
     color: () => [`linear-gradient(${color}, ${color})`],
   };
   return made[paint.as]();
+}
+/** Where a picture is, and how large. */
+function lying({ fit, wide = 100, high = 100, scale = 1 }: Paint): string {
+  if (fit === 'tile') return `0 0 / ${px(wide * scale)} ${px(high * scale)}`;
+  const size = { whole: 'contain', stretch: '100% 100%', cover: 'cover' }[fit ?? 'cover'];
+  return `center / ${size} no-repeat`;
 }
 const CORNERS = ['top left', 'top right', 'bottom left', 'bottom right'] as const;
 /** On the way from the middle to a corner, the last color is there halfway. */
@@ -69,3 +82,16 @@ export const backgroundOf = (
     ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
     ...(fill === undefined ? [] : [fill]),
   ].join(', ') || undefined;
+
+type Coloured = { readonly paints: readonly Paint[]; readonly color: string | undefined };
+/** The paints of a line lie behind it, and those of the fill end where the line begins. */
+export function framedBackground(fill: Coloured, line: Coloured, tone: Tone): string {
+  const within = ({ paints, color }: Coloured, box: string): string[] =>
+    [
+      ...paints.toReversed().flatMap((paint) => pictures(paint, tone)),
+      ...(color === undefined
+        ? []
+        : [color.includes('gradient(') ? color : `linear-gradient(${color}, ${color})`]),
+    ].map((one) => `${one} ${box}`);
+  return [...within(fill, 'padding-box'), ...within(line, 'border-box')].join(', ');
+}

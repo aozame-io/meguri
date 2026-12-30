@@ -7,6 +7,8 @@ export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type Font, guessed, type Measure } from './draw/text';
 export { drawHtml, type HtmlOptions } from './draw/html';
+export { buildSite, type Site, type SiteOptions } from './site/site';
+export { siteFiles, siteInOne } from './site/files';
 export { drawGif, type GifPictureOptions } from './draw/moving';
 export { drawPicture, type PictureOptions } from './draw/picture';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
@@ -75,13 +77,15 @@ export type { Commands, Stamp } from './editor/commands';
 export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
 export type { ScreenAsk, Screens } from './editor/screens';
+export { openCatalog } from './catalog/catalog';
+export { type CatalogCopy, copyOf, filesInZip, openCopy } from './catalog/copy';
+export type { CatalogFiles } from './catalog/copyFiles';
 export {
   type Catalog,
   CatalogError,
   type CatalogFrame,
   type CatalogProblem,
-  openCatalog,
-} from './catalog/catalog';
+} from './catalog/source';
 export type {
   CatalogPart,
   CatalogProp,

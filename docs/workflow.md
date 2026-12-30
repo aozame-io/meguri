@@ -149,7 +149,7 @@ export function Flow() {
   piece away. Typing in one field is undone in one step.
 - Data is text, as it is in the file. Write a number or a list as text, such as with `JSON.stringify`.
 - Without `settings` each piece of data that the kind has gets a field for text, called by its name.
-- The pen, the texts and our templates are left out. Those of your own, from `templates`, are still there.
+- The pen, the texts and the templates are left out.
 - The list does not keep other shapes out of a file: what is pasted, or was drawn elsewhere, stays, and is no step.
 
 To have your own bar and panel around the drawing, and forms that people make themselves, see [Forms and approvals in your app](forms.md).

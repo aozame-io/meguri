@@ -63,6 +63,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
     commands.align(pick(['left', 'center', 'right', 'top', 'middle', 'bottom'] as const) ?? 'left'),
   spread: ({ commands }, { pick }) => commands.spread(pick(['x', 'y'] as const) ?? 'x'),
   sameSize: ({ commands }, { pick }) => commands.sameSize(pick(['x', 'y'] as const) ?? 'x'),
+  swapPlaces: ({ commands }) => commands.swapPlaces(),
+  putNumbers: ({ commands }, chance) => commands.putNumbers(isYes(chance)),
   group: ({ commands }) => commands.group(),
   ungroup: ({ commands }) => commands.ungroup(),
   lock: ({ commands }) => commands.lock(),
@@ -167,6 +169,10 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   duplicatePage: ({ editor, commands }) =>
     editor.diagram().pages.length < 4 && commands.duplicatePage('Again'),
   movePage: ({ commands }, chance) => commands.movePage(by(chance)),
+  putInFolder: ({ commands }, { pick }) => commands.putInFolder(pick(['A', 'B', undefined])),
+  renameFolder: ({ commands }, { pick }) =>
+    commands.renameFolder(pick(['A', 'B']) ?? 'A', pick(['A', 'B', undefined])),
+  sortPages: ({ commands }) => commands.sortPages(),
   addPage: ({ editor }) => editor.diagram().pages.length < 4 && editor.addPage('Next'),
   removePage: ({ editor }, { pick }) => editor.removePage(pick(editor.diagram().pages)?.id ?? ''),
   showPage: ({ editor }, { pick }) => editor.showPage(pick(editor.diagram().pages)?.id ?? ''),

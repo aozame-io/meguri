@@ -82,6 +82,7 @@ export const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
   component: undefined,
   role: undefined,
   told: undefined,
+  means: undefined,
   exports: undefined,
   ready: undefined,
   note: undefined,

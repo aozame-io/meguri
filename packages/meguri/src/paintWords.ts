@@ -13,6 +13,10 @@ export type PaintWords = {
   raisePaint: (number: number) => string;
   paintKind: string;
   paintKinds: Readonly<Record<PaintKind, string>>;
+  /** How a picture lies in the shape. The other ways are those of a shape that is a picture. */
+  paintFit: string;
+  tiled: string;
+  tileScale: string;
   paintOpacity: string;
   paintAngle: string;
   patternGap: string;
@@ -50,8 +54,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: 'Grid',
       checks: 'Checks',
       grain: 'Grain',
+      picture: 'Picture',
       color: 'Plain color',
     },
+    paintFit: 'Lies',
+    tiled: 'Side by side',
+    tileScale: 'Size of each',
     paintOpacity: 'Paint opacity',
     paintAngle: 'Angle',
     patternGap: 'Gap',
@@ -84,8 +92,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: '格子',
       checks: '市松',
       grain: '粒',
+      picture: '画像',
       color: '1 色',
     },
+    paintFit: '入れ方',
+    tiled: '並べる',
+    tileScale: '1 枚の大きさ',
     paintOpacity: '塗りの不透明度',
     paintAngle: '角度',
     patternGap: '間隔',
@@ -118,8 +130,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: '网格',
       checks: '棋盘格',
       grain: '颗粒',
+      picture: '图片',
       color: '单色',
     },
+    paintFit: '放置方式',
+    tiled: '平铺',
+    tileScale: '每张大小',
     paintOpacity: '填充不透明度',
     paintAngle: '角度',
     patternGap: '间隔',

@@ -68,35 +68,37 @@ const sketch: Read<Sketch> = (value, at) => {
     jiggle: get('jiggle', number, undefined),
   };
 };
-export const look: Read<Look> = (value, at) => {
-  const { get } = partsOf(value, at);
-  const fade = get('fade', readFade, undefined);
-  const border = soundBorder(get('border', readBorder, {}));
-  const paints = soundPaints(get('paints', list(readPaint), []));
-  return {
-    fill: get('fill', maybe(color), LOOK.fill),
-    gradient: get('gradient', maybe(color), LOOK.gradient),
-    gradientTo: get(
-      'gradientTo',
-      oneOf('north', 'east', 'south', 'west', 'radial'),
-      LOOK.gradientTo,
-    ),
-    ...(paints === undefined ? {} : { paints }),
-    ...(border === undefined ? {} : { border }),
-    body: get('body', maybe(color), LOOK.body),
-    stroke: get('stroke', maybe(color), LOOK.stroke),
-    strokeWidth: get('strokeWidth', number, LOOK.strokeWidth),
-    dash: get('dash', list(number), LOOK.dash),
-    ...(get('dashStays', flag, false) ? { dashStays: true } : {}),
-    opacity: get('opacity', number, LOOK.opacity),
-    ...(fade === undefined ? {} : { fade }),
-    rounded: get('rounded', flag, LOOK.rounded),
-    shadow: get('shadow', flag, LOOK.shadow),
-    shade: get('shade', readShade, undefined),
-    ...readEffects(value, at),
-    sketch: get('sketch', maybe(sketch), LOOK.sketch),
+export const look =
+  (image: Read<string | undefined>): Read<Look> =>
+  (value, at) => {
+    const { get } = partsOf(value, at);
+    const fade = get('fade', readFade, undefined);
+    const border = soundBorder(get('border', readBorder(image), {}));
+    const paints = soundPaints(get('paints', list(readPaint(image)), []));
+    return {
+      fill: get('fill', maybe(color), LOOK.fill),
+      gradient: get('gradient', maybe(color), LOOK.gradient),
+      gradientTo: get(
+        'gradientTo',
+        oneOf('north', 'east', 'south', 'west', 'radial'),
+        LOOK.gradientTo,
+      ),
+      ...(paints === undefined ? {} : { paints }),
+      ...(border === undefined ? {} : { border }),
+      body: get('body', maybe(color), LOOK.body),
+      stroke: get('stroke', maybe(color), LOOK.stroke),
+      strokeWidth: get('strokeWidth', number, LOOK.strokeWidth),
+      dash: get('dash', list(number), LOOK.dash),
+      ...(get('dashStays', flag, false) ? { dashStays: true } : {}),
+      opacity: get('opacity', number, LOOK.opacity),
+      ...(fade === undefined ? {} : { fade }),
+      rounded: get('rounded', flag, LOOK.rounded),
+      shadow: get('shadow', flag, LOOK.shadow),
+      shade: get('shade', readShade, undefined),
+      ...readEffects(value, at),
+      sketch: get('sketch', maybe(sketch), LOOK.sketch),
+    };
   };
-};
 export const textLook: Read<TextLook> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
