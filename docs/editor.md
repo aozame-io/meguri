@@ -859,13 +859,15 @@ all pages without them.
 
 The list has the shapes in fifteen kinds: general ones, screens, containers, the signs of flowcharts, those of
 UML, entities and their relations, those of BPMN, the devices of a network, clouds, Kubernetes, floor plans, circuits,
-value streams, arrows, and figures and signs.
+value streams, arrows, and figures and signs. “More kinds” at the end holds those that few need: BPMN, Kubernetes, floor plans,
+circuits, value streams, arrows, and figures and signs.
 “On this page” at the top has the shapes that the page uses already, to take one more.
 
 “Find a shape” above them looks through all kinds, also by what a shape stands for (“decision”, “database”) and by its
 English name in any language. A shape that you press lands in the middle of what you see, or in the container that is chosen. Where a shape stands there, it comes beside that one. Then the next letters you type are
 its text. Enter in the search adds the first shape that was found, and Alt+Enter joins it to the chosen one, so that many can be
-added without the mouse.
+added without the mouse. A new box gets a little wider when only a letter or two would be left in its last line. One that was
+given another size keeps it.
 
 A shape that you drag from the list onto a line comes between the two that it joins: the line becomes two, and what is
 written on it stays with the first. Where the two stand too near, what comes after them makes room. With Alt, a press in the list joins the new shape with the chosen one, on the side
@@ -912,7 +914,7 @@ at the height where you let its end go, and moves with the lifeline.
 
 ## A process in BPMN
 
-“BPMN” in the list has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
+“BPMN”, under “More kinds” in the list, has events, tasks, gateways, data and conversations. Choose one on the page, and “BPMN” in the format
 panel changes what it says:
 
 - **Event**: where it stands (start, intermediate, on the edge of a task, end) and its sign, such as a message or a
@@ -2346,12 +2348,12 @@ the name, such as `front` or `png`, and press Enter. A part of the panel opens a
 is in it, and by other names too: `variable` finds “Styles”, and `gradient` finds “Paints over the fill”. What fits to
 the chosen shapes is only there while they are chosen. On a phone, “Find an action…” is in “More tools”.
 
-“Overview” shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
+“Overview” in “More tools” of the bar shows the whole page small in the corner, with a frame around the part in sight. Press or drag in it to
 move the view.
 
 ## Following the lines
 
-In a large drawing, “Follow the lines” in the bar opens a window with one shape and only what the lines join it with. It
+In a large drawing, “Follow the lines” in “More tools” of the bar opens a window with one shape and only what the lines join it with. It
 begins with the chosen shape, or else with the one that has the most lines. What leads to it stands on the left, and what
 it leads to on the right, as the arrows of the lines say.
 
@@ -2385,7 +2387,7 @@ chart too, whose numbers can be edited there.
 
 ## Slides
 
-“Make slides” in the File menu, or “Write a talk” on an empty drawing, opens a window for [the text of the talk](#a-talk-as-a-text).
+“Make slides” in the File menu or on an empty drawing opens a window for [the text of the talk](#a-talk-as-a-text).
 “Begin with an empty slide” there makes the page a slide of 16 to 9. The panel on the left gets a list of all slides. An
 empty drawing becomes the first slide. A drawing with something on it keeps its page, and the slides come after it.
 
@@ -2616,8 +2618,8 @@ Without `author`, the comments of a file can be read.
 
 ## Measures and CSS
 
-“Measures and CSS” in the toolbar opens a panel for whoever reviews or builds what was drawn. It is there with `readOnly`
-too.
+“Measures and CSS” in “More tools” of the bar opens a panel for whoever reviews or builds what was drawn. It is there with
+`readOnly` too, as a button.
 
 - The panel has the place and the size of the chosen shape, and its place in the container that it lies in.
 - Hold Alt and point at another shape to see on the drawing how far it is from the chosen one. For a shape in another one,
@@ -2730,8 +2732,8 @@ in `drawSvg`, so a line can break at another word than in the editor.
 ## Size, words and theme
 
 The editor is 640 pixels high unless `className` gives it another height. Below a width of 720 pixels the list of
-shapes and the format panel lie over the drawing, and are closed at first. Below 1040 pixels the zoom, “Overview”, the search and
-“Measures and CSS” are under “More tools”, so that the bar keeps to one line.
+shapes and the format panel lie over the drawing, and are closed at first. Below 1040 pixels the zoom and the search
+go under “More tools” as well, so that the bar keeps to one line.
 
 The colors follow `UiProvider` too, such as its `tokens={{ accent: '#5b5bd6' }}`. Text and buttons in the editor are smaller than
 those of Najimu around it, so that the drawing keeps the room, and `fontSize` and `controlHeight` do not change them.

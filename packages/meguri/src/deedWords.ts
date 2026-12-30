@@ -102,7 +102,7 @@ export const DEED_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DeedWords>> = {
     leads: '押すと進む画面',
     leadsNowhere: 'なし',
     starts: '始まりの画面にする',
-    addDeed: 'することを足す',
+    addDeed: 'することを追加',
     deedNumber: (number) => `すること ${String(number)}`,
     removeDeed: (number) => `すること ${String(number)} を削除`,
     deed: 'すること',

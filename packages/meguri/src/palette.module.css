@@ -29,17 +29,24 @@
 }
 
 /* Without lines between them: a long list of names is calmer so */
-.kinds > div {
+.kinds > div,
+.others > div {
   border: 0;
 }
 
-.kinds > div > details {
+.kinds > div > details,
+.others > div > details {
   padding: var(--najimu-space-2xs) 0;
   border: 0;
 }
 
 .kinds > div > details > div {
   padding-block: var(--najimu-space-2xs) var(--najimu-space-s);
+}
+
+/* The kinds in it begin where the others do */
+.others {
+  margin-inline-start: calc(-1 * (var(--najimu-icon-m) + var(--najimu-space-s)));
 }
 
 /* From the edge, and not from the words of the title: three beside each other */

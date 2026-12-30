@@ -134,6 +134,11 @@ const buttonsOf = (name: string): HTMLElement[] =>
   );
 /** What is in a kind of shapes is only made when that is opened. */
 async function openKinds(): Promise<void> {
+  // The kinds that few need are in a fold of their own, and are only made when that is opened
+  await unfoldKinds();
+  await unfoldKinds();
+}
+async function unfoldKinds(): Promise<void> {
   all('aside[aria-label="Shapes"] details:not([open])').forEach((kind) => {
     kind.toggleAttribute('open', true);
     kind.dispatchEvent(new Event('toggle'));
@@ -148,6 +153,11 @@ export async function click(name: string): Promise<void> {
   if (button === undefined) throw new Error(`no button ${name}`);
   button.click();
   await flush();
+}
+/** Presses a tool of the bar, or its item in “More tools” where it has no button. */
+export async function tool(name: string): Promise<void> {
+  if (buttonsOf(name).length === 0) await click('More tools');
+  await click(name);
 }
 
 /** Chooses files in the window that the last press has opened. */

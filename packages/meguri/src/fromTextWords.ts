@@ -113,8 +113,8 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     fromTextField: 'テキスト',
     insert: '図に入れる',
     madeOfText: 'テキストから作った図',
-    editItsText: 'テキストを直す',
-    asText: 'テキストで直す',
+    editItsText: 'テキストを編集',
+    asText: 'テキストで編集',
     asTextFinds: 'SQL Mermaid マーメイド コード ソース 編集',
     bothWays:
       'テキストを直すと図が変わり、図を直すとテキストも変わります。場所、大きさ、影は図にだけ残ります。',
@@ -135,7 +135,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       'このページには、SQL にできるテーブルがまだありません。名前のないテーブルは SQL にできません。',
     chooseTold: 'テキストから作った図のどれかを選んでください。',
     asXml: 'XML で編集…',
-    byText: 'テキストで作る・直す',
+    byText: 'テキストで作る・編集',
     xmlField: '.drawio 形式の図',
     xmlHint:
       'すべてのページを .drawio ファイルと同じ形で表示します。変更は「元に戻す」1 回で取り消せます。',

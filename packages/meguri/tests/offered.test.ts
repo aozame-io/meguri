@@ -16,6 +16,7 @@ import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { open as withoutScreen } from '../../core/tests/toldEditor';
 import { OFFERED, shapesFor } from '../src/offered';
+import { OFTEN } from '../src/seldom';
 import { wordsOf } from '../src/words';
 import { clear, click, open, shape, thingsOf } from './editorStage';
 
@@ -119,7 +120,7 @@ describe('looking for a shape', () => {
       field.dispatchEvent(new Event('input', { bubbles: true }));
       await flush();
     };
-    expect(kinds()).toHaveLength(OFFERED.length);
+    expect(kinds()).toHaveLength(OFTEN.length);
     await type('envelope');
     await waitFor(() => kinds().length === 0);
     expect(titles()).toContain('Envelope');
@@ -140,7 +141,7 @@ describe('looking for a shape', () => {
     await type('nothing like it');
     await waitFor(() => all('aside [role="status"]')[0]?.textContent !== '');
     await type('');
-    await waitFor(() => kinds().length === OFFERED.length);
+    await waitFor(() => kinds().length === OFTEN.length);
   });
 });
 

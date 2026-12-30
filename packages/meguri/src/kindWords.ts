@@ -2,6 +2,8 @@
 export type KindWords = {
   /** The shapes in the list that are on this page. */
   usedHere: string;
+  /** The kinds of shapes that few need. */
+  otherKinds: string;
   /** The part of the format panel, and its button. */
   form: string;
   changeForm: string;
@@ -17,6 +19,7 @@ export type KindWords = {
 export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
   en: {
     usedHere: 'On this page',
+    otherKinds: 'More kinds',
     form: 'Shape',
     changeForm: 'Change the shape',
     findForm: 'Find another shape',
@@ -28,6 +31,7 @@ export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
   },
   ja: {
     usedHere: 'このページの図形',
+    otherKinds: 'ほかの種類',
     form: '形',
     changeForm: '形を変える',
     findForm: '変える形を探す',
@@ -39,6 +43,7 @@ export const KIND_WORDS: Readonly<Record<'en' | 'ja' | 'zh', KindWords>> = {
   },
   zh: {
     usedHere: '此页面的图形',
+    otherKinds: '更多种类',
     form: '形状',
     changeForm: '更改形状',
     findForm: '查找其他形状',

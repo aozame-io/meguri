@@ -32,12 +32,12 @@ export const GUIDE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', GuideWords>> = {
     rulers: 'ものさしとガイド線',
     showRulers: 'ものさしを表示',
     hideRulers: 'ものさしを隠す',
-    addGuide: { x: '縦のガイド線を足す', y: '横のガイド線を足す' },
+    addGuide: { x: '縦のガイド線を追加', y: '横のガイド線を追加' },
     guideLine: {
       x: (number) => `縦 ${String(number)}`,
       y: (number) => `横 ${String(number)}`,
     },
-    removeGuide: (line) => `${line} を消す`,
+    removeGuide: (line) => `${line} を削除`,
   },
   zh: {
     ...SIGHT_WORDS.zh,

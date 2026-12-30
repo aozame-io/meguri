@@ -60,3 +60,22 @@ test('a hand cannot move the drawing out of sight', async () => {
   expect(near).toEqual({ x: 303 - size.width / 8, y: 120, scale: 8 });
   expect(editor.state().view).not.toEqual(near);
 });
+
+test('what stands over the lower edge hides no part of the whole drawing', async () => {
+  const { editor, whole } = await opened(
+    vertex('a', 'A', '', 'x="0" y="0" width="300" height="560"'),
+  );
+  const end = (): number => {
+    const { y, scale } = editor.state().view;
+    return (561 - y) * scale;
+  };
+  whole.fit();
+  expect(end()).toBeGreaterThan(560);
+  whole.cover(80);
+  expect(end()).toBeLessThanOrEqual(520);
+  // Somebody has moved it: it stays
+  const mine = { x: 5, y: 5, scale: 1 };
+  editor.set({ view: mine });
+  whole.cover(0);
+  expect(editor.state().view).toEqual(mine);
+});

@@ -28,9 +28,12 @@
 }
 
 .body {
+  --column: 72rem;
+
   flex: 1;
   min-height: 0;
-  padding: var(--najimu-space-s) var(--najimu-space-m) var(--najimu-space-l);
+  padding: var(--najimu-space-m) max(var(--najimu-space-m), (100% - var(--column)) / 2)
+    var(--najimu-space-xl);
   overflow-y: auto;
   border-top: 1px solid var(--najimu-border);
 }
@@ -163,7 +166,7 @@
 }
 
 .files {
-  padding-inline-start: var(--najimu-space-l);
+  padding-inline-start: var(--najimu-space-xl);
   margin: 0;
   font-size: var(--najimu-text-s);
 }

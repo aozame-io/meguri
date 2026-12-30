@@ -42,7 +42,7 @@
 
 /* A long name is cut off, so that the tools stay on one line */
 .start {
-  max-width: 18rem;
+  max-width: max(18rem, min(32rem, 100vw - 56rem));
 }
 
 .head .start {
@@ -62,6 +62,11 @@
   margin-block-start: var(--najimu-space-s);
 }
 
+/* While it is written, it is seen as far as there is room */
+.start:has(.name input) {
+  inline-size: 100%;
+}
+
 /* The keyboard on the glass leaves room for the drawing only */
 :root[data-keyboard] .head,
 :root[data-keyboard] .start,
@@ -77,6 +82,17 @@
   font-size: var(--najimu-text-s);
   font-weight: var(--najimu-weight-bold);
   white-space: nowrap;
+}
+
+/* While it is written, it is seen as far as there is room */
+.name:has(input) {
+  flex: 1;
+  padding-inline-start: var(--najimu-space-m);
+  overflow: visible;
+}
+
+.name:has(input) :is(span, input) {
+  inline-size: 100%;
 }
 
 .head .name {

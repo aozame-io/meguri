@@ -10,7 +10,7 @@ export async function writeXml({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(within(drawing).getByText('Garden shop')).toBeVisible());
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await byText({ canvas, userEvent }, 'Edit as XML…');
-  const window = within(await canvas.findByRole('dialog', { name: 'Edit as XML…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Edit as XML' }));
   const field = await window.findByRole('textbox');
   if (!(field instanceof HTMLTextAreaElement)) throw new TypeError('no field');
   const at = field.value.indexOf('Garden shop');

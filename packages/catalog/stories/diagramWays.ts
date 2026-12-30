@@ -48,6 +48,9 @@ async function changeByText({ canvas, userEvent }: Steps): Promise<void> {
   );
   await userEvent.click(within(first).getByRole('button', { name: 'Insert' }));
   await waitFor(() => expect(count()).toBe(4));
+  // On an empty page nothing is chosen after it
+  drawing.focus();
+  await userEvent.keyboard('{Control>}a{/Control}');
   await openFormat(canvas, userEvent);
   await userEvent.click(await canvas.findByRole('button', { name: 'Edit the text' }));
   const beside = await canvas.findByRole('complementary', { name: 'Edit as text' });

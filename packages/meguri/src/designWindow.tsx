@@ -10,6 +10,7 @@ import { Button, Dialog, DialogActions, FormField, Muted, Select, TextArea } fro
 
 import { valueOf, type FieldEvent } from './events';
 import { saveText } from './save';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 import d from './diagram.module.css';
@@ -60,7 +61,7 @@ export function View({ name, stage, words, onClose }: DesignWindowProps) {
     if (file !== undefined) void saveText(text, `${page.name}.${file.end}`, file.type);
   };
   return (
-    <Dialog open title={said.exportIt} wide onClose={onClose}>
+    <Dialog open title={windowTitle(said.exportIt)} wide onClose={onClose}>
       <div ref={ref} className={s['steps']}>
         <FormField label={words.databaseAs}>
           {(control) => (

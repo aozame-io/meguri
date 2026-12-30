@@ -8,7 +8,7 @@ import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
 import { thingIds } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
-import { canvas, clear, click, key, onScreen, open, said, textsOf } from './editorStage';
+import { canvas, clear, click, key, onScreen, open, said, textsOf, tool } from './editorStage';
 
 setupDom();
 const at = (x: number, y: number): string =>
@@ -173,7 +173,7 @@ describe('the overview', () => {
   };
   test('shows the page, and a press in it moves the sight there', async () => {
     await open({ diagram: two });
-    await click('Overview');
+    await tool('Overview');
     // An effect after the press makes the picture, and a frame after that draws it
     await waitFor(() => all('[data-part="sight"]').length > 0);
     expect(map().querySelectorAll('[data-thing]')).toHaveLength(3);
@@ -198,7 +198,7 @@ describe('the overview', () => {
     send('pointerdown', 400, 50);
     send('pointerup', 400, 50);
     await waitFor(() => new Set(boxOf()).size === 1 && boxOf()[0] !== before);
-    await click('Overview');
+    await tool('Overview');
     await waitFor(() => all('[data-part="sight"]').length === 0);
   });
 });

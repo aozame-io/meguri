@@ -17,6 +17,7 @@ import { PictureItem } from './moreItems';
 import { StartHint } from './startHint';
 import type { TemplateWindow } from './templateWindow';
 import { usePointing } from './usePointing';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -111,7 +112,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
       {rest.readOnly ? null : (
         <TextWindow
           id={styleId}
-          title={words.styleAsText}
+          title={windowTitle(words.styleAsText)}
           field={words.styleField}
           hint={words.styleHint}
           text={style.text}

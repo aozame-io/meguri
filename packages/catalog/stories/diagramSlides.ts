@@ -48,8 +48,8 @@ export async function makeSlides({ canvas, userEvent }: Steps): Promise<void> {
 export async function writeTalk({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelector('svg')).not.toBeNull());
-  await userEvent.click(await canvas.findByRole('button', { name: 'Write a talk' }));
-  const window = within(await canvas.findByRole('dialog', { name: 'Write a talk' }));
+  await userEvent.click(await canvas.findByRole('button', { name: 'Make slides' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Make slides' }));
   await userEvent.click(window.getByRole('button', { name: 'Make slides' }));
   await waitFor(() => expect(drawing).toHaveTextContent('What do we want to decide?'));
   await openSlides({ canvas, userEvent });

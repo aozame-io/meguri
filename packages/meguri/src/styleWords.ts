@@ -95,7 +95,7 @@ export const STYLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StyleWords>> = {
   ja: {
     styles: 'スタイル',
     noStyles: '色や文字、長さに名前を付けて使い回すと、あとからまとめて変えられます。',
-    addStyle: 'スタイルを足す',
+    addStyle: 'スタイルを追加',
     styleOf: { color: '色', length: '長さ', words: '文章', shown: '出す・隠す' },
     colorStyleName: (count) => `色 ${String(count)}`,
     textStyleName: (count) => `文字 ${String(count)}`,

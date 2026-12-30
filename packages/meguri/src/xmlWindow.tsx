@@ -3,6 +3,7 @@
 import { readDrawio, type Stage } from '@meguri-dev/core';
 
 import { TextWindow } from './fromText';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 export type Written = { readonly text: string; readonly turn: number };
@@ -20,7 +21,7 @@ export function XmlWindow({ id, stage, written, words }: XmlWindowProps) {
   return (
     <TextWindow
       id={id}
-      title={words.asXml}
+      title={windowTitle(words.asXml)}
       field={words.xmlField}
       hint={words.xmlHint}
       text={before}

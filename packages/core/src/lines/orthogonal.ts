@@ -171,11 +171,12 @@ function bias(
   if (!isTurn) return 0;
   const point = { x: xs[i] ?? 0, y: ys[j] ?? 0 };
   const near = boxes.map((box) =>
-    Math.min(
-      Math.abs(point.x - box.x),
-      Math.abs(point.x - box.x - box.width),
-      Math.abs(point.y - box.y),
-      Math.abs(point.y - box.y - box.height),
+    Math.max(
+      box.x - point.x,
+      point.x - box.x - box.width,
+      box.y - point.y,
+      point.y - box.y - box.height,
+      0,
     ),
   );
   return 10 / (1 + Math.min(...near, 1000));

@@ -11,6 +11,7 @@ exports[`what happens when a payment fails the check sees what cannot be read 1`
 [
   "keep orders: the text of the line lies on the shape",
   "keep failed: the text of the line lies on the shape",
+  "keep l3: the text of the first line lies on the other line",
   "keep: the text of the line hides its arrowhead",
   "in shop: the line runs along an edge of the shape",
 ]

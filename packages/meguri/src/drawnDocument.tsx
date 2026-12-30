@@ -29,6 +29,7 @@ import { lexer, mdxLexer } from './lexer';
 import { MarkdownView } from './markdownView';
 import { saveFile, saveText } from './save';
 import { useLater } from './useLater';
+import { windowTitle } from './windowTitle';
 import type { DiagramWords } from './words';
 
 import s from './document.module.css';
@@ -237,7 +238,7 @@ function DocumentForm({ id, stage, name, folder, words }: DrawnDocumentProps) {
 export function DrawnDocument(props: DrawnDocumentProps) {
   const { id, words, onClose } = props;
   return (
-    <Dialog id={id} open title={words.toDocument.replace('…', '')} wide onClose={onClose}>
+    <Dialog id={id} open title={windowTitle(words.toDocument)} wide onClose={onClose}>
       <DocumentForm {...props} />
     </Dialog>
   );

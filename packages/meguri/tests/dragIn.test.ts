@@ -143,6 +143,26 @@ test('what is open in the list stays so behind another tab, and is told to the a
   expect(openNow()).toEqual(['Flowchart', 'UML', 'Team']);
 });
 
+test('a kind that few need waits behind the others, and is found open again', async () => {
+  const told: (readonly string[])[] = [];
+  const onOpenShapesChange = (names: readonly string[]): void => {
+    told.push(names);
+  };
+  const props = { defaultDiagram: newDiagram(), onOpenShapesChange };
+  const isOpen = (title: string): boolean | undefined =>
+    all('aside details')
+      .find((el) => el.querySelector('summary')?.textContent === title)
+      ?.hasAttribute('open');
+  await open({ ...props, defaultOpenShapes: ['uml'] });
+  expect(isOpen('More kinds')).toBe(false);
+  expect(isOpen('BPMN')).toBeUndefined();
+  await click('BPMN');
+  await waitFor(() => told.some((names) => names.includes('bpmn')));
+  clear();
+  await open({ ...props, defaultOpenShapes: ['bpmn'] });
+  expect([isOpen('More kinds'), isOpen('BPMN'), isOpen('UML')]).toEqual([true, true, false]);
+});
+
 test('on a phone the list closes with what is let go, and opens again as it was left', async () => {
   HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 390, 600);
   draw(DiagramEditor, { label: 'Test', locale: 'en', defaultDiagram: pair });

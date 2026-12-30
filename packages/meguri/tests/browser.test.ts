@@ -164,7 +164,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.press('g', { modifiers: ['Control'] });
     expect(await seen<string>('window.edits === 2', 'window.file')).toMatch(/style="group/u);
 
-    await click('[aria-label="Overview"]');
+    await view.evaluate(
+      `[...document.querySelectorAll('button')].find((el) => el.textContent === 'Overview').click()`,
+    );
     const sight = `document.querySelector('[data-part="sight"]').getAttribute('x')`;
     const before = await seen<string>(`document.querySelector('[data-part="sight"]')`, sight);
     // Its middle is what is in the middle now
