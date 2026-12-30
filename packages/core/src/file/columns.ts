@@ -16,6 +16,7 @@ import { heard, said, type Find } from './find';
 import { handedIn, handedOf, readHanded } from './handover';
 import { motionIn, motionOf, readMotion } from './motions';
 import { readOrdering } from './orderings';
+import { readRepeat, repeatIn, repeatOf } from './repeats';
 import { readAnchors, readSizing, readStack } from './stacks';
 import { flag, list, modeId, modeIn, number, oneOf, partsOf, type Read } from './values';
 
@@ -52,6 +53,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
+    repeats: get('repeats', readRepeat, undefined),
     mode: get('mode', modeId, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
@@ -109,6 +111,7 @@ export function clipsOf(
     | 'masks'
     | 'mode'
     | 'motion'
+    | 'repeats'
     | 'scrolls'
     | 'section'
     | 'span'
@@ -122,6 +125,7 @@ export function clipsOf(
   const scrolls = WAYS.find((one) => one === way);
   return {
     ...handedOf(find),
+    ...repeatOf(find),
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
@@ -145,11 +149,13 @@ export const clipsIn = ({
   mode,
   motion,
   span,
+  repeats,
   ready,
   note,
 }: Arranged): Record<string, string | undefined> => ({
   ...handedIn({ ready, note }),
   ...motionIn(motion),
+  ...repeatIn(repeats),
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,

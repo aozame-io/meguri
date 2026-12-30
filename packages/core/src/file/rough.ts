@@ -96,9 +96,13 @@ export const readSize: Read<Size | undefined> = (value, at) => {
 
 /**
  * Lines without an id get one by what they join, which is the same each time the file is read. They leave and come in the
- * way that the page is arranged, if it says one.
+ * way that the page is arranged, if it says one: those are put into `leaning`.
  */
-export function withLineIds({ things, ...page }: Page, way: Direction | undefined): Page {
+export function withLineIds(
+  { things, ...page }: Page,
+  way: Direction | undefined,
+  leaning: Set<ThingId>,
+): Page {
   const leans = way && (way === 'right' || way === 'left' ? 'across' : 'down');
   if (things.every(({ kind, id }) => kind !== 'line' || id !== '')) return { ...page, things };
   const ids = new Set(things.map(({ id }) => id));
@@ -110,14 +114,11 @@ export function withLineIds({ things, ...page }: Page, way: Direction | undefine
   };
   return {
     ...page,
-    things: things.map((thing) =>
-      thing.kind === 'line' && thing.id === ''
-        ? {
-            ...thing,
-            id: free(sure(ThingId, `${thing.from.thing ?? 'free'}-${thing.to.thing ?? 'free'}`)),
-            leans: thing.leans ?? leans,
-          }
-        : thing,
-    ),
+    things: things.map((thing) => {
+      if (thing.kind !== 'line' || thing.id !== '') return thing;
+      const id = free(sure(ThingId, `${thing.from.thing ?? 'free'}-${thing.to.thing ?? 'free'}`));
+      if (leans !== undefined && thing.leans === undefined) leaning.add(id);
+      return { ...thing, id, leans: thing.leans ?? leans };
+    }),
   };
 }

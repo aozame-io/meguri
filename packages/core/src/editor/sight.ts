@@ -6,8 +6,9 @@ import type { ThingId } from '../brands';
 import { boxAround, grow, holdsBox, type Box } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
+import { boxWithRepeats } from '../draw/cutting';
 import type { Laid, Scene } from '../draw/scene';
-import { changedSince } from '../draw/sceneStep';
+import { changedSince, signsOf } from '../draw/sceneStep';
 import { castReach } from '../effects';
 import type { RichText, TextLook } from '../model';
 import { asRuled, cornersOn, type Placed } from '../shapes/place';
@@ -66,11 +67,10 @@ export function reachOf(scene: Scene, id: ThingId): Box | undefined {
   const placed = scene.placed.get(id);
   const drawn = placed ?? scene.lines.get(id);
   if (drawn === undefined) return undefined;
-  const before = known.get(drawn);
-  if (before !== undefined) return before;
-  const box = 'line' in drawn ? lineReach(drawn) : shapeReach(drawn);
-  if (box !== undefined) known.set(drawn, box);
-  return box;
+  const box = known.get(drawn) ?? ('line' in drawn ? lineReach(drawn) : shapeReach(drawn));
+  if (box === undefined) return undefined;
+  known.set(drawn, box);
+  return signsOf(scene).cuts ? boxWithRepeats(scene, id, box) : box;
 }
 
 export type Seen = {

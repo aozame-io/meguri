@@ -13,6 +13,7 @@ import { handCommands } from './handing';
 import { motionRules } from './motionRules';
 import type { Guides } from './overlay';
 import { meant, thingAt } from './picking';
+import { repeatCommands } from './repeating';
 import { sectionCommands } from './sections';
 import { motionCommands } from './timing';
 
@@ -33,6 +34,7 @@ export const readCommands = (editor: Editor) => ({
   ...handCommands(editor),
   ...sectionCommands(editor),
   ...filmCommands(editor),
+  ...repeatCommands(editor),
   ...motionCommands(editor),
   ...blendCommands(editor),
   /** What can be read of the chosen things. */

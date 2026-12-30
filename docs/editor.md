@@ -946,6 +946,19 @@ cuts the others. Double-click in the group to move what is cut. “Remove the ma
 
 A mask cuts by its outline, and its color and its opacity do not count. In diagrams.net nothing is cut, and the shape is seen behind the others.
 
+### Drawing a shape again and again
+
+“Repeat” in the format panel draws a shape many times, with all that lies in it: in rows, or around a ring. Only the first one is there, so
+changing it changes them all, and pressing any of them chooses it.
+
+- In rows, you set how many stand beside and below each other, and the room between them. With less than 0 they lie on each other. Each can
+  be turned against the one before, and be larger or smaller than it.
+- In a ring, you set how many there are and the radius. “Keep them upright” lets them go around without turning.
+- “Make a shape of each” ends the repeat and gives you shapes that you can change one by one.
+
+There are at most 100 in a row or a ring, and 1000 in all. When a group repeats, a shape of it lies in front of all repeats of the shapes
+behind it. A `.drawio` file keeps the repeat, but diagrams.net shows only the first one.
+
 ## Lines that go around shapes
 
 “Route” in the format panel says how a line goes: around shapes, with right angles, straight or curved, or in one of the

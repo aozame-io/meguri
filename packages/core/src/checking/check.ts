@@ -3,9 +3,10 @@
  * look right. Each finding says which thing it is about, by the id that is in the file.
  */
 import { NO_THING } from '../brands';
-import { grow, holdsBox, overlaps, type Box, type Point } from '../canvas/geometry';
+import { grow, holdsBox, overlaps, type Box } from '../canvas/geometry';
 import { problemsIn } from '../database/checks';
 import { databaseOf } from '../database/tables';
+import { GIVE, goesOver, isStrange, standing } from '../draw/crossing';
 import { sceneOf, type Scene } from '../draw/scene';
 import { guessed, measureOn } from '../draw/text';
 import { lineTextBox } from '../draw/textBounds';
@@ -16,11 +17,10 @@ import { readDiagram } from '../file/open';
 import { isOwn, parseJson, readOwn } from '../file/ownRead';
 import { askedBy } from '../file/values';
 import { isArrow } from '../lines/arrows';
-import { plain, type Diagram, type Page, type Shape, type Thing } from '../model';
+import { LOOK, plain, TEXT_LOOK, type Diagram, type Page } from '../model';
 import { isKnownForm } from '../shapes/forms';
 import { isLane } from '../shapes/lanes';
-import { around, textBox, type Placed } from '../shapes/place';
-import { CELL, ROW } from '../shapes/tables';
+import { textBox, type Placed } from '../shapes/place';
 
 export type Finding = {
   /** `error`: it is lost, or not what was meant. `look`: it is drawn, and may be hard to read. */
@@ -39,6 +39,15 @@ export type Checked = {
 
 const isParts = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+const WORDS = new Set(['label', 'title', 'value', 'caption']);
+/** Where a name belongs that was written into the wrong place, or else all that are known there. */
+function hintFor(name: string, known: ReadonlySet<string>): string {
+  const homes = Object.entries({ look: LOOK, textLook: TEXT_LOOK });
+  const home = homes.find(([at, names]) => known.has(at) && name in names)?.[0];
+  if (home !== undefined) return `Write it into “${home}”: { "${home}": { "${name}": … } }`;
+  if (WORDS.has(name) && known.has('text')) return 'The words of it are its “text”';
+  return `Known are ${[...known].join(', ')}`;
+}
 /** Names that nothing reads: written wrong, or of something else. */
 function strangeNames(file: unknown): Finding[] {
   const asked = askedBy(() => {
@@ -56,7 +65,7 @@ function strangeNames(file: unknown): Finding[] {
           {
             level: 'error',
             ids: id,
-            text: `${at === '' ? 'the file' : at}: “${name}” is not known and will be lost. Known are ${[...known].join(', ')}`,
+            text: `${at === '' ? 'the file' : at}: “${name}” is not known and will be lost. ${hintFor(name, known)}`,
           },
         ];
       return visit(one, at === '' ? name : `${at}.${name}`);
@@ -112,18 +121,12 @@ function checkJoins({ things }: Page, say: Say): void {
   });
 }
 
-/** So much may one reach over another before it is told. */
-const GIVE = 2;
-const OF_TABLES: ReadonlySet<string> = new Set([ROW, CELL]);
 const round = (box: Box): string =>
   [box.x, box.y, box.width, box.height].map((value) => String(Math.round(value))).join(',');
 
 function checkPlaces(scene: Scene, say: Say): void {
   const { family } = scene;
-  const seen = [...scene.placed.values()].filter(
-    ({ shape, box }) =>
-      shape.placed === undefined && !OF_TABLES.has(shape.shape) && box.width > 0 && box.height > 0,
-  );
+  const seen = standing(scene.placed.values());
   const outerOf = ({ shape }: Placed): Placed | undefined =>
     scene.placed.get(shape.parent ?? NO_THING);
   seen.forEach((one, i) => {
@@ -144,42 +147,15 @@ function checkPlaces(scene: Scene, say: Say): void {
     if (!holdsBox(grow(outer.box, GIVE), one.box))
       say('look', [one.shape.id], `it reaches out of ${quoted(outer.shape.id)}, which it lies in`);
   });
-  const isIn = (outer: Shape, thing: Thing | undefined): boolean =>
-    thing !== undefined && (thing === outer || around(family, thing).includes(outer));
   scene.lines.forEach((laid) => {
-    const { line, points } = laid;
-    const ends = [line.from, line.to].map((end) => family.byId.get(end.thing ?? ''));
-    const pieces = points.slice(1).flatMap((point, i) => {
-      const before = points[i];
-      return before === undefined ? [] : [{ a: before, b: point }];
-    });
+    const { line } = laid;
     const text = lineTextBox(laid, guessed);
     seen.forEach(({ shape, box }) => {
-      if (ends.some((end) => isIn(shape, end) || (end?.kind === 'shape' && isIn(end, shape))))
-        return;
-      if (shape.shape === 'group' || shape.shape === 'text') return;
-      const inner = grow(box, -GIVE);
-      if (pieces.some(({ a, b }) => crosses(inner, a, b)))
-        say('look', [line.id, shape.id], 'the line goes over the shape');
-      else if (text !== undefined && !isLane(shape) && overlaps(inner, text))
+      if (!isStrange(family, laid, shape)) return;
+      if (goesOver(laid, box)) say('look', [line.id, shape.id], 'the line goes over the shape');
+      else if (text !== undefined && !isLane(shape) && overlaps(grow(box, -GIVE), text))
         say('look', [line.id, shape.id], 'the text of the line lies on the shape');
     });
-  });
-}
-/** Whether the straight piece from one point to the other goes through the box. */
-function crosses({ x, y, width, height }: Box, a: Point, b: Point): boolean {
-  let [from, to] = [0, 1];
-  const sides = [
-    [a.x - b.x, a.x - x],
-    [b.x - a.x, x + width - a.x],
-    [a.y - b.y, a.y - y],
-    [b.y - a.y, y + height - a.y],
-  ] as const;
-  return sides.every(([by, room]) => {
-    if (by === 0) return room > 0;
-    if (by < 0) from = Math.max(from, room / by);
-    else to = Math.min(to, room / by);
-    return from < to;
   });
 }
 

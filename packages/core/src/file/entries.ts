@@ -1,4 +1,3 @@
-/** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { tidy, tidyPart } from '../canvas/marks';
 import { SQUARELY } from '../lines/levels';
 import type { Arrow, Line, Look, Shape, TextLook } from '../model';
@@ -29,6 +28,7 @@ import { orderingIn } from './orderings';
 import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
+/** The keys of a style that say how a thing looks. The other way of readCell.ts: what that reads, this writes. */
 import { routeAs } from './routes';
 import { shadeIn } from './shades';
 import { slotIn } from './slides';
