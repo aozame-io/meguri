@@ -91,7 +91,7 @@ again when the drawing is saved as `.drawio`. Only elements that do not belong t
 
 Looks of a `.drawio` file that the panel has no field for are drawn all the same, such as `fillOpacity` and the small picture of a `label`; “Edit the look as text…” changes
 them. In texts with HTML, the letters keep their sizes, fonts and colors, `<hr>` is a rule, and the cells of a table stand
-beside each other with a space between them. While you type, a rule is a line with nothing but `⸻` in it.
+beside each other, with the lines around them, their sides and their line breaks. While you type, a rule is a line with nothing but `⸻` in it.
 
 Some things look different here: a cell of a table in a text has one line, and its borders are not drawn. Pictures from other
 servers are not loaded. All of it stays in the file, until you write the text anew: then those borders are gone from it.
@@ -143,17 +143,30 @@ form of Visio.
 ## Files of Mermaid
 
 “Open” and `readDiagram` take the files of [Mermaid](https://mermaid.js.org) (`.mmd`, `.mermaid`) with one of the diagrams that can be
-[made from a text](#from-a-text). The drawing keeps the text, so either can be changed. It is saved as `.megu`; the file of
-Mermaid stays as it is. A Mermaid text that is pasted on the page becomes a diagram in the same way, and SQL with `CREATE TABLE` becomes tables.
+[made from a text](#from-a-text). The drawing keeps the text, so either can be changed. The editor saves it as `.megu`, and the
+[app](./app.md#files-of-sql-and-mermaid) can also write the changes back into the file. A Mermaid text that is pasted on the page becomes a diagram in the same way, and SQL with `CREATE TABLE` becomes tables.
 
 Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each `@startuml`, `@startmindmap` and `@startwbs` in one becomes a page.
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
+In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
+
+```ts
+import { readDiagram, withTold, writeTold } from 'meguri';
+
+const diagram = await readDiagram(sql, { name: 'shop.sql' });
+writeTold(diagram); // the same text, with only what was changed in the drawing
+withTold(diagram, newSql); // what is still there keeps its place and its look
+```
+
+Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
+
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
 - A page that was made of a text of Mermaid gives
   that text again, with all that was changed on the page. Comments and the order stay as they were written.
+- A page with nothing but tables of a database becomes an ER diagram (`erDiagram`).
 - Any other page becomes a flowchart, with its shapes, texts, lines, colors, and the boxes around them.
 - Mermaid lays out the diagram itself. Places, sizes, shadows, pictures and texts beside the shapes are not in the file, and
   a form that Mermaid does not have becomes the nearest one. Keep the `.megu` file for these.
@@ -436,7 +449,7 @@ drawing stays as it was.
 A page that was drawn by hand can have such a text too: “Edit as text” in the File menu, then “Make a text of this page”.
 All on the page goes into one group, as a flowchart of Mermaid. An empty page has a button to begin with a text instead. A page with tables of a database also has “Make SQL of the
 tables”: the tables go into one group, with SQL as PostgreSQL has it. A table that you add later comes into that SQL,
-wherever it stands on the page.
+wherever it stands on the page. “Make a Mermaid ER diagram of the tables” does the same with an ER diagram, and leaves all that is no table outside.
 
 With the other texts, changes on the page are not written into the text: what was deleted there comes back when the text is
 changed. Taking the group apart ends all this, and leaves the shapes as they are. In a `*.flow.json` file there is no group,
@@ -471,6 +484,13 @@ Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the
 The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
 diagrams.net exports is opened too.
+
+On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page of the web of them: a ZIP with `index.html`,
+`style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
+`index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
+colors are variables, places to press are buttons, and each thing that happens is one line of the script.
+You can try it in the window before you download it. What styles remember, conditions and variants of components are not
+in it yet, and shapes that move from screen to screen fade over instead.
 
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
@@ -1071,18 +1091,28 @@ A lane has its title in its head, so it has no place to choose.
 
 ### Room for the text
 
-Five more things under “Text” say how a text goes with its shape:
+More things under “Text” say how a text goes with its shape:
 
 - “Without room” says what happens to a text that is too long. It stands over the edge, unless you choose “Smaller letters”,
   which are as large as there is room for, or “End with ‘…’”. That one also takes the most lines there may be.
 - “Align both edges” makes all lines but the last of a paragraph as wide as the text may be.
 - “Paragraph spacing” is the room where a new line was begun by hand.
 - “Case” shows the letters as capitals or small ones. The text itself stays as it was typed.
-- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves.
+- “Kind of underline” makes the line under the letters a double one, dots, dashes or waves. Its thickness, distance and color can be
+  chosen too.
+- “Weight” goes from thin to black, as far as the font has them.
+- “Indent of paragraphs” moves the first line of each paragraph in, and “Lines of like length” breaks a text so that its last line is
+  not left with one word.
+- “No room above and below” cuts the box of the text to the capitals of the first line and the foot of the last one, so that it can be
+  aligned to the pixel.
+- “Forms of the letters” turns on what a font has beyond its usual letters: figures of one width, fractions, small capitals and
+  others by their OpenType names, such as `ss01`. “Axes of the font” is for variable fonts: `wdth 80, slnt -5`.
 
 A shape that is as high as its text grows instead, up to the most lines. While you write, all of a cut text is there.
 diagrams.net knows none of these: the file keeps them, and the text is drawn there as usual. In the values of a drawing, they are
-`long`, `maxLines`, `justified`, `paragraphGap`, `letterCase` and `underlineAs` of a `textLook`. The last three are in a style of a text too.
+`long`, `maxLines`, `justified`, `paragraphGap`, `letterCase` and `underlineAs` of a `textLook`. The others are named `weight`,
+`firstIndent`, `evened`, `trimmed`, `underlineThick`, `underlineBelow`, `underlineColor`, `letterForms` and `axes`. A style of a text
+keeps all but how it goes with its shape.
 
 ### Lists
 
@@ -1547,7 +1577,8 @@ for a unique one, and `IX` for an index. Columns that are only unique together, 
 number is their place when it is not that of the rows: `IX1.2`. The name of the table can have a description
 in brackets as well.
 
-With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
+With nothing chosen, “Tables of this page” in the format panel lists all tables, so that you can go to one and change it without looking for it in the drawing.
+“Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
 “Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
@@ -1985,6 +2016,21 @@ others.
 
 A screen reader reads what is chosen, with its text and its place among the others.
 
+## Point an AI to a part
+
+Choose what you mean and press Ctrl+Shift+C, or “Copy “here” for the AI” in the menu of the right button. Paste it into the
+chat of Claude Code or Codex, and write what you want of it. The ids are those in the file, so the AI finds the place:
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+With nothing chosen it is the page. While you type a text in the drawing, it says which words of it are marked. Give the
+editor the way to the file with `file`. In code, `pointTo` of `@meguri-dev/core` makes the same text, and `openComments` lists
+the comments that are not settled.
+
 ## Comments
 
 With `author`, the name of who is here, people can say what they think of a place in the drawing. “Comments” in the bar
@@ -2021,6 +2067,9 @@ with the diagram in `onChange`; a picture or a print does not have them. Undo le
 The editor takes the name as it is, and a file can be changed by whoever has it. Where it matters who said something,
 let your server check what is saved. Two people who write at the same time each have a file of their own: the editor
 does not put them together.
+
+“Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
+chat of Claude Code or Codex to have them worked off.
 
 Without `author`, the comments of a file can be read.
 
@@ -2098,6 +2147,10 @@ that several such pictures have the same frame.
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
+
+`buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
+`undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
+text of HTML.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a
@@ -2235,6 +2288,7 @@ Working on a drawing together.
 | `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | The reader opened a catalog, or closed one.                                                                                                                                                                                                                           |
 | `scenario`            | `string`                                | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
 | `author`              | `string`                                | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
+| `file`                | `string`                                | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                   |
 | `name`                | `string`                                | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
 | `earlier`             | `Diagram`                               | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                    |
 | `readOnly`            | `boolean`                               | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |

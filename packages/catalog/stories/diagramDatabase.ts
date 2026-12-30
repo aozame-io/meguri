@@ -65,6 +65,23 @@ export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(drawing).toHaveTextContent('authors'));
 }
 
+/** Gives tables that came of a sketch their ER diagram as Mermaid, and adds one by that. */
+export async function giveEntities(steps: Steps): Promise<void> {
+  const { canvas, userEvent } = steps;
+  await giveMeaning(steps);
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
+  await userEvent.click(
+    beside.getByRole('button', { name: 'Make a Mermaid ER diagram of the tables' }),
+  );
+  const text = await beside.findByRole('textbox', { name: 'Text' });
+  await expect(text).toHaveTextContent('erDiagram');
+  await userEvent.type(text, '\ncoupons {{\n  bigint id PK\n}');
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await waitFor(() => expect(drawing).toHaveTextContent('coupons'));
+}
+
 /** Begins a page with a text, and types half of another table. */
 export async function beginWithSql({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await canvas.findByTitle('File'));

@@ -76,7 +76,7 @@ export default function OpenPlan() {
 
 把图换成另一种格式再换回来，图形、线、图层、页面和样式都不变。`.drawio` 文件中编辑器不认识的内容会一起写入 `.megu` 文件，保存为 `.drawio` 时会恢复。只有不属于任何页面或图形的元素不会保留。
 
-`.drawio` 文件中的外观，即使面板中没有对应的设置也会绘制，例如 `fillOpacity` 和 `label` 的小图片。要更改它们，请使用“以文本编辑外观…”。带有 HTML 的文字会保留大小、字体和颜色，`<hr>` 是分隔线，表格的单元格隔开空格并排显示。输入文字时，只有 `⸻` 的一行就是分隔线。
+`.drawio` 文件中的外观，即使面板中没有对应的设置也会绘制，例如 `fillOpacity` 和 `label` 的小图片。要更改它们，请使用“以文本编辑外观…”。带有 HTML 的文字会保留大小、字体和颜色，`<hr>` 是分隔线，表格的单元格并排显示，并保留边框线、各单元格的对齐和单元格内的换行。输入文字时，只有 `⸻` 的一行就是分隔线。
 
 以下内容的显示会有所不同：文字中的表格会对齐各列，但不显示单元格内的换行和边框；不加载其他服务器上的图片。这些内容都会保留在文件中，但重新编写文字后，表格的边框会消失。
 
@@ -113,15 +113,28 @@ export default function OpenPlan() {
 
 ## Mermaid 文件
 
-“打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。图保存为 `.megu`，原来的 Mermaid 文件保持不变。把 Mermaid 文本粘贴到页面上，同样会变成图。粘贴含有 `CREATE TABLE` 的 SQL，则会变成表。
+“打开”和 `readDiagram` 也接受 [Mermaid](https://mermaid.js.org) 的文件（`.mmd`、`.mermaid`），内容须是[可以从文本生成的图](#从文本生成图)之一。图中会保留原来的文本，因此既可以在图上修改，也可以通过文本修改。编辑器把图保存为 `.megu`；在[应用](./app.md#sql-和-mermaid-文件)中，还可以把更改写回原来的文件。把 Mermaid 文本粘贴到页面上，同样会变成图。粘贴含有 `CREATE TABLE` 的 SQL，则会变成表。
 
 PlantUML 文件（`.puml`、`.plantuml`、`.pu`）也可以这样打开，每个 `@startuml`、`@startmindmap`、`@startwbs` 成为一页。
 
 打开含有 `CREATE TABLE` 的 SQL 文件（`.sql`）会得到[数据库的表](#从文本生成图)，并同样保留原来的 SQL。
 
+在代码中，只含一段文本的图可以写回该文本；文本在别处更改后，图也可以随之更新：
+
+```ts
+import { readDiagram, withTold, writeTold } from 'meguri';
+
+const diagram = await readDiagram(sql, { name: 'shop.sql' });
+writeTold(diagram); // 原来的文本，只有在图中更改的部分不同
+withTold(diagram, newSql); // 仍然存在的内容保持位置和外观
+```
+
+如果图中可写入的文本不是恰好一段，两者都会抛出 `DiagramError`。PlantUML 只能读取。
+
 “文件”菜单中的“下载 Mermaid（.mmd）”会把页面写成 `.mmd` 文件：
 
 - 由 Mermaid 文本生成的页面会写出原来的文本，并包含在页面上所做的全部改动。注释和顺序保持原样。
+- 只有数据库表的页面写成 ER 图（`erDiagram`）。
 - 其他页面写成流程图，包括图形、文字、线、颜色，以及围住图形的框。
 - 图的排列由 Mermaid 决定。位置、大小、阴影、图片和图形旁边的文字不会写入文件，Mermaid 没有的形状会变成最接近的形状。要保留这些内容，请同时保存 `.megu` 文件。
 
@@ -320,7 +333,7 @@ SQL 也可以双向修改。在图中对表、列、类型、键、默认值、�
 
 离开输入框之前所写的内容，撤销一次即可全部恢复。如果有无法读取的行，会显示行号，图保持不变。
 
-空白页面会显示一个按钮，用来从文本开始。手绘的页面也可以改为用文本编辑：在“文件”菜单中选择“用文本编辑”，再点按“把此页面转为文本”。页面内容会放入一个组，成为 Mermaid 流程图。如果页面上有数据库的表，还可以点按“把表转为 SQL”：这些表会放入一个组，并在图旁显示 PostgreSQL 写法的 SQL。之后添加的表无论位于页面何处，都会写入该 SQL。
+空白页面会显示一个按钮，用来从文本开始。手绘的页面也可以改为用文本编辑：在“文件”菜单中选择“用文本编辑”，再点按“把此页面转为文本”。页面内容会放入一个组，成为 Mermaid 流程图。如果页面上有数据库的表，还可以点按“把表转为 SQL”：这些表会放入一个组，并在图旁显示 PostgreSQL 写法的 SQL。之后添加的表无论位于页面何处，都会写入该 SQL。点按“把表转为 Mermaid 的 ER 图”则会得到 ER 图的文本，不是表的图形不会放入该组。
 
 对于其他文本，在页面上所做的修改不会写回：在页面上删除的内容，会在修改文本时恢复。取消组合后，图形保持不变，但不能再通过文本修改。在 `*.flow.json` 中不会建立组，也不保存文本。
 
@@ -344,6 +357,8 @@ const svg = drawSvg(diagram);
 除 PNG 和 SVG 外，还可以选择 JPEG 和 WebP，降低“质量”可以得到更小的文件（Safari 不能生成 WebP）。图中有[流动的线](#流动的线)或[会动的图形](#图形的动画)时，还可以选择 GIF：在聊天等不能显示 SVG 的地方也会动。
 
 类型选择“HTML”时，会生成一个包含所有页面、可在任何浏览器中打开的文件，其中有页面之间的链接和图形上的链接。文件不含脚本，颜色随读者的浅色或深色主题变化，也可以在这里打开并再次编辑。diagrams.net 导出的 HTML 同样可以打开。
+
+页面上有[界面](#页面流程图)时，类型还可以选择“HTML/CSS/JS”，得到包含 `index.html`、`style.css`、`script.js` 和图片的 ZIP。打开 `index.html`，无需服务器，点按即可切换界面。`index.html#名称` 从文件中该名称的界面开始。代码可以直接阅读和继续开发：自动布局成为 flex 和 grid，命名的颜色成为变量，可点按的地方成为按钮，发生的每件事在脚本中各占一行。下载之前可以在窗口中试用。样式记住的值、条件和组件的切换尚未包含，在界面之间平滑移动的图形会改为淡入淡出。
 
 “以 XML 编辑…”以 `.drawio` 文件的形式显示所有页面，便于查找或统一替换。“应用更改”算作一步，可以用一次“撤销”恢复。
 
@@ -763,9 +778,13 @@ export function WithIconSet() {
 - “两端对齐”让段落中除最后一行外的各行两端对齐
 - “段落间距”加大手动换行处的空隙
 - “大小写”只改变显示方式，输入的文字保持不变
-- “下划线样式”把下划线变为双线、点线、虚线或波浪线
+- “下划线样式”把下划线变为双线、点线、虚线或波浪线，还可以设定下划线的粗细、距离和颜色
+- “字重”可以从极细到黑，取决于字体
+- “首行缩进”让每段第一行缩进；“各行长度均衡”换行时避免最后一行只剩一个词
+- “去除上下空白”把文字框收到首行大写字母顶端和末行基线，便于精确对齐
+- “字形”使用字体自带的其他形式：等宽数字、分数、小型大写字母等；其他字形用 `ss01` 这样的 OpenType 名称填写。“字体轴”用于可变字体，写作 `wdth 80, slnt -5`
 
-高度随文字变化的图形不会缩小文字，而是增高到最多行数为止。以“…”结尾的文字在输入时会全部显示。diagrams.net 没有这些功能：它会把它们留在文件里，但按通常的方式显示文字。在图的数据中，它们是 `textLook` 的 `long`、`maxLines`、`justified`、`paragraphGap`、`letterCase` 和 `underlineAs`。后三项也属于文字样式。
+高度随文字变化的图形不会缩小文字，而是增高到最多行数为止。以“…”结尾的文字在输入时会全部显示。diagrams.net 没有这些功能：它会把它们留在文件里，但按通常的方式显示文字。在图的数据中，它们是 `textLook` 的 `long`、`maxLines`、`justified`、`paragraphGap`、`letterCase` 和 `underlineAs`。其余为 `weight`、`firstIndent`、`evened`、`trimmed`、`underlineThick`、`underlineBelow`、`underlineColor`、`letterForms` 和 `axes`。除了文字放进图形的方式，它们也属于文字样式。
 
 ### 列表
 
@@ -1080,7 +1099,7 @@ FK, NN  user_id: bigint = 0  (who ordered)
 
 名称前面是键：`PK` 表示主键，`FK` 表示外键，`NN` 表示必填（`NOT NULL`），`UK` 表示唯一，`IX` 表示索引。组合起来才唯一的列，或属于同一索引的列，使用相同的编号，例如 `UK1`、`IX1`。顺序与行的顺序不同时，用第二个编号表示，例如 `IX1.2`。表名后面也可以在括号中写说明。
 
-没有选中任何内容时，格式面板的“检查表”会列出可能需要确认的地方：没有主键的表、没有连线的外键、类型与所引用的列不同的列等。点按即可转到该处。
+没有选中任何内容时，格式面板的“此页面的表”会按名称列出所有表，不必在图中寻找，点按即可修改。其下的“检查表”会列出可能需要确认的地方：没有主键的表、没有连线的外键、类型与所引用的列不同的列等。点按即可转到该处。
 
 “文件”菜单中的“导出表（SQL、文档）…”可以把页面上的表导出为 PostgreSQL、MySQL 或 SQLite 的 SQL，或列出各表各列的 Markdown 文档。某个数据库没有的类型会换成它在那里的名称。索引会重新命名。
 
@@ -1407,6 +1426,18 @@ const svg = drawSvg(diagram, { formulas: await mathjax() });
 
 屏幕阅读器会读出所选内容的种类、文字，以及它是全部内容中的第几个。
 
+## 向 AI 指出位置
+
+选中要说明的内容，按 Ctrl+Shift+C，或在右键菜单中点按“复制“这里”给 AI”。粘贴到 Claude Code 或 Codex 的对话中，再写下要求。其中的 id 与文件中的相同，AI 能准确找到位置。
+
+```text
+docs/login.megu, page "Login" id=p1
+- rectangle "Send" id=send
+- line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
+```
+
+没有选中内容时，指的是整个页面。正在图中输入文字时，还会包含选中的词句。用 `file` 把图文件的路径传给编辑器。在代码中，可以用 `@meguri-dev/core` 的 `pointTo` 生成同样的文字，`openComments` 会列出尚未解决的评论。
+
 ## 评论
 
 把使用者的名字传给 `author` 后，可以对图中的某个位置发表评论。点按工具栏的“评论”，会列出本页的评论，图上也会显示带编号的标记。点按列表中的评论，图会移动到能看见该标记的位置。点按“添加评论”，评论会附在所选图形上；没有选中图形时，附在接下来点按的位置。附在图形上的评论会随图形移动。评论可以回复、标为已解决或重新打开，评论和回复只有作者本人可以编辑和删除。写完后也可以按 Ctrl+Enter 发送。
@@ -1434,6 +1465,8 @@ export function Review({ diagram, onChange }: ReviewProps) {
 像本例这样同时传入 `readOnly`，就只能写评论，不能修改图。无论哪种格式，评论都保存在图的文件里，也包含在 `onChange` 收到的图中。图片和打印件中没有评论。撤销不会影响评论。
 
 编辑器直接使用传入的名字，而拿到文件的人都可以改动内容。如果必须确认是谁写的，请在服务器上检查要保存的内容。两个人同时写评论时会得到两份文件，编辑器不会把它们合并。
+
+点按“复制未解决的评论给 AI”，会把所有未解决的评论连同所在图形的 id 一起复制。粘贴到 Claude Code 或 Codex 的对话中，即可让 AI 逐条处理。
 
 不传 `author` 时，只能阅读文件中已有的评论。
 
@@ -1493,6 +1526,8 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 给 `drawSvg` 或 `drawPng` 传入 `time`，得到的是[动画](#图形的动画)开始后过了这么多毫秒时的样子。`area`（`{ x, y, width, height }`）决定显示页面的哪一部分，适合生成几张画面范围相同的图片。
 
 `drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动、图形会动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
+
+`buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
 
@@ -1604,6 +1639,7 @@ script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 
 | `onCatalogUrlsChange` | `(urls: readonly string[]) => void`     | 使用者打开或关闭目录时调用。                                                                                                                                                                         |
 | `scenario`            | `string`                                | 要突出显示的场景的 ID（页面流程图的 `scenarios` 之一）。该场景不经过的部分会画得较淡，图本身不变。省略时全部同样显示。                                                                               |
 | `author`              | `string`                                | 使用者的名字，会显示在其评论上。传入后，即使在 `readOnly` 时也可以写评论。省略时只能阅读文件中的评论。评论包含在 `onChange` 收到的图中。                                                             |
+| `file`                | `string`                                | 图所在的文件，最好带上路径，例如 `docs/login.megu`。它会写进“复制“这里”给 AI”所复制的文字中，让 AI 知道该看哪个文件。                                                                                |
 | `name`                | `string`                                | 下载文件的名称，不含 `.drawio` 这样的扩展名。                                                                                                                                                        |
 | `earlier`             | `Diagram`                               | 图以前的状态，例如应用保存的历史记录之一。此后新增、删除和更改的内容会列在面板中，新增和更改的内容在图上也会突出显示。                                                                               |
 | `readOnly`            | `boolean`                               | 只供查看：可以移动、缩放和下载，不能修改。                                                                                                                                                           |

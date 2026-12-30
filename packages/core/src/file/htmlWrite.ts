@@ -1,7 +1,7 @@
 /** Writes the text of a cell as the piece of HTML that a `.drawio` file keeps. */
 import { hasLists, isInList, lineLooks, type LineLook } from '../lists';
 import { plain, type RichText, type Run } from '../model';
-import { RULE, ruleLines, sliced, spliced } from '../runs';
+import { CELL_BREAK, RULE, ruleLines, sliced, spliced } from '../runs';
 
 /** Stands for a rule while a text becomes HTML, where no other character can be mistaken for it. */
 const MARK = '\u{FFFF}';
@@ -24,6 +24,7 @@ const inHtml = (text: string, before: string): string =>
     .replaceAll('>', '&gt;')
     .replaceAll('\u{A0}', '&nbsp;')
     .replaceAll('\n', '<br>')
+    .replaceAll(CELL_BREAK, '<br>')
     .replaceAll(MARK, '<hr>');
 
 const css = (run: Run): string =>
@@ -90,20 +91,32 @@ function linesHtml(text: RichText): string {
       at += line.length + 1;
       const align = inside[0]?.align;
       const style = align === undefined ? '' : ` style="text-align: ${align};"`;
-      if (line.includes('\t')) return { look, html: `<tr>${cellsHtml(inside, style)}</tr>` };
+      if (line.includes('\t')) return { look, html: `<tr>${cellsHtml(inside)}</tr>` };
       const html = runsHtml(marked(inside));
       if (look.list !== undefined) return { look, html, style };
       return { look, html: `<div${style}>${line === '' ? '<br>' : html}</div>` };
     });
-  return listsHtml(lines).replaceAll(/(?:<tr>.*?<\/tr>)+/gsu, '<table>$&</table>');
+  return listsHtml(lines).replaceAll(/(?:<tr>.*?<\/tr>)+/gsu, (rows) =>
+    rows.includes(LINED)
+      ? `<table style="border-collapse: collapse;">${rows}</table>`
+      : `<table>${rows}</table>`,
+  );
 }
-function cellsHtml(line: RichText, style: string): string {
+const LINED = 'border: 1px solid ';
+function cellsHtml(line: RichText): string {
   let at = 0;
+  const { cell: color } = line.find(({ cell }) => cell !== undefined) ?? {};
   return plain(line)
     .split('\t')
     .map((cell) => {
       const inside = sliced(line, at, at + cell.length);
       at += cell.length + 1;
+      const align = inside[0]?.align;
+      const says = [
+        ...(color === undefined ? [] : [`${LINED}${color};`]),
+        ...(align === undefined ? [] : [`text-align: ${align};`]),
+      ];
+      const style = says.length === 0 ? '' : ` style="${says.join(' ')}"`;
       return `<td${style}>${runsHtml(inside)}</td>`;
     })
     .join('');

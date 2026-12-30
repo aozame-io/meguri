@@ -4,11 +4,20 @@
  */
 import { hasLists, lineLooks, signsOf, STEP } from '../lists';
 import type { Page, RichText, Run, TextLook } from '../model';
-import { cased, endsInWord } from '../textFlow';
+import { cased, endsInWord, fontStyle } from '../textFlow';
+import { inColumns, rowsApart } from './columns';
 import { splitAtFormulas, type Formulas } from './formulas';
-import { inColumns, isTab, lineOf, WIDE, type Piece, type TextLine } from './textLines';
+import { isTab, lineOf, trimmed, WIDE, type Piece, type TextLine } from './textLines';
 
-export type Font = { size: number; family: string; bold: boolean; italic: boolean };
+export type Font = {
+  size: number;
+  family: string;
+  bold: boolean;
+  italic: boolean;
+  weight?: number | undefined;
+  /** The forms of its letters and the axes of the font, as CSS. */
+  style?: string | undefined;
+};
 export type Measure = {
   (text: string, font: Font): number;
   /** Draws the formulas in the texts. Left out, they stay as they are written. */
@@ -47,13 +56,27 @@ export function measuring(page: Document): Measure {
   const context = page.createElement('canvas').getContext('2d');
   if (context === null) return guessed;
   const known = new Map<string, number>();
+  let ruler: HTMLElement | undefined;
+  /** A canvas knows nothing of the forms of a font. */
+  const inPage = (text: string, css: string, style: string): number => {
+    ruler ??= page.createElement('span');
+    ruler.style.cssText = `all: initial; position: absolute; visibility: hidden; white-space: pre; font: ${css}; ${style}`;
+    ruler.textContent = text;
+    page.body.append(ruler);
+    const { width } = ruler.getBoundingClientRect();
+    ruler.remove();
+    return width;
+  };
   return (text, font) => {
-    const css = `${font.italic ? 'italic ' : ''}${font.bold ? 'bold ' : ''}${String(font.size)}px ${familyOf(font.family)}`;
-    const key = `${css}\n${text}`;
+    const css = `${font.italic ? 'italic ' : ''}${font.bold ? 'bold ' : font.weight === undefined ? '' : `${String(font.weight)} `}${String(font.size)}px ${familyOf(font.family)}`;
+    const key = `${css}\n${font.style ?? ''}\n${text}`;
     const before = known.get(key);
     if (before !== undefined) return before;
     context.font = css;
-    const { width } = context.measureText(text);
+    const { width } =
+      font.style === undefined
+        ? context.measureText(text)
+        : { width: inPage(text, css, font.style) };
     if (known.size > 20_000) known.clear();
     known.set(key, width);
     return width;
@@ -75,6 +98,8 @@ export const fontOf = (run: Run, look: TextLook): Font => ({
   family: run.family ?? look.family,
   bold: run.bold ?? look.bold,
   italic: run.italic ?? look.italic,
+  ...(run.bold === false ? {} : { weight: look.weight }),
+  style: fontStyle(look),
 });
 
 /**
@@ -102,26 +127,37 @@ export const wideAs = (part: string, font: Font, look: TextLook, measure: Measur
  * large as its text in one would have a second line in another.
  */
 export const GIVE = 1.02;
-/** Breaks the text at its line breaks, and at `width` when that is given. */
-export function broken(
-  text: RichText,
+type Broken = {
+  readonly lines: readonly TextLine[];
+  /** How many of them each paragraph has. */
+  readonly counts: readonly number[];
+  /** Those that go on in a cell of the row before. */
+  readonly later: ReadonlySet<number>;
+};
+/** `narrowed` is how wide each paragraph may be, where that is less. */
+function brokenAt(
+  written: RichText,
   look: TextLook,
   measure: Measure,
   width?: number,
-): TextLine[] {
+  narrowed: readonly number[] = [],
+): Broken {
   const { formulas } = measure;
-  const { justified, letterCase, paragraphGap = 0 } = look;
+  const { text, goingOn } = rowsApart(written);
+  const { justified, letterCase, paragraphGap = 0, firstIndent = 0 } = look;
   const lines: TextLine[] = [];
+  const counts: number[] = [];
   let pieces: Piece[] = [];
   let long = 0;
   /** After a formula on a line of its own, what comes next begins another. */
   let isFull = false;
   const signs = hasLists(text) ? signsOf(lineLooks(text)) : [];
   const inList = { line: 0, isBegun: false };
-  const indentNow = (): number => (signs[inList.line]?.steps ?? 0) * STEP * look.size;
+  const indentNow = (): number =>
+    (signs[inList.line]?.steps ?? 0) * STEP * look.size + (inList.isBegun ? 0 : firstIndent);
   /** The sign stands at the first line of what was written as one. */
   const listed = (line: TextLine): TextLine => {
-    if (signs.length === 0) return line;
+    if (signs.length === 0 && firstIndent === 0) return line;
     const [indent, sign] = [indentNow(), signs[inList.line]?.sign];
     const run = pieces[0]?.run ?? { text: '' };
     return {
@@ -131,7 +167,10 @@ export function broken(
       sign: sign === undefined || inList.isBegun ? undefined : { text: sign, run },
     };
   };
+  /** Of the lines as they are broken. */
+  const later = new Set<number>();
   const finish = (isEnd = true): void => {
+    if (goingOn.has(inList.line) && !inList.isBegun) later.add(lines.length);
     const isSpread =
       justified === true && !isEnd && width !== undefined && pieces[0]?.run.align === undefined;
     lines.push(
@@ -143,6 +182,7 @@ export function broken(
       ),
     );
     inList.isBegun = !isEnd;
+    counts[inList.line] = (counts[inList.line] ?? 0) + 1;
     if (isEnd) inList.line += 1;
     pieces = [];
     long = 0;
@@ -153,7 +193,10 @@ export function broken(
     const isOver =
       width !== undefined &&
       !isSpace &&
-      long + piece.width > Math.max(look.size, width - indentNow()) * GIVE;
+      // The rows of a table with lines are as wide as their cells
+      piece.run.cell === undefined &&
+      long + piece.width >
+        Math.max(look.size, (narrowed[inList.line] ?? width) - indentNow()) * GIVE;
     if (isFull || (isOver && pieces.length > 0)) finish(false);
     // Nor does one where a line was broken
     if (isSpace && pieces.length === 0 && lines.length > 0 && width !== undefined) return;
@@ -188,5 +231,38 @@ export function broken(
     }
   }
   if (text.length > 0) finish();
-  return lines.some(({ pieces: all }) => all.some(isTab)) ? inColumns(lines, look) : lines;
+  return { lines, counts, later };
+}
+
+/** So often the room is halved, until it is as narrow as it can be. */
+const HALVES = 9;
+/** Each paragraph in as little room as gives no more lines than it had. */
+function evened(first: Broken, width: number, again: (narrowed: readonly number[]) => Broken) {
+  if (first.counts.every((count) => count === 1)) return first;
+  const least = first.counts.map(() => 0);
+  const most = first.counts.map(() => width);
+  Array.from({ length: HALVES }).forEach(() => {
+    const half = most.map((high, i) => (high + (least[i] ?? 0)) / 2);
+    const { counts } = again(half);
+    half.forEach((room, i) => {
+      const isEnough = (counts[i] ?? 0) <= (first.counts[i] ?? 0);
+      (isEnough ? most : least)[i] = room;
+    });
+  });
+  return again(most);
+}
+/** Breaks the text at its line breaks, and at `width` when that is given. */
+export function broken(
+  text: RichText,
+  look: TextLook,
+  measure: Measure,
+  width?: number,
+): TextLine[] {
+  const first = brokenAt(text, look, measure, width);
+  const { lines, later } =
+    look.evened === true && width !== undefined
+      ? evened(first, width, (narrowed) => brokenAt(text, look, measure, width, narrowed))
+      : first;
+  const all = look.trimmed === true ? trimmed(lines, look) : lines;
+  return all.some(({ pieces }) => pieces.some(isTab)) ? inColumns(all, look, later) : [...all];
 }

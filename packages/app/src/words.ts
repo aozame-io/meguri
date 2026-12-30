@@ -1,9 +1,11 @@
 /** The words around the editor, which has its own. In the languages it has: English, Japanese, Simplified Chinese. */
 import { folderWords, type FolderWords } from './folderWords';
 import { linkWords, type LinkWords } from './linkWords';
+import { toldWords, type ToldWords } from './toldWords';
 
 export type Words = FolderWords &
-  LinkWords & {
+  LinkWords &
+  ToldWords & {
     readonly history: string;
     readonly app: string;
     readonly untitled: string;
@@ -76,6 +78,7 @@ type Asked = { readonly title: string; readonly text: string; readonly yes: stri
 const en: Words = {
   ...folderWords.en,
   ...linkWords.en,
+  ...toldWords.en,
   history: 'History',
   app: 'meguri',
   untitled: 'Untitled',
@@ -144,6 +147,7 @@ const en: Words = {
 const ja: Words = {
   ...folderWords.ja,
   ...linkWords.ja,
+  ...toldWords.ja,
   history: '履歴',
   app: 'meguri',
   untitled: '無題',
@@ -212,6 +216,7 @@ const ja: Words = {
 const zh: Words = {
   ...folderWords.zh,
   ...linkWords.zh,
+  ...toldWords.zh,
   history: '历史记录',
   app: 'meguri',
   untitled: '未命名',

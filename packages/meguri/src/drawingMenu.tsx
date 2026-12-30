@@ -14,6 +14,7 @@ import { TextWindow } from './fromText';
 import { keysOf } from './keyNames';
 import { StartHint } from './startHint';
 import type { TemplateWindow } from './templateWindow';
+import { usePointing } from './usePointing';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -29,6 +30,10 @@ export type DrawingProps = {
   asked: MenuAsked | undefined;
   /** What the browser does not let the menu do; nothing when it did. */
   onFailed: (what: Failure | undefined) => void;
+  /** The file that the drawing is in, for an AI that is told of it. */
+  file: string | undefined;
+  /** Begins a comment on what is chosen; nothing where they are only read. */
+  onComment: (() => void) | undefined;
   /** The window with the drawings to begin with, when there is one. */
   templates: TemplateWindow | undefined;
   /** The window that finds an action by its name. */
@@ -41,6 +46,8 @@ export type ItemsProps = Omit<DrawingProps, 'hostRef' | 'helpId' | 'stage'> & {
   /** The window for the look as a text, and what fills it. */
   styleId: string;
   onStyle: () => void;
+  /** Copies what is chosen as words that an AI finds it by. */
+  onPoint: () => void;
 };
 
 /** The place of the drawing, with what a right click, a long press or the menu key brings up there. */
@@ -57,8 +64,10 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
   const styleId = useId();
   const [style, setStyle] = useState({ text: '', turn: 0 });
   const { words } = rest;
+  const pointing = usePointing(stage, hostRef, rest);
   const items = {
     ...rest,
+    onPoint: pointing.point,
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
   };
@@ -80,6 +89,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
         <BackToDrawing stage={stage} title={words.toDrawing} />
         <StartHint stage={stage} words={words} templates={rest.templates} />
       </ContextMenu>
+      {pointing.told}
       {rest.actions.actionWindow}
       {rest.readOnly ? null : (
         <TextWindow
@@ -116,6 +126,10 @@ function LookingItems(props: ItemsProps) {
           />
           <PictureItem {...props} />
         </>
+      )}
+      <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+      {props.onComment === undefined ? null : (
+        <MenuItem title={words.addComment} onClick={props.onComment} />
       )}
       <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
       <MenuItem title={words.findAction} {...keysOf('findAction')} onClick={props.actions.find} />

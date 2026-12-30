@@ -1,39 +1,96 @@
 /** What a text does beyond how its letters look, in the style of a cell. diagrams.net has no words for it, so these are ours. */
 import { tidy } from '../canvas/marks';
-import { LETTER_CASES, LONG_TEXTS, soundFlow, UNDERLINES, type TextFlow } from '../textFlow';
+import {
+  LETTER_CASES,
+  LONG_TEXTS,
+  soundAxes,
+  soundFlow,
+  soundForms,
+  UNDERLINES,
+  type StyledFlow,
+  type TextFlow,
+} from '../textFlow';
+import { colorOf } from './color';
 import { flag, numberOf, type Find } from './find';
-import { flag as yes, number, oneOf, partsOf, type Read } from './values';
+import {
+  flag as yes,
+  color,
+  number,
+  oneOf,
+  partsOf,
+  string,
+  type Parts,
+  type Read,
+} from './values';
 
 const oneIn = <T extends string>(all: readonly T[], value: string | undefined): T | undefined =>
   all.find((one) => one === value);
 
+const lengthOf = (value: string | undefined): number | undefined =>
+  value === undefined ? undefined : numberOf(value, 0);
 export const textFlowOf = (find: Find): TextFlow =>
   soundFlow({
     justified: flag(find('meguriJustify')),
     letterCase: oneIn(LETTER_CASES, find('meguriCase')),
     underlineAs: oneIn(UNDERLINES, find('meguriUnderline')),
     paragraphGap: numberOf(find('meguriParagraphGap'), 0),
+    weight: numberOf(find('meguriWeight'), 400),
+    firstIndent: numberOf(find('meguriFirstIndent'), 0),
+    evened: flag(find('meguriEvenLines')),
+    trimmed: flag(find('meguriTrim')),
+    underlineThick: lengthOf(find('meguriUnderlineThick')),
+    underlineBelow: lengthOf(find('meguriUnderlineBelow')),
+    underlineColor: colorOf(find('meguriUnderlineColor'), undefined),
+    letterForms: find('meguriLetterForms'),
+    axes: find('meguriAxes'),
     long: oneIn(LONG_TEXTS, find('meguriLongText')),
     maxLines: numberOf(find('meguriMaxLines'), 0),
   });
+const length = (value: number | undefined): string | undefined =>
+  value === undefined ? undefined : String(tidy(value));
 export function textFlowIn(look: TextFlow): Record<string, string | undefined> {
-  const { justified, letterCase, underlineAs, paragraphGap, long, maxLines } = soundFlow(look);
+  const { justified, letterCase, underlineAs, paragraphGap, long, maxLines, ...more } =
+    soundFlow(look);
   return {
     meguriJustify: justified === true ? '1' : undefined,
     meguriCase: letterCase,
     meguriUnderline: underlineAs,
-    meguriParagraphGap: paragraphGap === undefined ? undefined : String(tidy(paragraphGap)),
+    meguriParagraphGap: length(paragraphGap),
+    meguriWeight: length(more.weight),
+    meguriFirstIndent: length(more.firstIndent),
+    meguriEvenLines: more.evened === true ? '1' : undefined,
+    meguriTrim: more.trimmed === true ? '1' : undefined,
+    meguriUnderlineThick: length(more.underlineThick),
+    meguriUnderlineBelow: length(more.underlineBelow),
+    meguriUnderlineColor: more.underlineColor,
+    meguriLetterForms: more.letterForms,
+    meguriAxes: more.axes,
     meguriLongText: long,
-    meguriMaxLines: maxLines === undefined ? undefined : String(maxLines),
+    meguriMaxLines: length(maxLines),
   };
 }
+const forms: Read<string> = (value, at) => soundForms(string(value, at));
+const axes: Read<string> = (value, at) => soundAxes(string(value, at));
+/** What a style of a text says of it too. */
+export const styledFlowIn = (get: Parts['get']): StyledFlow => ({
+  letterCase: get<TextFlow['letterCase']>('letterCase', oneOf(...LETTER_CASES), undefined),
+  paragraphGap: get('paragraphGap', number, undefined),
+  firstIndent: get('firstIndent', number, undefined),
+  weight: get('weight', number, undefined),
+  underlineAs: get<TextFlow['underlineAs']>('underlineAs', oneOf(...UNDERLINES), undefined),
+  underlineThick: get('underlineThick', number, undefined),
+  underlineBelow: get('underlineBelow', number, undefined),
+  underlineColor: get('underlineColor', color, undefined),
+  letterForms: get('letterForms', forms, undefined),
+  axes: get('axes', axes, undefined),
+});
 export const readTextFlow: Read<TextFlow> = (value, at) => {
   const { get } = partsOf(value, at);
   return soundFlow({
     justified: get('justified', yes, false),
-    letterCase: get<TextFlow['letterCase']>('letterCase', oneOf(...LETTER_CASES), undefined),
-    underlineAs: get<TextFlow['underlineAs']>('underlineAs', oneOf(...UNDERLINES), undefined),
-    paragraphGap: get('paragraphGap', number, 0),
+    ...styledFlowIn(get),
+    evened: get('evened', yes, false),
+    trimmed: get('trimmed', yes, false),
     long: get<TextFlow['long']>('long', oneOf(...LONG_TEXTS), undefined),
     maxLines: get('maxLines', number, 0),
   });

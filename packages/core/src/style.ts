@@ -1,5 +1,6 @@
 /** Styles: colors, texts, lengths, words and switches with a name, that many things share. A style is changed once, and all of them follow. */
 import type { TextLook } from './model';
+import type { StyledFlow } from './textFlow';
 import type { ThemeFonts } from './theme';
 
 /** What a style is in the modes of the drawing, by their ids. What is left out is as it is without a mode. */
@@ -17,18 +18,9 @@ export type ColorStyle = InModes<{ readonly color: string; readonly dark: string
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<
   TextLook,
-  | 'size'
-  | 'family'
-  | 'bold'
-  | 'italic'
-  | 'underline'
-  | 'strike'
-  | 'lineHeight'
-  | 'letterSpacing'
-  | 'letterCase'
-  | 'underlineAs'
-  | 'paragraphGap'
->;
+  'size' | 'family' | 'bold' | 'italic' | 'underline' | 'strike' | 'lineHeight' | 'letterSpacing'
+> &
+  StyledFlow;
 export type TextStyle = InModes<TextStyleLook> &
   TextStyleLook & { readonly id: string; readonly name: string };
 /** For the room between things and the corners of shapes, in the pixels of the drawing. */
@@ -156,8 +148,15 @@ export const textStyleOf = ({
   lineHeight,
   letterSpacing,
   letterCase,
-  underlineAs,
   paragraphGap,
+  firstIndent,
+  weight,
+  underlineAs,
+  underlineThick,
+  underlineBelow,
+  underlineColor,
+  letterForms,
+  axes,
 }: TextStyleLook): TextStyleLook => ({
   size,
   family,
@@ -168,6 +167,13 @@ export const textStyleOf = ({
   lineHeight,
   letterSpacing,
   letterCase,
-  underlineAs,
   paragraphGap,
+  firstIndent,
+  weight,
+  underlineAs,
+  underlineThick,
+  underlineBelow,
+  underlineColor,
+  letterForms,
+  axes,
 });

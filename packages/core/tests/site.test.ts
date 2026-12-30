@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test';
 import { archiveOf } from '../src/draw/exports';
 import { guessed } from '../src/draw/text';
 import { STACK } from '../src/editor/newShapes';
-import type { Diagram } from '../src/model';
+import { type Diagram, richOf } from '../src/model';
 import { siteFiles, siteInOne } from '../src/site/files';
 import { buildSite, type Site, type SiteOptions } from '../src/site/site';
 import { NO_STYLES } from '../src/style';
@@ -73,6 +73,20 @@ test('other ways to go on than a press', () => {
   ].forEach((line) => expect(js).toContain(line));
 });
 
+test('what stands on a place to press is in the button', () => {
+  const { html, js } = built(
+    drawn(
+      screen('Teas', 0),
+      button('Card', 'Teas', 40, { text: [] }),
+      shape('Name', [30, 50, 80, 20], { parent: 'Teas', shape: 'text', text: richOf('Oolong') }),
+      screen('Tea', 300),
+      leads('Card', 'Tea'),
+    ),
+  );
+  expect(html).toMatch(/<button [^>]*id="tea-2"[^>]*>\s*<span class="oolong">Oolong<\/span>/u);
+  expect(js).toContain("onPress('tea-2', () => go('tea'));");
+});
+
 test('a stack is a flexbox, and what lies in it says no place', () => {
   const site = built(
     drawn(
@@ -133,6 +147,22 @@ test('what CSS cannot draw is a picture next to the page', async () => {
   const whole = siteInOne(site);
   expect(whole).toContain('src="data:image/svg+xml,');
   expect(whole).not.toMatch(/(?:src|href)="(?:images|style|script)/u);
+});
+
+test('a place that is marked on a picture of a real screen is not seen', () => {
+  const mark = { ...button('Mark', 'Teas', 40), text: [] };
+  const real = { data: [{ name: 'screen', value: 'teas' }] };
+  const site = built(
+    drawn(screen('Teas', 0, real), screen('Tea', 300), mark, leads('Mark', 'Tea')),
+    {
+      screens: new Map([['Teas', 'data:image/png;base64,AAAA']]),
+    },
+  );
+  const [, seen = ''] = /<button[^>]* class="(?<name>[^"]*)"/u.exec(site.html) ?? [];
+  const [, rules = 'none'] =
+    new RegExp(String.raw`\.${seen} \{(?<rules>[^}]*)\}`, 'u').exec(site.css) ?? [];
+  expect(rules).toContain('width: 160px');
+  expect(rules).not.toMatch(/background|border/u);
 });
 
 /** One that may not be opened. */

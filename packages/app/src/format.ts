@@ -2,12 +2,20 @@
 import {
   DIAGRAM_FILES,
   formatOf,
+  isTold,
   writeDiagram,
+  writeTold,
   type Diagram,
   type DiagramFormat,
 } from 'meguri/preact';
 
 const { json, drawio, flow, md } = DIAGRAM_FILES;
+/** Texts that a drawing is made of. They say what there is, and the app keeps where it is and how it looks. */
+const TOLD = {
+  mmd: { extension: '.mmd', type: 'text/vnd.mermaid' },
+  sql: { extension: '.sql', type: 'application/sql' },
+} as const;
+type Form = DiagramFormat | keyof typeof TOLD;
 
 /** What a computer opens with the app: only what is a drawing for certain. */
 export const HANDLED = {
@@ -16,12 +24,20 @@ export const HANDLED = {
 } as const;
 
 /** The form of a file of this name. Missing for one that a drawing must not be written into, such as a picture. */
-export function formOf(name: string): DiagramFormat | undefined {
+export function formOf(name: string): Form | undefined {
   const lower = name.toLowerCase();
   if (lower.endsWith(json.extension)) return 'json';
   if (lower.endsWith(flow.extension)) return 'flow';
   if (/\.(?:md|markdown)$/u.test(lower)) return 'md';
+  if (/\.(?:mmd|mermaid)$/u.test(lower)) return 'mmd';
+  if (lower.endsWith('.sql')) return 'sql';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
+}
+
+/** Whether a file of this name has only what its text tells of a drawing. */
+export function isToldFile(name: string | undefined): boolean {
+  const form = formOf(name ?? '');
+  return form === 'mmd' || form === 'sql';
 }
 
 /** The name as the reader needs it to know the form: other names say nothing of it. */
@@ -31,7 +47,7 @@ export const readAs = (name: string | undefined): { name: string | undefined } =
 
 /** The name to save under: `plan.drawio.svg` becomes `plan.drawio`. */
 export const savedName = (name: string, diagram: Diagram): string =>
-  formOf(name) === undefined
+  formOf(name) === undefined || (isToldFile(name) && !isTold(diagram))
     ? `${name.replace(/(?:\.drawio)?\.[a-z\d]+$/iu, '')}${DIAGRAM_FILES[formatOf(diagram)].extension}`
     : name;
 
@@ -41,9 +57,16 @@ export function sameForm(before: string | undefined, name: string): string {
   return formOf(before ?? '') === undefined || formOf(name) !== undefined ? name : `${name}${end}`;
 }
 
-/** The text of a file of this name. */
-export const textFor = (name: string, diagram: Diagram): string =>
-  writeDiagram(diagram, formOf(name) ?? formatOf(diagram));
+/** All of a drawing of this name, as the app keeps it. */
+export function textFor(name: string, diagram: Diagram): string {
+  const form = formOf(name);
+  return form === undefined || form === 'mmd' || form === 'sql'
+    ? writeDiagram(diagram)
+    : writeDiagram(diagram, form);
+}
+/** The text of a file of this name. Throws a `DiagramError` when that cannot tell the drawing. */
+export const fileFor = (name: string, diagram: Diagram): string =>
+  isToldFile(name) ? writeTold(diagram) : textFor(name, diagram);
 
 /** The kinds of file to save as, that of this name first: the window offers the first one. */
 export function kindsFor(
@@ -56,6 +79,8 @@ export function kindsFor(
     drawio: [drawio, json],
     flow: [flow, json, drawio],
     md: [md, json, drawio],
+    mmd: [TOLD.mmd, json, drawio],
+    sql: [TOLD.sql, json, drawio],
   } as const;
   return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,

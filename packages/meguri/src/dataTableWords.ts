@@ -12,6 +12,9 @@ export type DataTableWords = ColumnWords &
   RelationWords & {
     /** The part of the panel for a table, and its fields. */
     dataTable: string;
+    /** The list of all of them on the page. */
+    dataTableList: string;
+    addTable: string;
     tableName: string;
     tableNote: string;
     /** The list of the columns, and what is done to it. */
@@ -51,6 +54,8 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...RELATION_WORDS.en,
     ...MEANING_WORDS.en,
     dataTable: 'Database table',
+    dataTableList: 'Tables of this page',
+    addTable: 'Add a table',
     tableName: 'Name',
     tableNote: 'Description',
     dataColumns: 'Columns of the table',
@@ -123,6 +128,8 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...RELATION_WORDS.ja,
     ...MEANING_WORDS.ja,
     dataTable: 'データベースのテーブル',
+    dataTableList: 'このページのテーブル',
+    addTable: 'テーブルを追加',
     tableName: '名前',
     tableNote: '説明',
     dataColumns: 'テーブルの列',
@@ -187,6 +194,8 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     ...RELATION_WORDS.zh,
     ...MEANING_WORDS.zh,
     dataTable: '数据库表',
+    dataTableList: '此页面的表',
+    addTable: '添加表',
     tableName: '名称',
     tableNote: '说明',
     dataColumns: '表的列',

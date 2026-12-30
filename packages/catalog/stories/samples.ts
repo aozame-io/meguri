@@ -50,7 +50,7 @@ import { hills } from './samplePictures';
 import { gateway } from './samplePorts';
 import { poster } from './samplePoster';
 import { relation } from './sampleRelation';
-import { room } from './sampleRoom';
+import { room, setLetters } from './sampleRoom';
 import { search } from './sampleScreen';
 import { longPage } from './sampleScroll';
 import { sectioned } from './sampleSections';
@@ -74,6 +74,7 @@ export const samples = {
   signs,
   steps,
   room,
+  setLetters,
   paintedLines,
   paints,
   picturePaints,

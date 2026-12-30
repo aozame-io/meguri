@@ -1,8 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { drawSvg, type Diagram, type Formulas, type ScreenPictures } from '@meguri-dev/core';
+import {
+  buildSite,
+  drawSvg,
+  siteInOne,
+  type Diagram,
+  type Formulas,
+  type ScreenPictures,
+} from '@meguri-dev/core';
+import { isPlayable } from '@meguri-dev/core/internal';
 
-import { useState } from '#jsx';
+import { useMemo, useState } from '#jsx';
 import { Button, Choice, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import type { PictureLook, Wanted } from './downloads';
@@ -30,7 +38,7 @@ type PictureWindowProps = {
   onDownload: (...wanted: Wanted) => void;
 };
 
-type Kind = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif' | 'html';
+type Kind = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif' | 'site' | 'html';
 /** What a file of this kind can hold. A JPEG is never seen through, and in a GIF what moved away would stay. */
 const CAN: Readonly<Record<Kind, { clear?: true; embed?: true; quality?: true }>> = {
   png: { clear: true, embed: true },
@@ -38,9 +46,21 @@ const CAN: Readonly<Record<Kind, { clear?: true; embed?: true; quality?: true }>
   webp: { clear: true, quality: true },
   svg: { clear: true, embed: true },
   gif: {},
+  site: {},
   html: {},
 };
 const SCALES = ['1', '2', '3', '4'] as const;
+
+/** The page that is built, as it works. What it does stays in it: it has an origin of its own. */
+function SitePreview({ of, title }: { of: Pictured; title: string }) {
+  const { diagram, page, formulas, screens } = of;
+  const html = useMemo(() => {
+    const site = buildSite(diagram, { page, formulas, screens });
+    return site === undefined ? '' : siteInOne(site);
+  }, [diagram, page, formulas, screens]);
+  // oxlint-disable-next-line jsx-safety/no-html-string -- its script has to run to try it, and `sandbox` keeps that away from the app
+  return <iframe title={title} sandbox="allow-scripts" srcDoc={html} />;
+}
 
 type FormProps = Omit<PictureWindowProps, 'of'> & { of: Pictured };
 function PictureForm({ id, of, words, onDownload }: FormProps) {
@@ -69,7 +89,9 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
       (thing.kind === 'line' && thing.flow !== undefined) ||
       (thing.kind === 'shape' && thing.motion !== undefined),
   );
-  const isPages = kind === 'html';
+  const shown = diagram.pages[page];
+  const hasScreens = shown !== undefined && isPlayable(diagram, shown);
+  const isPages = kind === 'html' || kind === 'site';
   const only = chosen && !isPages ? of.chosen : undefined;
   const svg = drawSvg(diagram, { ...look, page, only, formulas, screens });
   // A PNG is white behind where the page says nothing, an SVG has nothing there
@@ -82,7 +104,11 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
     <>
       <div className={s['window']}>
         <figure className={s['preview']} data-paper={isBare ? 'none' : dark ? 'dark' : 'light'}>
-          <img src={`data:image/svg+xml,${encodeURIComponent(svg)}`} alt={words.preview} />
+          {kind === 'site' ? (
+            <SitePreview of={of} title={words.preview} />
+          ) : (
+            <img src={`data:image/svg+xml,${encodeURIComponent(svg)}`} alt={words.preview} />
+          )}
         </figure>
         <div className={s['rows']}>
           <ChooseRow
@@ -95,12 +121,13 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
               ['svg', 'SVG'],
               // Only what moves is worth one
               ...(flows === true ? [['gif', 'GIF'] as const] : []),
+              ...(hasScreens ? [['site', 'HTML/CSS/JS'] as const] : []),
               ['html', 'HTML'],
             ]}
             onChange={setKind}
           />
           {isPages ? (
-            <Muted>{words.htmlHolds}</Muted>
+            <Muted>{kind === 'site' ? words.siteHolds : words.htmlHolds}</Muted>
           ) : (
             <>
               {of.chosen.length === 0 ? null : (
