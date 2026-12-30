@@ -3,7 +3,7 @@
 import type { Commands, Shape } from '@meguri-dev/core';
 import { laneOf, patched, TIE } from '@meguri-dev/core/internal';
 
-import { Button } from '#najimu-ui';
+import { Button, Heading } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
@@ -37,7 +37,9 @@ export function TiePart({
   if (shape.shape !== TIE) return null;
   return (
     <section className={s['part']} aria-label={words.tie}>
-      <h3 className={s['title']}>{words.tie}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.tie}
+      </Heading>
       <NumberRow
         label={words.tieSpacing}
         value={laneOf(shape)}
