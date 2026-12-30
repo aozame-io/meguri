@@ -7,7 +7,7 @@ import { readDiagram } from '../../core/src/file/open';
 import { readDrawio } from '../../core/src/file/read';
 import { newDiagram, type Diagram } from '../../core/src/model';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
-import { clear, click, open, press, textsOf, thing, thingsOf, titleOf } from './editorStage';
+import { clear, click, give, open, press, textsOf, thing, thingsOf, titleOf } from './editorStage';
 import { catchFiles, check, exportAs, menu, pick, saved } from './fileSteps';
 
 setupDom();
@@ -140,18 +140,16 @@ test('an app with a way of its own to open files is asked', async () => {
 });
 test('opens a file, and says so when it is none', async () => {
   const editor = await open({ diagram: pair });
-  const input = one('input[type="file"]');
-  const choose = async (text: BlobPart): Promise<void> => {
-    Object.defineProperty(input, 'files', {
-      value: [new File([text], 'a.drawio')],
-      configurable: true,
-    });
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
+  const choose = async (text: BlobPart, file = 'a.drawio'): Promise<void> => {
+    await menu('File', 'Open…');
+    await give([new File([text], file)]);
   };
   await choose('hello');
   expect(one('[role="alert"]').textContent).toStartWith('This file could not be opened');
   expect(editor.edits()).toBe(0);
+  // Its name alone does not say what it is, and an iPhone lets any be chosen
+  await choose('hello', 'a.txt');
+  expect(one('[role="alert"]').textContent).toStartWith('This file could not be opened');
   await choose('{"type":"meguri","version":99}');
   expect(one('[role="alert"]').textContent).toStartWith('This file was made by a later version');
   await choose(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]));

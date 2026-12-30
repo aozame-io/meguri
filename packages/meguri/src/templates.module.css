@@ -21,12 +21,6 @@
 
 .card {
   height: 100%;
-  font-size: var(--najimu-text-s);
-}
-
-/* The words of a `PictureCard` have the room of a wide page around them, and it has no `size` yet */
-.card > :last-child {
-  padding: var(--najimu-space-xs) var(--najimu-space-s);
 }
 
 /* White in both themes, as the page is */

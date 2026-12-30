@@ -771,7 +771,7 @@ While you drag, a shape stops where an edge or a middle of it is in line with an
 shows with which. A side that you pull stops at the edges of others too, and where the shape is as wide or as high as another one. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
 The tools that draw (choosing, shapes, texts, lines, the pen) lie over the drawing, at the middle of its lower edge. The bar above it has the File menu, what is done with the chosen shapes, the zoom, and the panels.
-The menu of a right click has what is done most often, and the rest behind “More…”.
+The menu of a right click has what is done most often, and the rest under “More”.
 
 Where there is little room, as on a phone, the bar has the first drawing tools too, or while something is chosen what is done with that, and the others under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 

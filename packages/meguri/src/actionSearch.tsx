@@ -9,8 +9,9 @@ import { FOUND_PARTS } from './findWords';
 import type { DiagramWords } from './words';
 
 const PRESSED = 'button, input[type="checkbox"]';
-/** What is on the page rather than something to do, the windows with buttons of their own, and what cannot be pressed. */
-const LEFT_OUT = '[role="application"], dialog, [role="dialog"], :disabled';
+/** What is on the page rather than something to do, the windows with buttons of their own, what only opens a menu in a menu, and what cannot be pressed. */
+const LEFT_OUT =
+  '[role="application"], dialog, [role="dialog"], [role="menuitem"][aria-haspopup="menu"], :disabled';
 /** Fields keep Ctrl+K: it is a key for writing on a Mac. The one that only waits beside a chosen shape does not. */
 const WRITES = `input:not([type="checkbox"], [type="radio"]), textarea, [contenteditable]:not(.${WAITING})`;
 

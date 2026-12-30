@@ -7,10 +7,9 @@ import { PlusIcon } from '#icons';
 import { useRef, useState } from '#jsx';
 import { Button, TextField, ToolButton } from '#najimu-ui';
 
+import { askFiles } from './askFiles';
 import type { CatalogCopyProblem } from './diagramEditorProps';
 import type { KeyEvent } from './events';
-import { FilePick } from './filePick';
-import { askFile } from './save';
 import type { Catalogs } from './useCatalogs';
 import type { DiagramWords } from './words';
 
@@ -67,8 +66,6 @@ async function unpacked(archive: File): Promise<CatalogFiles> {
 type Taking = { words: DiagramWords; take: NonNullable<Catalogs['take']> };
 /** Takes a catalog from this computer. Not every browser of a phone lets a folder be chosen, so there is the archive too. */
 function CopyButtons({ words, take }: Taking) {
-  const folderRef = useRef<HTMLInputElement>(null);
-  const archiveRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<'taking' | CatalogCopyProblem | undefined>(undefined);
   const start = async (read: () => Promise<CatalogFiles>): Promise<void> => {
     setState('taking');
@@ -81,30 +78,34 @@ function CopyButtons({ words, take }: Taking) {
   return (
     <>
       <div className={s['sources']} role="group" aria-label={words.catalogHere}>
-        <Button size="s" onClick={() => askFile(folderRef.current)}>
+        <Button
+          size="s"
+          onClick={() =>
+            askFiles({
+              directory: true,
+              onFiles: (files) => void start(() => Promise.resolve(chosen(files))),
+            })
+          }
+        >
           {words.catalogFolder}
         </Button>
-        <Button size="s" onClick={() => askFile(archiveRef.current)}>
+        <Button
+          size="s"
+          onClick={() =>
+            askFiles({
+              accept: '.zip,application/zip',
+              onFiles: ([archive]) => {
+                if (archive !== undefined) void start(() => unpacked(archive));
+              },
+            })
+          }
+        >
           {words.catalogArchive}
         </Button>
       </div>
       <p className={s['nothing']} role="status">
         {state === undefined ? '' : words.copyStates[state]}
       </p>
-      <FilePick
-        inputRef={folderRef}
-        isFolder
-        onFiles={(files) => {
-          if (files.length > 0) void start(() => Promise.resolve(chosen(files)));
-        }}
-      />
-      <FilePick
-        inputRef={archiveRef}
-        accept=".zip,application/zip"
-        onFiles={([archive]) => {
-          if (archive !== undefined) void start(() => unpacked(archive));
-        }}
-      />
     </>
   );
 }
