@@ -3,17 +3,23 @@ import type { GenericSchema, InferOutput } from 'valibot';
 import { ThingId, sure } from './brands';
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const LENGTH = 12;
+/** Asked for many at once, as each time takes longer than all else about an id. */
+const chance = new Uint8Array(LENGTH * 100);
+let used = chance.length;
+function moreChance(): Uint8Array {
+  if (used === chance.length) {
+    crypto.getRandomValues(chance);
+    used = 0;
+  }
+  used += LENGTH;
+  return chance.subarray(used - LENGTH, used);
+}
 /** An id that no other drawing has, so that things can be pasted from one into another. */
 export const newId = (): ThingId => freshId(ThingId);
 /** The same for something that is no thing, such as a style: `freshId(StyleId)`. */
 export const freshId = <S extends GenericSchema<string>>(of: S): InferOutput<S> =>
-  sure(
-    of,
-    Array.from(
-      crypto.getRandomValues(new Uint8Array(12)),
-      (byte) => LETTERS[byte % LETTERS.length] ?? 'a',
-    ).join(''),
-  );
+  sure(of, Array.from(moreChance(), (byte) => LETTERS[byte % LETTERS.length] ?? 'a').join(''));
 
 /** A short name that goes by what is in the text: the same picture has the same name in every file. */
 export function nameFor(text: string): string {
