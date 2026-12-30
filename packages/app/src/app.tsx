@@ -9,6 +9,7 @@ import { DiagramEditor, type Diagram } from 'meguri/preact';
 import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
+import { FileOf, fittingOf } from './checked';
 import { DrawingList } from './drawingList';
 import { formOf, isToldFile } from './format';
 import { HistoryView } from './historyView';
@@ -110,8 +111,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     };
     addEventListener('keydown', keys);
     addEventListener('beforeunload', leave);
-    platform().launchQueue?.setConsumer(({ files = [] }) => {
-      const [first] = files;
+    platform().launchQueue?.setConsumer(({ files }) => {
+      const [first] = fittingOf(FileOf, files) ?? [];
       if (first !== undefined) session.launch(first);
     });
     return () => {

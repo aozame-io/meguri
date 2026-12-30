@@ -66,6 +66,7 @@ export {
   type MatchRule,
   type Measure,
   type MermaidOptions,
+  MOST,
   newDiagram,
   openCatalog,
   OPENED_FILES,

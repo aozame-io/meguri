@@ -2,6 +2,9 @@
  * Earlier states of the drawings, which the app keeps by itself. They are in a database of their own, next to the list
  * (shelf.ts), and a drawing never waits for them: one that cannot be written is left out.
  */
+import { MOST } from 'meguri/preact';
+
+import { fitting, PackedOf, VersionOf } from './checked';
 import { packed, unpacked } from './pack';
 import { openStore, type Store } from './store';
 
@@ -26,7 +29,7 @@ export type History = {
 
 const [MINUTE, HOUR, DAY] = [60_000, 3_600_000, 86_400_000];
 /** So many of a drawing, and so many bytes, at most. */
-const [MOST, ROOM] = [100, 20_000_000];
+const [STATES, ROOM] = [100, 20_000_000];
 
 /** How far apart those of this age are. All of the last hour stay. */
 function apart(age: number): number {
@@ -49,45 +52,34 @@ export function thinned(versions: readonly Version[], now: number): readonly Ver
     })
     .filter(({ size }, at) => {
       room -= size;
-      return at === 0 || (at < MOST && room >= 0);
+      return at === 0 || (at < STATES && room >= 0);
     });
 }
 
 /** All that the list needs is in the key, so that no drawing is read for it. */
 const keyOf = (id: string, time: number, size: number, reason: Reason | undefined): string =>
   [id, String(time), String(size), reason ?? '-'].join(' ');
-function versionAt(key: string): Version {
-  const [, time, size, reason] = key.split(' ');
-  return {
-    key,
-    time: Number(time),
-    size: Number(size),
-    reason: reason === 'cut' || reason === 'back' ? reason : undefined,
-  };
-}
-
 export function keptHistory(store: Store = openStore('meguri.history', 'versions')): History {
   const list = async (id: string): Promise<readonly Version[]> => {
     const keys = await store.keys();
     return keys
       .filter((key) => key.startsWith(`${id} `))
-      .map((key) => versionAt(key))
+      .flatMap((key) => fitting(VersionOf, key) ?? [])
       .toSorted((a, b) => b.time - a.time);
   };
   return {
     list,
     async read(key) {
-      const found = await store.read(key);
-      if (typeof found !== 'object' || found === null || !('packed' in found)) return undefined;
-      if (!(found.packed instanceof ArrayBuffer)) return undefined;
-      const name = 'name' in found && typeof found.name === 'string' ? found.name : undefined;
-      return { name, text: await unpacked(found.packed) };
+      const found = fitting(PackedOf, await store.read(key));
+      return found && { name: found.name, text: await unpacked(found.packed, MOST.file) };
     },
     async add(id, { text, name }, time, reason) {
       const bytes = await packed(text);
       const key = keyOf(id, time, bytes.byteLength, reason);
       const before = await list(id);
-      const all = [versionAt(key), ...before].toSorted((a, b) => b.time - a.time);
+      const all = [{ key, time, size: bytes.byteLength, reason }, ...before].toSorted(
+        (a, b) => b.time - a.time,
+      );
       const stay = new Set(thinned(all, Date.now()).map((one) => one.key));
       const gone = before.filter((one) => !stay.has(one.key));
       await store.write(
@@ -98,8 +90,10 @@ export function keptHistory(store: Store = openStore('meguri.history', 'versions
       );
     },
     async drop(id) {
-      const all = await list(id);
-      await store.write(new Map(all.map(({ key }) => [key, undefined])));
+      // Also those whose key says nothing any more
+      const keys = await store.keys();
+      const all = keys.filter((key) => key.startsWith(`${id} `));
+      await store.write(new Map(all.map((key) => [key, undefined])));
     },
   };
 }
