@@ -36,6 +36,27 @@ export const DRAWINGS = {
       'fillColor=#0000ff;strokeColor=none;meguriEffects=inner #ffff00 1 0 0 0 5;',
       box(200, 20),
     ),
+  /** On red: what is blurred up to an edge, a color that comes slowly, and a line on one side only. */
+  soft:
+    vertex('a', '', RED, 'x="0" y="0" width="300" height="100"') +
+    vertex(
+      'b',
+      '',
+      'strokeColor=none;fillColor=none;meguriEffects=backdrop 20;',
+      'x="100" y="20" width="40" height="40"',
+    ) +
+    vertex(
+      'c',
+      '',
+      'strokeColor=none;fillColor=none;meguriPaints=linear a180 0:#ffffff:0 1:#000000:1;',
+      'x="160" y="20" width="40" height="40"',
+    ) +
+    vertex(
+      'd',
+      '',
+      'fillColor=#ff0000;strokeColor=#0000ff;meguriLinePlace=inside;meguriLineSides=0 0 10 0;',
+      'x="220" y="20" width="40" height="40"',
+    ),
   /** Without its colors, and lighter with more contrast. */
   toned: ['color -1', 'light 0.2 contrast 0.5 warm -1']
     .map((tone, i) =>

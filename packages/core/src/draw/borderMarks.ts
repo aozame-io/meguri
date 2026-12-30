@@ -104,7 +104,11 @@ function between(size: Size, radii: Radii, look: Look, sides: Wide): [Path, Path
 }
 function sided(size: Size, radii: Radii, look: Look, sides: Wide): Mark[] {
   if (look.dash.length > 0) return dashed(size, look, sides);
-  const d = pathText(between(size, radii, look, sides).flat());
+  const both = between(size, radii, look, sides);
+  // Where a side has no line, one edge lies on the other, which a graphics card draws as a thin line
+  const isWhole = Object.values({ ...NONE, ...sides }).every((side) => side > 0);
+  const way = isWhole ? undefined : combined(both, 'subtract');
+  const d = pathText(way === undefined ? both.flat() : pathOfWay(way));
   return [mark('path', { d, fill: look.stroke, 'fill-rule': 'evenodd' }, [], BORDER)];
 }
 
