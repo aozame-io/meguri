@@ -1,7 +1,16 @@
 /** What lies over the drawing while it is edited: frames, handles and guides. In pixels of the screen, at every zoom. */
 import { NO_THING, type ThingId } from '../brands';
 import type { Gap } from '../canvas/gaps';
-import { add, boxAround, grow, middle, turned, type Box, type Point } from '../canvas/geometry';
+import {
+  add,
+  boxFrom,
+  grow,
+  middle,
+  turned,
+  type Box,
+  type ScreenBox,
+  type ScreenPoint,
+} from '../canvas/geometry';
 import { cursorOf, handleAt, HANDLES, isHandle, type Handle } from '../canvas/handles';
 import { mark, type Mark } from '../canvas/marks';
 import type { GuideLine } from '../canvas/snapping';
@@ -36,7 +45,7 @@ import type { Prompts } from './slotMarks';
 
 export type Guides = HandGuides & {
   /** The guide line that is held now, and the pointer on the screen. */
-  readonly ruled?: { axis: GuideAxis; to: number; at: Point } | undefined;
+  readonly ruled?: { axis: GuideAxis; to: number; at: ScreenPoint } | undefined;
   /** The same gaps on both sides of what is dragged, or in a row with it. */
   readonly spaces?: readonly Gap[] | undefined;
   /** How large what is dragged is now, or how far it is turned: said below it. */
@@ -89,7 +98,7 @@ export type OverlayOptions = {
   only?: Only | undefined;
 };
 
-const text = (points: readonly Point[]): string =>
+const text = (points: readonly ScreenPoint[]): string =>
   points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
 function frameOf(scene: Scene, view: View, selection: readonly ThingId[]): Frame | undefined {
@@ -104,7 +113,7 @@ function frameOf(scene: Scene, view: View, selection: readonly ThingId[]): Frame
 }
 
 const SMALL = 28;
-const visible = (handle: Handle, { width, height }: Box): boolean => {
+const visible = (handle: Handle, { width, height }: ScreenBox): boolean => {
   const [across, down] = HANDLES[handle];
   if (across === 0) return width >= SMALL;
   if (down === 0) return height >= SMALL;
@@ -237,17 +246,14 @@ function cutPicture(view: View, { shape, box, rotation }: Placed): Mark {
   );
 }
 
-const frame = (box: Box, part: string): Mark => mark('rect', { ...box, 'data-part': part });
+const frame = (box: ScreenBox, part: string): Mark => mark('rect', { ...box, 'data-part': part });
 
 export function overlayOf(options: OverlayOptions): Mark {
   const { scene, view, selection, guides, handles, touch } = options;
   const { gaps, pen, marquee, target, refused, home, lines = [] } = guides;
   const around = selection.length > 1 ? frameOf(scene, view, selection)?.box : undefined;
-  const placeOn = (box: Box): Box =>
-    boxAround([
-      toScreen(view, box),
-      toScreen(view, { x: box.x + box.width, y: box.y + box.height }),
-    ]) ?? box;
+  const placeOn = (box: Box): ScreenBox =>
+    boxFrom(toScreen(view, box), toScreen(view, { x: box.x + box.width, y: box.y + box.height }));
   const edgeOf = (placed: Placed, part = 'target'): Mark =>
     mark('polygon', {
       points: text(cornersOn(placed).map((corner) => toScreen(view, corner))),

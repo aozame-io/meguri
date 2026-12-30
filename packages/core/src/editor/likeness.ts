@@ -91,7 +91,7 @@ const findsOwn =
 type PlacesOf = (id: ThingId, was: Shape, is: Shape) => readonly [Box, Box];
 /** The same where the difference is only one of counting. */
 const near = (box: Box, own: Box): Box => {
-  const at = (name: keyof Box): number =>
+  const at = (name: 'x' | 'y' | 'width' | 'height'): number =>
     Math.abs(box[name] - own[name]) < 1e-6 ? own[name] : box[name];
   return { x: at('x'), y: at('y'), width: at('width'), height: at('height') };
 };
