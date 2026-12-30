@@ -13,6 +13,7 @@ import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
 import { around } from '../shapes/place';
 import { isUnheld, type Check, type Trigger } from '../trigger';
+import { inRow } from './saying';
 import { scenariosAt } from './scenarios';
 
 export type Move = {
@@ -98,7 +99,7 @@ export function isOnScreen(scene: Scene, id: ThingId): boolean {
 }
 
 /** The screens of a page that a reader can begin with, in the order of the drawing. */
-export const startsOn = (scene: Scene): { readonly id: string; readonly name: string }[] =>
+export const startsOn = (scene: Scene): { readonly id: ThingId; readonly name: string }[] =>
   scene.order.flatMap((thing) =>
     thing.kind === 'shape' && thing.starts === true && wholeOf(scene, thing.id) === thing.id
       ? [{ id: thing.id, name: nameOf(scene, thing.id) }]
@@ -206,7 +207,7 @@ export function prototypeOf(
     // One that says nothing of scenarios goes with the screens at its ends
     const own = scenario === undefined ? undefined : scenariosAt(line)?.includes(scenario);
     if (!(own ?? (passes(entryOf(from)) && passes(entryOf(to))))) return;
-    const label = plain(line.text).trim();
+    const label = inRow(line.text);
     const [isBack, isOn] = [hasHead(line.start), hasHead(line.end)];
     if (isOn || !isBack) add(line, label, [from, to]);
     if (isBack) add({ ...line, passage: turnedAround(line.passage) }, label, [to, from]);

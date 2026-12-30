@@ -69,3 +69,6 @@ The AI says what there is and what is joined. The places are found:
 
 What has a place keeps it. When the AI adds a shape to a drawing that you arranged, only the new one is put somewhere. Each
 thing has a line of its own in the file, so a change is easy to read in a pull request.
+
+Screens of an app are short too: `{ "id": "login", "shape": "screen", "text": "Sign in" }`, and on the line to the next one
+`"text": "Press Sign in [it worked]"`, what is done and when. Such a [flow](editor.md#screen-flows) can be tried in the app as it is.

@@ -12,12 +12,13 @@ import {
   patched,
   soundTime,
 } from '@meguri-dev/core/internal';
+import { saidBy, saying, valuedIn } from '@meguri-dev/core/later';
 
 import { Choice, Heading } from '#najimu-ui';
 
 import { CheckRows } from './checkRows';
 import { EaseRows } from './easeRows';
-import { ChooseRow, ColorRow, NumberRow } from './fields';
+import { ChooseRow, ColorRow, NumberRow, TextRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { TriggerRows } from './triggerRows';
 import type { DiagramWords } from './words';
@@ -90,6 +91,32 @@ function MotionRows({ words, passage, set }: MotionProps) {
   );
 }
 
+type SaysProps = {
+  words: DiagramWords;
+  line: Line;
+  edit: (change: (line: Line) => Partial<Line>, group?: string) => void;
+};
+/** The text of the line in its two parts: what is done, and in which case it leads this way. */
+function SaysRows({ words, line, edit }: SaysProps) {
+  const { does, when } = saidBy(line.text);
+  return (
+    <>
+      <TextRow
+        label={words.saysDoes}
+        value={does}
+        mayBeEmpty
+        onChange={(next) => edit((now) => ({ text: saying(now, { does: next }) }), 'says does')}
+      />
+      <TextRow
+        label={words.saysWhen}
+        value={when}
+        mayBeEmpty
+        onChange={(next) => edit((now) => ({ text: saying(now, { when: next }) }), 'says when')}
+      />
+    </>
+  );
+}
+
 type PassageProps = SomeProps & { commands: Commands; line: Line };
 /** What begins the move that a line is, and how the screen comes that it leads to, while the screens are tried. */
 export function PassagePart({ editor, commands, words, ids, line }: PassageProps) {
@@ -127,6 +154,7 @@ export function PassagePart({ editor, commands, words, ids, line }: PassageProps
       <Heading level={3} className={s['title']}>
         {words.passage}
       </Heading>
+      {isHere || ids.length > 1 ? null : <SaysRows words={words} line={line} edit={edit} />}
       <ChooseRow
         label={isHere ? words.passageHere : words.passageAs}
         value={now ?? 'none'}
@@ -154,12 +182,15 @@ export function PassagePart({ editor, commands, words, ids, line }: PassageProps
             isFilm={editor.scene().placed.get(from)?.shape.film !== undefined}
             onChange={(next, group) => edit(() => ({ trigger: next }), group)}
           />
-          <CheckRows
-            styles={commands.styles()}
-            words={words}
-            check={when}
-            onChange={(next, group) => edit(() => ({ when: next }), group)}
-          />
+          {/* Until there are values to compare, the words above are all that a line needs */}
+          {when === undefined && valuedIn(commands.styles()).length === 0 ? null : (
+            <CheckRows
+              styles={commands.styles()}
+              words={words}
+              check={when}
+              onChange={(next, group) => edit(() => ({ when: next }), group)}
+            />
+          )}
         </>
       )}
     </section>

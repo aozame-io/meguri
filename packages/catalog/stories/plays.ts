@@ -57,7 +57,7 @@ import {
 import { askOnTop, chooseSpring } from './diagramPassages';
 import { drawShapes, formLine, paintWave, rubOut, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
-import { beginPrototype } from './diagramPrototype';
+import { beginPrototype, nameScreens } from './diagramPrototype';
 import {
   chooseFirst,
   findAction,
@@ -116,6 +116,7 @@ export const plays = {
   layInGrid,
   playVideo,
   beginPrototype,
+  nameScreens,
   putSection,
   sizeFrame,
   answerCard,
