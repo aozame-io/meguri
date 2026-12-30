@@ -165,6 +165,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Since An Earlier State': '与以前状态的差异',
   'Notes To Build': '给开发者的注释',
   'Reading A Note': '阅读图形的注释',
+  'Document Of A Drawing': '用图生成文档',
   Sections: '分区',
   Prototype: '页面原型',
   'Screens By Name': '从名称开始的页面流程图',

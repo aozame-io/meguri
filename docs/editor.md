@@ -214,6 +214,39 @@ draws is not shown.
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
 
+## Documents of a drawing
+
+“Make a document of the drawing…” in the File menu writes a text of Markdown or MDX, and shows how it reads. There are three:
+
+- **Design**: each page as a picture, with the tables of a database, the list of its screens, or what leads where. Then what was
+  [decided in the comments](#comments), and what is still open.
+- **Decisions and their reasons** (ADR): one part for each, with the reason, the objections and what else was said.
+- **Screens and where they lead**: the list of the screens, and for each what is pressed, when that holds, and what comes next.
+
+With pictures in it, the download is a `.zip` that has them in a folder beside the text. A grey line in the document says what a person should write there; a press on it
+in the app begins to write, and it is not seen on GitHub.
+
+Write into the document wherever you like. When the drawing has changed, open the window again and press “Renew one made before…”:
+only what was made of the drawing is made anew, and your words stay as they are. What was made stands between two marks:
+
+```md
+<!-- meguri:page order 3f2a91bc -->
+
+## Order
+
+![Order](design-pictures/order.svg)
+
+<!-- /meguri -->
+
+Your own words.
+```
+
+- Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
+- When a page is gone but somebody wrote about it, its heading stays with a line that says so.
+- A part that you take out does not come back.
+- In a text of your own, a mark without the number, such as `<!-- meguri:page order -->` with `<!-- /meguri -->` below it, is filled
+  in the same way. An AI does the same with [`meguri document`](./ai.md).
+
 ## Screen flows
 
 A `*.flow.json` file lists the screens of an app and the moves between them, in the form of
@@ -1822,8 +1855,8 @@ With nothing chosen, “Tables of this page” in the format panel lists all tab
 “Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
-“Export the tables (SQL, Drizzle, document)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite, or as a
-document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
+“Export the tables (SQL, Drizzle)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite. For a text that lists the
+columns of each table, [make a document](#documents-of-a-drawing). Types that a database does not have get the name that they have there. Indexes get names of their own.
 
 The schema of Drizzle is for version 0.45 and for 1.0. It has no `relations`, as those are written another way in each of the two. A type
 that Drizzle has no function for gets a `customType`, and a type for SQLite becomes one of the five that Drizzle has there.

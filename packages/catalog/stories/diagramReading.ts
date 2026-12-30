@@ -186,3 +186,16 @@ export async function loseDrawing(steps: Steps): Promise<void> {
   await fireEvent.wheel(drawing, { deltaX: 9000, deltaY: 9000 });
   await expect(await canvas.findByRole('button', name)).toBeVisible();
 }
+
+/** Opens the window that makes a document of the drawing. */
+export async function makeDocument({ canvas, userEvent }: Steps): Promise<void> {
+  await userEvent.click(await canvas.findByTitle('File'));
+  await userEvent.click(
+    await canvas.findByRole('menuitem', { name: 'Make a document of the drawing…' }),
+  );
+  const made = within(
+    await canvas.findByRole('dialog', { name: 'Make a document of the drawing' }),
+  );
+  await expect(await made.findByRole('heading', { level: 1 })).toHaveTextContent('design');
+  await expect(await made.findByRole('img')).toBeVisible();
+}
