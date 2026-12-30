@@ -7,8 +7,16 @@ export type PaintWords = {
   /** One of them, counted from 1 at the bottom. */
   paint: (number: number) => string;
   removePaint: (number: number) => string;
+  /** It stays, but is not drawn. */
+  hidePaint: (number: number) => string;
+  /** Over the next one. */
+  raisePaint: (number: number) => string;
   paintKind: string;
   paintKinds: Readonly<Record<PaintKind, string>>;
+  /** How a picture lies in the shape. The other ways are those of a shape that is a picture. */
+  paintFit: string;
+  tiled: string;
+  tileScale: string;
   paintOpacity: string;
   paintAngle: string;
   patternGap: string;
@@ -33,6 +41,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: 'Add a paint',
     paint: (number) => `Paint ${String(number)}`,
     removePaint: (number) => `Remove paint ${String(number)}`,
+    hidePaint: (number) => `Hide paint ${String(number)}`,
+    raisePaint: (number) => `Move paint ${String(number)} up`,
     paintKind: 'Kind',
     paintKinds: {
       linear: 'Gradient',
@@ -44,8 +54,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: 'Grid',
       checks: 'Checks',
       grain: 'Grain',
+      picture: 'Picture',
       color: 'Plain color',
     },
+    paintFit: 'Lies',
+    tiled: 'Side by side',
+    tileScale: 'Size of each',
     paintOpacity: 'Paint opacity',
     paintAngle: 'Angle',
     patternGap: 'Gap',
@@ -65,6 +79,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: '塗りを重ねる',
     paint: (number) => `塗り ${String(number)}`,
     removePaint: (number) => `塗り ${String(number)} を外す`,
+    hidePaint: (number) => `塗り ${String(number)} を隠す`,
+    raisePaint: (number) => `塗り ${String(number)} を上へ`,
     paintKind: '種類',
     paintKinds: {
       linear: 'グラデーション',
@@ -76,8 +92,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: '格子',
       checks: '市松',
       grain: '粒',
+      picture: '画像',
       color: '1 色',
     },
+    paintFit: '入れ方',
+    tiled: '並べる',
+    tileScale: '1 枚の大きさ',
     paintOpacity: '塗りの不透明度',
     paintAngle: '角度',
     patternGap: '間隔',
@@ -97,6 +117,8 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
     addPaint: '叠加填充',
     paint: (number) => `填充 ${String(number)}`,
     removePaint: (number) => `移除填充 ${String(number)}`,
+    hidePaint: (number) => `隐藏填充 ${String(number)}`,
+    raisePaint: (number) => `将填充 ${String(number)} 上移`,
     paintKind: '种类',
     paintKinds: {
       linear: '渐变',
@@ -108,8 +130,12 @@ export const PAINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PaintWords>> = {
       grid: '网格',
       checks: '棋盘格',
       grain: '颗粒',
+      picture: '图片',
       color: '单色',
     },
+    paintFit: '放置方式',
+    tiled: '平铺',
+    tileScale: '每张大小',
     paintOpacity: '填充不透明度',
     paintAngle: '角度',
     patternGap: '间隔',

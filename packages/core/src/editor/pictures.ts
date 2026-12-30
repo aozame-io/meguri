@@ -37,8 +37,6 @@ function sizeFor({ width, height }: Size): Size {
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
-const sizeOf = (image: HTMLImageElement): Size =>
-  sizeFor({ width: image.naturalWidth || UNKNOWN, height: image.naturalHeight || UNKNOWN });
 async function filmShape(file: Blob, page: Document): Promise<Shape | undefined> {
   if (isTooLarge(file)) return undefined;
   try {
@@ -51,19 +49,27 @@ async function filmShape(file: Blob, page: Document): Promise<Shape | undefined>
   }
 }
 
-/** The picture as a shape, or nothing for a file that is none. */
-async function pictureOf(file: Blob, page: Document): Promise<Shape | undefined> {
-  if (isFilm(file)) return filmShape(file, page);
+export type FoundPicture = Size & { readonly image: string };
+/** The picture in a file, and how large it is, or nothing for a file that is none. */
+export async function pictureIn(file: Blob, page: Document): Promise<FoundPicture | undefined> {
   if (!TYPES.has(file.type)) return undefined;
   try {
     const image = page.createElement('img');
     image.src = await addressOf(file);
     await image.decode();
-    const shape = newShape('image', '', { x: 0, y: 0, ...sizeOf(image) });
-    return { ...shape, image: image.src };
+    const { naturalWidth, naturalHeight, src } = image;
+    return { image: src, width: naturalWidth || UNKNOWN, height: naturalHeight || UNKNOWN };
   } catch {
     return undefined;
   }
+}
+/** The picture as a shape, or nothing for a file that is none. */
+async function pictureOf(file: Blob, page: Document): Promise<Shape | undefined> {
+  if (isFilm(file)) return filmShape(file, page);
+  const found = await pictureIn(file, page);
+  if (found === undefined) return undefined;
+  const shape = newShape('image', '', { x: 0, y: 0, ...sizeFor(found) });
+  return { ...shape, image: found.image };
 }
 
 /** Each a little below and beside the one before. */

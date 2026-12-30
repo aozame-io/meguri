@@ -147,6 +147,8 @@ export type Thing = Layer | Shape | Line;
 export type Page = {
   readonly id: string;
   readonly name: string;
+  /** The name of the folder that it is in, among the pages. */
+  readonly folder?: string | undefined;
   /** From the back to the front. */
   readonly things: readonly Thing[];
   readonly grid: boolean;

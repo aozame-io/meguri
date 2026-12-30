@@ -1,14 +1,16 @@
 /** Effects of a shape besides its one usual shadow: more shadows, shadows inside of it, and a blur; and how its colors mix with those below. */
+import { shownOf, type Hideable } from './layered';
 import { MOST_SHADE, SHADE, shadeReach, soundShade, type Shade } from './shade';
 
 export const EFFECT_KINDS = ['shadow', 'inner', 'blur'] as const;
 export type EffectKind = (typeof EFFECT_KINDS)[number];
-export type Effect = Shade & {
-  /** A `blur` only has a `blur`: all of the shape is blurred by it, with its text. */
-  readonly as: EffectKind;
-  /** How much larger than the shape a shadow is on each side; one inside gets as much thicker. Less than 0, smaller. */
-  readonly spread: number;
-};
+export type Effect = Shade &
+  Hideable & {
+    /** A `blur` only has a `blur`: all of the shape is blurred by it, with its text. */
+    readonly as: EffectKind;
+    /** How much larger than the shape a shadow is on each side; one inside gets as much thicker. Less than 0, smaller. */
+    readonly spread: number;
+  };
 /** As in CSS, in the order of the program that paints with the graphics card. The first is the usual one. */
 export const MIXES = [
   'normal',
@@ -38,12 +40,13 @@ export const EFFECTS: Readonly<Record<EffectKind, Effect>> = {
 };
 export const MOST_EFFECTS = 8;
 
-const soundEffect = ({ as, spread, ...shade }: Effect): Effect =>
+const soundEffect = ({ as, spread, off, ...shade }: Effect): Effect =>
   as === 'blur'
-    ? { ...EFFECTS.blur, blur: soundShade(shade).blur }
+    ? { ...EFFECTS.blur, blur: soundShade(shade).blur, ...(off && { off }) }
     : {
         ...soundShade(shade),
         as,
+        ...(off && { off }),
         spread: Math.min(MOST_SHADE, Math.max(-MOST_SHADE, spread)),
       };
 /** Those that can be drawn, or nothing where there are none. */
@@ -54,11 +57,14 @@ export function soundEffects(effects: readonly Effect[] = []): readonly Effect[]
 
 type Affected = { readonly effects?: readonly Effect[] | undefined };
 /** How much all of the shape is blurred. */
-export const blurOf = ({ effects = [] }: Affected): number =>
-  effects.reduce((sum, { as, blur }) => (as === 'blur' ? Math.max(sum, blur) : sum), 0);
+export const blurOf = ({ effects }: Affected): number =>
+  (shownOf(effects) ?? []).reduce(
+    (sum, { as, blur }) => (as === 'blur' ? Math.max(sum, blur) : sum),
+    0,
+  );
 /** How far all of its shadows reach beyond the shape, and what is blurred. */
 export const castReach = (look: Affected & Parameters<typeof shadeReach>[0]): number => {
-  const shadows = (look.effects ?? [])
+  const shadows = (shownOf(look.effects) ?? [])
     .filter(({ as }) => as === 'shadow')
     .map(
       ({ x, y, blur, spread }) =>

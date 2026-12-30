@@ -1,7 +1,7 @@
 # meguri
 
 An editor for diagrams in the look of [Najimu](https://github.com/aozame-io/najimu), for
-React, Preact and hono/jsx: shapes that are joined by lines, on one page or several, with a file format of its own and `.drawio` files.
+React and Preact: shapes that are joined by lines, on one page or several, with a file format of its own and `.drawio` files.
 
 This is an early version: names and props can still change.
 
@@ -28,11 +28,10 @@ export function Plan() {
 }
 ```
 
-| Framework        | Import from     |
-| ---------------- | --------------- |
-| React 19         | `meguri/react`  |
-| Preact 11        | `meguri/preact` |
-| hono/jsx, hono 5 | `meguri/hono`   |
+| Framework | Import from     |
+| --------- | --------------- |
+| React 19  | `meguri/react`  |
+| Preact 11 | `meguri/preact` |
 
 - **A form of its own for files.** `.megu` is JSON with one line for each shape, so a review shows what was changed.
 - **`.drawio` files in and out.** They can be opened here and in the programs that write them. What a file holds that
@@ -58,9 +57,8 @@ export function Plan() {
 - **In the colors of Najimu.** The panels come from the tokens of `@najimu/ui`, in the light and the dark theme, in
   English, Japanese or Chinese as `UiProvider` says. The drawing keeps the colors of its file.
 
-The styles come with the editor when a bundler builds the app. A page that hono/jsx draws on a server without a
-bundler for CSS puts `<DiagramStyles />` on the page once; a page without a build at all links
-`meguri/styles.css` after `@najimu/ui/styles.css`.
+The styles come with the editor when a bundler builds the app. A page without a build
+links `meguri/styles.css` after `@najimu/ui/styles.css`.
 
 [Getting started](https://github.com/aozame-io/meguri/blob/main/docs/start.md) puts it into an app in five minutes.
 The [guide](https://github.com/aozame-io/meguri/blob/main/docs/editor.md) has all of it, also in

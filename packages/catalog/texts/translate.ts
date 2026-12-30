@@ -4,10 +4,9 @@
  * descriptions by the id of the component or the story.
  */
 import ja from './ja.md' with { type: 'text' };
-import { NAMES } from './labels';
+import { NAMES, TITLES } from './labels';
 import { languageOf } from './language';
 import { PROPS_JA, PROPS_ZH } from './props';
-import { TITLES } from './titles';
 import zh from './zh.md' with { type: 'text' };
 
 type Words = Readonly<Record<string, Readonly<Record<string, string>>>>;

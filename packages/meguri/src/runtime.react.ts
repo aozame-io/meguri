@@ -1,4 +1,4 @@
-/** What the editor needs from React. The other files have the same for Preact and hono/jsx. */
+/** What the editor needs from React. `runtime.preact.ts` has the same for Preact. */
 import type { ReactElement, ReactNode } from 'react';
 import { createPortal as portal } from 'react-dom';
 

@@ -57,12 +57,19 @@ function changing(
 const within = ({ origin }: Laid, via: readonly Point[]): Point[] =>
   via.map((point) => minus(point, origin));
 
-export function bending(tools: DragTools, from: Pressed, which: string): Drag | undefined {
+/** `held`: where the line itself is held, and a new corner begins. Left out, it is taken by the handle. */
+export function bending(
+  tools: DragTools,
+  from: Pressed,
+  which: string,
+  held?: Point,
+): Drag | undefined {
   const laid = chosenLine(tools.editor);
   const bend = laid === undefined ? undefined : bendsOf(laid.line, laid.points)[Number(which)];
   if (laid === undefined || bend === undefined) return undefined;
   const { editor } = tools;
   const near = NEAR / editor.state().view.scale;
+  const start = bend.kind === 'new' ? (held ?? bend.point) : bend.point;
   const page = editor.page();
   const way = (next: Page): readonly Point[] => editor.wayIn(next, laid.line.id);
   const withVia = (via: readonly Point[]): Page =>
@@ -75,7 +82,7 @@ export function bending(tools: DragTools, from: Pressed, which: string): Drag | 
     from,
     laid,
     (by, at) => {
-      const to = pointOnGrid(add(bend.point, by), gridOf(page, at));
+      const to = pointOnGrid(add(start, by), gridOf(page, at));
       const isGone = bare.length > 0 && awayFromWay(bare, to) < near;
       return { via: within(laid, isGone ? without : bentTo(laid.points, bend, to)) };
     },
@@ -85,6 +92,19 @@ export function bending(tools: DragTools, from: Pressed, which: string): Drag | 
       return sameWay(way(next), way(free)) ? free : next;
     },
   );
+}
+/** Which of the places that a line is taken by is meant at a point of it: the corner there, or the piece around it. */
+export function bendNear({ line, points }: Laid, at: Point): number | undefined {
+  const bends = bendsOf(line, points);
+  const away = ({ kind, index, point }: Bend): number =>
+    kind === 'corner'
+      ? distance(point, at)
+      : awayFromWay([points[index] ?? point, points[index + 1] ?? point], at);
+  const corner = bends.findIndex((bend) => bend.kind === 'corner' && away(bend) < NEAR);
+  if (corner !== -1) return corner;
+  const least = Math.min(...bends.map(away));
+  const found = bends.findIndex((bend) => away(bend) === least);
+  return found === -1 ? undefined : found;
 }
 const sameWay = (a: readonly Point[], b: readonly Point[]): boolean =>
   a.length === b.length && a.every((point, i) => samePoint(point, b[i] ?? HERE));

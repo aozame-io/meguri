@@ -87,7 +87,7 @@ describe('the window that makes one', () => {
     session.edit(await readDrawio(drawing(text)));
     session.rename('Plan');
     await flush();
-    const button = all('header button').find((el) => el.textContent === 'Share a link');
+    const button = all('header button').find((el) => el.textContent === 'Share');
     button?.click();
     await waitFor(() => all('dialog[open]').some((el) => /large|Copy/u.test(el.textContent)));
     return one('dialog[open]').textContent;
@@ -110,6 +110,57 @@ describe('the window that makes one', () => {
     draw<AppProps>(App, { language: 'en', words, session, shelf, pwa: startPwa() });
   });
   afterEach(clear);
+
+  /** What the page may do with the clipboard. */
+  const clipboard = (write: (items: readonly ClipboardItem[]) => Promise<void>): void => {
+    Object.defineProperty(navigator, 'clipboard', { value: { write }, configurable: true });
+  };
+
+  test('copies the link at once', async () => {
+    const written: string[] = [];
+    clipboard(async ([item]) => {
+      const text = await item?.getType('text/plain');
+      written.push((await text?.text()) ?? '');
+    });
+    await shown('Now');
+    await waitFor(() => one('dialog[open]').textContent.includes('The link is copied'));
+    expect(written).toEqual([link()]);
+  });
+
+  test('does not say so where that is not allowed: the button is still there', async () => {
+    clipboard(() => Promise.reject(new DOMException('no', 'NotAllowedError')));
+    const text = await shown('Now');
+    await flush();
+    expect(text).toContain('Copy the link');
+    expect(one('dialog[open]').textContent).not.toContain('The link is copied');
+  });
+
+  test('gives the link to the other apps of a phone, and only there', async () => {
+    const send = (): HTMLElement | undefined =>
+      all('dialog[open] button').find((el) => el.textContent === 'Send with another app');
+    await shown('Now');
+    expect(send()).toBeUndefined();
+    session.lay(undefined);
+    await flush();
+    const sent: ShareData[] = [];
+    const share = (data: ShareData): Promise<void> => {
+      sent.push(data);
+      return Promise.reject(new DOMException('closed', 'AbortError'));
+    };
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const { matchMedia } = globalThis;
+    globalThis.matchMedia = (query) =>
+      Object.defineProperty(matchMedia(query), 'matches', { value: query.includes('coarse') });
+    try {
+      await shown('Now');
+      send()?.click();
+      await flush();
+      expect(sent).toEqual([{ url: link() }]);
+    } finally {
+      globalThis.matchMedia = matchMedia;
+      Reflect.deleteProperty(navigator, 'share');
+    }
+  });
 
   test('has the drawing as it is now, and says who can see it', async () => {
     expect(await shown('Now')).toContain('everyone who has the link can see it');
@@ -135,8 +186,7 @@ describe('in the app', () => {
   let disk: FakeDisk;
   let session: Session;
   const follow = async (hash: string): Promise<void> => {
-    session.follow(hash);
-    await Bun.sleep(20);
+    await session.follow(hash);
     await flush();
   };
   beforeEach(async () => {

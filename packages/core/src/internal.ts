@@ -62,6 +62,7 @@ export {
   isBlend,
   MOST_PAINTS,
   MOST_STOPS,
+  PAINT_FITS,
   PAINT_KINDS,
   SIZE,
   soundPaints,
@@ -126,7 +127,9 @@ export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
 export { type Tell, TELLS } from './handover';
 export { ENTRANCES, pageAfter } from './entrance';
 export { hasStyles, stylesFor } from './style';
-export { picturesOf } from './editor/pictures';
+export { MOST_HTML_WIDTH } from './draw/htmlKept';
+export type { HtmlLeftOut, HtmlPicture } from './draw/htmlPicture';
+export { pictureIn, picturesOf } from './editor/pictures';
 export { type TableAxis } from './editor/tableEdits';
 export { CELL_LINE_KINDS, type CellLines } from './editor/tableLines';
 export {
@@ -188,6 +191,7 @@ export {
   type EffectKind,
   type Mix,
 } from './effects';
+export { swapped, turnedOff, type Hideable } from './layered';
 export type { Entry, Spot } from './editor/outline';
 export { type Combine, COMBINES } from './shapes/knots';
 export { soundBorder, type Border } from './border';
@@ -218,6 +222,7 @@ export {
   withChartColor,
 } from './chart';
 export { cellTextsOf } from './editor/cellTexts';
+export type { PageRun, PageSpot } from './editor/pageFolders';
 export { SLIDE_LAYOUTS } from './editor/slides';
 export { type SlideSize, slideSizeOf } from './slide';
 export { THEME_NAMES } from './theme';

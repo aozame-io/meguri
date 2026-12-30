@@ -6,33 +6,7 @@ import type { Mark } from '../canvas/marks';
 import { MIXES } from '../effects';
 import { boxOf, matrixOf, pathIn, realOf, type Matrix } from './forms';
 import { HEIRED, lookOf, markIn, NotDrawnError, toneIn, type Look } from './looks';
-
-/** Letters of one look beside each other. */
-export type Letters = {
-  readonly text: string;
-  readonly look: Look;
-  /** The lines under them and through them. */
-  readonly lines?: string;
-  /** How far they stand below the ones before. */
-  readonly drop: number;
-};
-/** What the browser draws onto a texture. */
-export type Stamped =
-  | {
-      readonly kind: 'text';
-      readonly x: number;
-      readonly y: number;
-      readonly anchor: string;
-      readonly pieces: readonly Letters[];
-    }
-  | {
-      readonly kind: 'image';
-      readonly href: string;
-      readonly fit: string;
-      /** What `feColorMatrix` does with its colors. */
-      readonly tone: readonly number[] | undefined;
-      readonly box: readonly [x: number, y: number, width: number, height: number];
-    };
+import type { Letters, Stamped } from './stamped';
 
 /** They are used by their names, and drawn nowhere themselves. */
 const ASIDE = new Set(['linearGradient', 'radialGradient', 'clipPath', 'filter', 'title', 'defs']);
@@ -237,6 +211,11 @@ function roomOf(of: Mark): { at: Matrix; clip: Clip } {
   return { at: [1, 0, 0, 1, x, y], clip: { d, rule: 'nonzero' } };
 }
 
+function usedBy({ named }: Writing, { x, y, href = '' }: Mark['attrs']): Mark {
+  const used = x ?? y ?? named.get(String(href).slice(1));
+  if (typeof used === 'object') return used;
+  throw new NotDrawnError('a part that is used');
+}
 function writePart(to: Writing, of: Mark, around: Look): void {
   const { tag, attrs } = of;
   if (ASIDE.has(tag)) return;
@@ -264,6 +243,8 @@ function writePart(to: Writing, of: Mark, around: Look): void {
   }
   if (tag === 'text') writeText(to, of, look);
   else if (tag === 'image') writeImage(to, of);
+  // The same mark each time, so that there is one texture for all of them
+  else if (tag === 'use') writePart(to, usedBy(to, attrs), look);
   else if (tag === 'g' || tag === 'a' || tag === 'svg')
     markIn(of.children).forEach((child) => {
       writePart(tone === undefined ? to : { ...to, tone }, child, look);

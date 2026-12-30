@@ -95,8 +95,20 @@ test('the app starts with little to load', async () => {
   // It was 1,210,000 when this was written, and 100,000 more take about 0.04 s on a slow phone. An `import()` helps only for
   // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
   // 35,000 larger. Of the words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
-  // With the history of a drawing it was 1,506,000, and with the meaning of what is drawn freely 1,532,000
-  expect(size).toBeLessThan(1_540_000);
+  // With the history of a drawing it was 1,506,000, and 1,554,000 with the building of pages and the meaning of what is drawn freely
+  expect(size).toBeLessThan(1_580_000);
+});
+
+test('the page asks at once for all that the start needs, and for nothing else', async () => {
+  const page = await Bun.file(join(out, 'index.html')).text();
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const asked = Array.from(
+    page.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/gu),
+    ([, file]) => file ?? '',
+  );
+  expect([main, ...asked].toSorted()).toEqual([...(await neededBy(main, new Set()))].toSorted());
+  // The style sheet holds back what comes after it
+  expect(page.indexOf('id="start"')).toBeWithin(1, page.indexOf('rel="stylesheet"'));
 });
 
 test('what draws formulas is in a file of its own, and its license is there', async () => {

@@ -1,9 +1,12 @@
+import { holds } from '../canvas/geometry';
 /** What a press on the drawing begins: moving, resizing, turning, drawing a line or a frame, or moving the sheet. */
 import type { Drag, GestureOptions, Pressed } from '../canvas/gestures';
 import { isHandle } from '../canvas/handles';
 import { toSheet } from '../canvas/view';
+import { lineTextBox } from '../draw/textBounds';
 import { endAt } from '../model';
-import { bending, movingText } from './bending';
+import { isHit } from '../shapes/place';
+import { bending, bendNear, movingText } from './bending';
 import { blendingAt } from './blending';
 import type { Commands } from './commands';
 import { croppingAt } from './cropping';
@@ -15,7 +18,7 @@ import { linking, nearOf, reconnecting } from './lineDrags';
 import { makingRoom } from './makingRoom';
 import { moving } from './moving';
 import type { Guides } from './overlay';
-import { chosenBy, meant, thingAt } from './picking';
+import { chosenBy, meant, thingAt, thingNear } from './picking';
 import { piecingAt } from './pieces';
 import { aimAt } from './ports';
 import { pullingAt } from './pulling';
@@ -71,6 +74,49 @@ function newLine(tools: DragTools, at: Pressed): Drag {
   });
 }
 
+/**
+ * A line between two things cannot go anywhere else, so a drag bends it where it is held, without choosing it first. A
+ * press that goes nowhere chooses it.
+ */
+function pullingLine(tools: DragTools, at: Pressed, id: string): Drag | undefined {
+  const { editor } = tools;
+  const laid = editor.scene().lines.get(id);
+  // Between tables a line finds its way itself
+  if (laid === undefined || tools.tables?.() !== undefined) return undefined;
+  if (at.shift || at.alt || at.touch) return undefined;
+  if (laid.line.from.thing === undefined || laid.line.to.thing === undefined) return undefined;
+  if (editor.selection().some((one) => one !== id)) return undefined;
+  const spot = toSheet(editor.state().view, at.at);
+  const words = lineTextBox(laid, editor.measure);
+  const which = bendNear(laid, spot);
+  editor.select([id]);
+  if (words !== undefined && holds(words, spot)) return movingText(tools, at);
+  return which === undefined ? undefined : bending(tools, at, String(which), spot);
+}
+
+/**
+ * Inside a chosen shape without a color, where nothing is under the pointer: a drag moves the shape all the same, and a
+ * click goes through it.
+ */
+function insideChosen(tools: DragTools, at: Pressed): Drag | undefined {
+  const { editor } = tools;
+  const [id, second] = editor.selection();
+  const placed = editor.scene().placed.get(id ?? '');
+  if (id === undefined || second !== undefined || placed === undefined || at.shift)
+    return undefined;
+  const { container, shape } = placed.shape;
+  if (container || shape === 'group' || !isHit(placed, toSheet(editor.state().view, at.at)))
+    return undefined;
+  const drag = moving(tools, at, id);
+  return {
+    ...drag,
+    end(last, hasMoved) {
+      if (hasMoved) drag.end(last, hasMoved);
+      else editor.select([]);
+    },
+  };
+}
+
 export function beginPress(
   tools: DragTools,
   commands: Commands,
@@ -90,7 +136,7 @@ export function beginPress(
       blendingAt(tools, at) ??
       onHandle(tools, commands, at));
   if (grip !== undefined) return grip;
-  const id = thingAt(at.target);
+  const id = thingNear(editor, at.target, at.at);
   const framed = id === undefined && !at.touch ? framingKnots(tools, commands, at) : undefined;
   if (framed !== undefined) return framed;
   if (id === commands.shaped()?.placed.shape.id) commands.chooseKnot(undefined);
@@ -112,8 +158,9 @@ export function beginPress(
         );
       },
     };
-  if (found !== undefined) return moving(tools, at, found);
-  return at.mod && at.shift ? makingRoom(tools, at) : framing(tools, at);
+  if (found !== undefined) return pullingLine(tools, at, found) ?? moving(tools, at, found);
+  if (at.mod && at.shift) return makingRoom(tools, at);
+  return insideChosen(tools, at) ?? framing(tools, at);
 }
 
 /** A pointer over the drawing that is not pressed: what a line would begin at, or whether a click opens something. */

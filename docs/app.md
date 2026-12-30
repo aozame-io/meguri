@@ -46,8 +46,8 @@ the place of the drawing.
 
 ### A drawing in a link
 
-“Share a link” at the top makes a link that has the whole drawing in it (on a phone, it is in the menu ⋯ of the list). Whoever opens
-it sees the drawing in their browser, without an account and without a file.
+“Share” at the top copies a link that has the whole drawing in it: paste it into a chat or a mail. On a phone, “Send with another app”
+shows the apps that can send it. Whoever opens the link sees the drawing in their browser, without an account and without a file.
 
 - The drawing is only in the link, behind the `#`. It is sent to no server. Everyone who has the link can see all of it, also other
   pages and comments.

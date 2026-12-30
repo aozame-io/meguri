@@ -23,7 +23,7 @@ export function EntryName({ id, label, name, onDone }: EntryNameProps) {
   useEffect(() => {
     const field = ref.current?.querySelector('input');
     if (!field) return;
-    // Set here and not drawn: hono/jsx knows no `defaultValue`
+    // Set here and not drawn, so that another drawing leaves what is typed
     field.value = name;
     field.focus();
     field.select();

@@ -43,7 +43,7 @@ import { moded } from './sampleModes';
 import { welcomed } from './sampleMotions';
 import { moving } from './sampleMoving';
 import { office } from './sampleNetwork';
-import { paints } from './samplePaints';
+import { paints, picturePaints } from './samplePaints';
 import { phone } from './samplePassages';
 import { cup } from './samplePen';
 import { hills } from './samplePictures';
@@ -75,6 +75,7 @@ export const samples = {
   steps,
   room,
   paints,
+  picturePaints,
   badges,
   borders,
   effects,

@@ -13,11 +13,12 @@ import {
   type Effect,
 } from '@meguri-dev/core/internal';
 
-import { PlusIcon, TrashIcon } from '#icons';
+import { PlusIcon } from '#icons';
 import { ToolButton } from '#najimu-ui';
 
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { StackTools } from './stackTools';
 
 import s from './panel.module.css';
 
@@ -139,14 +140,22 @@ export function EffectsPart({
               onChange={(as) =>
                 setOne(i, (now) =>
                   // What a blur does not have comes from the start
-                  now.as === 'blur' || as === 'blur' ? EFFECTS[as] : { ...now, as },
+                  now.as === 'blur' || as === 'blur'
+                    ? { ...EFFECTS[as], ...(now.off && { off: now.off }) }
+                    : { ...now, as },
                 )
               }
             />
-            <ToolButton
-              icon={<TrashIcon />}
-              label={words.removeEffect(i + 1)}
-              onClick={() => set((now) => now.toSpliced(i, 1))}
+            <StackTools
+              one={effect}
+              at={i}
+              top={0}
+              labels={{
+                hide: words.hideEffect(i + 1),
+                up: words.raiseEffect(i + 1),
+                remove: words.removeEffect(i + 1),
+              }}
+              onChange={set}
             />
           </div>
           <EffectRows

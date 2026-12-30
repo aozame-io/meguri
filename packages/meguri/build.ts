@@ -2,10 +2,9 @@
  * Compiles the editor for each framework, and its CSS once for all, in the same shape as `@najimu/ui`
  * (./shared.ts, which says why): `bun packages/meguri/build.ts <folder>` writes
  *
- * - `preact/`, `react/`, `hono/`: a script for each source file, which imports its own CSS from `styles/`
- * - `preact.server.js`, `react.server.js`, `hono.server.js`: everything in one file, for what runs it
- *   without a bundler. In hono's, `DiagramStyles` draws the CSS
- * - `languages.js` and `readersLanguage.js` in each of the three folders: the words in all languages, or in that of the
+ * - `preact/`, `react/`: a script for each source file, which imports its own CSS from `styles/`
+ * - `preact.server.js`, `react.server.js`: everything in one file, for what runs it without a bundler
+ * - `languages.js` and `readersLanguage.js` in each of the two folders: the words in all languages, or in that of the
  *   reader. `#languages` in the package.json of the folder (pack.ts) chooses between them
  * - `styles.css`: all the CSS in one file, to link by hand
  * - `math.js`: passes on the formulas of `@meguri-dev/core`
@@ -19,19 +18,19 @@ import { basename, join } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { fixNames, FRAMEWORKS, SOURCES, type Framework } from './shared';
+import { fixNames, FRAMEWORKS, type Framework } from './shared';
 import { wordFiles } from './wordFiles';
 
-/** How the CSS gets to the page: the editor imports its own, `DiagramStyles` draws it all, or neither. */
-type Styles = 'import' | 'component' | 'none';
+/** Whether the editor imports its CSS. What runs without a bundler cannot. */
+type Styles = 'import' | 'none';
 
 const SRC = join(import.meta.dir, 'src');
 
-const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlugin => ({
+const compiled = (framework: Framework, styles: Styles): BunPlugin => ({
   name: 'compiled-diagram',
   setup(build) {
     build.onResolve({ filter: /^#jsx\/./u }, ({ path }) => ({
-      path: path.replace('#jsx', SOURCES[framework]),
+      path: path.replace('#jsx', framework),
       external: true,
     }));
     build.onResolve({ filter: /^#najimu-ui$/u }, () => ({
@@ -62,10 +61,6 @@ const compiled = (framework: Framework, styles: Styles, allCss: string): BunPlug
         loader: 'js',
       };
     });
-    build.onLoad({ filter: /\/diagramStylesText\.ts$/u }, () => ({
-      contents: `export const diagramStylesText = ${JSON.stringify(styles === 'component' ? allCss : '')};`,
-      loader: 'js',
-    }));
   },
 });
 
@@ -155,7 +150,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
         '@najimu/ui/*',
       ],
       conditions: [framework],
-      plugins: [compiled(framework, styles, allCss)],
+      plugins: [compiled(framework, styles)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
     });
@@ -183,7 +178,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
       words.then((files) =>
         Promise.all(Array.from(files, ([name, js]) => write(`${framework}/${name}`, js))),
       ),
-      compile(framework, framework === 'hono' ? 'component' : 'none').then((files) =>
+      compile(framework, 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
       compile(framework, 'import', ...parts, 'save.ts', 'useCanvas.ts').then((files) =>
