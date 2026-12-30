@@ -22,6 +22,13 @@ export async function opened(part: Element | null): Promise<void> {
   await waitFor(() => expect(end(part?.lastElementChild)).toBeLessThanOrEqual(end(part) + 1));
 }
 
+/** Opens the format panel with all that it has, also what says nothing yet. */
+export async function showAll(canvas: Steps['canvas'], user: Steps['userEvent']): Promise<void> {
+  await openFormat(canvas, user);
+  const more = await canvas.findByRole('button', { name: /^(?:More|Fewer) settings$/u });
+  if (more.getAttribute('aria-expanded') === 'false') await user.click(more);
+}
+
 /** Opens the format panel, and in it a part that is closed until it is asked for. */
 export async function unfold(
   canvas: Steps['canvas'],
@@ -29,6 +36,8 @@ export async function unfold(
   title: string,
 ): Promise<void> {
   await openFormat(canvas, user);
+  // It may be among those that show only when all are asked for
+  if (canvas.queryByRole('heading', { name: title }) === null) await showAll(canvas, user);
   const heading = await canvas.findByRole('heading', { name: title });
   const part = heading.closest('details');
   if (part?.open === false) await user.click(heading);
@@ -55,7 +64,7 @@ export async function turnFormulas({ canvas, canvasElement, userEvent }: Steps):
   await canvas.findByRole('application', { name: 'Drawing' });
   const formulasOn = () => canvasElement.querySelectorAll('[data-thing] [role="img"]').length;
   await waitFor(() => expect(formulasOn()).toBe(3));
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const choice = await canvas.findByRole('checkbox', { name: 'Formulas' });
   await userEvent.click(choice);
   await waitFor(() => expect(formulasOn()).toBe(0));
@@ -153,7 +162,7 @@ export async function settleComment({ canvas, canvasElement, userEvent }: Steps)
 export async function turnPaper({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'theme'));
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const white = await canvas.findByRole('checkbox', { name: 'White paper in the dark theme' });
   await userEvent.click(white);
   await waitFor(() => expect(drawing).toHaveAttribute('data-paper', 'white'));

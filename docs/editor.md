@@ -626,7 +626,8 @@ Where there is little room, as on a phone, the bar has the drawing tools too, an
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
 as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
 so are “Make one shape” and “Arrange by the lines”, and on a phone “Position and size”. A part is open where the chosen shape has something in
-it, and one that you open stays open for the next shape too.
+it, and one that you open stays open for the next shape too. Parts that the chosen shape does not use yet are left out:
+press “More settings” at the end of the panel for all of them, or find one by its name with Ctrl+K (⌘K on a Mac).
 
 ### Phones, tablets and Apple Pencil
 

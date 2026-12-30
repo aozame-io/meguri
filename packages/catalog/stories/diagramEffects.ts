@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps } from './diagramPanels';
+import { showAll, type Steps } from './diagramPanels';
 
 /** Gives the last card a shadow inside, and mixes it with what is below. */
 export async function addEffect({ canvas, userEvent }: Steps): Promise<void> {
@@ -10,7 +10,7 @@ export async function addEffect({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(within(drawing).getByText('Last')).toBeVisible());
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   // The panel may still be that of the card before, which has a button of the same name
   await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(340));
   const part = within(await canvas.findByRole('region', { name: 'Effects and mixing' }));
@@ -33,7 +33,7 @@ export async function makeGlass(steps: Steps): Promise<void> {
   await drawnThings(9)(steps);
   canvas.getByRole('application', { name: 'Drawing' }).focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Effects and mixing' }));
   await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(540));
   await userEvent.click(part.getByRole('button', { name: 'Add an effect' }));

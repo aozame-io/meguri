@@ -192,9 +192,10 @@ describe('the parts of the format panel', () => {
     await write('animation');
     await key('Enter');
     expect(isShown()).toBe(true);
+    // It was left out until now
+    await waitFor(() => document.activeElement === one('section[aria-label="Motion"] summary'));
     expect(seen).toHaveBeenCalled();
     seen.mockRestore();
-    expect(document.activeElement).toBe(one('section[aria-label="Motion"] summary'));
     // Asked for again it does not close
     await ask();
     await write('animation');
