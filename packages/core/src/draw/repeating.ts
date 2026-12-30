@@ -32,17 +32,28 @@ function transformOf({ by, around, turn, size }: Again): string {
   ];
   return parts.join(' ');
 }
-/** The thing and all others, in the order in which they stand. */
-export const repeated = (whole: Mark, placed: Placed, key: string): Mark =>
-  mark(
+/** What a press on it finds: nothing in a picture that nobody presses. */
+const nameIn = ({ attrs, children }: Mark): Mark['attrs'][string] =>
+  attrs['data-thing'] ??
+  children.reduce<Mark['attrs'][string]>(
+    (found, child) => found ?? (typeof child === 'string' ? undefined : nameIn(child)),
+    undefined,
+  );
+/** The thing and all others, in the order in which they stand. The others only name the first one, as there may be many. */
+export function repeated(whole: Mark, placed: Placed, key: string): Mark {
+  const id = `meguri-again-${`${placed.shape.id} ${key}`.replaceAll(/[^\w-]/gu, '_')}`;
+  return mark(
     'g',
-    {},
+    { 'data-thing': nameIn(whole) },
     [
-      whole,
-      ...othersOf(placed).map((again) => mark('g', { transform: transformOf(again) }, [whole])),
+      mark('g', { id }, [whole]),
+      ...othersOf(placed).map((again) =>
+        mark('use', { href: `#${id}`, transform: transformOf(again) }),
+      ),
     ],
     key,
   );
+}
 
 /** Where that one has a point of the first. */
 export function repeatedAt({ by, around, turn, size }: Again, { x, y }: Point): Point {

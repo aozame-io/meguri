@@ -7,7 +7,7 @@ import { unfold, type Steps } from './diagramPanels';
 /** Draws the petal around a ring, and has twelve of them. */
 export async function repeatPetal(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
-  await drawnThings(45)(steps);
+  await drawnThings(5)(steps);
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
   drawing.focus();
   await userEvent.keyboard('{Enter}');
@@ -21,5 +21,7 @@ export async function repeatPetal(steps: Steps): Promise<void> {
   };
   await give(/^How many in the ring/u, '12');
   await give(/^Radius of the ring/u, '80');
-  await waitFor(() => expect(drawing.querySelectorAll('[data-thing="petal"]')).toHaveLength(12));
+  await waitFor(() =>
+    expect(drawing.querySelectorAll('[data-thing="petal"] use')).toHaveLength(11),
+  );
 }

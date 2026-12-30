@@ -137,7 +137,10 @@ describe('what is drawn', () => {
     const svg = drawSvg(diagram({ ...ROWS, turn: 10 }), {
       measure: guessed,
     });
-    expect(JSON.stringify(svg)).toContain('rotate(50 20 10)');
+    expect(svg).toContain('rotate(50 20 10)');
+    // Each of the others only names the first one
+    expect(svg.match(/<use /gu)).toHaveLength(5);
+    expect(svg).not.toContain('data-thing');
   });
 });
 
