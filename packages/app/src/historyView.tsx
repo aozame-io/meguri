@@ -16,7 +16,12 @@ import s from './history.module.css';
 
 type Way = 'was' | 'since';
 type Shown = { key: string; diagram: Diagram };
-export type HistoryViewProps = { language: Language; name: string; session: Session; title: string };
+export type HistoryViewProps = {
+  language: Language;
+  name: string;
+  session: Session;
+  title: string;
+};
 
 /** Those of one day under its name. */
 const daysOf = (
