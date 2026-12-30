@@ -7,6 +7,7 @@ import { covering, longOf, middleOf } from '../paintPlaces';
 import { chance } from './chance';
 import { pictureFill } from './pictureFill';
 import { cutTo } from './pictureMarks';
+import { tilesFor } from './tiling';
 
 const nameOf = (text: string): string => `meguri-${text.replaceAll(/[^\w-]+/gu, '_')}`;
 const stopMark = ({ at, color, opacity }: Stop): Mark =>
@@ -180,6 +181,7 @@ function marksOf(paint: Paint, size: Size, d: string): Mark[] {
   if (paint.as === 'color')
     return [mark('path', { d, fill: first?.color, opacity: first?.opacity })];
   if (paint.as === 'picture') return cutTo(d, pictureFill(paint, size));
+  if (paint.as === 'shape') return cutTo(d, tilesFor(paint, size));
   if (paint.as === 'radial') return cutTo(d, radial(paint, size));
   const middle = middleOf(isPattern(paint) ? { as: 'dots', stops: [] } : paint, size);
   if (isPattern(paint)) return cutTo(d, turnedBy(angleOf(paint), middle, pattern(paint, size)));

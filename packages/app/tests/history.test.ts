@@ -176,9 +176,10 @@ describe('in the app', () => {
 
   describe('its view', () => {
     const press = async (text: string): Promise<void> => {
-      const found = all('main button').find((el) => el.textContent === text);
-      if (found === undefined) throw new Error(`no button ${text}`);
-      found.click();
+      const found = () => all('main button').find((el) => el.textContent === text);
+      // The bar is drawn when the editor is loaded
+      await waitFor(() => found() !== undefined);
+      found()?.click();
       await flush();
     };
     const view = 'section[aria-label="History"]';

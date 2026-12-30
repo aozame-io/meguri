@@ -26,3 +26,8 @@ export function heard(text: string | undefined): string | undefined {
     return undefined;
   }
 }
+/** Where a text stands in its shape. One that fills it begins at the top. */
+export const standsAt = (find: Find) =>
+  find('overflow') === 'fill'
+    ? 'top'
+    : oneOf(find('verticalAlign'), ['top', 'middle', 'bottom'], 'middle');

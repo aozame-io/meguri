@@ -5,6 +5,7 @@ import type { Component } from '../component';
 import { forCopies } from '../file/actions';
 import { newId } from '../id';
 import type { End, Line, Look, Page, RichText, Shape, TextLook, Thing } from '../model';
+import { sourcesRenamed } from '../paint';
 import { worded } from '../runs';
 import { around, familyOf, withInner } from '../shapes/place';
 import { changedAt, linesAt, placesOf } from '../shapes/things';
@@ -211,6 +212,7 @@ export function renamed(things: readonly Thing[], parent: ThingId, isMain: IsMai
       return {
         ...thing,
         ...common,
+        look: sourcesRenamed(thing.look, (id) => idOf(id) ?? id),
         ...(thing.deeds === undefined ? {} : { deeds: thing.deeds.map(directing) }),
         component: linked.has(thing.id) ? undefined : made(thing),
         // The component itself is handed over, and not each of its copies
@@ -241,7 +243,9 @@ export function renewed(
   const things = page.things.map((thing): Thing => {
     const link = thing.link === undefined ? undefined : forCopies(thing.link, idOf);
     const common = { id: idOf(thing.id), parent: maybe(thing.parent), link };
-    if (thing.kind !== 'line') return { ...thing, ...common };
+    if (thing.kind === 'layer') return { ...thing, ...common };
+    if (thing.kind === 'shape')
+      return { ...thing, ...common, look: sourcesRenamed(thing.look, idOf) };
     const { from, to } = thing;
     return {
       ...thing,

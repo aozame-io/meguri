@@ -218,7 +218,7 @@ describe('the parts of the format panel', () => {
 describe('the key', () => {
   test('works from a button beside the drawing, with ⌘ too, and is not left to the browser', async () => {
     await open({ diagram: pair });
-    one('[aria-label="Overview"]').focus();
+    one('[aria-label="Show everything"]').focus();
     expect(await key('k', { metaKey: true })).toBe(true);
     // On a slow machine it is drawn after the wait of `key`
     await waitFor(isOpen);

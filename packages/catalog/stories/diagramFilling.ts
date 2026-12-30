@@ -7,8 +7,9 @@ type Place = readonly [number, number];
 async function drawRounds({ canvas, userEvent }: Steps) {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await openFormat(canvas, userEvent);
-  const { left, top, width, height } = drawing.getBoundingClientRect();
   const over = async (...places: Place[]): Promise<void> => {
+    // Each time: where there is little room, the panel still takes some of it
+    const { left, top, width, height } = drawing.getBoundingClientRect();
     const at = ([x, y]: Place) => ({
       target: drawing,
       coords: { clientX: left + width / 2 + x, clientY: top + height / 2 + y },

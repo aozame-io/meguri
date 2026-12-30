@@ -23,13 +23,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from '#jsx';
 import { Heading, Muted, Tool, Tree, type TreeItem, type TreeRow } from '#najimu-ui';
 
 import { cx } from './cx';
-import { kindNameOf } from './describe';
 import { dragEntry } from './dragEntry';
 import { EntryName } from './entryName';
 import type { PressEvent } from './events';
 import { layerNameOf } from './layerName';
 import { LayerMenu } from './layersPart';
 import { linesOf, useNear } from './nearLines';
+import { nameOfThing, type Naming } from './outlineNames';
 import { ShapeIcon } from './shapeIcon';
 import type { DiagramWords } from './words';
 
@@ -41,24 +41,6 @@ type Item = TreeItem & {
   readonly children?: readonly Item[];
 };
 type Pressed = { detail: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
-
-type Naming = {
-  words: DiagramWords;
-  components: ReadonlyMap<string, string>;
-  layers: ReadonlyMap<string, string>;
-};
-/** What a thing is called in the list: by its name or that of its component, by what is written on it, or by its form. */
-function nameOf(thing: Thing, { words, components, layers }: Naming): string {
-  if (thing.kind === 'layer') return layers.get(thing.id) ?? words.layer;
-  const names = [
-    thing.name,
-    thing.kind === 'shape' ? thing.component?.name : undefined,
-    plain(thing.text).trim().split('\n')[0],
-    components.get(thing.copyOf ?? ''),
-  ];
-  const own = names.find((name) => name !== undefined && name.trim() !== '');
-  return own ?? kindNameOf(thing, words);
-}
 
 /** What it is, before its name. */
 function KindIcon({ thing }: { thing: Thing }) {
@@ -93,7 +75,12 @@ const itemsOf = (
     if (near?.has(id) === false) return [];
     const children = parts && (isOpen(id) ? itemsOf(parts, naming, isOpen, near) : []);
     return [
-      { id, title: nameOf(thing, naming), entry, ...(children === undefined ? {} : { children }) },
+      {
+        id,
+        title: nameOfThing(thing, naming),
+        entry,
+        ...(children === undefined ? {} : { children }),
+      },
     ];
   });
 
@@ -119,7 +106,9 @@ export function Outline({ stage, words }: { stage: Stage; words: DiagramWords })
   const contents = commands.contents();
   const opened = new Set<string>(open);
   const lines = linesOf(contents, opened);
-  const { near, reveal } = useNear(ref, lines, [last, named], ({ thing }) => nameOf(thing, naming));
+  const { near, reveal } = useNear(ref, lines, [last, named], ({ thing }) =>
+    nameOfThing(thing, naming),
+  );
   const isLong = near !== undefined;
   useEffect(() => {
     if (last === undefined) return;

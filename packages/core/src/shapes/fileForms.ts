@@ -5,11 +5,15 @@
 import { ARROW_FORMS } from './arrowForms';
 import { BASIC } from './basicForms';
 import { BASIC_SOLIDS } from './basicSolids';
+import { ELECTRIC_FORMS } from './electricForms';
 import { box, corners, ink, inks, type Form, type Params, type Part } from './form';
+import { INFOGRAPHIC_FORMS } from './infographicForms';
+import { LEAN_FORMS } from './leanForms';
 import { MOCK } from './mockForms';
 import { MORE_ARROWS } from './moreArrowForms';
 import { MORE_BASIC } from './moreBasicForms';
 import { closed, CLOSE, curve, ellipse, jump, line, mapped, open, type Path } from './path';
+import { PLAN_FORMS } from './planForms';
 import { SYSML_FORMS } from './sysmlForms';
 import { around, disc, half, whole } from './turns';
 
@@ -61,12 +65,18 @@ const FLOWCHART = {
   },
 } as const satisfies Record<string, Form>;
 
-/** How far the edges of a cube seen from a corner go down over half of its width. */
-const slope = (w: number, h: number, params: Params): number =>
-  Math.min(
-    h / 2,
-    (w / 2) * Math.tan((Math.max(1, Math.min(60, params['isoAngle'] ?? 15)) * Math.PI) / 180),
-  );
+/** A cube seen from a corner is as wide as it can be without being stretched, and stands in the middle. */
+function cubeIn(w: number, h: number) {
+  const wide = Math.min(w, h * 0.93);
+  const [x, y] = [(w - wide) / 2, (h - wide / 0.93) / 2];
+  return {
+    left: x,
+    right: w - x,
+    top: y,
+    bottom: h - y,
+    reach: (wide / 2) * Math.tan(Math.PI / 6),
+  };
+}
 /** How far the second edge is inside of the first one. */
 const INSIDE = 4;
 /** The number that says that an ellipse has its line from top to bottom. A file has a word for it. */
@@ -165,22 +175,23 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   [
     'isoCube',
     {
-      outline(w, h, params) {
-        const reach = slope(w, h, params);
+      outline(w, h) {
+        const { left, right, top, bottom, reach } = cubeIn(w, h);
         return closed(
-          [w / 2, 0],
-          [w, reach],
-          [w, h - reach],
-          [w / 2, h],
-          [0, h - reach],
-          [0, reach],
+          [w / 2, top],
+          [right, top + reach],
+          [right, bottom - reach],
+          [w / 2, bottom],
+          [left, bottom - reach],
+          [left, top + reach],
         );
       },
-      on(w, h, params) {
-        const reach = slope(w, h, params);
+      on(w, h) {
+        const { left, right, top, bottom, reach } = cubeIn(w, h);
+        const y = top + 2 * reach;
         return inks(
-          open([0, reach], [w / 2, 2 * reach], [w, reach]),
-          open([w / 2, 2 * reach], [w / 2, h]),
+          open([left, top + reach], [w / 2, y], [right, top + reach]),
+          open([w / 2, y], [w / 2, bottom]),
         );
       },
     },
@@ -198,6 +209,10 @@ export const FILE_FORMS: ReadonlyMap<string, Form> = new Map<string, Form>([
   ...named('arrows2', MORE_ARROWS),
   ...named('mockup', MOCK),
   ...SYSML_FORMS,
+  ...PLAN_FORMS,
+  ...INFOGRAPHIC_FORMS,
+  ...ELECTRIC_FORMS,
+  ...LEAN_FORMS,
 ]);
 
 /** The second edge inside, of a weak entity and of what joins it: as far from the first one on every side. */
