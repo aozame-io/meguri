@@ -137,11 +137,12 @@ export function beginPress(
   at: Pressed,
 ): ReturnType<GestureOptions['press']> {
   const { editor } = tools;
-  const { fixed, tool } = editor.state();
+  const { fixed, tool, sketching } = editor.state();
   if (tool === 'hand') return { pan: true };
   if (!fixed && tool === 'line') return newLine(tools, at);
   if (!fixed && isDrawn(tool)) return spanning(tools, commands, at, tool);
-  if (!fixed && tool === 'freehand') return strokeAt(tools, at);
+  if (!fixed && tool === 'freehand')
+    return at.touch && sketching.onlyPen ? { pan: true } : strokeAt(tools, at);
   const note = onNote(commands, at);
   if (note !== undefined) return note;
   const grip = fixed

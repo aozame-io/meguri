@@ -182,6 +182,7 @@ export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
 export { isDataName } from './file/about';
+export { HARDEST, sketchingFrom, WIDEST, type Sketching } from './editor/sketching';
 export { stepsOf, toToggle, withSteps, type Step } from './file/actions';
 export { targetOf, toPage } from './file/address';
 export { routeFor } from './file/fresh';

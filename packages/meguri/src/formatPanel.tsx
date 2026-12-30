@@ -46,6 +46,7 @@ import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
 import { SeveralPart } from './severalPart';
 import { SheetPart } from './sheetPart';
+import { SketchPart } from './sketchPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
 import { StrayPart } from './strayPart';
@@ -89,6 +90,7 @@ export function FormatPanel({
   if (first === undefined)
     return (
       <>
+        <SketchPart editor={editor} words={words} />
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />

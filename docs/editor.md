@@ -856,6 +856,10 @@ point in one of eight directions, Ctrl or ⌘ puts it past the grid, and Ctrl+Z 
 form with few points, so it can be changed like one of the pen. When it ends near where it began, it closes, and is not
 filled: a ring around something does not cover it.
 
+While it is on and nothing is chosen, the format panel says how the hand draws. “Brush” paints a stroke with a width of its own, and a
+pen that is pressed harder paints wider, by as much as “Effect of the pressure” says; the mouse and fingers always paint the same. With “Only the pen
+draws”, a finger moves the drawing and two zoom it, so the hand can lie on the glass. The browser keeps all of this for the next time.
+
 Double-click the form to change it, or press “Edit points” in the format panel:
 
 - Drag a point, or one of the two handles of a round one. With Alt the other handle stays where it is.
