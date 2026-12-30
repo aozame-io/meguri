@@ -9,7 +9,7 @@ import { printStage, type PrintLook } from './printing';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
 
-type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems'> & {
+type Given = Pick<DiagramEditorProps, 'onOpen' | 'onSave' | 'fileItems' | 'documentFolder'> & {
   name: string;
   words: DiagramWords;
 };
@@ -25,6 +25,7 @@ export type Files = {
   /** What the drawing is called, for the files that are made of it. */
   name: string;
   fileItems: readonly FileItem[] | undefined;
+  documentFolder: DiagramEditorProps['documentFolder'];
   onOpen: () => void;
   onSave: (() => void) | undefined;
   /** `chosen` for a picture of what is chosen only. */
@@ -34,7 +35,7 @@ export type Files = {
 };
 export function useFiles(
   stage: Stage | undefined,
-  { name, words, onOpen, onSave, fileItems }: Given,
+  { name, words, onOpen, onSave, fileItems, documentFolder }: Given,
   { input, setFailed, opened }: Around,
 ): { files: Files; choose: (files: readonly File[]) => void; write: () => void } {
   const open = async ([file]: readonly File[]): Promise<void> => {
@@ -55,6 +56,7 @@ export function useFiles(
     files: {
       name,
       fileItems,
+      documentFolder,
       onOpen: onOpen ?? (() => askFile(input.current)),
       onSave: onSave && (() => stage && onSave(stage.editor.diagram())),
       onDownload: (...wanted) => void save(...wanted),

@@ -6,13 +6,15 @@
 export * as dynamo from './dynamo/all';
 export {
   documentFrom,
-  documentKindOf,
   documentKindsOf,
+  documentParts,
   documentTextIn,
   isDrawnDocument,
   type DocumentKind,
+  type DrawnDocument,
 } from './documents/document';
 export { drizzleOf } from './drizzle/write';
+export { documentHead, wayBetween, type DocumentHead } from './documents/ways';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';
 export { drawGif } from './draw/moving';

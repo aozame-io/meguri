@@ -241,6 +241,9 @@ only what was made of the drawing is made anew, and your words stay as they are.
 Your own words.
 ```
 
+In the [app](./app.md), with a folder open, the document is saved into it, beside the drawing. The next time the window finds it there by itself, also when it has
+another name or place by then: its first line has the way to the drawing. Only when the drawing itself was moved or renamed, choose the document once more. An app of your own does this with `documentFolder`.
+
 - Where somebody changed the text between two marks, it stays, and the window says which part is not as in the drawing.
 - When a page is gone but somebody wrote about it, its heading stays with a line that says so.
 - A part that you take out does not come back.
@@ -2690,6 +2693,7 @@ Working on a drawing together.
 | `scenario`            | `string`                                                            | The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same.                                                                                                        |
 | `author`              | `string`                                                            | The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`.                                                               |
 | `file`                | `string`                                                            | The file that the drawing is in, best with the way to it: `docs/login.megu`. It stands in what “Copy “here” for the AI” copies, so that the AI knows where to look.                                                                                                   |
+| `documentFolder`      | `DocumentFolder`                                                    | The folder that documents of the drawing are saved in, and renewed in later without choosing them. Left out, they are downloads.                                                                                                                                      |
 | `name`                | `string`                                                            | The name of the files that are downloaded, without the end such as `.drawio`.                                                                                                                                                                                         |
 | `earlier`             | `Diagram`                                                           | An earlier state of the drawing, such as one of a history that the app keeps. What is new, gone or changed since then is listed in the panel, and what is new or changed is marked in the drawing.                                                                    |
 | `readOnly`            | `boolean`                                                           | To look at: it can be moved, zoomed and downloaded, not changed.                                                                                                                                                                                                      |

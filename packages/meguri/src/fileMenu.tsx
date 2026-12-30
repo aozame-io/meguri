@@ -16,7 +16,7 @@ import { Menu, MenuItem, MenuSeparator } from '#najimu-ui';
 
 import { databasedNow } from './databased';
 import { DatabaseWindow, type Databased } from './databaseWindow';
-import type { FileItem } from './diagramEditorProps';
+import type { DocumentFolder, FileItem } from './diagramEditorProps';
 import type { DocumentWindowProps } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
 import type { DrawnDocumentProps } from './drawnDocument';
@@ -53,6 +53,7 @@ export type FileMenuProps = {
   onDownload: (...wanted: Wanted) => void;
   onPrint: (look: PrintLook) => void;
   fileItems: readonly FileItem[] | undefined;
+  documentFolder: DocumentFolder | undefined;
 };
 
 /** The form of `*.flow.json` is only for a drawing that came in it: another would hardly fit. So is Markdown. */
@@ -226,6 +227,7 @@ export function FileMenu(props: FileMenuProps) {
           id={drawnId}
           stage={stage}
           name={props.name}
+          folder={props.documentFolder}
           words={words}
           onClose={() => setDrawn(false)}
         />

@@ -170,6 +170,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Notes To Build': '给开发者的注释',
   'Reading A Note': '阅读图形的注释',
   'Document Of A Drawing': '用图生成文档',
+  'Document In A Folder': '将文档保存到文件夹',
   Sections: '分区',
   Prototype: '页面原型',
   'Screens By Name': '从名称开始的页面流程图',

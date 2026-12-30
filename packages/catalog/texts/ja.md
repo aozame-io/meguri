@@ -799,3 +799,7 @@ draw.io で描いた AWS の構成図です。AWS のアイコンは公式のロ
 ## diagrams-reading--document-of-a-drawing
 
 図の中身から、設計書、決めたことの記録、画面の一覧を Markdown で作れます。図を直してからもう一度作っても、書き足した文章は残ります。
+
+## diagrams-reading--document-in-a-folder
+
+`documentFolder` を渡すと、文書はアプリのフォルダーに保存されます。次に窓を開くとその文書が自動で見つかり、人が書いた文章を残したまま新しくできます。

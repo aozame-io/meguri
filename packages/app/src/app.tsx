@@ -10,6 +10,7 @@ import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
 import { FileOf, fittingOf } from './checked';
+import { documentFolderOf } from './documentFolder';
 import { DrawingList } from './drawingList';
 import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
@@ -184,6 +185,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
               fileItems={fileItems(session, words)}
+              documentFolder={documentFolderOf(ofFolder, session, shelf)}
               barStart={<HeadStart {...head} />}
               barEnd={<HeadEnd {...head} />}
               onSave={() => void session.save()}
