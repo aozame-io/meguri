@@ -88,7 +88,7 @@ describe('a press leads to', () => {
 
 describe('the prototype to begin with', () => {
   test('leads from screen to screen, and back to the first', () => {
-    const [template] = TEMPLATES;
+    const template = TEMPLATES.find(({ words }) => words.en[0] === 'Prototype of an app');
     const page = template === undefined ? undefined : drawnAlone(template, 'en').pages[0];
     if (page === undefined) throw new Error('no template');
     const { from, start: first } = prototypeOf(sceneOf(page, { measure: guessed, live: false }));

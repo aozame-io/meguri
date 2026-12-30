@@ -5,6 +5,8 @@
  */
 import { NO_THING, ThingId, sure } from '../brands';
 import type { Size } from '../canvas/view';
+import { namedAbove } from '../editor/drafts';
+import { freshShape, isScreen, PLAIN_FRAME, SECTION, sizeOf } from '../editor/newShapes';
 import { arrowOf } from '../looks';
 import { isRaw } from '../loose';
 import { NO_ARROW, type Page, type Thing } from '../model';
@@ -28,6 +30,9 @@ function newOne(thing: Thing): Entry {
   } = entry(thingValue(thing), '');
   return rest;
 }
+/** A screen of an app by the name that the editor has for it: `"shape": "screen"`, or `phoneScreen`. */
+const isShortScreen = (shape: unknown): shape is string =>
+  typeof shape === 'string' && isScreen(shape) && shape !== SECTION && shape !== PLAIN_FRAME;
 const news = new Map<string, Entry>();
 /** Made once for each form: a large file has many of the same. */
 function usualOf(kind: 'line' | 'shape', shape: string): Entry {
@@ -37,7 +42,9 @@ function usualOf(kind: 'line' | 'shape', shape: string): Entry {
   const made =
     kind === 'line'
       ? newLine(NO_THING, PLACE, PLACE, 'around')
-      : newShape(shape, NO_THING, NOWHERE);
+      : isShortScreen(shape)
+        ? freshShape(shape, NO_THING, { ...NOWHERE, ...sizeOf(shape) })
+        : newShape(shape, NO_THING, NOWHERE);
   const usual = newOne(made);
   news.set(key, usual);
   return usual;
@@ -69,8 +76,13 @@ export function wholeThing(value: unknown): unknown {
     return isShort ? over(usualOf('line', NO_THING), { id: '', ...said }) : said;
   }
   const isPlaced = Array.isArray(value['box']) && value['box'].length === 4;
-  if (kind !== 'shape' || (isPlaced && 'kind' in value)) return value;
   const { way, shape = 'rectangle' } = value;
+  if (kind === 'shape' && isShortScreen(shape)) {
+    const { width, height } = sizeOf(shape);
+    const whole = over(usualOf('shape', shape), { ...value, kind });
+    return { ...whole, shape: 'rectangle', box: value['box'] ?? [width, height] };
+  }
+  if (kind !== 'shape' || (isPlaced && 'kind' in value)) return value;
   if (way !== undefined || typeof shape !== 'string') return { ...value, kind };
   return over(usualOf('shape', shape), { ...value, kind, shape });
 }
@@ -84,6 +96,13 @@ function over(usual: Entry, own: Entry): Entry {
   return { ...usual, ...own, ...look('look'), ...look('textLook') };
 }
 
+/** The ids of the screens that were told by such a name. */
+export const shortScreens = (things: unknown): ReadonlySet<unknown> =>
+  new Set(
+    (Array.isArray(things) ? things : []).flatMap((one: unknown) =>
+      isRaw(one) && isShortScreen(one['shape']) ? [one['id']] : [],
+    ),
+  );
 /** Shapes that were read without a place, and the size of those that say one. */
 export type Unplaced = Map<Thing, Size | undefined>;
 /** A size in the place of a box: `[120, 60]`. */
@@ -121,6 +140,29 @@ export function withLineIds(
       const id = free(sure(ThingId, `${thing.from.thing ?? 'free'}-${thing.to.thing ?? 'free'}`));
       if (leans !== undefined && thing.leans === undefined) leaning.add(id);
       return { ...thing, id, leans: thing.leans ?? leans };
+    }),
+  };
+}
+
+/** The name of a screen stands in the middle of it as long as nothing else is there, and then above it. */
+export function withNamesAbove(
+  page: Page,
+  screens: ReadonlySet<unknown>,
+  unplaced: Unplaced,
+): Page {
+  if (screens.size === 0) return page;
+  const filled = new Set(page.things.flatMap(({ parent }) => parent ?? []));
+  return {
+    ...page,
+    things: page.things.map((thing) => {
+      if (thing.kind !== 'shape' || !screens.has(thing.id) || !filled.has(thing.id)) return thing;
+      const named = namedAbove(thing);
+      // They are known by the thing itself
+      if (unplaced.has(thing)) {
+        unplaced.set(named, unplaced.get(thing));
+        unplaced.delete(thing);
+      }
+      return named;
     }),
   };
 }

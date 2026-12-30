@@ -1,6 +1,7 @@
 import type { ThingId } from '../brands';
 import { FILM_ADDRESS } from '../film';
 /** Opens a drawing in the form of our own, which `ownWrite.ts` writes. */
+import { isRaw } from '../loose';
 import {
   LOOK,
   NO_ARROW,
@@ -40,7 +41,14 @@ import { readFolder } from './pageFolder';
 import { readGuides } from './pageGuides';
 import { readPassage } from './passages';
 import { placed } from './placing';
-import { readSize, wholeThing, withLineIds, type Unplaced } from './rough';
+import {
+  readSize,
+  shortScreens,
+  wholeThing,
+  withLineIds,
+  withNamesAbove,
+  type Unplaced,
+} from './rough';
 import { readApart, readTied } from './routes';
 import { readRule } from './rules';
 import { readBackdrop, readPaper } from './sheets';
@@ -245,8 +253,10 @@ const ownPage =
     const unplaced: Unplaced = new Map();
     const way = partsOf(value, at).get<Direction | undefined>('arrange', readWayOn, undefined);
     const leaning = new Set<ThingId>();
-    const read = soundPage(withLineIds(page(image, unplaced)(value, at), way, leaning));
-    return onLayer(freed(placed(read, unplaced, way), leaning));
+    const screens = shortScreens(isRaw(value) ? value['things'] : undefined);
+    const told = withNamesAbove(page(image, unplaced)(value, at), screens, unplaced);
+    const read = soundPage(withLineIds(told, way, leaning));
+    return onLayer(freed(placed(read, unplaced, way), leaning, way));
   };
 
 /** A thing, and a page, with the pictures in it as they are. */

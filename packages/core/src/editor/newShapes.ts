@@ -10,6 +10,7 @@ import { ON_SIDE } from '../shapes/lanes';
 import { DEVICES } from '../shapes/networkForms';
 import type { Stack } from '../stack';
 import { BPMN_SHAPES, paramsFor } from './bpmnShapes';
+import { nameSize } from './drafts';
 import { MORE_SHAPES } from './moreShapes';
 
 const SIZES: Readonly<Record<string, Size>> = {
@@ -83,6 +84,8 @@ export const FRAME = 'stackFrame';
 const PADDING = 16;
 /** What comes on top of a screen, such as a question. */
 const DIALOG = 'dialogScreen';
+/** A small one with only its name in it, to plan the way through an app with. */
+export const NAMED_SCREEN = 'screen';
 /** Goes around screens that belong together, with its title in it above them. */
 export const SECTION = 'section';
 /** How far what is in a section stays from its edge, and below its title. */
@@ -92,7 +95,10 @@ export const SECTION_ROOM = { side: 40, top: 100 } as const;
 export const PLAIN_FRAME = 'frame';
 /** Light, as it only tells where the screen ends on the white sheet. */
 const EDGE = sure(Color, '#c5ccd6');
+/** There are many of them side by side, and little in them. */
+const NAMED_EDGE = sure(Color, '#7a8699');
 const SCREENS: Readonly<Record<string, Size>> = {
+  [NAMED_SCREEN]: { width: 200, height: 140 },
   [PLAIN_FRAME]: { width: 100, height: 100 },
   phoneScreen: { width: 390, height: 844 },
   tabletScreen: { width: 820, height: 1180 },
@@ -212,6 +218,11 @@ export function freshShape(shape: string, layer: ThingId, box: Box): Shape {
       clips: true,
       look: { ...thing.look, stroke: EDGE },
     };
+    if (shape === NAMED_SCREEN) {
+      const look = { ...screen.look, stroke: NAMED_EDGE };
+      const textLook = { ...thing.textLook, size: nameSize(box.width), bold: true };
+      return { ...screen, look, textLook };
+    }
     if (shape !== DIALOG) return screen;
     const params = { ...thing.params, absoluteArcSize: 1, arcSize: 24 };
     return { ...screen, params, look: { ...screen.look, rounded: true } };

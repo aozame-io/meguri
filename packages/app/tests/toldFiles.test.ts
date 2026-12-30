@@ -96,3 +96,14 @@ test('a drawing that no text was made into is saved in a form of ours, whatever 
   expect(savedName('shop.sql', opened)).toBe('shop.sql');
   expect(savedName('shop.sql', { ...opened, pages: [] })).toBe('shop.megu');
 });
+
+test('a design for DynamoDB is saved as the text it was', async () => {
+  const text =
+    'dynamodb\n\nreads All\n  one: User by id\n\ntable App\n  key: PK\n\nitem User\n  PK = USER#{id}\n  name: S\n';
+  file = fakeFile('app.dynamo', text);
+  await launch();
+  expect(session.state()).toMatchObject({ inFile: true, name: 'app.dynamo', edited: false });
+  session.edit(renamed(session.state().opened, 'name: S', 'title: S'));
+  await session.save();
+  expect(file.text).toBe(text.replace('name: S', 'title: S'));
+});

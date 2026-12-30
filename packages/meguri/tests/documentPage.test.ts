@@ -86,6 +86,30 @@ test('Enter goes on in a new paragraph, and an arrow in the next block', async (
   expect(field().value).toBe('The endAnd more');
   expect(writeDiagram(editor.now())).toBe(NOTE.replace('The end', 'The endAnd more'));
 });
+test('whoever types faster than the drawing follows keeps the field and every letter', async () => {
+  const editor = await begin();
+  await click('Edit: The end');
+  const press = (more: string): void => {
+    field().setRangeText(more, field().value.length, field().value.length, 'end');
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    field().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+  };
+  const letters = ' of all that is planned'.split('');
+  // So short a rest that the page is often in the middle of drawing the letter before
+  await letters.reduce<Promise<void>>(async (before, letter) => {
+    await before;
+    press(letter);
+    await Bun.sleep(1);
+  }, Promise.resolve());
+  await flush();
+  expect(isWriting()).toBe(true);
+  expect(field().value).toBe('The end of all that is planned');
+  expect(writeDiagram(editor.now())).toBe(
+    NOTE.replace('The end', 'The end of all that is planned'),
+  );
+});
 test('what is changed can be undone, step by step', async () => {
   const editor = await begin();
   await click('Edit: The end');
@@ -161,4 +185,19 @@ test('what has changed stands in the text, and one change is put back', async ()
   await click('Put this back');
   await waitFor(() => kinds().length === 1);
   expect(writeDiagram(editor.now())).toBe(NOTE.replace('The end', 'More\n\nThe end'));
+});
+test('marks of what was made of a drawing are not seen, and a press on what is asked writes below it', async () => {
+  const text =
+    '# A\n\n<!-- meguri:page a 00000000 -->\n\n## B\n\n<!-- /meguri -->\n\n<!-- ✎ Say why -->\n';
+  const { now } = await begin(text);
+  expect(page().textContent).not.toContain('meguri');
+  const asked = all('article p').find((found) => found.textContent === 'Say why');
+  asked?.click();
+  await flush();
+  await type('Because.');
+  await key('Escape');
+  await waitFor(() => writeDiagram(now()).includes('Because.'));
+  expect(writeDiagram(now())).toBe(`${text}\nBecause.\n`);
+  await waitFor(() => !isWriting());
+  expect(page().textContent).not.toContain('Say why');
 });

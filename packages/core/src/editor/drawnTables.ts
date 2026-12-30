@@ -1,10 +1,11 @@
-/** Makes a table of a database of a shape that was drawn freely, and of the texts that lie on it. */
 import { NO_THING } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { fromCatalog } from '../catalog/placed';
 import { rowsFrom } from '../database/freeText';
 import { rowsOf } from '../database/tables';
 import type { Measure } from '../draw/text';
+/** Makes a table of a database of a shape that was drawn freely, and of the texts that lie on it. */
+import { isDynamo } from '../dynamo/known';
 import { newShape } from '../file/fresh';
 import { plain, richOf, type Look, type Page, type Shape, type TextLook } from '../model';
 import { isLocked, type Family } from '../shapes/place';
@@ -78,6 +79,7 @@ export type Plan = {
 export function planFor(family: Family, shape: Shape): Plan | undefined {
   if (
     FORMLESS.has(shape.shape) ||
+    isDynamo(shape) ||
     shape.hidden ||
     shape.placed !== undefined ||
     shape.image !== undefined ||

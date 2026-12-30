@@ -113,3 +113,46 @@ COMMIT;
     expect(back?.at(-1)).toBe('DROP TABLE tags;');
   });
 });
+
+test('a key is called as PostgreSQL calls it, also where a name is too long', () => {
+  const table = '顧客ごとの請求書の明細の一覧と支払いの記録のための表です';
+  const [number, note] = ['顧客ごとの請求書の番号のとても長い名前の列', 'b'.repeat(40)];
+  const old = diagramFromText(
+    `CREATE TABLE ${table} (id int PRIMARY KEY, ${number} int UNIQUE);
+    CREATE TABLE ${'a'.repeat(40)} (${note} int UNIQUE, short int UNIQUE);`,
+  );
+  const next = changeTables(old, (tables) => {
+    tables.setKey(thingId(idOf(table, 'id', old)), 'PK', false);
+    tables.setKey(thingId(idOf(table, number, old)), 'UK', false);
+    tables.setKey(thingId(idOf('a'.repeat(40), note, old)), 'UK', false);
+    tables.setKey(thingId(idOf('a'.repeat(40), 'short', old)), 'UK', false);
+  });
+  // The names are those that PostgreSQL 16 gave
+  expect(
+    [...writeSqlChanges(old, next).matchAll(/DROP CONSTRAINT "?([^";]+)"?;/gu)].map(
+      ([, name]) => name,
+    ),
+  ).toEqual([
+    '顧客ごとの請求書の明細の一覧と支払いの_pkey',
+    '顧客ごとの請求書の_顧客ごとの請求書の_key',
+    `${'a'.repeat(29)}_${'b'.repeat(29)}_key`,
+    `${'a'.repeat(40)}_short_key`,
+  ]);
+});
+
+test('a value alone changes without another type, and a table that goes takes its keys along', () => {
+  const [there] = both((tables) => {
+    tables.changeColumn(thingId(idOf('users', 'age')), { standard: "'1'" });
+    tables.removeTable(thingId(idOf('orders')));
+  });
+  expect(there).toEqual([
+    'ALTER TABLE orders DROP CONSTRAINT orders_user_id_fkey;',
+    '-- Here goes what moves the data, before the old columns are dropped',
+    'DROP TABLE orders;',
+    "ALTER TABLE users ALTER COLUMN age SET DEFAULT '1';",
+  ]);
+  const [gone] = both((tables) => {
+    tables.changeColumn(thingId(idOf('users', 'age')), { standard: '' });
+  });
+  expect(gone).toEqual(['ALTER TABLE users ALTER COLUMN age DROP DEFAULT;']);
+});

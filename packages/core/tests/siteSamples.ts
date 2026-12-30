@@ -183,3 +183,15 @@ export const switches: Diagram = drawn(
   screen('Next', 300),
   leads('way', 'Next'),
 );
+
+/** A sign-in that leads two ways, as somebody says who presses it. */
+export const signIn: Diagram = drawn(
+  screen('Login', 0),
+  button('Sign in', thingId('Login'), 40),
+  screen('Home', 300),
+  screen('Failed', 600),
+  leads('Sign in', 'Home', { text: richOf('Press it\n[it worked]') }),
+  leads('Sign in', 'Failed', { text: richOf('Press it\n[wrong password]') }),
+  leads('Home', 'Login'),
+  leads('Home', 'Failed'),
+);
