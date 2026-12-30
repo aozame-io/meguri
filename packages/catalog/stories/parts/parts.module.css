@@ -3,6 +3,7 @@
   box-sizing: border-box;
   width: 16rem;
   max-width: 100%;
+  overflow: hidden auto;
   background: var(--najimu-surface);
   border: 1px solid var(--najimu-border);
 }

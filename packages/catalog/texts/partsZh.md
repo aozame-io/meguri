@@ -153,3 +153,11 @@
 ## parts-app-card--without-picture
 
 绘图过大而无法生成小图时，不显示图片。
+
+## parts-panels-searchbar
+
+查找绘图中的文字、跳到下一个并替换的栏。在编辑器中按 Ctrl+F 打开。
+
+## parts-panels-searchbar--finding
+
+显示找到的数量，并在绘图中选中当前的一个。
