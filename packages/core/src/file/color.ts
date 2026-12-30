@@ -11,6 +11,9 @@ const COLOR =
 /** One color for a light page and one for a dark one: the paper here is light. */
 const PAIR = /^light-dark\((?<light>(?:[^(),]|\([^()]*\))+),/iu;
 
+/** Words of CSS that name no color of their own. Another one, `inherit`, has a meaning in files: see `borrowing.ts`. */
+const NO_COLOR = /^(?:none|initial|unset|revert|transparent|currentcolor|auto)?$/iu;
+
 const isColor = (text: string): text is ColorText => COLOR.test(text);
 /** The color, or nothing for `none` and for what is no color. `default` is what the caller says. */
 export function colorOf(value: string | undefined, standard?: ColorText): ColorText | undefined {
@@ -19,6 +22,6 @@ export function colorOf(value: string | undefined, standard?: ColorText): ColorT
   if (text === 'default') return standard;
   const light = PAIR.exec(text)?.groups?.['light'];
   if (light !== undefined) return colorOf(light, standard);
-  if (text === 'none' || text === '' || !isColor(text)) return undefined;
+  if (NO_COLOR.test(text) || !isColor(text)) return undefined;
   return text;
 }

@@ -59,6 +59,7 @@ const isFine = (look: TextLook, onLine: boolean): boolean =>
       'edge',
       'sideways',
       'direction',
+      'along',
     ] as const
   ).some((name) => look[name] !== TEXT_LOOK[name]);
 
@@ -233,6 +234,7 @@ export function TextPart({
         <TextPlaceRows
           words={words}
           look={look}
+          isOnLine={shape === undefined}
           hasPlace={shape !== undefined && !isLane(shape) && shape.shape !== CELL}
           set={set}
         />

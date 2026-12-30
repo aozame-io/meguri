@@ -2,11 +2,13 @@
 import { reachOf } from '../body';
 import { add, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
-import { arrowAt } from '../lines/arrows';
+import { arrowAt, type DrawnArrow } from '../lines/arrows';
 import { besideLine } from '../lines/route';
 import type { Line } from '../model';
-import { pathText } from '../shapes/path';
+import { flattened, pathText } from '../shapes/path';
 import type { Said } from '../shapes/saying';
+import { guideOn } from './along';
+import { alongText } from './alongText';
 import { bodyMarks } from './bodyMarks';
 import { fadedWords } from './fading';
 import { flowingDashes, flowMarks } from './flow';
@@ -23,6 +25,11 @@ type Drawn = {
   readonly ruled?: Line | undefined;
   readonly hops?: readonly Point[] | undefined;
 };
+/** What fills the sign at an end; nothing where it is the color of the line. */
+function fillOf({ fills }: DrawnArrow, isFilled: boolean): string | undefined {
+  if (fills === false) return 'none';
+  return fills === 'always' || (fills === true && isFilled) ? undefined : '#ffffff';
+}
 export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark {
   const { points, said } = drawnLine;
   const line = drawnLine.ruled ?? drawnLine.line;
@@ -30,7 +37,7 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
   const [first, second, last, beforeLast] = [points[0], points[1], points.at(-1), points.at(-2)];
   if (first === undefined || second === undefined || last === undefined || beforeLast === undefined)
     return mark('g', {}, [], line.id);
-  const start = arrowAt(line.start, first, second, look.strokeWidth);
+  const start = arrowAt(line.start, first, second, look.strokeWidth, true);
   const end = arrowAt(line.end, last, beforeLast, look.strokeWidth);
   const drawn = [start?.line ?? first, ...points.slice(1, -1), end?.line ?? last];
   const path = linePath(drawn, line);
@@ -53,7 +60,7 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
       : [
           mark('path', {
             d: pathText(arrow.path),
-            fill: arrow.fills ? (filled ? ink : '#ffffff') : 'none',
+            fill: fillOf(arrow, filled) ?? ink,
             stroke: ink,
             'stroke-width': look.strokeWidth,
             'stroke-linejoin': 'round',
@@ -92,7 +99,12 @@ export function lineMark(drawnLine: Drawn, { measure, live }: DrawOptions): Mark
         live,
       ),
       ...(look.stroke === undefined ? [] : flowMarks(line.flow, d, ink, look.strokeWidth)),
-      ...fadedWords(lineText(said?.text ?? line.text, line.textLook, spot, measure), look.fade),
+      ...fadedWords(
+        line.textLook.along === undefined
+          ? lineText(said?.text ?? line.text, line.textLook, spot, measure)
+          : alongText(said?.text ?? line.text, line.textLook, guideOn(flattened(path)), measure),
+        look.fade,
+      ),
       ...numberMarks(said, besideLine(points, { x: -0.5, y: 0 }), true, measure),
     ],
     line.id,

@@ -1,4 +1,5 @@
 import { MORE_FORM_NAMES } from './moreFormNames';
+import { SIGN_FORM_NAMES } from './signFormNames';
 
 /** The name of every form that a shape can have. `tests/formNames.test.ts` says which one is missing. */
 export const FORM_NAMES: readonly string[] = [
@@ -206,4 +207,5 @@ export const FORM_NAMES: readonly string[] = [
   'mxgraph.arrows2.triadArrow',
   ...MORE_FORM_NAMES,
   'tie',
+  ...SIGN_FORM_NAMES,
 ];

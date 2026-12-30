@@ -1,16 +1,19 @@
 /** Finds places for shapes that a file has none for. What has a place stays there. */
-import { boxAround, cornersOf, grow, overlaps, type Box, type Point } from '../canvas/geometry';
+import { boxAround, cornersOf, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Size } from '../canvas/view';
+import { sceneOf } from '../draw/scene';
 import { guessed } from '../draw/text';
+import { nameBeside } from '../draw/textBounds';
 import { settled } from '../editor/settling';
 import { keyOfArrow } from '../looks';
-import { plain, TEXT_LOOK, type Page, type Shape, type Thing } from '../model';
+import { plain, TEXT_LOOK, type End, type Page, type Shape, type Thing } from '../model';
 import { isLane, titleOf } from '../shapes/lanes';
-import { around, familyOf, placeOf } from '../shapes/place';
+import { around, familyOf, placeOf, type Family } from '../shapes/place';
 import { CELL, ROW } from '../shapes/tables';
 import { sizeOf } from '../written/sizes';
 import type { Direction, SketchEdge } from '../written/sketch';
 import { placing } from '../written/things';
+import { besideJoined, type Joined } from './beside';
 import type { Unplaced } from './rough';
 import { wrong } from './values';
 
@@ -19,7 +22,6 @@ const PAD = 20;
 const TITLE = 30;
 /** From one that is there to one that is put beside it. */
 const GAP = 60;
-const STEP = 20;
 const PICTURE = 60;
 
 /** As large as its text needs. */
@@ -42,56 +44,47 @@ function cornerIn(home: Shape | undefined): Point {
   return { x: PAD, y: title + PAD };
 }
 
-/** Beside the first one it is joined with, the way the lines go, where nothing else is. `aim` is where that line ends, inside of it. */
-function besideOthers(
-  { id, box: { width, height } }: Shape,
-  others: ReadonlyMap<string, Box>,
-  edges: readonly SketchEdge[],
-  way: Direction,
-  aim: Point | undefined,
-): Box {
-  const [first] = edges.flatMap(({ from, to }) => {
-    const [before, after] = [others.get(from), others.get(to)];
-    if (to === id && before !== undefined) return [{ at: before, isAfter: true }];
-    return from === id && after !== undefined ? [{ at: after, isAfter: false }] : [];
-  });
-  const isAcross = way === 'right' || way === 'left';
-  const all = boxAround([...others.values()].flatMap(cornersOf));
-  const at = first?.at ?? all ?? { x: 0, y: 0, width: 0, height: 0 };
-  // Below all of them where nothing joins it
-  const isForward = (first?.isAfter ?? true) === (way === 'down' || way === 'right');
-  const middle = aim ?? { x: at.x + at.width / 2, y: at.y + at.height / 2 };
-  const along = isAcross
-    ? {
-        x: isForward ? at.x + at.width + GAP : at.x - GAP - width,
-        y: middle.y - height / 2,
-      }
-    : {
-        x: middle.x - width / 2,
-        y: isForward ? at.y + at.height + GAP : at.y - GAP - height,
-      };
-  const start = { x: Math.round(along.x), y: Math.round(along.y), width, height };
-  const boxes = [...others.values()];
-  const isFree = (box: Box): boolean => boxes.every((one) => !overlaps(grow(one, STEP / 2), box));
-  // As many steps as there can be until all others are passed
-  const far = (all?.width ?? 0) + (all?.height ?? 0) + width + height;
-  const tries = Array.from({ length: Math.ceil(far / STEP) + 2 }, (_, i) => i * STEP);
-  const moved = (by: number): Box =>
-    isAcross ? { ...start, y: start.y + by } : { ...start, x: start.x + by };
-  return moved(tries.find((by) => isFree(moved(by))) ?? far);
+/** What a shape takes up with the name beside it, counted as its own box is. */
+function roomFor(shape: Shape): Box {
+  const name = nameBeside({ shape, box: shape.box, rotation: 0 }, guessed);
+  const room = boxAround([shape.box, ...(name === undefined ? [] : [name])].flatMap(cornersOf));
+  return room ?? shape.box;
+}
+/** Below all others, or else at the corner. */
+function belowAll({ box }: Shape, taken: readonly Box[]): Box {
+  const all = boxAround(taken.flatMap(cornersOf));
+  if (all === undefined) return box;
+  const x = Math.round(all.x + (all.width - box.width) / 2);
+  return { ...box, x, y: Math.round(all.y + all.height + GAP) };
 }
 
 /** The way that most lines of a page go already. */
-function wayOn({ things }: Page): Direction {
+function wayOn({ things }: Page, unplaced: Unplaced): Direction {
   // A line that was just added says nothing yet
   const leans = things.flatMap((one) => (one.kind === 'line' ? (one.leans ?? []) : []));
-  return leans.filter((one) => one === 'across').length * 2 > leans.length ? 'right' : 'down';
+  if (leans.length > 0)
+    return leans.filter((one) => one === 'across').length * 2 > leans.length ? 'right' : 'down';
+  // Drawn by hand, the lines say it by where they go
+  const family = familyOf(things);
+  const ways = things.flatMap((line) => {
+    if (line.kind !== 'line') return [];
+    const [from, to] = [line.from.thing, line.to.thing].map((id) => {
+      const end = family.byId.get(id ?? '');
+      return end?.kind === 'shape' && !unplaced.has(end)
+        ? middle(placeOf(family, end).box)
+        : undefined;
+    });
+    return from === undefined || to === undefined
+      ? []
+      : [Math.abs(to.x - from.x) - Math.abs(to.y - from.y)];
+  });
+  return ways.reduce((sum, by) => sum + Math.sign(by), 0) > 0 ? 'right' : 'down';
 }
 
 /** The page with a place for each of `unplaced`. */
 export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefined): Page {
   if (unplaced.size === 0) return page;
-  const way = asked ?? wayOn(page);
+  const way = asked ?? wayOn(page, unplaced);
   const open = new Set<string>();
   /** Those whose size goes by what lies in them. */
   const unsized = new Set<string>();
@@ -124,19 +117,66 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
     return thing === undefined ? 0 : 1 + around(family, thing).length;
   };
 
-  /** The middle of what the first line of a shape joins it with, from the corner of `home`. */
-  const aimOf = ({ id }: Shape, home: Shape | undefined): Point | undefined => {
-    const now = familyOf(things);
-    const ends = things.flatMap((line) => {
-      if (line.kind !== 'line') return [];
-      const [from, to] = [line.from.thing, line.to.thing];
-      const other = now.byId.get((from === id ? to : to === id ? from : undefined) ?? '');
-      return other?.kind === 'shape' && !open.has(other.id) ? [placeOf(now, other).box] : [];
+  const isThere = ({ thing }: End): boolean => thing === undefined || !open.has(thing);
+  /** The ways of the lines whose ends are both there. */
+  let known: readonly (readonly Point[])[] | undefined;
+  const waysOf = (): readonly (readonly Point[])[] => {
+    if (known !== undefined) return known;
+    const there = things.filter(
+      (one) => one.kind !== 'line' || (isThere(one.from) && isThere(one.to)),
+    );
+    const scene = sceneOf({ ...page, things: there }, { measure: guessed, live: false });
+    known = [...scene.lines.values()].map(({ points }) => points);
+    return known;
+  };
+  /** Puts what is new among what is there, those first that are joined with something. */
+  const addTo = (home: Shape | undefined, inner: readonly Shape[], corner: Point): void => {
+    const here = new Set(inner.flatMap(({ id }) => (open.has(id) ? [] : [id])));
+    const waiting = new Set(inner.flatMap(({ id }) => (open.has(id) ? [id] : [])));
+    /** What is there, or what it lies in where that has not been laid out against this yet. */
+    const joinedWith = (id: string, from: Point, now: Family): Joined[] =>
+      things.flatMap((line) => {
+        if (line.kind !== 'line' || (line.from.thing === id) === (line.to.thing === id)) return [];
+        const isBefore = line.to.thing === id;
+        const end = now.byId.get((isBefore ? line.from.thing : line.to.thing) ?? '');
+        if (end?.kind !== 'shape') return [];
+        const all = [end, ...around(now, end)];
+        const beside = all.find((one) => here.has(one.id));
+        if (beside === undefined && (open.has(end.id) || all.some((one) => waiting.has(one.id))))
+          return [];
+        const { box } = placeOf(now, beside?.kind === 'shape' ? beside : end);
+        const aim = minus(middle(placeOf(now, end).box), from);
+        return [{ box: { ...box, ...minus(box, from) }, aim, isBefore }];
+      });
+    // One of them can be what the next is joined with
+    [...waiting].forEach(() => {
+      const now = familyOf(things);
+      const from = home === undefined ? { x: 0, y: 0 } : placeOf(now, home).box;
+      const left = things.filter(
+        (one): one is Shape => one.kind === 'shape' && waiting.has(one.id),
+      );
+      const all = left.map((shape) => ({ shape, joined: joinedWith(shape.id, from, now) }));
+      const next = all.find(({ joined }) => joined.length > 0) ?? all[0];
+      if (next === undefined) return;
+      const { shape, joined } = next;
+      const taken = things.flatMap((one) =>
+        one.kind === 'shape' && here.has(one.id) ? [roomFor(one)] : [],
+      );
+      const room = roomFor({ ...shape, box: { ...shape.box, x: 0, y: 0 } });
+      const within =
+        home === undefined || unsized.has(home.id)
+          ? undefined
+          : {
+              ...corner,
+              width: home.box.width - corner.x - PAD / 2,
+              height: home.box.height - corner.y - PAD / 2,
+            };
+      const lines = waysOf().map((points) => points.map((point) => minus(point, from)));
+      const box = besideJoined(shape.box, joined, { taken, lines, within }, { way, room });
+      waiting.delete(shape.id);
+      here.add(shape.id);
+      change(new Map([[shape.id, box ?? belowAll(shape, taken)]]));
     });
-    const [end] = ends;
-    if (end === undefined) return undefined;
-    const from = home === undefined ? { x: 0, y: 0 } : placeOf(now, home).box;
-    return { x: end.x + end.width / 2 - from.x, y: end.y + end.height / 2 - from.y };
   };
 
   /** Lays out what lies directly in one container. */
@@ -182,19 +222,14 @@ export function placed(page: Page, unplaced: Unplaced, asked: Direction | undefi
         ),
       );
     } else {
-      const known = new Map(settledOnes.map(({ id: own, box }) => [own, box]));
-      inner.forEach((one) => {
-        if (open.has(one.id))
-          known.set(one.id, besideOthers(one, known, edges, way, aimOf(one, home)));
-      });
-      change(known);
+      addTo(home, inner, corner);
     }
     if (home === undefined) return;
     // A frame that has a size only grows for what was just put into it
     const isSized = !unsized.has(home.id);
     const reach = things.flatMap((one) =>
       one.kind === 'shape' && ids.has(one.id) && !(isSized && !open.has(one.id))
-        ? cornersOf(one.box)
+        ? cornersOf(roomFor(one))
         : [],
     );
     const right = Math.max(...reach.map(({ x }) => x)) + PAD;

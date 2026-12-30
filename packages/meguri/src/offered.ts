@@ -13,7 +13,7 @@ import {
   UML_CLASS,
 } from '@meguri-dev/core/internal';
 
-import { CLOUD_SHAPES, CLUSTER_SHAPES } from './cloudWords';
+import { ICON_KINDS } from './cloudWords';
 import { SHAPE_NAMES, SHAPE_USES } from './shapeWordsEn';
 import type { DiagramWords } from './words';
 
@@ -173,8 +173,7 @@ export const OFFERED: readonly (readonly [Kind, readonly string[]])[] = [
       'netGamepad',
     ],
   ],
-  ['cloud', Object.keys(CLOUD_SHAPES)],
-  ['cluster', Object.keys(CLUSTER_SHAPES)],
+  ...ICON_KINDS,
   [
     'arrows',
     [

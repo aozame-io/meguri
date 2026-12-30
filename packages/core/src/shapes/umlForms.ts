@@ -82,8 +82,9 @@ export const UML_FORMS = {
       ];
     },
     inside(w, h, params) {
-      const { high } = tab(w, h, params);
-      return { x: 0, y: high, width: w, height: h - high };
+      if (params['labelInHeader'] !== 1) return { x: 0, y: 0, width: w, height: h };
+      const { wide, high } = tab(w, h, params);
+      return { x: params[TAB_ON_RIGHT] === 1 ? w - wide : 0, y: 0, width: wide, height: high };
     },
   },
   umlFrame: {

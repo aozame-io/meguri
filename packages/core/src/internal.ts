@@ -75,6 +75,7 @@ export {
 } from './ease';
 export { termOfCheck, termShown, termTyped, workedOut } from './term';
 export { watchPads } from './play/pads';
+export { AWAY } from './textFlow';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
 export { MOST_EXPORTS, soundExports } from './exported';
@@ -87,6 +88,7 @@ export {
   MOST_STOPS,
   PAINT_FITS,
   PAINT_KINDS,
+  TILE_OFFSETS,
   SIZE,
   soundPaints,
   type Paint,

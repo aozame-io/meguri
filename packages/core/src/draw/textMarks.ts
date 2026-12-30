@@ -25,7 +25,7 @@ const decoration = (run: Run, look: TextLook): string | undefined =>
   );
 
 /** `dy` is how far it stands below the piece before it. */
-const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
+export const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
   mark(
     'tspan',
     {
@@ -41,7 +41,7 @@ const pieceMark = (run: Run, text: string, look: TextLook, dy = 0): Mark =>
   );
 
 /** How the letters of a text are drawn, unless a piece says it otherwise. */
-const lettersOf = (look: TextLook): Mark['attrs'] => ({
+export const lettersOf = (look: TextLook): Mark['attrs'] => ({
   'font-family': familyOf(look.family),
   'font-size': look.size,
   'font-weight': look.bold ? 'bold' : look.weight,

@@ -3,10 +3,12 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { contentsOf } from '../../core/src/editor/outline';
 import { readDiagram, writeDiagram } from '../../core/src/file/open';
 import { richOf } from '../../core/src/model';
 import { LAYER, thingId, thingIds } from '../../core/tests/ids';
 import { drawing, frame, made } from '../../core/tests/stackSamples';
+import { linesOf, nearIn } from '../src/nearLines';
 import { clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
 setupDom();
@@ -120,4 +122,40 @@ test('a line gets a name of its own, which files keep', async () => {
   await typed('Enter', '');
   expect(names()).toEqual(['Rectangle', 'Back']);
   expect(shape(editor.now(), 'frame').name).toBeUndefined();
+});
+
+test('of a long list only the lines near what is seen are made, and the keys go through all', async () => {
+  const many = Array.from({ length: 2000 }, (_, i) =>
+    made(thingId(`t${String(i)}`), [80, 40], {
+      parent: LAYER,
+      text: richOf(i === 700 ? 'Zebra' : `Step ${String(i)}`),
+    }),
+  );
+  await open({ defaultDiagram: drawing(many) });
+  await contents();
+  const count = (): number => all('[role="treeitem"]').length;
+  expect(count()).toBeGreaterThan(20);
+  expect(count()).toBeLessThan(150);
+  // The front is first
+  const first = lineOf('t1999');
+  expect(first.getAttribute('aria-setsize')).toBe('2000');
+  first.focus();
+  await keyOn('t1999', 'End');
+  await waitFor(() => document.activeElement === all('[data-item="t0"]')[0]);
+  expect(lineOf('t0').getAttribute('aria-posinset')).toBe('2000');
+  await keyOn('t0', 'z');
+  await waitFor(() => document.activeElement === all('[data-item="t700"]')[0]);
+  await keyOn('t700', 'ArrowDown');
+  await waitFor(() => document.activeElement === all('[data-item="t699"]')[0]);
+  expect(count()).toBeLessThan(150);
+});
+
+test('a line far away is made with what it lies in, and the rest is counted', () => {
+  const [first] = page().pages;
+  if (first === undefined) throw new Error('no page');
+  const lines = linesOf(contentsOf(first), new Set(['frame']));
+  expect(lines.map(({ entry }) => entry.id)).toEqual(thingIds('frame', 'in', 'back'));
+  const near = nearIn(lines, { from: 2, to: 3 }, ['in']);
+  expect([...near.ids]).toEqual(['back', 'in', 'frame']);
+  expect(nearIn(lines, { from: 2, to: 3 }, [])).toMatchObject({ above: 2, below: 0 });
 });

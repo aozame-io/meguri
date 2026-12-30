@@ -9,7 +9,7 @@ A drawing is a text file, `.megu`: JSON with one line for each thing. Edit it as
 3. `meguri draw plan.megu -o /tmp/plan.png`, then look at the picture. Put right what cannot be read, and draw again.
 4. `meguri changes plan.megu` says what is not as in the last commit. Only what you meant to change should be there.
 
-Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them.
+Change only the lines of what you were asked to change. Keep the ids, and the places that are there: people know the drawing by them, and point at things with them. To put something between two shapes, take the line between them out, and add the shape without a `box` and its two lines: `tidy` finds the room.
 
 To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: places, colors and comments in the `.megu` stay. So change the text, and not the tables in the drawing.
 
@@ -53,7 +53,7 @@ A shape: `id`, `shape` (`rectangle` if left out; `meguri shapes` lists all), `te
 - `textLook`: `family` (a font; leave it out unless you were asked for one), `size`, `color`, `bold`, `italic`, `align` (`left`, `center`, `right`), `valign` (`top`, `middle`, `bottom`).
 - `text` with several looks is a list: `[{ "text": "Total ", "bold": true }, { "text": "12" }]`. A line break is `\n`.
 - `stack` puts what lies in it into a row or a column by itself: `{ "way": "down", "gap": 8 }`.
-- `icon`: a logo. `meguri icons lambda` finds its name, such as `"icon": "aws:Lambda"`. `tidy` puts the picture in.
+- `icon`: a logo. `meguri icons lambda, sqs, cloud frame` finds the names, such as `"icon": "aws:Lambda"`; others can lie in a frame. `tidy` puts the picture in. The name stands below it, so `arrange` such a page `right`: lines that lead down go through the names.
 - `link`, `tooltip`, and `data` (`[["owner", "Ada"]]`).
 
 `fonts` and `pictures` at the end of the file are long lines of data. Leave them as they are, and do not print them.
@@ -79,6 +79,6 @@ After `tidy` the lines are longer, since all of it is written out. Lines that yo
 - `meguri link plan.megu` prints a link that opens a copy in the app. The whole drawing is in the link. Nothing is sent to a server.
 - A person who changed that copy gives back a link: `meguri take '<link>' -o plan.megu`, then `meguri changes plan.megu` says what they did.
 - People can write on the drawing: `meguri comments plan.megu` lists what is open, and `meguri answer plan.megu <comment> "what you did" --done --by Claude` settles it. Put your own name there.
-- `meguri decisions plan.megu` lists what was decided on the drawing and why, with the objections. Read it before you change what is drawn, and do not undo a decision by yourself. When a choice is not plain from the drawing, leave one: `meguri comment plan.megu <id> "A queue, because orders come in bursts." --as decision --by Claude`, and `--as objection` with `meguri answer` for what speaks against it. A sentence or two each, and only for choices that somebody will ask about. Leave out `--done`: the person settles it.
+- `meguri decisions plan.megu` lists what was decided on the drawing and why, with the objections. Read it before you change what is drawn, and do not undo a decision by yourself. When a choice is not plain from the drawing, leave one: `meguri comment plan.megu <id> "A queue, because orders come in bursts." --as decision --by Claude`, and `--as objection` with `meguri answer` for what speaks against it. A sentence or two each, and only for choices that somebody will ask about. Leave out `--done`: the person settles it. The page of `meguri page` lists the decisions with their reasons.
 - A person may paste lines such as `- rectangle "Send" id=send` into the chat: that is the thing with this `id` in the file. For `.mmd` and `.sql` it says `key=users/id`, the name in the text.
 - A person may have the file open in the app, in the same folder: what you write shows up there by itself, and what they have not saved yet stays. So write only what you changed, and read the file again before you change it.

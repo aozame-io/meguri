@@ -29,6 +29,8 @@ const KEYS = [
   'align',
   'list',
   'depth',
+  'above',
+  'below',
   'cell',
   'cellBack',
   'merged',

@@ -119,6 +119,8 @@ export const ZH: Readonly<Record<string, string>> = {
   'Scale With Lines': '连同线条缩放',
   Masks: '角的数量与蒙版',
   Repeating: '重复',
+  'Words Along A Line': '沿线条排列的文字',
+  'Shape As Pattern': '用图形作图案',
   'Grid Of Cards': '网格排列的卡片',
   'Asking Copies': '副本可以更改的属性',
   Modes: '切换模式',

@@ -10,5 +10,8 @@ export type ShapeKind =
   | 'network'
   | 'cloud'
   | 'cluster'
+  | 'plan'
+  | 'circuit'
+  | 'lean'
   | 'arrows'
   | 'signs';

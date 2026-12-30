@@ -5,8 +5,9 @@
 import {
   carriedLooks,
   deeper,
-  hasLists,
+  hasLineLooks,
   isInList,
+  saysLine,
   kindOf,
   lineLooks,
   listBegun,
@@ -75,7 +76,7 @@ export function createLetterField({
   /** Another text by us, which the browser knows nothing of and cannot take back. */
   const put = (text: RichText, span: Span, lines = looks): void => {
     looks = lines;
-    now = lines.some(isInList) || hasLists(text) ? withLineLooks(text, lines) : text;
+    now = lines.some(saysLine) || hasLineLooks(text) ? withLineLooks(text, lines) : text;
     next = undefined;
     write(now, looks);
     choose(span);
@@ -130,7 +131,7 @@ export function createLetterField({
     const kept = keptLook(now, found);
     const lettered = next === undefined ? kept : withLetters(kept, [from, caret], next, look);
     const lines = carriedLooks(looks, plain(now), plain(found));
-    const text = lines.some(isInList) ? withLineLooks(lettered, lines) : lettered;
+    const text = lines.some(saysLine) ? withLineLooks(lettered, lines) : lettered;
     if (JSON.stringify(text) === JSON.stringify(now)) return;
     const time = performance.now();
     if (time - typedAt > PAUSE) keep();
