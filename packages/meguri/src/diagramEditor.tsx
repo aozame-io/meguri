@@ -279,6 +279,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
             words={words}
             locale={locale}
             panels={panels}
+            screens={catalogs.screens}
             catalogs={catalogs.all}
             commenting={commenting}
             onDownload={files.save}
