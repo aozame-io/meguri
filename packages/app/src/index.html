@@ -9,10 +9,39 @@
     />
     <meta name="theme-color" content="#5b5bd6" />
     <title>meguri</title>
-    <link rel="stylesheet" href="./main.css" />
+    <!-- Shown until the app is there: a link can be the first thing that somebody opens, on a slow phone -->
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+
+      #start {
+        display: grid;
+        place-items: center;
+        height: 100vh;
+        margin: 0;
+        font: 700 1.5rem system-ui;
+        color: #5b5bd6;
+        animation: start 1s ease-in-out infinite alternate;
+      }
+
+      @keyframes start {
+        to {
+          opacity: 0.4;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #start {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><p id="start">meguri</p></div>
+    <!-- Below it, so that it does not wait for this -->
+    <link rel="stylesheet" href="./main.css" />
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

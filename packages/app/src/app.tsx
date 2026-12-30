@@ -69,6 +69,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const { over } = state;
   /** It is still as it came with a link. */
   const isLinked = state.fromLink && current === undefined;
+  /** There is something in it. */
+  const canShare = current !== undefined || isLinked;
   /** Nobody else keeps it. */
   const isOwn = inFile || state.kept === false;
   const isWaiting = edited && isOwn;
@@ -147,16 +149,11 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                 {words.history}
               </Button>
             )}
-            {current === undefined && !isLinked ? null : (
-              <Button
-                size="s"
-                emphasis="quiet"
-                className={s['wide']}
-                onClick={() => session.lay('link')}
-              >
-                {words.link}
+            {canShare ? (
+              <Button size="s" emphasis="quiet" onClick={() => session.lay('link')}>
+                {words.share}
               </Button>
-            )}
+            ) : null}
             <Button size="s" emphasis="quiet" onClick={() => session.create()}>
               {words.create}
             </Button>
@@ -164,7 +161,13 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               {words.open}
             </Button>
             {atList ? null : (
-              <Button size="s" emphasis="quiet" onClick={() => void session.save()}>
+              <Button
+                size="s"
+                emphasis="quiet"
+                // What is shared can be saved as a file there too
+                className={canShare && !inFile ? s['wide'] : undefined}
+                onClick={() => void session.save()}
+              >
                 {inFile ? words.save : words.saveFile}
               </Button>
             )}

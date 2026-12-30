@@ -10,20 +10,54 @@ import {
   TextField,
 } from '@najimu/ui/preact';
 
-import { useEffect, useState } from '#jsx';
+import { useLayoutEffect, useState } from '#jsx';
 
 import { CUT, linkTo, LONGEST, pageOf } from './link';
 import type { Session } from './sessionState';
 import type { Words } from './words';
 
+import s from './app.module.css';
+
+/** Safari only lets a page do this right after a press, so it gets the promise of the link. `false` where that is not allowed. */
+async function copied(link: Promise<string>): Promise<boolean> {
+  const make = async (): Promise<Blob> => {
+    const made = await link;
+    if (made.length > LONGEST) throw new Error('too long');
+    return new Blob([made], { type: 'text/plain' });
+  };
+  const text = make();
+  // Where there is no clipboard, nobody else waits for it
+  void Promise.allSettled([text]);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+/** Where a finger is what points, the system has a sheet with the other apps. */
+const hasSheet = (): boolean => 'share' in navigator && matchMedia('(pointer: coarse)').matches;
+async function send(url: string): Promise<void> {
+  try {
+    await navigator.share({ url });
+  } catch {
+    // The reader closed the sheet, and the link is still there
+  }
+}
+
 type LinkDialogProps = { name: string | undefined; words: Words; session: Session };
 
-/** Makes a link with the drawing in it, or says why a file is better. */
+/** Makes a link with the drawing in it and copies it at once, or says why a file is better. */
 export function LinkDialog({ name, words, session }: LinkDialogProps) {
   const [link, setLink] = useState<string | undefined>(undefined);
-  useEffect(() => {
+  const [isCopied, setIsCopied] = useState(false);
+  // Not after the next picture: the press would be over for Safari
+  useLayoutEffect(() => {
     const make = async (): Promise<void> => {
-      setLink(await linkTo(pageOf(location), { text: session.text(), name }));
+      const made = linkTo(pageOf(location), { text: session.text(), name });
+      const copying = copied(made);
+      setLink(await made);
+      setIsCopied(await copying);
     };
     void make();
   }, [session, name]);
@@ -32,7 +66,7 @@ export function LinkDialog({ name, words, session }: LinkDialogProps) {
   return (
     <Dialog
       open
-      title={words.link}
+      title={isCopied ? words.linkCopied : words.link}
       description={isTooLong ? undefined : words.aboutLink}
       onClose={close}
     >
@@ -51,7 +85,14 @@ export function LinkDialog({ name, words, session }: LinkDialogProps) {
               />
             )}
           </FormField>
-          <CopyButton text={link} label={words.copyLink} copiedLabel={words.copied} />
+          <div className={s['ways']}>
+            {hasSheet() ? (
+              <Button emphasis="strong" onClick={() => void send(link)}>
+                {words.sendLink}
+              </Button>
+            ) : null}
+            <CopyButton text={link} label={words.copyLink} copiedLabel={words.copied} />
+          </div>
         </>
       )}
       {link !== undefined && !isTooLong && link.length > CUT ? (
@@ -59,17 +100,15 @@ export function LinkDialog({ name, words, session }: LinkDialogProps) {
       ) : null}
       <DialogActions>
         <Button onClick={close}>{words.close}</Button>
-        {isTooLong ? (
-          <Button
-            emphasis="strong"
-            onClick={() => {
-              close();
-              void session.saveAs();
-            }}
-          >
-            {words.saveFile}
-          </Button>
-        ) : null}
+        <Button
+          {...(isTooLong && { emphasis: 'strong' })}
+          onClick={() => {
+            close();
+            void session.saveAs();
+          }}
+        >
+          {words.saveFile}
+        </Button>
       </DialogActions>
     </Dialog>
   );
