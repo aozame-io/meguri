@@ -4,9 +4,11 @@ import type { Box, Point } from '../canvas/geometry';
 import { guessed, type Measure } from '../draw/text';
 import { ROW_STACK } from '../editor/newShapes';
 import { newLine, newShape } from '../file/fresh';
+import { parted } from '../lines/parting';
 import { arrowOf } from '../looks';
 import {
   endAt,
+  newPage,
   NO_ARROW,
   richOf,
   type Arrow,
@@ -120,8 +122,14 @@ export type Home = {
   /** Whether the title above all is left out: what writes the text looks after that by itself. */
   readonly isUntitled?: boolean | undefined;
 };
-/** Shapes and lines for a layer, with the corner of all together at its beginning. */
+/** Shapes and lines for a layer, with the corner of all together at its beginning, and the lines apart from each other. */
 export function thingsOf(sketch: Sketch, home: Home): Thing[] {
+  const page = newPage('');
+  const layers = page.things.map((layer) => ({ ...layer, id: home.layer }));
+  const things = [...layers, ...laidThings(sketch, home)];
+  return parted({ ...page, things }).things.slice(layers.length);
+}
+function laidThings(sketch: Sketch, home: Home): Thing[] {
   const { layer, measure = guessed } = home;
   const { boxes } = placing(sketch, measure)();
   const things: Thing[] = [];

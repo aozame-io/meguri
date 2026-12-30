@@ -108,6 +108,7 @@ export function thingAs(thing: Thing, pictures: Pictures): unknown {
       route: thing.route === 'straight' ? undefined : thing.route,
       leans: thing.leans,
       apart: thing.apart,
+      shifts: thing.shifts,
       upright: thing.upright,
       follows: thing.follows,
       ties: thing.ties,

@@ -34,7 +34,14 @@ export const readApart: Read<Apart> = (value, at) => {
 const FOLLOWS = 'followTerminals';
 const TIES = 'ties';
 const LANES = 'meguriLanes';
-type Tied = Pick<Routed, 'follows' | 'ties' | 'lanes' | 'motion'>;
+const SHIFTS = 'meguriShifts';
+/** A shift larger than this is none that a line was given here. */
+const MOST_SHIFT = 200;
+const numbersIn = (said: string | undefined): number[] | undefined => {
+  const all = said?.split(' ').map(Number);
+  return all?.every((one) => Math.abs(one) <= MOST_SHIFT) === true ? all : undefined;
+};
+type Tied = Pick<Routed, 'follows' | 'ties' | 'lanes' | 'motion' | 'shifts'>;
 export const readTied: Read<Tied> = (value, at) => {
   const { get } = partsOf(value, at);
   return {
@@ -42,6 +49,7 @@ export const readTied: Read<Tied> = (value, at) => {
     ties: get('ties', list(thingId), undefined),
     lanes: get('lanes', list(number), undefined),
     motion: get('motion', readMotion, undefined),
+    shifts: get('shifts', list(number), undefined),
   };
 };
 function tiedOf(find: Find): Tied {
@@ -51,12 +59,14 @@ function tiedOf(find: Find): Tied {
   });
   const lanes = find(LANES)?.split(' ').map(Number) ?? [];
   const motion = motionOf(find);
+  const shifts = numbersIn(find(SHIFTS));
   const isSound = lanes.length === ids.length && lanes.every((lane) => Number.isFinite(lane));
   return {
     ...(flag(find(FOLLOWS)) ? { follows: true } : {}),
     ...(ids.length === 0 ? {} : { ties: ids }),
     ...(ids.length > 0 && isSound ? { lanes } : {}),
     ...(motion === undefined ? {} : { motion }),
+    ...(shifts === undefined ? {} : { shifts }),
   };
 }
 function endingOf(find: Find): Pick<Routed, 'apart' | 'upright'> {
@@ -86,7 +96,7 @@ function styleOf({ route, leans }: Line): string {
 }
 const spacing = (by = 0): string | undefined => (by === 0 ? undefined : String(by));
 export function routeAs(line: Line): Record<string, string | undefined> {
-  const { route, leans, apart, upright, follows, ties, lanes, motion } = line;
+  const { route, leans, apart, upright, follows, ties, lanes, motion, shifts } = line;
   const turns = leans === undefined || leans === 'entity' ? undefined : leans;
   const isDown = turns === 'down' || turns === 'isometricDown';
   return {
@@ -99,6 +109,7 @@ export function routeAs(line: Line): Record<string, string | undefined> {
     [FOLLOWS]: follows === true ? '1' : undefined,
     [TIES]: ties?.join(','),
     [LANES]: lanes?.join(' '),
+    [SHIFTS]: shifts?.join(' '),
     ...motionIn(motion),
   };
 }

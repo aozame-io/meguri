@@ -2,6 +2,7 @@
 import { NO_THING, type ThingId } from '../brands';
 import { middle, type Box } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
+import { parted } from '../lines/parting';
 import type { Page, Shape, Thing } from '../model';
 import type { Ordering } from '../ordering';
 import { around, familyOf, isLocked } from '../shapes/place';
@@ -12,7 +13,14 @@ import type { Editor } from './editor';
 import { patched } from './edits';
 import { foreseenMarks } from './glowMarks';
 import { grouped, isGroup, ungrouped } from './groups';
-import { canBeLaidOut, LAYOUT_SPACE, laidOut, type LayoutName, type LayoutSpace } from './layouts';
+import {
+  canBeLaidOut,
+  LAYOUT_SPACE,
+  laidOut,
+  linesAt,
+  type LayoutName,
+  type LayoutSpace,
+} from './layouts';
 import { aligned, gapsIn, sameSize, spaced, spreadOut, type AlignTo, type Axis } from './lineUp';
 import { placedAt } from './sizes';
 
@@ -37,6 +45,11 @@ export function arranging(editor: Editor) {
   };
   /** Stays for the next layout, and is no part of the drawing. */
   let space = LAYOUT_SPACE;
+  /** Laid out, and with the lines at what moved beside each other. */
+  const laidApart = (page: Page, name: LayoutName): Page => {
+    const places = forPlaces();
+    return parted(laidOut(page, places, name, space), linesAt(page, places));
+  };
   /** The chosen shapes with their boxes: as they are seen, or before their turn. */
   const boxes = (turned: boolean): Map<ThingId, Box> => {
     const { placed } = editor.scene();
@@ -125,13 +138,13 @@ export function arranging(editor: Editor) {
       space = { ...space, ...change };
     },
     layOut(name: LayoutName): void {
-      editor.edit((page) => laidOut(page, forPlaces(), name, space));
+      editor.edit((page) => laidApart(page, name));
     },
     /** Shows where a layout would put everything, before anything is done; without a name, nothing any more. */
     foresee(name: LayoutName | undefined): void {
       const foreseen = name && {
         ids: forLayout(),
-        page: laidOut(editor.page(), forPlaces(), name, space),
+        page: laidApart(editor.page(), name),
       };
       editor.set({ foreseen });
     },

@@ -1,4 +1,5 @@
 /** Edits that find places for many things at once, by what joins them. */
+import type { ThingId } from '../brands';
 import { add, boxAround, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
 import { canCalculate } from '../engine/engine';
 import { apart } from '../layout/apart';
@@ -60,6 +61,17 @@ function nodeAt(family: Family, nodes: ReadonlyMap<string, number>, { thing }: E
   return [at, ...around(family, at)]
     .map((one) => nodes.get(one.id))
     .find((node) => node !== undefined);
+}
+
+/** The lines from one of these, or something in it, to another of them. */
+export function linesAt(page: Page, boxes: ReadonlyMap<string, Box>): ReadonlySet<ThingId> {
+  const family = familyOf(page.things);
+  const nodes = new Map([...boxes.keys()].map((id, i) => [id, i]));
+  const isJoining = (line: Line): boolean =>
+    [line.from, line.to].every((end) => nodeAt(family, nodes, end) !== undefined);
+  return new Set(
+    page.things.flatMap((one) => (one.kind === 'line' && isJoining(one) ? [one.id] : [])),
+  );
 }
 
 /** Whether an end is at one of the nodes itself: what lies in one is not in its middle. */
