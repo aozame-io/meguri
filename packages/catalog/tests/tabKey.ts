@@ -19,8 +19,8 @@ const FOCUSED = `(() => {
   }
   const box = el.getBoundingClientRect();
   const name = el.getAttribute('aria-label') ?? (el.textContent.trim() || el.id);
-  // In the drawing, Tab goes from shape to shape before it leaves
-  const again = el.dataset.seen !== undefined && el.role !== 'application';
+  // In the drawing, Tab goes from shape to shape before it leaves. What has the focus there may be the field for a text
+  const again = el.dataset.seen !== undefined && el.closest('[role="application"]') === null;
   el.dataset.seen = '';
   return { name: el.localName + ' ' + name, seen, again, size: box.width * box.height };
 })()`;
@@ -52,8 +52,8 @@ export async function tabThrough(view: Bun.WebView): Promise<string[]> {
   }
 }
 
-/** An editor has at least so many, and a drawing in a page of the app fewer. A picture of a drawing has nothing to press, and so no place to stop at. */
-const LEAST_STOPS = `document.querySelector('[role="application"]') === null ? 0 : document.querySelector('.meguri-room') === null ? 10 : 5`;
+/** An editor has at least so many, and a drawing in a page of the app fewer. Beside one part of the editor there may be only a button. A picture of a drawing has nothing to press, and so no place to stop at. */
+const LEAST_STOPS = `document.querySelector('[role="application"]') === null ? 0 : document.querySelector('[data-part]') !== null ? 2 : document.querySelector('.meguri-room') === null ? 10 : 5`;
 
 async function tabOn(view: Bun.WebView): Promise<string[]> {
   const least = await view.evaluate<number>(LEAST_STOPS);
