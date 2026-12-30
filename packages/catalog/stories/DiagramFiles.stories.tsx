@@ -13,7 +13,7 @@ import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
-import { boards, graphs, parts } from './sampleMoreMermaid';
+import { boards, graphs, parts, systems } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -142,6 +142,11 @@ export const FromGraphs: Story = {
 /** Mermaid diagrams that show what something is made of: a packet, a radar, a treemap, a tree of files, sets, causes, a Cynefin and a Wardley map. Drag a dot of the radar or a part of the Wardley map, and its number changes. The sizes of a treemap come from its numbers. */
 export const FromParts: Story = {
   args: { label: 'What a greenhouse needs', defaultDiagram: parts },
+};
+
+/** Mermaid diagrams of who does what: use cases, a swimlane diagram, the flow of an agent, and the newer way to write C4. What is moved from one frame to another is moved in the text too. */
+export const FromSystems: Story = {
+  args: { label: 'Who looks after the plants', defaultDiagram: systems },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */

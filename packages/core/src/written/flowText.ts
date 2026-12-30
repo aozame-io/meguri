@@ -3,65 +3,10 @@
  * the text. flow.ts reads a sketch from it, and flowScribe.ts writes it anew when something in the drawing was changed.
  */
 import { BRACKETS, SHAPES } from './flowForms';
+import type { Block, FlowText, Item, Link, Mention, Written } from './flowItems';
 import { bare, cannotRead, lineAt } from './lines';
-import { directionOf, type Direction } from './sketch';
+import { directionOf } from './sketch';
 import { labelOf } from './words';
-
-/** One place that names a node or a group: `A`, `A[Start]`, `A@{ shape: doc }:::hot`. */
-export type Mention = {
-  readonly id: string;
-  /** What is written right behind the name about its form and text. */
-  readonly dress: string;
-  /** `:::hot` */
-  readonly wears: string;
-  readonly label?: string | undefined;
-  readonly shape?: string | undefined;
-  readonly flipped?: boolean | undefined;
-  /** It says how a line moves, and is about no node. */
-  readonly isAside?: boolean | undefined;
-};
-export type Link = {
-  readonly raw: string;
-  /** The text on it, as it is written, and where that stands in `raw`. */
-  readonly text: string;
-  readonly textAt: number;
-  readonly start: string;
-  readonly end: string;
-  readonly isThick: boolean;
-  readonly isDotted: boolean;
-  readonly isHidden: boolean;
-};
-/** `gap` is all that stands before it since the end of the one before: line breaks, spaces, comments. */
-type Written = { readonly gap: string; readonly raw: string };
-export type Chain = Written & {
-  readonly kind: 'chain';
-  readonly lists: readonly (readonly Mention[])[];
-  readonly links: readonly Link[];
-};
-export type Block = Written & {
-  readonly kind: 'block';
-  readonly id: string;
-  readonly label: string;
-  readonly items: readonly Item[];
-  /** Left out where the text ends before it does. */
-  readonly end: Written | undefined;
-};
-export type Item =
-  | Chain
-  | Block
-  | (Written & { readonly kind: 'turn'; readonly to: Direction })
-  /** `classDef`, `class` and `style`. */
-  | (Written & { readonly kind: 'look' })
-  | (Written & { readonly kind: 'linkStyle'; readonly which: string; readonly style: string })
-  /** What is not drawn. */
-  | (Written & { readonly kind: 'aside' });
-export type FlowText = {
-  /** All up to the first statement, but not the gap before that. */
-  readonly head: string;
-  readonly direction: Direction;
-  readonly items: readonly Item[];
-  readonly rest: string;
-};
 
 const ID = /[\p{L}\p{N}_$#*+!?/]+(?:[-.:](?=[\p{L}\p{N}_])[\p{L}\p{N}_]+)*/uy;
 const WEARS = /:::(?<name>[\w-]+)/uy;
@@ -142,12 +87,19 @@ export const PROP = /(?<key>\w+)\s*:\s*(?<value>"[^"]*"|[^,\n]+)/gu;
 function dressOf(from: Reader): Partial<Mention> {
   const props = from.take(PROPS)?.['props'];
   if (props !== undefined) return propsOf(props);
+  const form = formOf(from);
+  if (form === undefined) return {};
+  // `a["Text"]@{ shape: doc }`
+  const more = propsOf(from.take(PROPS)?.['props'] ?? '');
+  return more.isAside === true ? form : { ...form, ...more };
+}
+function formOf(from: Reader): Partial<Mention> | undefined {
   // oxlint-disable-next-line no-restricted-syntax -- stops at the first pair of brackets that fits
   for (const { open, close, shape, flipped } of BRACKETS) {
     const label = from.between(open, close);
     if (label !== undefined) return { label: labelOf(label), shape, flipped };
   }
-  return {};
+  return undefined;
 }
 function readMention(from: Reader): Mention | undefined {
   const id = from.take(ID)?.['whole'];
@@ -193,37 +145,62 @@ function readLink(from: Reader): Link | undefined {
   };
 }
 
-const HEADER = /\s*(?:flowchart(?:-elk)?|graph)\b[^\S\n]*(?<to>TB|TD|BT|LR|RL)?/uy;
+/** How a text begins that is read here. `swimlane` and `agentflow` are also words that a list can begin with. */
+export const FLOW_HEADER =
+  /^(?:(?:flowchart(?:-elk)?|graph)\b|(?:swimlane|agentflow)(?:-beta)?(?=[^\S\n]*(?:(?:TB|TD|BT|LR|RL)[^\S\n]*)?(?:;|\n|$)))/u;
+const HEADER =
+  /\s*(?<word>flowchart(?:-elk)?|graph|swimlane(?:-beta)?|agentflow(?:-beta)?)\b[^\S\n]*(?<to>TB|TD|BT|LR|RL)?/uy;
 const DIRECTION = /direction\s+(?<to>TB|TD|BT|LR|RL)\b/uy;
 const GROUP = /subgraph(?:[^\S\n]+(?<title>(?:"[^"\n]*"|[^\n;"])*))?/uy;
+const FLOW =
+  /(?<word>flow|global)\b(?:[^\S\n]+(?<title>(?:"[^"\n]*"|[^\n;"@])*)(?:@\{(?:[^"}]|"[^"]*")*\})?)?/uy;
+const CONNECTOR = /connector[^\S\n]+(?=\S)/uy;
+/** The only lines that an agentflow has. */
+const AGENT_LINK = /^(?:[\w-]+@)?(?:--.*--*[>x]|--+[>x]|-\.+-)(?:\s*\|.*\|)?$/su;
 const ABOUT_LOOKS = /(?:classDef|class|style)[^\S\n]+[^\n]*/uy;
 const LINK_STYLE = /linkStyle\s+(?<which>default|[\d,\s]+?)\s+(?<style>[^\n;]+)/uy;
 const PASSED = /(?:click|href|accTitle|accDescr)\b[^\n]*/uy;
 
 type Told = Item extends infer One ? (One extends Item ? Omit<One, 'gap' | 'raw'> : never) : never;
-function readChain(from: Reader): Told {
+function readChain(from: Reader, isAgents: boolean): Told {
+  const lead = isAgents ? from.take(CONNECTOR)?.['whole'] : undefined;
   const lists = [readList(from)];
+  // What it stands for is outside of all that is told here
+  if (lead !== undefined)
+    return {
+      kind: 'chain',
+      lead,
+      lists: lists.map((list) => list.map((one) => ({ ...one, shape: 'cloud' }))),
+      links: [],
+    };
   const links: Link[] = [];
   // oxlint-disable-next-line no-restricted-syntax -- reads on from link to link
   for (let link = readLink(from); link !== undefined; link = readLink(from)) {
+    if (isAgents && !AGENT_LINK.test(link.raw)) throw from.fail();
     links.push(link);
     lists.push(readList(from));
   }
   return { kind: 'chain', lists, links };
 }
-function readOther(from: Reader): Told {
+function readOther(from: Reader, isAgents: boolean): Told {
   const to = directionOf(from.take(DIRECTION)?.['to']);
   if (to !== undefined) return { kind: 'turn', to };
   if (from.take(ABOUT_LOOKS) !== undefined) return { kind: 'look' };
   const { which, style = '' } = from.take(LINK_STYLE) ?? {};
   if (which !== undefined) return { kind: 'linkStyle', which, style };
-  return from.take(PASSED) === undefined ? readChain(from) : { kind: 'aside' };
+  return from.take(PASSED) === undefined ? readChain(from, isAgents) : { kind: 'aside' };
 }
 
 type Open = Omit<Block, 'kind' | 'items' | 'end'> & { readonly items: Item[] };
 export function parseFlow(whole: string): FlowText {
   const from = reader(bare(whole), whole);
-  const direction = directionOf(from.take(HEADER)?.['to']) ?? 'down';
+  const { word: begin = '', to } = from.take(HEADER) ?? {};
+  const kind = begin.startsWith('swimlane')
+    ? 'lanes'
+    : begin.startsWith('agentflow')
+      ? 'agents'
+      : 'flow';
+  const direction = directionOf(to) ?? 'down';
   const head = from.since(0);
   const top: Item[] = [];
   const open: Open[] = [];
@@ -240,11 +217,17 @@ export function parseFlow(whole: string): FlowText {
     if (block !== undefined) add({ ...block, kind: 'block', end });
     return block !== undefined;
   };
-  const openGroup = (written: Written, title: string): void => {
+  const openGroup = (written: Written, title: string, word: Block['word']): void => {
     const found = /^(?<id>[^\s["]+)\s*(?:\[(?<label>.*)\])?$/u.exec(title.trim())?.groups;
     const id = found?.['id'] ?? labelOf(title);
     const label = labelOf(found?.['label'] ?? id);
-    open.push({ ...written, id: id === '' ? `group ${String(count)}` : id, label, items: [] });
+    open.push({
+      ...written,
+      word,
+      id: id === '' ? `group ${String(count)}` : id,
+      label,
+      items: [],
+    });
     count += 1;
   };
   const written = (start: number, gap: string): Written => {
@@ -255,10 +238,12 @@ export function parseFlow(whole: string): FlowText {
   // oxlint-disable-next-line no-restricted-syntax -- reads on to the end of the text
   while (!from.isDone()) {
     const [start, gap] = [from.at(), from.since(last)];
-    const group = from.take(GROUP);
-    if (group !== undefined) openGroup(written(start, gap), group['title'] ?? '');
-    else if (from.take(/end\b(?=[^\S\n]*(?:;|\n|$))/uy) === undefined) {
-      const told = readOther(from);
+    const group = from.take(kind === 'agents' ? FLOW : GROUP);
+    if (group !== undefined) {
+      const word = group['word'] === 'global' ? 'global' : kind === 'agents' ? 'flow' : 'subgraph';
+      openGroup(written(start, gap), word === 'global' ? '' : (group['title'] ?? ''), word);
+    } else if (from.take(/end\b(?=[^\S\n]*(?:;|\n|$))/uy) === undefined) {
+      const told = readOther(from, kind === 'agents');
       add({ ...told, ...written(start, gap) });
     } else if (!close(written(start, gap))) throw from.fail();
     if (from.take(END) === undefined) throw from.fail();
@@ -266,5 +251,5 @@ export function parseFlow(whole: string): FlowText {
   const rest = from.since(last);
   // oxlint-disable-next-line no-restricted-syntax -- closes one after another until none is open
   while (close(undefined));
-  return { head, direction, items: top, rest };
+  return { kind, head, direction, items: top, rest };
 }

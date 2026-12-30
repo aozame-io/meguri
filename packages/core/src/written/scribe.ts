@@ -12,6 +12,7 @@ import { contextTongue } from './contextScribe';
 import { drawnBy, type Drawn, type Names, type Tongue } from './drawn';
 import { ENTITY_GRAMMAR, ENTITY_TONGUE } from './entityScribe';
 import { namedGroups, rewriteFlow } from './flowScribe';
+import { FLOW_HEADER } from './flowText';
 import { FLOW_TONGUE } from './flowWords';
 import { keyed, type Keyed } from './keys';
 import { bare } from './lines';
@@ -37,7 +38,7 @@ type Scribe = {
 };
 const SCRIBES: readonly Scribe[] = [
   {
-    header: /^(?:flowchart(?:-elk)?|graph)\b/u,
+    header: FLOW_HEADER,
     tongue: FLOW_TONGUE,
     rewrite: rewriteFlow,
     tidied: namedGroups,
@@ -253,7 +254,11 @@ export function scribedSql(scope: Scope, home: Home): Scribed | undefined {
 
 /** What a text says of the way that all goes: with another one, everything finds a new place. */
 export const waysIn = (text: string): string =>
-  [...bare(text).matchAll(/^\s*(?:flowchart(?:-elk)?|graph|direction)\s+(?<to>[A-Z]{2})\b/gmu)]
+  [
+    ...bare(text).matchAll(
+      /^\s*(?:flowchart(?:-elk)?|graph|(?:swimlane|agentflow)(?:-beta)?|direction)\s+(?<to>[A-Z]{2})\b/gmu,
+    ),
+  ]
     .map(({ groups }) => groups?.['to'] ?? '')
     .join(' ');
 const innerOf = (text: string): string => FENCED.exec(text)?.groups?.['inner'] ?? text;

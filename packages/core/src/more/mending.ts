@@ -2,14 +2,13 @@
  * The text of a drawing after something was changed there, for all kinds of Mermaid in this folder. The statements that still
  * hold stay as somebody wrote them, with their comments. In the others, only the words that are different now are written anew.
  */
-import type { Thing } from '../model';
-import { familyOf } from '../shapes/place';
 import { keyed } from '../written/keys';
 import { indentOf, joinedPieces, newlineOf, type Piece } from '../written/pieces';
 import type { Scope, Scribed } from '../written/scribe';
 import type { Home } from '../written/things';
 import { itemsOn, type Item, type Items, type Told } from './items';
 import type { Kind, Range, Statement } from './kind';
+import { keysIn, rekeyed, unsaidIn, type Mended } from './mended';
 
 function toldIn(text: string, home: Home): Told | undefined {
   let says: readonly Statement[] = [];
@@ -82,12 +81,6 @@ function reworded(
     );
 }
 
-type Mended = {
-  readonly text: string;
-  /** Which one each statement of it is about. */
-  readonly ids: readonly (string | undefined)[];
-  readonly names: ReadonlyMap<string, string>;
-};
 function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
   const { says } = told;
   const { items, names, nameNow } = itemsOn(kind, text, told, scope);
@@ -141,6 +134,14 @@ function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
       put(gapOf(i), raw, item?.id);
     });
   };
+  /** What stands behind one that went into a frame does not go there with it. */
+  const waiting: number[] = [];
+  const hasFrames = says.some(({ closes }) => closes !== undefined);
+  const follow = (after: number, { like = -1, parent }: Item): void => {
+    const isIn = hasFrames && parent !== undefined && says[like]?.parent === undefined;
+    if (isIn) waiting.push(after);
+    else putOthers(after);
+  };
   const indents = new Map<string | undefined, string>();
   const ownIndent = (i: number | undefined): string | undefined =>
     i === undefined ? undefined : indentOf(gapOf(i));
@@ -160,9 +161,11 @@ function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
         (parent === undefined
           ? statement.parent === undefined
           : parent.like === oldParent && ownIndent(oldParent) === above);
+      const hasMoved = statement !== undefined && (parent?.like ?? -1) !== oldParent;
       const usual = beside ?? (above === undefined ? base : above + STEP);
       const own = ownIndent(like);
-      const indent = own === undefined || (kind.isIndented === true && !isSettled) ? usual : own;
+      const indent =
+        own === undefined || hasMoved || (kind.isIndented === true && !isSettled) ? usual : own;
       indents.set(item.id, indent);
       beside = indent;
       const isInline = kind.isInline?.(scope.family.byId.get(parent?.id ?? '')) === true;
@@ -179,12 +182,13 @@ function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
         statement === undefined ? item.raw : reworded(kind, text, statement, item, nameNow),
         item.id,
       );
-      if (like !== undefined) putOthers(like);
+      if (like !== undefined) follow(like, item);
       putNodes(item);
       const end = says.findIndex(({ closes }) => closes !== undefined && closes === statement?.id);
-      if (end === -1) return;
-      put(gapOf(end), cutOut(text, says[end]?.at ?? [0, 0]));
-      putOthers(end);
+      if (end !== -1) put(gapOf(end), cutOut(text, says[end]?.at ?? [0, 0]));
+      else if (item.closing !== undefined) put(`${newline}${indent}`, item.closing);
+      if (parent === undefined) waiting.splice(0).forEach(putOthers);
+      if (end !== -1) follow(end, item);
     });
   };
   putOthers(-1);
@@ -200,62 +204,14 @@ function mended(kind: Kind, text: string, told: Told, scope: Scope): Mended {
   return { text: joinedPieces('', pieces, rest), ids, names };
 }
 
-/** The keys that the things on the page have in another text. All else that is drawn there keeps its own. */
-function keysIn(told: Told, { ids, names }: Mended, { things }: Scope): Map<string, string> {
-  const keys = new Map(told.things.map(({ id, told: own }) => [id as string, own?.key ?? '']));
-  const known = new Set<string>();
-  const found = new Map(
-    ids.flatMap((id, i) => {
-      const key = keys.get(told.says[i]?.id ?? '');
-      if (id === undefined || key === undefined) return [];
-      known.add(key);
-      return [[id, key] as const];
-    }),
-  );
-  const ofName = new Map([...told.names].map(([id, name]) => [name, keys.get(id)]));
-  things.forEach(({ id }) => {
-    const key = ofName.get(names.get(id) ?? '');
-    if (key === undefined || found.has(id) || known.has(key)) return;
-    known.add(key);
-    found.set(id, key);
-  });
-  const renamed = new Map(
-    things.flatMap(({ id, told: own }) => {
-      const now = found.get(id);
-      return own?.key === undefined || now === undefined ? [] : [[own.key, now] as const];
-    }),
-  );
-  things.forEach(({ id, told: own }) => {
-    if (own?.key === undefined || found.has(id)) return;
-    // What is drawn beside a statement is called after it: `score task Make tea`
-    const { key: old } = own;
-    const end = [...old.matchAll(/ /gu)]
-      .map(({ index }) => index + 1)
-      .find((from) => renamed.has(old.slice(from)));
-    const key =
-      end === undefined ? old : `${old.slice(0, end)}${renamed.get(old.slice(end)) ?? ''}`;
-    // A copy of it keeps the same one
-    known.add(key);
-    found.set(id, key);
-  });
-  return found;
-}
-const rekeyed = ({ family, things }: Scope, keys: ReadonlyMap<string, string>): Scope => {
-  const inside = new Set(things.map(({ id }) => id));
-  const known = (thing: Thing): Thing => {
-    const key = keys.get(thing.id);
-    return { ...thing, told: key === undefined ? undefined : { ...thing.told, key } };
-  };
-  const all = [...family.byId.values()].map((thing) =>
-    inside.has(thing.id) ? known(thing) : thing,
-  );
-  return { family: familyOf(all), things: all.filter(({ id }) => inside.has(id)) };
-};
-
 /** Nothing where the text cannot say what is on the page: then it stays as it was. */
 export function scribedBy(kind: Kind, text: string, scope: Scope, home: Home): Scribed | undefined {
   const told = toldIn(text, home);
   if (told === undefined) return undefined;
+  const unsaid = kind.apart === undefined ? new Set<string>() : unsaidIn(told, scope);
+  const apart = unsaid.size === 0 ? undefined : kind.apart?.(text, unsaid);
+  if (apart !== undefined && apart !== text)
+    return scribedBy({ ...kind, apart: undefined }, apart, scope, home);
   const next = mended(kind, text, told, scope);
   const read = next.text === text ? told : toldIn(next.text, home);
   if (read !== undefined && read.says.length === next.ids.length) {

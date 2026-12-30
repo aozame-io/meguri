@@ -1,6 +1,6 @@
+import type { Chain, Mention } from './flowItems';
 /** The chains of a flowchart of Mermaid, `A --> B & C --> D`, without the lines and names that are gone. */
 import type { Plan } from './flowPlan';
-import type { Chain, Mention } from './flowText';
 import { linkText } from './flowWords';
 
 const pairsOf = (from: readonly Mention[], to: readonly Mention[]): [Mention, Mention][] =>
@@ -59,6 +59,7 @@ export function chainTexts(chain: Chain, group: string | undefined, plan: Plan):
     steps.forEach(({ lines }) => lines.forEach(({ key }) => lay(key)));
     return [chain.raw];
   }
+  const { lead = '' } = chain;
   const isNamedElsewhere = (id: string): boolean =>
     isNamed(id, group) || (group === undefined && joined.has(id));
   const texts: string[] = [];
@@ -77,7 +78,8 @@ export function chainTexts(chain: Chain, group: string | undefined, plan: Plan):
       run.lists.flat().forEach((mention) => {
         const { id, wears } = mention;
         // A name alone says nothing where another place names it as well
-        const isIdle = dressOf(mention) === '' && wears === '' && isNamedElsewhere(id);
+        const isIdle =
+          lead === '' && dressOf(mention) === '' && wears === '' && isNamedElsewhere(id);
         if (!done.has(mention) && !isIdle) texts.push(write(mention));
       });
       return;
@@ -113,5 +115,5 @@ export function chainTexts(chain: Chain, group: string | undefined, plan: Plan):
     run = { lists: [list], raws: [], keys: [] };
   });
   flush();
-  return texts;
+  return texts.map((one) => `${lead}${one}`);
 }

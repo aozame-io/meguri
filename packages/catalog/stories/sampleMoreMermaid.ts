@@ -184,8 +184,60 @@ Greenhouse -> Water
 evolve Greenhouse 0.60`,
 ];
 
-const [read, graphsRead, partsRead] = await Promise.all(
-  [TEXTS, GRAPHS, PARTS].map((texts) => Promise.all(texts.map((text) => readDiagram(text)))),
+/** Who does what, and with which systems. */
+const SYSTEMS = [
+  `usecase
+direction LR
+actor Visitor
+actor Gardener("The gardener")
+systemBoundary shop["Greenhouse"]
+  Look("Look at the plants")
+  Water("Water the plants") <<daily>>
+  Fill("Fill the tank")
+end
+Visitor --> Look
+Gardener --> Water
+Water ..> : include Fill
+note for Water "not at noon"`,
+  `swimlane LR
+  subgraph visitor [Visitor]
+    ask([Ask for a plant])
+    take[Take it home]
+  end
+  subgraph gardener [Gardener]
+    look{Is it ready?}
+    grow[Let it grow]
+  end
+  ask --> look
+  look -->|yes| take
+  look -->|no| grow --> look`,
+  `agentflow LR
+  sensor["Weather"]@{ shape: input }
+  flow care["Plant care"]
+    read["read_soil"]@{ shape: tool }
+    dry["Too dry?"]@{ shape: decision }
+    water["Water it"]@{ shape: action }
+    read --> dry
+    dry -- yes --> water
+  end
+  sensor --> read`,
+  `c4-beta container
+  person gardener "Gardener" "Looks after the plants."
+  softwareSystem care "Plant care" {
+    container app "App" "Shows what to do." "TypeScript"
+    container log "Log" "All that was measured." "PostgreSQL" :::store
+  }
+  softwareSystem weather "Weather" "Says when it rains."
+  gardener --> app : "Asks"
+  app --> log : "Reads" "SQL"
+  app --> weather : "Asks" "HTTPS"
+  style store shape:cylinder`,
+];
+
+const [read, graphsRead, partsRead, systemsRead] = await Promise.all(
+  [TEXTS, GRAPHS, PARTS, SYSTEMS].map((texts) =>
+    Promise.all(texts.map((text) => readDiagram(text))),
+  ),
 );
 
 /** All of them on one page, three beside each other. */
@@ -212,3 +264,4 @@ function side(
 export const boards = side(read ?? [], [640, 440]);
 export const graphs = side(graphsRead ?? [], [720, 480]);
 export const parts = side(partsRead ?? [], [1020, 700]);
+export const systems = side(systemsRead ?? [], [1100, 560], 2);

@@ -18,10 +18,10 @@ import {
   type Line,
   type Shape,
 } from '../model';
+import { placing } from '../written/placing';
 import { portsOf } from '../written/ports';
 import { sizeOf as sizeFor } from '../written/sizes';
 import type { Sketch, SketchNode } from '../written/sketch';
-import { placing } from '../written/things';
 import { asStep, withData, type StepData, type StepKind, type WorkflowStep } from './workflow';
 
 /** What an app has to say of its steps: those of `workflowOf` have all of it. */

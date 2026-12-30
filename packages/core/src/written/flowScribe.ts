@@ -1,8 +1,9 @@
 /** Writes a flowchart of Mermaid anew after its drawing was changed. All that still holds stays as somebody wrote it. */
 import { chainTexts } from './flowChains';
+import type { Block, Item } from './flowItems';
 import { planFor, type Plan } from './flowPlan';
 import { flowLooks } from './flowStyles';
-import { parseFlow, type Block, type Item } from './flowText';
+import { parseFlow } from './flowText';
 import { linkFor } from './flowWords';
 import { indentIn, indentOf, joinedPieces, newlineOf, type Piece } from './pieces';
 import { freeName, written, type Rewritten, type Saying } from './saying';
@@ -10,8 +11,9 @@ import { freeName, written, type Rewritten, type Saying } from './saying';
 function opening(block: Block, { was, now }: Plan): string {
   const [before, after] = [was.groups.get(block.id), now.groups.get(block.id)];
   if (after === undefined || before?.label === after.label) return block.raw;
-  const title = /\[(?<title>.*)\]\s*$/u.exec(block.raw)?.groups?.['title'];
-  return `subgraph ${block.id} [${written(after.label, title)}]`;
+  const { title, more = '' } =
+    /\[(?<title>.*)\]\s*(?<more>@\{[\s\S]*\})?$/u.exec(block.raw)?.groups ?? {};
+  return `${block.word} ${block.id} [${written(after.label, title)}]${more}`;
 }
 
 export function rewriteFlow(whole: string, was: Saying, now: Saying): Rewritten {
@@ -31,7 +33,8 @@ export function rewriteFlow(whole: string, was: Saying, now: Saying): Rewritten 
   );
   function print(item: Item, group: string | undefined): void {
     const { gap, raw } = item;
-    if (item.kind === 'block') {
+    if (item.kind === 'block' && item.word === 'global') printGlobal(item, gap, group);
+    else if (item.kind === 'block') {
       const isAway = hasMoved(item.id) && now.groups.get(item.id)?.group !== group;
       if (isAway && now.groups.has(item.id)) pieces.push({ gap, raw: undefined });
       else printBlock(item, gap, group);
@@ -59,6 +62,12 @@ export function rewriteFlow(whole: string, was: Saying, now: Saying): Rewritten 
     const end = block.end ?? { gap: `${newline}${own}`, raw: 'end' };
     pieces.push({ gap: end.gap, raw: isLeft ? end.raw : undefined });
   }
+  /** All that lies in no group, wherever this stands. */
+  function printGlobal({ raw, items, end }: Block, gap: string, group: string | undefined): void {
+    pieces.push({ gap, raw });
+    items.forEach((item) => print(item, group));
+    if (end !== undefined) pieces.push(end);
+  }
   /** What is new in a group, or outside of all. */
   function append(items: readonly Item[], group: string | undefined, indent: string): void {
     now.nodes.forEach((node, id) => {
@@ -72,7 +81,10 @@ export function rewriteFlow(whole: string, was: Saying, now: Saying): Rewritten 
       const isThere = block !== undefined && (!hasMoved(id) || items.includes(block));
       if (outer !== group || isThere) return;
       if (block === undefined) {
-        line(indent, `subgraph ${id}${label === id ? '' : ` [${written(label)}]`}`);
+        line(
+          indent,
+          `${text.kind === 'agents' ? 'flow' : 'subgraph'} ${id}${label === id ? '' : ` [${written(label)}]`}`,
+        );
         append([], id, `${indent}  `);
         line(indent, 'end');
       } else printBlock(block, `${newline}${indent}`, group);
@@ -104,10 +116,10 @@ export function namedGroups(whole: string): string {
   const textOf = (item: Item): string => {
     if (item.kind !== 'block') return `${item.gap}${item.raw}`;
     let open = item.raw;
-    if (!/^subgraph\s+[^\s["]+\s*(?:\[|$)/u.test(open)) {
+    if (item.word !== 'global' && !/^(?:subgraph|flow)\s+[^\s["]+\s*(?:\[|@|$)/u.test(open)) {
       const id = freeName(item.label, taken);
       taken.add(id);
-      open = `subgraph ${id} [${written(item.label)}]`;
+      open = `${item.word} ${id} [${written(item.label)}]`;
     }
     const end = item.end === undefined ? '' : `${item.end.gap}${item.end.raw}`;
     return `${item.gap}${open}${item.items.map(textOf).join('')}${end}`;
