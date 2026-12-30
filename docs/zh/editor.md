@@ -1436,7 +1436,7 @@ docs/login.megu, page "Login" id=p1
 - line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
 ```
 
-没有选中内容时，指的是整个页面。正在图中输入文字时，还会包含选中的词句。用 `file` 把图文件的路径传给编辑器。在代码中，可以用 `@meguri-dev/core` 的 `pointTo` 生成同样的文字，`openComments` 会列出尚未解决的评论。
+没有选中内容时，指的是整个页面。Mermaid、SQL 和 Markdown 文件中没有 id，因此用文本中的名称来指，例如 `key=users/id`。正在图中输入文字时，还会包含选中的词句。用 `file` 把图文件的路径传给编辑器。在代码中，可以用 `@meguri-dev/core` 的 `pointTo` 生成同样的文字，`openComments` 会列出尚未解决的评论。
 
 ## 评论
 

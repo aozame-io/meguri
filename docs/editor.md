@@ -2027,7 +2027,7 @@ docs/login.megu, page "Login" id=p1
 - line "ok" id=l1: from rectangle "Send" id=send to rectangle "Home" id=home
 ```
 
-With nothing chosen it is the page. While you type a text in the drawing, it says which words of it are marked. Give the
+With nothing chosen it is the page. In a file of Mermaid, SQL or Markdown there are no ids, so it says what the text calls the part: `key=users/id`. While you type a text in the drawing, it says which words of it are marked. Give the
 editor the way to the file with `file`. In code, `pointTo` of `@meguri-dev/core` makes the same text, and `openComments` lists
 the comments that are not settled.
 

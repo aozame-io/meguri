@@ -64,7 +64,7 @@ import {
   readChanges,
   readNotes,
 } from './diagramReading';
-import { findComment } from './diagramRemarks';
+import { findComment, pointOut } from './diagramRemarks';
 import { giveForms, giveLines } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
@@ -135,6 +135,7 @@ export const plays = {
   drawnThings,
   fillCard,
   findComment,
+  pointOut,
   findNoUndo,
   loseDrawing,
   foldOrder,
