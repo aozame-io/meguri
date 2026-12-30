@@ -33,6 +33,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Markdown': '从 Markdown 打开的图',
   'Whole Document': '编辑整个文档',
   'Picture With Settings': '导出图片或 HTML',
+  'Screens As Code': '把可操作的界面导出为 HTML、CSS、JS',
   'Texts On Lines': '线上的文字',
   'Large As Text': '调整为文字的大小',
   'Link Actions': '链接的动作',

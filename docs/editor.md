@@ -487,6 +487,13 @@ The kind “HTML” makes one file with all pages that opens in any browser, wit
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
 diagrams.net exports is opened too.
 
+On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page of the web of them: a ZIP with `index.html`,
+`style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
+`index.html#name` begins with another screen, by its name in the file. The code is made to be read and built on: stacks are flexible boxes and grids, named
+colors are variables, places to press are buttons, and each thing that happens is one line of the script.
+You can try it in the window before you download it. What styles remember, conditions and variants of components are not
+in it yet, and shapes that move from screen to screen fade over instead.
+
 “Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
 
@@ -2074,6 +2081,10 @@ that several such pictures have the same frame.
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
 to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
+
+`buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or
+`undefined` for a page without screens. `siteFiles(site)` makes files of them, for `archiveOf` or to be written side by side, and `siteInOne(site)` one
+text of HTML.
 
 `drawExports(diagram)` gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`), and
 `archiveOf(files)` makes a ZIP archive of them. With `only`, it draws those of the shapes with these ids. PNG files need a

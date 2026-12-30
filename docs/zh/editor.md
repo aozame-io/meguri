@@ -359,6 +359,8 @@ const svg = drawSvg(diagram);
 
 类型选择“HTML”时，会生成一个包含所有页面、可在任何浏览器中打开的文件，其中有页面之间的链接和图形上的链接。文件不含脚本，颜色随读者的浅色或深色主题变化，也可以在这里打开并再次编辑。diagrams.net 导出的 HTML 同样可以打开。
 
+页面上有[界面](#页面流程图)时，类型还可以选择“HTML/CSS/JS”，得到包含 `index.html`、`style.css`、`script.js` 和图片的 ZIP。打开 `index.html`，无需服务器，点按即可切换界面。`index.html#名称` 从文件中该名称的界面开始。代码可以直接阅读和继续开发：自动布局成为 flex 和 grid，命名的颜色成为变量，可点按的地方成为按钮，发生的每件事在脚本中各占一行。下载之前可以在窗口中试用。样式记住的值、条件和组件的切换尚未包含，在界面之间平滑移动的图形会改为淡入淡出。
+
 “以 XML 编辑…”以 `.drawio` 文件的形式显示所有页面，便于查找或统一替换。“应用更改”算作一步，可以用一次“撤销”恢复。
 
 如果要反复交付同样的图片，例如应用的图标和横幅，可以把导出设置直接加在图形上。选中图形，点按格式面板“导出”中的加号按钮，按需要添加 1 到 4 倍的 PNG 或 SVG。点按“下载”得到所选图形的图片，点按“文件”菜单中的“下载全部导出图片”得到所有页面的图片。有两个以上文件时，会打包成 ZIP。
@@ -1478,6 +1480,8 @@ await Bun.write('plan.svg', drawSvg(drawing, { page: 0, margin: 20 }));
 给 `drawSvg` 或 `drawPng` 传入 `time`，得到的是[动画](#图形的动画)开始后过了这么多毫秒时的样子。`area`（`{ x, y, width, height }`）决定显示页面的哪一部分，适合生成几张画面范围相同的图片。
 
 `drawPicture(diagram, 'jpeg')` 和 `drawPicture(diagram, 'webp')` 生成其他格式的图片，`quality` 为 0 到 1 的质量。`drawGif(diagram)` 生成线会流动、图形会动的 GIF。这三者需要浏览器。`drawHtml(diagram, { title, lang })` 把所有页面生成为一个 HTML 文件的文本，在任何环境都能运行。传入 `grid: true` 时，都会同时绘制页面的网格。
+
+`buildSite(diagram, { page, title, lang })` 把页面上的界面生成为 `html`、`css`、`js` 和 `pictures`，没有界面的页面返回 `undefined`。`siteFiles(site)` 把它们变成文件列表，可以传给 `archiveOf` 或并排写入。`siteInOne(site)` 生成一个 HTML 文本。
 
 `drawExports(diagram)` 按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。`archiveOf(files)` 把它们打包成 ZIP。传入 `only` 时，只生成这些 id 的图形的图片。这里的 PNG 同样需要浏览器或 `painter`。
 

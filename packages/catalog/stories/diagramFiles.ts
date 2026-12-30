@@ -19,6 +19,20 @@ export async function makePicture({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(window.getByRole('button', { name: 'Cancel' }));
 }
 
+/** Looks at the screens as a page of the web before they are downloaded. */
+export async function buildScreens({ canvas, userEvent }: Steps): Promise<void> {
+  await canvas.findByRole('navigation', { name: 'Pages' });
+  await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Export (PNG, SVG, HTML)…' }));
+  const window = within(await canvas.findByRole('dialog', { name: 'Export (PNG, SVG, HTML)…' }));
+  await userEvent.selectOptions(
+    await window.findByRole('combobox', { name: 'File' }),
+    'HTML/CSS/JS',
+  );
+  const built = await window.findByTitle<HTMLIFrameElement>('Preview');
+  await expect(built.srcdoc).toContain('Green tea, 2 boxes</button>');
+}
+
 /** Lays the drawing on two sheets of A3, side by side, and closes the window without printing. */
 export async function layOnPaper({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
