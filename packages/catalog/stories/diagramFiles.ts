@@ -1,7 +1,7 @@
 /** What the stories of the File menu do. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
-import { askFirst } from './asking';
+import { byText, askFirst } from './asking';
 import type { Steps } from './diagramPanels';
 
 /** Asks for a picture with nothing behind it, and closes the window again. */
@@ -75,7 +75,7 @@ export async function writeBeside({ canvas, userEvent }: Steps): Promise<void> {
   await canvas.findByRole('navigation', { name: 'Pages' });
   // On a phone only the menu has it
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  await byText({ canvas, userEvent }, 'Edit as text');
   const field = await canvas.findByRole<HTMLTextAreaElement>('textbox', { name: 'Text' });
   // The drawing can come after its window
   await waitFor(() => expect(drawing.querySelector('[data-thing]')).not.toBeNull());

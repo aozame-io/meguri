@@ -1,6 +1,7 @@
 /** What the story of the tables of a database does. */
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { byText } from './asking';
 import { opened, openFormat, type Steps } from './diagramPanels';
 
 /** Chooses a column in the panel, and lets it refer to another table. */
@@ -26,7 +27,7 @@ export async function referToMember({ canvas, userEvent }: Steps): Promise<void>
 export async function readInSql({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert from text' }));
+  await byText({ canvas, userEvent }, 'Insert from text');
   const first = within(await canvas.findByRole('dialog', { name: 'Insert from text' }));
   const typed =
     'CREATE TABLE books (id bigint PRIMARY KEY);\n-- who has it\nCREATE TABLE loans (book_id int REFERENCES books (id));';
@@ -73,7 +74,7 @@ export async function giveSql({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]').length).toBeGreaterThan(12));
   await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  await byText({ canvas, userEvent }, 'Edit as text');
   const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
   await userEvent.click(beside.getByRole('button', { name: 'Make SQL of the tables' }));
   const sql = await beside.findByRole('textbox', { name: 'Text' });
@@ -86,7 +87,7 @@ export async function giveEntities(steps: Steps): Promise<void> {
   const { canvas, userEvent } = steps;
   await giveMeaning(steps);
   await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  await byText({ canvas, userEvent }, 'Edit as text');
   const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
   await userEvent.click(
     beside.getByRole('button', { name: 'Make a Mermaid ER diagram of the tables' }),
@@ -104,7 +105,7 @@ export async function giveEntities(steps: Steps): Promise<void> {
 /** Begins a page with a text, and types half of another table. */
 export async function beginWithSql({ canvas, userEvent }: Steps): Promise<void> {
   await userEvent.click(await canvas.findByTitle('File'));
-  await userEvent.click(await canvas.findByRole('menuitem', { name: 'Edit as text' }));
+  await byText({ canvas, userEvent }, 'Edit as text');
   const beside = within(await canvas.findByRole('complementary', { name: 'Edit as text' }));
   await userEvent.click(beside.getByRole('button', { name: 'Insert from text' }));
   const typing = within(await canvas.findByRole('dialog', { name: 'Insert from text' }));

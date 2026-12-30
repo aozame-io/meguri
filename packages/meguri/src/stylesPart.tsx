@@ -16,12 +16,19 @@ import { StyleHead, type StyleProps } from './styleHead';
 
 import s from './panel.module.css';
 
-/** The styles of the drawing, while nothing on the page is chosen. What is changed here changes all that goes by it. */
-export function StylesPart({ commands, words }: StyleProps) {
+/**
+ * The styles of the drawing, while nothing on the page is chosen. What is changed here changes all that goes by it. Slides
+ * get theirs from a theme, which is chosen above: there it `isRest`.
+ */
+export function StylesPart({ commands, words, isRest }: StyleProps & { isRest: boolean }) {
   const styles = commands.styles();
   const { colors, texts, lengths = [], words: said = [], switches = [], modes = [] } = styles;
   return (
-    <section className={s['part']} aria-label={words.styles} {...restIf(!hasStyles(styles))}>
+    <section
+      className={s['part']}
+      aria-label={words.styles}
+      {...restIf(isRest || !hasStyles(styles))}
+    >
       <div className={s['head']}>
         <Heading level={3} className={s['title']}>
           {words.styles}

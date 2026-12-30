@@ -21,13 +21,19 @@ import { useEffect, useId, useState } from '#jsx';
 import { Card } from './card';
 import { canPickFolder } from './disk';
 import { FolderPart } from './folderPart';
-import { isFound } from './seek';
+import { firstIn, isFound } from './seek';
 import type { Over, Session } from './sessionState';
 import { copied, renamed, type Entry, type Shelf } from './shelf';
 import type { Folders } from './useFolder';
 import type { Words } from './words';
 
 import s from './drawingList.module.css';
+
+/** Several without a name are told apart by what is written in them. */
+function calledBy({ name, picture }: Entry, words: Words): string {
+  const first = name === undefined ? firstIn(picture) : undefined;
+  return name ?? (first === undefined ? words.untitled : words.untitledWith(first));
+}
 
 type Asked = { entry: Entry; to: 'rename' | 'drop' };
 type EntryCardProps = {
@@ -39,7 +45,8 @@ type EntryCardProps = {
   onAsk: (to: Asked['to']) => void;
 };
 function EntryCard({ entry, words, onOpen, onCopy, onAsk }: EntryCardProps) {
-  const { name = words.untitled, used, picture, place, unsaved } = entry;
+  const { used, picture, place, unsaved } = entry;
+  const name = calledBy(entry, words);
   return (
     <Card name={name} picture={picture} onOpen={() => onOpen()}>
       <span>
@@ -232,7 +239,7 @@ export function DrawingList({ entries, words, session, shelf, ofFolder }: Drawin
       {asked?.to === 'drop' && entry !== undefined ? (
         <ConfirmDialog
           open
-          title={(isFile ? words.askForget : words.askRemove)(entry.name ?? words.untitled)}
+          title={(isFile ? words.askForget : words.askRemove)(calledBy(entry, words))}
           description={
             isFile ? (entry.unsaved ? words.forgetUnsaved : words.forgetText) : words.removeText
           }

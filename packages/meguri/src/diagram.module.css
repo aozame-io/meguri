@@ -185,6 +185,14 @@
   background: var(--najimu-surface);
 }
 
+/* What is made less often stands on one line, which breaks on a phone */
+.start-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-s);
+  justify-content: center;
+}
+
 .start-hint button {
   pointer-events: auto;
 }

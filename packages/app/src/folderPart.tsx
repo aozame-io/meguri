@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { Button, Heading } from '@najimu/ui/preact';
+import { EllipsisIcon } from '@najimu/icons/preact';
+import { Button, Heading, Menu, MenuItem } from '@najimu/ui/preact';
 
 import { Card } from './card';
 import type { SeenFile } from './folder';
@@ -49,12 +50,10 @@ export function FolderPart({ of, files, words, session }: FolderPartProps) {
           <Button onClick={() => session.lay('files')}>{words.allFiles}</Button>
         )}
         {isLocked ? null : <Button onClick={() => session.lay('project')}>{words.project}</Button>}
-        <Button emphasis="quiet" onClick={() => void trying(of.open)}>
-          {words.otherFolder}
-        </Button>
-        <Button emphasis="quiet" onClick={() => of.close()}>
-          {words.closeFolder}
-        </Button>
+        <Menu label={words.more(name)} icon={<EllipsisIcon />} align="end">
+          <MenuItem title={words.otherFolder} onClick={() => void trying(of.open)} />
+          <MenuItem title={words.closeFolder} onClick={() => of.close()} />
+        </Menu>
       </div>
       {files === undefined || isLocked ? null : (
         <ul className={s['cards']} aria-label={name}>

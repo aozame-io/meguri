@@ -6,6 +6,7 @@ import { leftOutOf } from '@meguri-dev/core/internal';
 import { useRef, useState, type ReactNode } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, Heading, Muted, TextArea } from '#najimu-ui';
 
+import { absentIn, othersIn } from './leftOut';
 import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
@@ -94,11 +95,12 @@ export type FromTextProps = {
 };
 /** What SQL says that did not come into the drawing. Nothing where all of it did. */
 function LeftOut({ text, words }: { text: string; words: DiagramWords }) {
-  const all = leftOutOf(text);
-  return all.length === 0 ? null : (
-    <Muted>
-      {words.leftOut(all.map(([what, count]) => `${what} (${String(count)})`).join(', '))}
-    </Muted>
+  const [absent, others] = [absentIn(text), othersIn(text)];
+  return (
+    <>
+      {absent.length === 0 ? null : <Muted>{words.noTables(absent.join(', '))}</Muted>}
+      {others.length === 0 ? null : <Muted>{words.leftOut(others.join(', '))}</Muted>}
+    </>
   );
 }
 

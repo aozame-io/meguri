@@ -84,7 +84,7 @@ that was opened from a `.drawio` file stays one, so that the others who have the
 
 `formatOf` says which form a drawing is in (`'json'`, `'drawio'` or `'flow'`), and `writeDiagram` takes one as its second
 argument: `writeDiagram(diagram, 'drawio')`. `DIAGRAM_FILES` has the end of the name and the type of the files in each
-form, and `OPENED_FILES` all that `readDiagram` can open, as `showOpenFilePicker` takes it. The File menu downloads both.
+form, and `OPENED_FILES` all that `readDiagram` can open, as `showOpenFilePicker` takes it. “Download as a file” in the File menu has both.
 
 A drawing that goes from one form to the other and back is the same drawing, with the same shapes, lines, layers,
 pages and looks. What came from a `.drawio` file and is not known here goes along into the `.megu` file, and is there
@@ -494,11 +494,11 @@ ideas and plans, such as a mind map, a board of tasks and a timeline. The one yo
 there already, in the language of the editor, and is made of ordinary shapes and lines. With the [logos of AWS](#the-logos-of-aws), the
 common architectures are there too.
 
-A page with nothing on it shows a button for this too, until the first shape is there.
+A page with nothing on it shows a button for this too, until the first shape is there. “Find a shape” finds them by their name as well: “organization” or “mind map”.
 
 ## From a text
 
-“Insert from text” in the File menu makes shapes and lines of a text, and puts them below what is on the page. They are
+“Insert from text”, under “Text and XML” in the File menu, makes shapes and lines of a text, and puts them below what is on the page. They are
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
@@ -686,7 +686,7 @@ On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page
 colors are variables, places to press are buttons, and each thing that happens is one line of the script.
 You can try it in the window before you download it. What styles remember is `state` at the top of the script, and conditions ask it. Where several lines without a condition begin at one place, a press lists the ways to choose from. All variants that a component may become are in the page, and one of them is seen. Shapes that move from screen to screen fade over instead. A video that leads on when it is pressed plays there too, as does one with a text on it. The buttons of a game controller work as well.
 
-“Edit as XML…” shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
+“Edit as XML…”, under “Text and XML” in the File menu, shows all pages as a `.drawio` file has them, to look something up or to replace it everywhere. “Take the
 changes” is one step that “Undo” takes back.
 
 To hand over the same pictures again and again, such as the icons and banners of an app, say it at the shapes themselves.
@@ -1946,7 +1946,8 @@ that Drizzle has no function for gets a `customType`, and a type for SQLite beco
 
 A drawing does not hold all that a database can have. When you insert SQL or a schema of Drizzle with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
 expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
-with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
+with the whole diagram chosen. Where a key `REFERENCES` a table that the text does not make, its name is told, below the field
+with the text as well. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 
 In code, `writeSql` does the same. It works on a server too, and throws a `DiagramError` when there is no such table on the page.
 

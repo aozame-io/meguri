@@ -9,6 +9,7 @@ import { Choice, ToolButton } from '#najimu-ui';
 import { NumberRow } from './fields';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
+import { restIf } from './rest';
 
 import s from './panel.module.css';
 
@@ -147,8 +148,10 @@ export function LayoutPart({ editor, commands, words }: PanelProps & { commands:
     setSpace(commands.layoutSpace());
   };
   if (commands.inLayout() < 2) return null;
+  // Few slides have a diagram on them, and it is offered for that once its shapes are chosen
+  const isRest = editor.page().slide !== undefined && editor.selection().length === 0;
   return (
-    <section className={s['part']} aria-label={words.layout}>
+    <section className={s['part']} aria-label={words.layout} {...restIf(isRest)}>
       <Fold isNear editor={editor} title={words.layout} isSet={editor.selection().length === 0}>
         <div className={s['tools']}>
           {layoutsHere().map((name) => (

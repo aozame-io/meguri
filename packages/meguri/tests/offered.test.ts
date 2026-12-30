@@ -36,6 +36,19 @@ describe('the list', () => {
     expect(titles()).toContain('Picture or video from a file');
     expect(one('aside [role="status"]').textContent).toBe('');
   });
+  test('a template is found by its name, and stands on an empty page without being chosen', async () => {
+    const opened = await open({ diagram: newDiagram() });
+    const field = one('aside input[aria-label="Find a shape"]');
+    if (!(field instanceof HTMLInputElement)) throw new Error('no field');
+    field.value = 'organi';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await waitFor(() => all('aside section[aria-label="Templates"] button').length > 0);
+    expect(one('aside [role="status"]').textContent).toBe('');
+    all('aside section[aria-label="Templates"] button')[0]?.click();
+    await flush();
+    expect(thingsOf(opened.now()).length).toBeGreaterThan(5);
+    expect(all('aside section[aria-label="Position and size"]')).toHaveLength(0);
+  });
   test('every shape stands there once, with a name in each language', () => {
     expect(new Set(SHAPES).size).toBe(SHAPES.length);
     ['en', 'ja', 'zh'].forEach((locale) => {
