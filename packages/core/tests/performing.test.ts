@@ -1,6 +1,7 @@
 /** What the links of a drawing do over time: standing out, fading, moving the sheet, waiting, and the order of all that. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
+import { PageId, sure } from '../src/brands';
 import { glowMarks } from '../src/editor/glowMarks';
 import { actionsOf } from '../src/file/actions';
 import { endAll, follow, linkOf, open, until } from './actingLink';
@@ -139,14 +140,14 @@ describe('the order', () => {
       { wait: 10 },
       { hide: { cells: ['z'] } },
     );
-    expect(editor.page().id).toBe('p1');
+    expect(editor.page().id).toBe(sure(PageId, 'p1'));
     await until(() => hidden().includes('z'));
   });
   test('the pages go round', async () => {
     const back = await follow({ page: 'previous' });
-    expect(back.editor.page().id).toBe('p2');
+    expect(back.editor.page().id).toBe(sure(PageId, 'p2'));
     const on = await follow({ page: 'next' }, { page: 'next' }, { page: 'next' });
-    expect(on.editor.page().id).toBe('p0');
+    expect(on.editor.page().id).toBe(sure(PageId, 'p0'));
   });
   test('in the editor all of it is one step back', async () => {
     const { editor, commands, hidden, opacity } = await open(

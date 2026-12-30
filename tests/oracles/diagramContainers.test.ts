@@ -11,6 +11,7 @@ import { expect } from 'bun:test';
 
 import { array, boolean, constantFrom, integer, record } from 'fast-check';
 
+import { PageId, sure } from '../../packages/core/src/brands';
 import type { Point } from '../../packages/core/src/canvas/geometry';
 import { sceneOf } from '../../packages/core/src/draw/scene';
 import { guessed } from '../../packages/core/src/draw/text';
@@ -167,7 +168,7 @@ oracle<Input>({
   async check(input) {
     const { diagram, page } = drawn(input);
     const inside = rehomed(page, ids(input), 'lane');
-    const pages = [inside, { ...folded(inside, ['lane'], true), id: 'folded' }];
+    const pages = [inside, { ...folded(inside, ['lane'], true), id: sure(PageId, 'folded') }];
     const { pages: again } = await readDrawio(writeDrawio({ ...diagram, pages }));
     expect(again).toHaveLength(2);
     again.forEach((one, i) => {

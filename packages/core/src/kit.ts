@@ -2,6 +2,7 @@
  * Kits: components and styles of another drawing that this one uses. The drawing holds a copy of all of them, so that its
  * file needs no other one, and takes a newer copy when it is asked to.
  */
+import { PageId, sure } from './brands';
 import { soundThings } from './file/sound';
 import type { Diagram, Page, Thing } from './model';
 import { inMode } from './modes';
@@ -101,7 +102,7 @@ export function kitOf({ id, name, things, styles }: KitParts): Kit {
     kept: undefined,
   } as const;
   const page: Page = {
-    id: `kit ${id}`,
+    id: sure(PageId, `kit ${id}`),
     name,
     things: [layer, ...inside],
     grid: true,

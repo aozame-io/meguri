@@ -5,6 +5,7 @@
 import type { About } from './about';
 import type { Asks } from './asks';
 import type { Body } from './body';
+import { PageId, sure } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
 import type { Chart } from './chart';
@@ -147,7 +148,7 @@ export type Line = Common &
 export type Thing = Layer | Shape | Line;
 
 export type Page = {
-  readonly id: string;
+  readonly id: PageId;
   readonly name: string;
   /** The name of the folder that it is in, among the pages. */
   readonly folder?: string | undefined;
@@ -210,7 +211,7 @@ export const endAt = (thing: string, at?: Point): End => ({ thing, at, point: un
 export const endOn = (point: Point): End => ({ thing: undefined, at: undefined, point });
 
 export const newPage = (name: string): Page => ({
-  id: newId(),
+  id: sure(PageId, newId()),
   name,
   things: [newLayer()],
   grid: true,

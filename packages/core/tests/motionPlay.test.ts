@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { PageId, sure } from '../src/brands';
 import { newDiagram, type Shape } from '../src/model';
 import type { Motion } from '../src/motion';
 import { createPlayer, type Player, type PlayerOptions } from '../src/play/player';
@@ -140,10 +141,10 @@ describe('while the screens are tried', () => {
 describe('while pages are shown to others', () => {
   const pages = [
     pageOf({ ...part('a', 300, 0), motion: inwards }),
-    { ...pageOf(part('b', 0, 0)), id: 'q' },
+    { ...pageOf(part('b', 0, 0)), id: sure(PageId, 'q') },
     {
       ...pageOf({ ...part('c', 300, 0), motion: { ...inwards, again: 'loop' as const } }),
-      id: 'r',
+      id: sure(PageId, 'r'),
     },
   ];
   const open = (): Presenter => {
