@@ -18,7 +18,7 @@ export async function putSection(steps: Steps): Promise<void> {
   await userEvent.keyboard('{Shift>}');
   await userEvent.click(screenOf('order'));
   await userEvent.keyboard('{/Shift}');
-  await userEvent.click(canvas.getByLabelText('Order and groups', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByLabelText('Order and groups', { selector: 'summary' }));
   const page = within(canvasElement.ownerDocument.body);
   await userEvent.click(await page.findByRole('menuitem', { name: 'Put a section around it' }));
   await drawnThings(30)(steps);

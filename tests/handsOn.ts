@@ -6,7 +6,7 @@ export function handsOn(view: () => Bun.WebView) {
       if (await view().evaluate<boolean>(`Boolean(${ready})`)) return view().evaluate<T>(value);
       if (tries === 0)
         throw new Error(
-          `never true in the page: ${ready}\n${await view().evaluate<string>('window.file')}`,
+          `never true in the page: ${ready}\n${await view().evaluate<string>(`'edits: ' + window.edits + '\\n' + window.file`)}`,
         );
       await Bun.sleep(50);
       return look(tries - 1);

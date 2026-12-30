@@ -373,8 +373,16 @@
   overflow-wrap: anywhere;
 }
 
+.about,
 .detail del {
   color: var(--najimu-text-muted);
+}
+
+/* The row that is chosen has the colors of the system there, and muted letters cannot be read on them */
+@media (forced-colors: active) {
+  [aria-current] :is(.about, .detail del) {
+    color: inherit;
+  }
 }
 
 .ticks {

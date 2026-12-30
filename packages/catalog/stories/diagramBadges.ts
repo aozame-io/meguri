@@ -14,7 +14,7 @@ export async function growBadge(steps: Steps): Promise<void> {
   await openFormat(canvas, userEvent);
   await userEvent.click(await canvas.findByRole('button', { name: 'Turn into shapes' }));
   await drawnThings(5)(steps);
-  await userEvent.click(canvas.getByLabelText('Order and groups', { selector: 'summary' }));
+  await userEvent.click(await canvas.findByLabelText('Order and groups', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Scale with lines and text' }));
   const part = within(await canvas.findByRole('region', { name: 'Scale with lines and text' }));
   const size = part.getByRole('spinbutton', { name: /^Size/u });
