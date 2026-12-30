@@ -26,11 +26,12 @@ const shelf = keptShelf();
 const session = createSession(words, shelf);
 // An iPhone or an iPad ends the app while another one is in front: there it goes on where it was
 await session.start(wasOpen(), isAppleTouch() ? 'last' : undefined);
-const follow = (): void => {
-  if (hasDrawing(location.hash)) session.follow(location.hash);
+const follow = async (): Promise<void> => {
+  if (hasDrawing(location.hash)) await session.follow(location.hash);
 };
-follow();
-addEventListener('hashchange', follow);
+// Before the first picture of the app, which would be an empty drawing
+await follow();
+addEventListener('hashchange', () => void follow());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void session.keep();
 });

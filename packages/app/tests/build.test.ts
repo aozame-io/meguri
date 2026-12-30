@@ -99,6 +99,18 @@ test('the app starts with little to load', async () => {
   expect(size).toBeLessThan(1_520_000);
 });
 
+test('the page asks at once for all that the start needs, and for nothing else', async () => {
+  const page = await Bun.file(join(out, 'index.html')).text();
+  const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const asked = Array.from(
+    page.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/gu),
+    ([, file]) => file ?? '',
+  );
+  expect([main, ...asked].toSorted()).toEqual([...(await neededBy(main, new Set()))].toSorted());
+  // The style sheet holds back what comes after it
+  expect(page.indexOf('id="start"')).toBeWithin(1, page.indexOf('rel="stylesheet"'));
+});
+
 test('what draws formulas is in a file of its own, and its license is there', async () => {
   const parts = files.filter((file) => file.startsWith('part-'));
   expect(parts.some((file) => Bun.file(join(out, file)).size > 1_000_000)).toBe(true);

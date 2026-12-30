@@ -11,6 +11,7 @@ import { colorOf } from './color';
 import { changesOf, entriesOf, type Entries } from './entries';
 import { blank, BLANK_PAGE, newBase } from './fresh';
 import { writeHtml } from './htmlWrite';
+import { isAsRead } from './kept';
 import { styleOfNew } from './names';
 import { withPageIn } from './pageExtras';
 import { geometryOf, readCell } from './readCell';
@@ -120,6 +121,7 @@ const insetChanges = (before: TextLook, now: TextLook): Entries =>
       };
 
 function styleFor(style: string, before: Thing, now: Thing): string {
+  if (before === now) return style;
   if (before.kind === 'layer' || now.kind === 'layer')
     return before.locked === now.locked
       ? style
@@ -166,7 +168,8 @@ export function elementOf(thing: Thing): XmlElement {
 }
 function elementFor(thing: Thing): XmlElement {
   const kept = thing.kept ?? blank(thing);
-  const before = readCell(kept);
+  // Most of a large file is as it was: reading those cells again took half of the time of the first save
+  const before = isAsRead(thing) ? thing : readCell(kept);
   let { cell } = kept;
   let style = styleFor(cell.attrs['style'] ?? '', before, thing);
   const attrs: Record<string, string | undefined> = {};
