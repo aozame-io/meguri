@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { PageId, sure } from '../../core/src/brands';
+import { type Color, PageId, sure } from '../../core/src/brands';
 import { writeDiagram } from '../../core/src/file/open';
 import { newDiagram, newPage, richOf, type Diagram } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
@@ -15,7 +15,7 @@ afterEach(clear);
 
 const LIST = '[aria-label="Kits"]';
 /** A drawing with one component, and a color that it goes by. */
-const parts = (color: string, words = 'Buy'): Diagram => {
+const parts = (color: Color, words = 'Buy'): Diagram => {
   const { look } = made(thingId('look'), [80, 40]);
   const diagram = drawing([
     made(thingId('buy'), [80, 40], {
@@ -44,7 +44,7 @@ const choose = async (text: string, name: string): Promise<void> => {
 };
 
 test('a component of the app comes with its kit, and follows the next version when asked to', async () => {
-  const kits = (color: string) => [{ id: 'team', name: 'Team', diagram: parts(color) }];
+  const kits = (color: Color) => [{ id: 'team', name: 'Team', diagram: parts(color) }];
   const editor = await open({ defaultDiagram: newDiagram(), kits: kits('#ff0000') });
   expect(all('[aria-label="Remove the kit “Team”"]')).toHaveLength(0);
   one(`${LIST} li button[title="Button"]`).click();

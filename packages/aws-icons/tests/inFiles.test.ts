@@ -102,13 +102,14 @@ test.each([
 test('a logo that gets another color or form in the editor becomes our own picture', async () => {
   const shape = shapeIn(await read(tile('lambda', '#ED7100')));
   const { look } = shape;
-  [
+  const changes: Partial<Shape>[] = [
     { look: { ...look, fill: '#123456' } },
     { look: { ...look, stroke: '#123456' } },
     { look: { ...look, fill: undefined } },
     { shape: 'ellipse' },
     { image: 'data:image/png;base64,AAAA' },
-  ].forEach((change) => {
+  ];
+  changes.forEach((change) => {
     const changed = { ...shape, ...change };
     expect(logoed(changed)).toBe(changed);
   });

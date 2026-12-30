@@ -1,5 +1,5 @@
 /** A drawing that says what the colors of the rules mean. The rules themselves leave it as it is. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import { broken, type Measure } from '../draw/text';
 import { newShape } from '../file/fresh';
 import { richOf, type Shape, type Thing } from '../model';
@@ -36,7 +36,7 @@ const plainBox = (parent: ThingId, x: number, y: number, width: number): Shape =
   unruled: true,
 });
 
-const filled = (box: Shape, fill: string): Shape => ({
+const filled = (box: Shape, fill: Color): Shape => ({
   ...box,
   look: { ...box.look, fill, stroke: undefined },
 });

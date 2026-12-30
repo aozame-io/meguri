@@ -1,4 +1,5 @@
 /** The colors that a thing has on dark paper in place of its own: `light-dark(#fff, #222)` in a style, as diagrams.net has them. */
+import type { Color } from '../brands';
 import type { Darks, Kept } from '../model';
 import { colorOf } from './color';
 import { parseStyle } from './style';
@@ -11,7 +12,7 @@ const PAIR = /^light-dark\((?<light>.+?),(?<dark>[^,()]+(?:\([^()]*\))?)\)$/iu;
 export function darksOf(kept: Kept | undefined): Darks | undefined {
   const style = kept?.cell.attrs['style'] ?? '';
   if (!style.includes('light-dark(')) return undefined;
-  const pairs = [...parseStyle(style).values()].flatMap((value): [string, string][] => {
+  const pairs = [...parseStyle(style).values()].flatMap((value): [Color, Color][] => {
     const { light, dark } = PAIR.exec(value)?.groups ?? {};
     const [found, other] = [colorOf(light), colorOf(dark)];
     return found === undefined || other === undefined ? [] : [[found, other]];

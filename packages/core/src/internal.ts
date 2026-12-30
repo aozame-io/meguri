@@ -185,6 +185,7 @@ export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdow
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
+export { colorOf } from './file/color';
 export { isDataName } from './file/about';
 export { fontHostsFrom, fontsOf, loadFonts, onFonts, type WantedFont } from './draw/webFonts';
 export { soundSource } from './textFlow';

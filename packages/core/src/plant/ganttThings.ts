@@ -1,8 +1,8 @@
-import { NO_THING, type ThingId } from '../brands';
+import { NO_COLOR, NO_THING, type ThingId } from '../brands';
 /** A plan as shapes: a row for each task under a scale of days, and lines from what has to be done before. */
 import type { Box } from '../canvas/geometry';
 import { endAt, type Shape, type Thing } from '../model';
-import type { SketchLook, SketchNode } from '../written/sketch';
+import type { SketchEdge, SketchLook, SketchNode } from '../written/sketch';
 import { linesOf, shapesOf, type Home } from '../written/things';
 import type { Bar, Plan } from './gantt';
 import { colorIn } from './text';
@@ -21,11 +21,11 @@ const DATE_ROOM = 44;
 const STEPS = [1, 2, 7, 14, 28, 56, 91, 182, 364];
 const LOOKS = {
   bar: { fill: '#a5c8f0', stroke: '#1f5fbf' },
-  done: { fill: '#1f5fbf', stroke: 'none' },
+  done: { fill: '#1f5fbf', stroke: NO_COLOR },
   milestone: { fill: '#1f2937', stroke: '#1f2937' },
   scale: { fill: '#f3f4f6', stroke: '#d1d5db' },
-  section: { fill: '#e5e7eb', stroke: 'none' },
-  text: { fill: 'none', stroke: 'none' },
+  section: { fill: '#e5e7eb', stroke: NO_COLOR },
+  text: { fill: NO_COLOR, stroke: NO_COLOR },
 } as const satisfies Readonly<Record<string, SketchLook>>;
 
 type Row = { readonly section: string } | { readonly bar: Bar };
@@ -101,7 +101,7 @@ export function ganttThings({ bars, joins, start }: Plan, home: Home): Thing[] {
   joins.forEach(([from, to], i) => {
     const [a, b] = [ids.get(from), ids.get(to)];
     if (a === undefined || b === undefined) return;
-    const edge = {
+    const edge: SketchEdge = {
       from,
       to,
       label: '',

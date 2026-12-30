@@ -158,7 +158,7 @@ describe('a line with a body', () => {
     ]);
   });
   test('is a wire: a stroke with dashes of the other color, and its signs', () => {
-    const look = { fill: '#ffee00', strokeWidth: 4 };
+    const look = { fill: '#ffee00', strokeWidth: 4 } as const;
     const over = (as: 'wire' | 'lined'): unknown[] => {
       const marks = drawn({ body: { as }, look, end: { ...SIGN, size: 6 } });
       expect(forms(marks).slice(0, 2)).toEqual(['M0 0L90 0', 'M0 0L90 0']);

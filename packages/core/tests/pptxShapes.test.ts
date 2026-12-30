@@ -1,6 +1,7 @@
 /** Shapes and texts in PowerPoint files: they stay something that can be edited there. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { newShape } from '../src/file/fresh';
 import type { Diagram, Shape } from '../src/model';
 import { thingId } from './ids';
@@ -70,7 +71,7 @@ describe('shapes', () => {
           fill: '#ff000080',
           gradient: '#0f0',
           gradientTo: 'east',
-          stroke: 'rgb(1, 2, 3)',
+          stroke: sure(Color, 'rgb(1, 2, 3)'),
           strokeWidth: 2,
           dash: [3, 1],
           opacity: 0.5,

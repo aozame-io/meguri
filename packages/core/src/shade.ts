@@ -1,6 +1,7 @@
 /** What a shadow looks like, where it is not the usual one. */
+import type { Color } from './brands';
 export type Shade = {
-  readonly color: string;
+  readonly color: Color;
   /** From 0 to 1. */
   readonly opacity: number;
   /** How far it lies to the right of the shape, and below it. */

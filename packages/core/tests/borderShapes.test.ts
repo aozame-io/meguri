@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { assert, constantFrom, double, option, property, record, tuple } from 'fast-check';
 
 import { borderReach, soundBorder, type Border } from '../src/border';
+import type { Color } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
@@ -84,7 +85,7 @@ describe('any border', () => {
 });
 
 test('how far a line lies outside of the edge', () => {
-  const reach = (border: Border | undefined, stroke: string | undefined = '#000000'): number =>
+  const reach = (border: Border | undefined, stroke: Color | undefined = '#000000'): number =>
     borderReach({ border, stroke, strokeWidth: 8 });
   const own = { top: 1, right: 2, bottom: 6, left: 0 };
   expect(reach({ place: 'outside' })).toBe(8);

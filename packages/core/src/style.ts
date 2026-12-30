@@ -1,4 +1,5 @@
 /** Styles: colors, texts, lengths, words and switches with a name, that many things share. A style is changed once, and all of them follow. */
+import type { Color } from './brands';
 import type { TextLook } from './model';
 import type { StyledFlow } from './textFlow';
 import type { ThemeFonts } from './theme';
@@ -8,12 +9,12 @@ export type Values<T> = { readonly [K in keyof T]?: T[K] | undefined };
 type InModes<T> = { readonly modes?: Readonly<Record<string, Values<T>>> | undefined };
 /** A set of values that the styles can have, as for a dark app or for another language. */
 export type Mode = { readonly id: string; readonly name: string };
-export type ColorStyle = InModes<{ readonly color: string; readonly dark: string }> & {
+export type ColorStyle = InModes<{ readonly color: Color; readonly dark: Color }> & {
   readonly id: string;
   readonly name: string;
-  readonly color: string;
+  readonly color: Color;
   /** What it is on dark paper. Left out, that is worked out from the color. */
-  readonly dark?: string | undefined;
+  readonly dark?: Color | undefined;
 };
 /** What a style says of a text. Its color has a style of its own. */
 export type TextStyleLook = Pick<

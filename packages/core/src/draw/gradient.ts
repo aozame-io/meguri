@@ -1,9 +1,10 @@
 /** A color that turns into another one across a shape. */
+import { NO_COLOR } from '../brands';
 import { mark, type Mark } from '../canvas/marks';
 import type { Look } from '../model';
 
 /** An id that means the same in every drawing with this gradient. */
-export const gradientId = ({ fill = 'none', gradient = 'none', gradientTo }: Look): string =>
+export const gradientId = ({ fill = NO_COLOR, gradient = NO_COLOR, gradientTo }: Look): string =>
   `meguri-${`${fill}-${gradient}-${gradientTo}`.replaceAll(/[^\w-]/gu, '_')}`;
 
 const SHINE = 'meguri-shine';

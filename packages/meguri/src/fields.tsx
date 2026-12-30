@@ -1,5 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import type { Color } from '@meguri-dev/core';
+import { colorOf } from '@meguri-dev/core/internal';
+
 import { useEffect, useLayoutEffect, useRef } from '#jsx';
 import {
   Button,
@@ -135,19 +138,22 @@ type ColorWords = Pick<DiagramWords, 'colorNames' | 'swatches' | 'pickColor'>;
 export type ColorChooserProps = {
   label: string;
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: Color) => void;
   words: ColorWords;
 };
 
 /** A button with a color, that opens what it is chosen with: its code first, to type or paste one. */
 export function ColorChooser(props: ColorChooserProps) {
   const { label, value, onChange, words } = props;
-  const pick = async (): Promise<void> => {
-    const color = await pickColor();
+  const take = (typed: string | undefined): void => {
+    const color = colorOf(typed);
     if (color !== undefined) onChange(color);
   };
+  const pick = async (): Promise<void> => {
+    take(await pickColor());
+  };
   return (
-    <ColorPopover label={label} value={value} align="end" onChange={onChange}>
+    <ColorPopover label={label} value={value} align="end" onChange={take}>
       <ColorInput />
       <ColorPlane />
       <ColorSlider channel="hue" />
@@ -171,8 +177,8 @@ export type ColorRowProps = {
   /** Nothing is no color at all, where that is allowed. */
   value: string | undefined;
   /** What it becomes when it is switched on. Left out, there is always a color. */
-  standard?: string;
-  onChange: (value: string | undefined) => void;
+  standard?: Color;
+  onChange: (value: Color | undefined) => void;
   words: ColorWords;
 };
 

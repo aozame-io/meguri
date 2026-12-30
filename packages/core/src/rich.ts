@@ -1,4 +1,5 @@
 /** Texts of which each piece can have a look of its own. */
+import type { Color } from './brands';
 import type { ListKind } from './lists';
 
 /** A piece of a text with one look. What is left out is as the whole text is. */
@@ -8,11 +9,11 @@ export type Run = {
   readonly italic?: boolean | undefined;
   readonly underline?: boolean | undefined;
   readonly strike?: boolean | undefined;
-  readonly color?: string | undefined;
+  readonly color?: Color | undefined;
   readonly size?: number | undefined;
   readonly family?: string | undefined;
   /** A color behind these letters. */
-  readonly back?: string | undefined;
+  readonly back?: Color | undefined;
   /** Small, below or above the others. */
   readonly level?: 'sub' | 'sup' | undefined;
   /** For the line that begins with it, or for the cell where the line has several, apart by tabs. */

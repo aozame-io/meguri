@@ -5,7 +5,7 @@
 import type { About } from './about';
 import type { Asks } from './asks';
 import type { Body } from './body';
-import { PageId, type ThingId, sure } from './brands';
+import { type Color, PageId, type ThingId, sure } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Size } from './canvas/view';
 import type { Chart } from './chart';
@@ -49,7 +49,7 @@ export type Kept = {
 };
 
 /** What stands for some of the colors of a thing on dark paper, by those colors. The others get one that is worked out. */
-export type Darks = Readonly<Record<string, string>>;
+export type Darks = Readonly<Record<string, Color>>;
 
 type Common = About & {
   readonly id: ThingId;
@@ -158,7 +158,7 @@ export type Page = {
   readonly grid: boolean;
   readonly gridSize: number;
   /** The color of the paper. */
-  readonly background: string | undefined;
+  readonly background: Color | undefined;
   /** Whether formulas in the texts are drawn: `$$…$$`, `\\(…\\)` and AsciiMath between backticks. */
   readonly math?: boolean | undefined;
   /** What changes the look of things by their data. The first rule that sets something wins. */

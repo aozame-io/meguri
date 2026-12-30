@@ -96,7 +96,7 @@ const all = (marks: readonly (Mark | string)[]): Mark[] =>
   marks.flatMap((one) => (typeof one === 'string' ? [] : [one, ...all(one.children)]));
 const numbersOf = (d: unknown): number[] =>
   [...String(d).matchAll(/-?[\d.]+/gu)].map(([number]) => Number(number));
-const shade = { color: '#445566', opacity: 0.5, x: 0, y: 0, blur: 0 };
+const shade = { color: '#445566', opacity: 0.5, x: 0, y: 0, blur: 0 } as const;
 const cast = (change: Partial<Effect>): Mark[] =>
   withEffects(
     { marks: [], form: box(200, 100), size, casts: true },
