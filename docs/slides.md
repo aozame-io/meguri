@@ -86,7 +86,7 @@ The steps begin again at the end, unless you take that away.
 
 ## Fine points
 
-### Slides and presenting
+### While editing and presenting
 
 - A picture, a printed page and a PDF have exactly the size of the slide. Slides stay white in the dark theme.
 - While you edit, in pictures and on paper, everything that comes up is there from the start.
