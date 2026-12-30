@@ -1,4 +1,5 @@
 /** Files of Markdown: each diagram of Mermaid in one is a page, and all else stays as it was written. */
+import type { PageId } from '../brands';
 import type { MarkdownBlock } from '../markdown';
 import { newPage, type Diagram, type Page } from '../model';
 import { isMermaid } from '../written/written';
@@ -101,7 +102,7 @@ export function readMarkdown(source: string): Diagram {
   };
 }
 
-const named = (page: Page, id: string, name: string): Page => ({ ...page, id, name });
+const named = (page: Page, id: PageId, name: string): Page => ({ ...page, id, name });
 const LINE_ENDS = /\r\n?/gu;
 /** What was typed in a field, which knows only one end of a line, with the ends of the lines as they were in the file. */
 function withLineEnds(source: string, typed: string): string {

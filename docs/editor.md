@@ -187,8 +187,18 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
 
-“Edit the whole document” in the File menu opens the text of the file with the text as it is read beside it, diagrams included. Write
-the words there, or a new `mermaid` block, which becomes a page. Pictures of the file are shown as their names only, and HTML as its text.
+The file is shown as it is read, diagrams included. “Text” and “Diagram” in the bar change between that and the drawing.
+
+- Press a paragraph, a heading, a list, a table or a code block to write in it, right there and in Markdown. Escape or a press beside
+  it ends that.
+- Enter begins a new paragraph, or the next item of a list. Shift+Enter begins a new line. Tab moves an item of a list in, Shift+Tab
+  out. Backspace at the beginning joins a block to the one before it, and ↑ and ↓ go on in the next one.
+- The bar has bold (Ctrl+B or ⌘B), italic (Ctrl+I), code (Ctrl+E), links (Ctrl+K), the kind of a paragraph, and what can be added: a
+  table, a code block, a line, a diagram.
+- “Edit the diagram” below a diagram opens its page.
+- Pictures of the file are shown as their names only, and HTML as its text. Nothing in a file is run.
+
+“Edit the whole document” in the File menu opens the whole text of the file with the text as it is read beside it.
 
 `readDiagram(text, { name: 'plan.md' })` reads a text as Markdown because of its name. Without a name it is known by the diagrams in
 it. `writeDiagram(diagram)` gives the whole file again.
@@ -578,7 +588,7 @@ connection points” brings back those that every shape has. They are seen while
 as `points`.
 
 While you drag, a shape stops where an edge or a middle of it is in line with another shape, and a guide line
-shows with which. A side that you pull stops at the edges of others too. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
+shows with which. A side that you pull stops at the edges of others too, and where the shape is as wide or as high as another one. It also stops where the gaps to its neighbors are the same, and the gaps are shown. While you change its size or turn it, the size or the angle is shown below the shape.
 
 Where there is little room, as on a phone, the bar has some of its tools under “More tools”, and the format panel and the comments open below the drawing. On a phone on its side, they open beside it.
 

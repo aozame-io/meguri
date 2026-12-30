@@ -1,4 +1,5 @@
 /** The pages as a whole: a second one of a page, and where they stand. */
+import { PageId, sure } from '../brands';
 import { newId } from '../id';
 import type { Page, Thing } from '../model';
 import type { Editor } from './editor';
@@ -18,7 +19,7 @@ function secondOf(page: Page, name: string): Page {
     from: ids.get(from) ?? from,
     to: ids.get(to) ?? to,
   }));
-  return { ...page, id: newId(), name, things, comments: undefined, measures };
+  return { ...page, id: sure(PageId, newId()), name, things, comments: undefined, measures };
 }
 
 export function pageCommands(editor: Editor) {

@@ -4,6 +4,8 @@ export type LinkWords = {
   readonly person: string;
   /** The link was cut off, or changed on its way. */
   readonly badLink: string;
+  /** There is more in a file or a link than can be opened. */
+  readonly tooLarge: string;
   /** Above a drawing that came with a link. */
   readonly fromLink: string;
   /** The button, and the window that makes a link. */
@@ -27,6 +29,7 @@ const en: LinkWords = {
   person: 'Person',
   badLink:
     'This link is not whole, so its diagram could not be opened. Ask for the link once more, or for the diagram as a file.',
+  tooLarge: 'This file is too large. It can have 500 MB, and 2 million shapes and lines.',
   fromLink:
     'This diagram came with a link. Look around and change it as you like: your changes are kept in a copy of your own.',
   share: 'Share',
@@ -48,6 +51,7 @@ const ja: LinkWords = {
   person: '人',
   badLink:
     'リンクが途中で切れているか、壊れているため、図を開けませんでした。もう一度リンクを送ってもらうか、ファイルでもらってください。',
+  tooLarge: 'このファイルは大きすぎます（上限は 500 MB、図形と線 200 万個）。',
   fromLink: 'リンクで届いた図です。自由に動かせます。変更は、あなた用のコピーに残ります。',
   share: '共有',
   link: 'リンクで見せる',
@@ -67,6 +71,7 @@ const ja: LinkWords = {
 const zh: LinkWords = {
   person: '人',
   badLink: '此链接不完整或已损坏，无法打开其中的图。请对方重新发送链接，或者发送文件。',
+  tooLarge: '此文件太大（上限为 500 MB，200 万个图形和连线）。',
   fromLink: '这是通过链接收到的图，可以随意更改。更改会保存在你自己的副本中。',
   share: '分享',
   link: '用链接分享',

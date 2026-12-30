@@ -17,6 +17,7 @@ import { sharedIn } from './shared';
 import { backdropIn, paperIn } from './sheets';
 import { notesIn, slideIn } from './slides';
 import { soundThings } from './sound';
+import { pageId } from './values';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
 const thingsOf = (root: XmlElement | undefined): Thing[] =>
@@ -38,7 +39,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
   const [root] = elementsOf(model, 'root');
   const things = thingsOf(root);
   return {
-    id: page.attrs['id'] ?? newId(),
+    id: pageId(page.attrs['id'] ?? newId(), 'the id of a page'),
     name: page.attrs['name'] ?? `Page-${String(at + 1)}`,
     folder: folderIn(things[0]?.kept?.around),
     things,

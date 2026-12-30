@@ -1,5 +1,7 @@
 /** Where something that is dragged lines up with what stands around it. */
+import type { Gap } from './gaps';
 import type { Box, Point } from './geometry';
+import { sameSizes } from './sameSize';
 
 /** A line on the sheet, from one end of what lines up to the other. */
 export type GuideLine = { readonly from: Point; readonly to: Point };
@@ -99,7 +101,7 @@ export function snapped(
   };
 }
 
-/** The same for a box that is pulled by a handle: only its pulled edges go to the edges of others. */
+/** The same for a box that is pulled by a handle: only its pulled edges go to the edges of others, or as far as the box is as large as one of them. */
 export function snappedEdges(
   box: Box,
   others: readonly Box[],
@@ -108,7 +110,13 @@ export function snappedEdges(
     pulls,
     places = NO_PLACES,
   }: { reach: number; pulls: Readonly<Record<Axis, number>>; places?: Places },
-): { box: Box; lines: readonly GuideLine[]; axes: readonly Axis[] } {
+): {
+  box: Box;
+  lines: readonly GuideLine[];
+  axes: readonly Axis[];
+  /** The sizes that are the same, where no edge lines up. */
+  sizes: readonly Gap[];
+} {
   let next = box;
   const axes = (['x', 'y'] as const).filter((axis) => {
     const size = SIZE[axis];
@@ -121,6 +129,8 @@ export function snappedEdges(
         return [from - edge, to - edge];
       }),
       ...places[axis].map((place) => place - edge),
+      // Last, as of two that are as near the edge counts
+      ...others.map((other) => Math.sign(pulls[axis]) * (other[size] - box[size])),
     ];
     const by = ways.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a), Infinity);
     const length = box[size] + Math.sign(pulls[axis]) * by;
@@ -129,9 +139,18 @@ export function snappedEdges(
     return true;
   });
   /** Of the others, only the pulled edge counts. */
-  const lines = axes.flatMap((axis) => {
+  const linesAt = (axis: Axis): GuideLine[] => {
     const at = pulls[axis] < 0 ? next[axis] : next[axis] + next[SIZE[axis]];
     return linesOf({ ...next, [axis]: at, [SIZE[axis]]: 0 }, others, axis).slice(0, 1);
-  });
-  return { box: next, lines, axes };
+  };
+  const isOnPlace = (axis: Axis): boolean =>
+    places[axis].some((place) => spots(next, axis).some((spot) => same(spot, place)));
+  return {
+    box: next,
+    lines: axes.flatMap(linesAt),
+    axes,
+    sizes: axes.flatMap((axis) =>
+      linesAt(axis).length > 0 || isOnPlace(axis) ? [] : sameSizes(next, others, axis),
+    ),
+  };
 }

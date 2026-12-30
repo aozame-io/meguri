@@ -41,7 +41,7 @@ export function Plan() {
   a `.pptx` file that can be changed in PowerPoint.
 - **Mermaid in and out.** A `.mmd` file or a pasted text becomes a drawing. A diagram that is changed there changes its text, with the
   comments left as they were.
-- **Diagrams in Markdown.** The Mermaid diagrams of a `.md` file are pages here, and are saved back into it. The words around them can be edited too, and stay as they are otherwise.
+- **Diagrams in Markdown.** The Mermaid diagrams of a `.md` file are pages here, and are saved back into it. The words around them are written in right where they are read, and stay as they are otherwise.
 - **PlantUML in.** `.puml` files with sequence, class, use case, component, state and activity diagrams are opened the same way.
 - **Lines follow.** A line that ends at a shape moves with it and finds its way around the two shapes.
 - **By mouse, finger and keyboard.** Every shape can be reached, moved, joined and written on with the keyboard.

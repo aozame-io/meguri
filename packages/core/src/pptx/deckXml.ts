@@ -1,6 +1,6 @@
 /** Finding one's way in the files of a PowerPoint file, and reading their lengths and numbers. */
-import { FAR } from '../file/find';
 import { elementsOf, textIn, type XmlElement } from '../file/xml';
+import { MOST } from '../outside';
 
 const localName = ({ name }: XmlElement): string => name.slice(name.indexOf(':') + 1);
 
@@ -51,7 +51,7 @@ const near = (value: number | undefined): number | undefined =>
 /** A number with three places behind the point, and never the 0 below 0. */
 export const tidy = (value: number): number => Math.round(value * 1000) / 1000 + 0;
 const sound = (value: number): number | undefined =>
-  Number.isFinite(value) && Math.abs(value) <= FAR ? value : undefined;
+  Number.isFinite(value) && Math.abs(value) <= MOST.far ? value : undefined;
 const read = (value: string | undefined): number =>
   value === undefined || value.trim() === '' ? Number.NaN : Number(value);
 

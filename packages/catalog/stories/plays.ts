@@ -51,7 +51,7 @@ import {
   turnWrap,
 } from './diagramPanels';
 import { askOnTop } from './diagramPassages';
-import { formLine, ringShape, shapeCup } from './diagramPen';
+import { drawShapes, formLine, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
 import {
@@ -154,6 +154,7 @@ export const plays = {
   readCard,
   readChanges,
   readNotes,
+  drawShapes,
   ringShape,
   scrollShop,
   settleComment,

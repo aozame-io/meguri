@@ -231,10 +231,10 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           {isToldFile(name) && inFile && opened !== noted ? (
             <Notice onClose={() => setNoted(opened)}>{words.told}</Notice>
           ) : null}
-          {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
-            <Notice onClose={() => setNoted(opened)}>
-              {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
-            </Notice>
+          {opened === noted ||
+          (opened.markdown?.blocks.length ?? 0) === 0 ||
+          formOf(title) !== 'md' ? null : (
+            <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
           )}
           {atList && shelf !== undefined ? (
             <DrawingList
