@@ -79,7 +79,7 @@ is a drawing of its own, saved as `.megu`.
 “All files” beside the name of the folder shows everything in it as a tree, with the chosen file beside it.
 
 - PDFs, page by page, with text that can be selected. One with a password is not shown.
-- Texts such as code, CSV and JSON. They are changed in place, and “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet.
+- Texts such as code, CSV and JSON. They are changed in place, and “Save” or Ctrl+S (⌘S) writes them into the file. A dot in the tree marks what is not saved yet. Code is colored by its language, up to 100 KB.
 - Pictures.
 - Drawings and Markdown. “Edit” opens them in the editor.
 
