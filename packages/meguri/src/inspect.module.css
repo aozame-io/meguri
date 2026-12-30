@@ -11,7 +11,8 @@
   border-block-start: 1px solid var(--najimu-border);
 }
 
-.title {
+/* Twice, to come before the size of `Heading`, whatever is loaded first */
+.title.title {
   font-size: var(--najimu-text-s);
 }
 

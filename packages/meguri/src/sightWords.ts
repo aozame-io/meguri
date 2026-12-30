@@ -16,6 +16,11 @@ export type SightWords = {
   styleStrays: string;
   /** How far an arrow key moves something. */
   nudgeBy: string;
+  /** How the hand draws. */
+  onlyPen: string;
+  brush: string;
+  brushWidth: string;
+  brushPressure: string;
   nudgeWithShift: string;
   contrast: string;
   /** How well it can be read, by the guidelines for the web. */
@@ -38,6 +43,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     strayColor: (color, style, count) => `${color} → ${style} (${String(count)}×)`,
     styleStrays: 'Use the styles for all',
     selectOthers: 'Select the others',
+    onlyPen: 'Only the pen draws, fingers move the sheet',
+    brush: 'Brush',
+    brushWidth: 'Width of the brush',
+    brushPressure: 'Effect of the pressure',
     nudgeBy: 'Arrow keys move by',
     nudgeWithShift: 'With Shift',
     contrast: 'Contrast',
@@ -57,6 +66,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     strayColor: (color, style, count) => `${color} → ${style}（${String(count)} か所）`,
     styleStrays: '全部スタイルに合わせる',
     selectOthers: '選択を反転',
+    onlyPen: 'ペンだけで描く（指は図を動かす）',
+    brush: '筆',
+    brushWidth: '筆の太さ',
+    brushPressure: '筆圧の効き',
     nudgeBy: '矢印キーで動く幅',
     nudgeWithShift: 'Shift を押しながら',
     contrast: 'コントラスト',
@@ -76,6 +89,10 @@ export const SIGHT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', SightWords>> = {
     strayColor: (color, style, count) => `${color} → ${style}（${String(count)} 处）`,
     styleStrays: '全部使用样式',
     selectOthers: '反选',
+    onlyPen: '仅用笔绘制（手指移动画面）',
+    brush: '画笔',
+    brushWidth: '画笔粗细',
+    brushPressure: '笔压的效果',
     nudgeBy: '方向键移动的距离',
     nudgeWithShift: '按住 Shift 时',
     contrast: '对比度',

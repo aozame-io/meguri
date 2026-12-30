@@ -2,6 +2,7 @@
 import { sure, ThingId } from '../brands';
 import { add, turned, type Point } from '../canvas/geometry';
 import type { Component } from '../component';
+import { forCopies } from '../file/actions';
 import { newId } from '../id';
 import type { End, Line, Look, Page, RichText, Shape, TextLook, Thing } from '../model';
 import { worded } from '../runs';
@@ -234,7 +235,8 @@ export function renewed(
   const maybe = (id: string | undefined): string | undefined =>
     id === undefined ? undefined : idOf(id);
   const things = page.things.map((thing): Thing => {
-    const common = { id: idOf(thing.id), parent: maybe(thing.parent) };
+    const link = thing.link === undefined ? undefined : forCopies(thing.link, idOf);
+    const common = { id: idOf(thing.id), parent: maybe(thing.parent), link };
     if (thing.kind !== 'line') return { ...thing, ...common };
     const { from, to } = thing;
     return {
@@ -246,7 +248,11 @@ export function renewed(
   });
   const comments = page.comments?.map((comment) => ({ ...comment, on: maybe(comment.on) }));
   const measures = page.measures?.map(({ from, to }) => ({ from: idOf(from), to: idOf(to) }));
-  return { page: { ...page, things, comments, measures }, idOf };
+  const opening = page.opening && {
+    ...page.opening,
+    link: forCopies(page.opening.link, idOf),
+  };
+  return { page: { ...page, things, comments, measures, opening }, idOf };
 }
 
 export const withLook = (page: Page, ids: readonly string[], look: Partial<Look>): Page =>

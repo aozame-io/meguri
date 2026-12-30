@@ -1,4 +1,4 @@
-import { expect, waitFor } from '@soroe/soroe/test';
+import { expect, fireEvent, waitFor } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
 import { openFormat, type Steps } from './diagramPanels';
@@ -64,6 +64,34 @@ export async function ringShape({ canvas, userEvent }: Steps): Promise<void> {
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(10));
   drawing.focus();
   await userEvent.keyboard('{Escape}');
+}
+
+/** Paints a wave with a pen that is pressed harder in the middle of each stroke. */
+export async function paintWave({ canvas, userEvent }: Steps): Promise<void> {
+  const drawing = await canvas.findByRole('application', { name: 'Drawing' });
+  await openFormat(canvas, userEvent);
+  await userEvent.click(canvas.getByRole('button', { name: 'Freehand' }));
+  await userEvent.click(await canvas.findByRole('checkbox', { name: 'Brush' }));
+  const { left, top, width, height } = drawing.getBoundingClientRect();
+  const paint = async (down: number): Promise<void> => {
+    const at = (i: number) => ({
+      clientX: left + width * (0.2 + (0.6 * i) / 60),
+      clientY: top + height * down + 30 * Math.sin((i / 60) * 4 * Math.PI),
+      pressure: Math.max(0.05, Math.sin((i / 60) * Math.PI)),
+      pointerId: 1,
+      pointerType: 'pen',
+    });
+    await fireEvent.pointerDown(drawing, at(0));
+    await Promise.all(
+      Array.from({ length: 60 }, (_, i) => fireEvent.pointerMove(drawing, at(i + 1))),
+    );
+    await fireEvent.pointerUp(drawing, at(60));
+  };
+  await paint(0.3);
+  await paint(0.55);
+  await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(2));
+  // The browser keeps it for the next drawing, and the other stories have the usual line
+  localStorage.removeItem('meguri.sketching');
 }
 
 /** Draws a rectangle and an ellipse with their keys, from corner to corner. */

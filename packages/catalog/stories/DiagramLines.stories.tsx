@@ -44,6 +44,12 @@ export const Freehand: Story = {
   play: inEnglish(plays.ringShape),
 };
 
+/** While “Freehand” is on, the format panel has a brush, which is wider where a pen is pressed harder, and lets only the pen draw. */
+export const Painting: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.paintWave),
+};
+
 /** The tools for a rectangle, an ellipse and a text draw from corner to corner. R, O and T take them while nothing is chosen. With Shift the shape is as wide as high, and a single press puts one of the usual size. */
 export const DrawnByHand: Story = {
   args: { label: 'New drawing', defaultDiagram: samples.empty },
