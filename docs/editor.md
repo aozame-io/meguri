@@ -1838,7 +1838,7 @@ not pictures of them. There are two ways to one:
   keeps a copy, so it works without a network. After another build, choose the folder again: the new one takes the place
   of the old one, also in the drawings.
 
-“Try a sample” opens a small published catalog, to see what this is. Then:
+“Try a sample” opens a published catalog, to see what this is. Then:
 
 - Press a component, or drag it onto the page. The search finds single stories too, such as “Button: Danger”.
 - Choose it, and the panel has its stories and its props: texts, numbers, choices and check marks. Props that take
@@ -1852,7 +1852,7 @@ reader can open more of them:
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;

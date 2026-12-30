@@ -1278,7 +1278,7 @@ export default function WithKits() {
 - **URL から**: 欄にカタログの URL を入れて「+」を押す。カタログのどのページの URL でもかまいません。
 - **パソコンから**: ビルドで書き出したフォルダーを「フォルダー」で選ぶ。ZIP にまとめたものも選べます。アプリが写しを持つので、ネットが無くても使えます。ビルドし直したら、もう一度選んでください。図に置いたものも含めて、新しいものに替わります。
 
-「見本を試す」を押すと、公開されている小さなカタログが開きます。開いたあとは、次のように使います。
+「見本を試す」を押すと、公開されているカタログが開きます。開いたあとは、次のように使います。
 
 - コンポーネントを押すか、ページにドラッグする。検索では「Button: Danger」のように、ストーリーも 1 つずつ見つかります。
 - 置いたものを選ぶと、パネルでストーリーと props を変えられる。文字、数、選択肢、オンとオフに対応しています。関数、リスト、要素を受け取る props は、ここでは変えられません。
@@ -1290,7 +1290,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;
