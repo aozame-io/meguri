@@ -151,6 +151,8 @@ Files of PlantUML (`.puml`, `.plantuml`, `.pu`) are opened like this too. Each d
 
 Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#from-a-text), and keep their SQL in the same way.
 
+A schema of [Drizzle](https://orm.drizzle.team) (`.ts`) becomes [the same tables](#from-a-text). The drawing keeps its text too. It is only read: what you change in the drawing does not go back into it.
+
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
 ```ts nocheck
@@ -162,7 +164,7 @@ withTold(diagram, newSql);
 ```
 
 `writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
-Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
+Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read. `withTold` also takes a schema of Drizzle, so that the tables follow the code.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
 
@@ -429,6 +431,9 @@ like any others from then on: they can be moved, written on and joined. The text
   `@startyaml`) are read too
 - `CREATE TABLE` of SQL, with the foreign keys and the comments that come after it, as in a dump of PostgreSQL or MySQL. Each table
   becomes a [table of a database](#tables-of-a-database) with its columns, and each foreign key a line between two of them
+- a schema of [Drizzle](https://orm.drizzle.team) for PostgreSQL, MySQL or SQLite, in TypeScript. It becomes tables in the same
+  way, with `/** … */` as their descriptions. The code is only read, never run, so a value that only the program knows stays out. Paste
+  the files of a schema one after the other when it has several. Where nothing says `references`, the lines come from its `relations`
 - a table with commas (CSV), or rows that are copied from a spreadsheet. Each row becomes a shape with what its `name`
   column says, or its first one
 - a plain list. What is indented comes from the line above it, and `a -> b` or `a -> says -> b` joins two
@@ -549,9 +554,15 @@ In an SVG the shapes move by themselves wherever it is shown, also in a README, 
 There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
 that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
-The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
-shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
-diagrams.net exports is opened too.
+The kind “HTML” makes one file with all pages that opens in any browser, for those who only
+look at the drawing. They move about in it, zoom, look for texts, go from page to page, and follow the links of the shapes. Lines flow
+and shapes move in it. The editor is not in it, so the file is small: a drawing with a few dozen shapes has 20 to 50 KB. It follows the light or dark
+theme of the reader, and can be opened here and edited again. The HTML that diagrams.net exports is opened too.
+
+[Slides](#slides) fill the window in it: the arrow keys, the space bar and a click go on to the next one, and “Full screen” leaves nothing else in sight. What comes up one by one is there from the start.
+
+Nothing that is written in a drawing can run in the file: the browser is told to run no script but the small one that moves the drawing. Where not even
+that is allowed, the pages stand below each other. Folding containers and links that do something on the page need the editor.
 
 On a page with [screens](#screen-flows), the kind “HTML/CSS/JS” makes a page of the web of them: a ZIP with `index.html`,
 `style.css`, `script.js` and the pictures. Open `index.html`, and the screens go on when you press them, without a server.
@@ -1811,10 +1822,13 @@ With nothing chosen, “Tables of this page” in the format panel lists all tab
 “Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
-“Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
+“Export the tables (SQL, Drizzle, document)…” in the File menu shows the tables on the page as SQL or as a schema of Drizzle for PostgreSQL, MySQL or SQLite, or as a
 document in Markdown that lists the columns of each table. Types that a database does not have get the name that they have there. Indexes get names of their own.
 
-A drawing does not hold all that a database can have. When you insert SQL with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
+The schema of Drizzle is for version 0.45 and for 1.0. It has no `relations`, as those are written another way in each of the two. A type
+that Drizzle has no function for gets a `customType`, and a type for SQLite becomes one of the five that Drizzle has there.
+
+A drawing does not hold all that a database can have. When you insert SQL or a schema of Drizzle with a `CHECK`, a view, a trigger, or an index with more than its columns (a condition, an
 expression, another order), a window says what did not come into the drawing and how often, and so does the format panel
 with the whole diagram chosen. Settings of storage, such as `ENGINE`, and rows (`INSERT`) are left out without a word.
 

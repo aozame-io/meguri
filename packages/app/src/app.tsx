@@ -15,9 +15,9 @@ import { fileItems } from './fileItems';
 import { formOf, isToldFile } from './format';
 import { handOn } from './handOn';
 import { HeadEnd, HeadStart, type HeadProps } from './head';
-import { History } from './historyLater';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
+import { Files, History, Project } from './overLater';
 import { platform } from './platform';
 import type { Session } from './sessionState';
 import type { Shelf } from './shelf';
@@ -76,6 +76,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [browser, setBrowser] = useState(pwa.get());
   const { name, opened, edited, question, failed, inFile, atList, entries, current } = state;
   const { over } = state;
+  /** What lies over it takes the whole window. */
+  const isCovered = over === 'history' || over === 'files' || over === 'project';
   /** It is still as it came with a link. */
   const isLinked = state.fromLink && current === undefined;
   /** Nobody else keeps it. */
@@ -132,7 +134,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <main className={s['app']}>
         {/* The drawing stays as it is below the history, with all that can be undone */}
-        <div className={s['under']} inert={over === 'history'}>
+        <div className={s['under']} inert={isCovered}>
           {atList ? (
             <header className={s['head']}>
               <HeadStart {...head} />
@@ -209,6 +211,22 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         </div>
         {over === 'history' ? (
           <History language={language} name={words.history} session={session} title={title} />
+        ) : null}
+        {over === 'project' && ofFolder.folder !== undefined ? (
+          <Project
+            language={language}
+            title={words.project}
+            folder={ofFolder.folder.handle}
+            session={session}
+          />
+        ) : null}
+        {over === 'files' ? (
+          <Files
+            language={language}
+            session={session}
+            alone={state.alone}
+            folder={ofFolder.folder}
+          />
         ) : null}
       </main>
     </UiProvider>

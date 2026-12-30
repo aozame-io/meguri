@@ -55,9 +55,10 @@ export type FromTextWords = {
 export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>> = {
   en: {
     fromText: 'Insert from text',
-    textFinds: 'Mermaid PlantUML SQL CREATE TABLE CSV import database ER code',
+    textFinds:
+      'Mermaid PlantUML SQL CREATE TABLE Drizzle ORM TypeScript CSV import database ER code',
     fromTextHint:
-      'A flowchart, state, class, entity relationship or sequence diagram, a mind map, a Gantt chart or a C4 diagram of Mermaid, a diagram of PlantUML, CREATE TABLE of SQL, or a CSV table.',
+      'A flowchart, state, class, entity relationship or sequence diagram, a mind map, a Gantt chart or a C4 diagram of Mermaid, a diagram of PlantUML, CREATE TABLE of SQL, a schema of Drizzle, or a CSV table.',
     fromTextField: 'Text',
     insert: 'Insert',
     madeOfText: 'Made from a text',
@@ -92,16 +93,17 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
       `Not in the drawing: ${what}. They are missing when the tables are exported again.`,
     cancel: 'Cancel',
     unknownText:
-      'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL and no CSV table with rows.',
+      'This is none of these diagrams of Mermaid or PlantUML, no CREATE TABLE of SQL, no schema of Drizzle and no CSV table with rows.',
     unreadLine: (line) => `Line ${String(line)} could not be read.`,
     unfinishedLine: (line) =>
       `Line ${String(line)} is not finished yet. The drawing follows once it is.`,
   },
   ja: {
     fromText: 'テキストから図を作る',
-    textFinds: 'Mermaid マーメイド PlantUML SQL CSV 読み込み 取り込み データベース ER 図 コード',
+    textFinds:
+      'Mermaid マーメイド PlantUML SQL Drizzle ORM ドリズル CSV 読み込み 取り込み データベース ER 図 コード',
     fromTextHint:
-      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、マインドマップ、ガントチャート、C4 図、PlantUML の図、SQL の CREATE TABLE、CSV の表のどれかを貼り付けてください。',
+      'Mermaid のフローチャート、状態遷移図、クラス図、ER 図、シーケンス図、マインドマップ、ガントチャート、C4 図、PlantUML の図、SQL の CREATE TABLE、Drizzle のスキーマ、CSV の表のどれかを貼り付けてください。',
     fromTextField: 'テキスト',
     insert: '図に入れる',
     madeOfText: 'テキストから作った図',
@@ -135,15 +137,15 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     leftOut: (what) => `図に入らなかったもの: ${what}。テーブルを書き出しても出てきません。`,
     cancel: 'キャンセル',
     unknownText:
-      '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、行のある CSV の表のどれでもありません。',
+      '対応している Mermaid と PlantUML の図、SQL の CREATE TABLE、Drizzle のスキーマ、行のある CSV の表のどれでもありません。',
     unreadLine: (line) => `${String(line)} 行目を読み取れませんでした。`,
     unfinishedLine: (line) => `${String(line)} 行目がまだ途中です。書き終わると図が変わります。`,
   },
   zh: {
     fromText: '从文本生成图',
-    textFinds: 'Mermaid PlantUML SQL CSV 导入 数据库 ER 图 代码',
+    textFinds: 'Mermaid PlantUML SQL Drizzle ORM CSV 导入 数据库 ER 图 代码',
     fromTextHint:
-      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图、时序图、思维导图、甘特图或 C4 图，PlantUML 的图，SQL 的 CREATE TABLE 语句，或 CSV 表格。',
+      '请粘贴 Mermaid 的流程图、状态图、类图、ER 图、时序图、思维导图、甘特图或 C4 图，PlantUML 的图，SQL 的 CREATE TABLE 语句，Drizzle 的 schema，或 CSV 表格。',
     fromTextField: '文本',
     insert: '插入',
     madeOfText: '由文本生成的图',
@@ -173,7 +175,7 @@ export const FROM_TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', FromTextWords>
     leftOut: (what) => `未包含在图中的内容：${what}。重新导出表时也不会出现。`,
     cancel: '取消',
     unknownText:
-      '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句或有数据行的 CSV 表格。',
+      '这既不是受支持的 Mermaid 或 PlantUML 图，也不是 SQL 的 CREATE TABLE 语句、Drizzle 的 schema 或有数据行的 CSV 表格。',
     unreadLine: (line) => `无法读取第 ${String(line)} 行。`,
     unfinishedLine: (line) => `第 ${String(line)} 行还没有写完。写完后图会随之变化。`,
   },

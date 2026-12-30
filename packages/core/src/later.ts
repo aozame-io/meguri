@@ -3,6 +3,7 @@
  * are loaded with `import()` take something from here. What they took from `index.ts` or `internal.ts`, a bundler would put
  * into what every page starts with. As `internal.ts`, it changes without notice.
  */
+export { drizzleOf } from './drizzle/write';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';
 export { drawGif } from './draw/moving';

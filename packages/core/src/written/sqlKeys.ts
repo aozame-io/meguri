@@ -54,7 +54,7 @@ export function referenceAt(
   };
 }
 
-function mark({ columns }: Table, names: readonly string[], key: ColumnKey): void {
+export function mark({ columns }: Table, names: readonly string[], key: ColumnKey): void {
   columns
     .filter((column) => names.some((name) => sameName(name, column.name)))
     .forEach((column) => {
@@ -62,7 +62,7 @@ function mark({ columns }: Table, names: readonly string[], key: ColumnKey): voi
     });
 }
 /** Several columns get one number, and their places where they are not in the order of the rows. */
-function markTogether(table: Table, names: readonly string[], kind: 'UK' | 'IX'): void {
+export function markTogether(table: Table, names: readonly string[], kind: 'UK' | 'IX'): void {
   if (names.length < 2) {
     mark(table, names, kind);
     return;

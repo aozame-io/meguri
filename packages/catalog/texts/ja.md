@@ -634,7 +634,11 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 
 ## diagrams-shapes--database-tables
 
-データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+データベースのテーブルです。選ぶと、書式パネルに列の型とキー、参照先が出ます。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。
+
+## diagrams-shapes--tables-as-drizzle
+
+同じテーブルを、Drizzle のスキーマ（TypeScript）にしたものです。「ファイル」メニューの「テーブルを書き出す（SQL、Drizzle、定義書）…」で、PostgreSQL、MySQL、SQLite 向けに書き出せます。スキーマをページに貼り付けると、テーブルになります。
 
 ## diagrams-shapes--relation-of-tables
 

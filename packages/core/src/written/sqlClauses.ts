@@ -1,5 +1,5 @@
 /** What is said of a column in SQL, clause by clause: `mail text NOT NULL DEFAULT 'none' UNIQUE`. */
-import { AFTER_TYPE } from './sqlRead';
+import { endsType } from './sqlRead';
 import {
   inBrackets,
   joined,
@@ -41,7 +41,7 @@ function clauseAt(words: readonly string[], from: number): { kind: ClauseKind; t
       if (i < at) return false;
       if (one === '(') depth += 1;
       if (one === ')') depth -= 1;
-      return depth === 0 && one !== ')' && AFTER_TYPE.has(upper(one));
+      return depth === 0 && one !== ')' && endsType(words, i);
     });
     return end === -1 ? words.length : end;
   };
@@ -88,7 +88,7 @@ export function referenceEnd(words: readonly string[], from: number): number {
 export function columnWords(raw: string, at = 0): ColumnWords {
   const tokens = placedTokens(raw);
   const words = tokens.map(({ token }) => token);
-  const found = words.findIndex((word, i) => i > at && AFTER_TYPE.has(upper(word)));
+  const found = words.findIndex((_, i) => i > at && endsType(words, i));
   const past = found === -1 ? words.length : found;
   const clauses: Clause[] = [];
   let from = past;
@@ -151,7 +151,7 @@ export function typeSaid(type: string): string {
   const flat = type.replaceAll(/\s+/gu, ' ').trim();
   const tokens = tokensOf(flat);
   const isType =
-    isPlainText(flat) && isWhole(tokens) && !tokens.some((token) => AFTER_TYPE.has(upper(token)));
+    isPlainText(flat) && isWhole(tokens) && !tokens.some((_, i) => endsType(tokens, i));
   return isType ? flat : `"${flat.replaceAll('"', '""')}"`;
 }
 /** The same for a value. */
@@ -159,7 +159,7 @@ export function valueSaid(value: string): string {
   const flat = value.replaceAll(/\s+/gu, ' ').trim();
   const tokens = tokensOf(flat);
   if (!isPlainText(flat) || !isWhole(tokens)) return `'${flat.replaceAll("'", "''")}'`;
-  const isOther = tokens.slice(1).some((token) => AFTER_TYPE.has(upper(token)));
+  const isOther = tokens.some((_, i) => i > 0 && endsType(tokens, i));
   return isOther && !flat.startsWith('(') ? `(${flat})` : flat;
 }
 /** As it is when it comes back from the text. */
