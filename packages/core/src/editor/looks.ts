@@ -57,8 +57,9 @@ function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
       };
     if (thing.kind === 'shape' || from.kind !== 'line')
       return { ...thing, styled: styledLike(thing.styled, styled) };
-    const { route, leans, apart, upright, curved, start, end, flow, jump } = from;
-    const way = { route, leans, apart, upright, curved, start, end, flow, jump, body: from.body };
+    const { route, leans, apart, upright, follows, curved, start, end, flow, jump } = from;
+    const ends = { start, end, flow, jump, body: from.body };
+    const way = { route, leans, apart, upright, follows, curved, ...ends };
     return { ...thing, styled: styledLike(thing.styled, styled), ...way };
   });
 }

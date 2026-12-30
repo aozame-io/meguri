@@ -935,14 +935,23 @@ Under “Line” in the format panel a line gets its way, its signs and what it 
   straight from point to point
 - **Squarely between the shapes** lets a straight line run exactly across or down, where the two shapes lie across from each
   other
-- **Line kind** is one line, two lines, a broad arrow, a pipe, a wire with stripes, or a line with another color inside. The
-  last four have a color of their own, and those with a breadth a field for it
+- **Line kind** is one line, two lines, a broad arrow, a tapered arrow, a pipe, a wire with stripes, or a line with another color inside. The
+  last five have a color of their own, and those with a breadth a field for it
 - **Start** and **End** are the signs, with a size for each. Most of them are there filled and hollow
 - **Gap at start** and **Gap at end** keep the line away from the shape. They are under “More about the line”, as the
   sizes of the ends, the flow and the crossings are
+- **Corners go along with the shapes**, also there, moves the corners of a line when one of its shapes is moved. Without it they
+  stay where they were put, unless both shapes move
 
 `.drawio` files say all of this in the words of diagrams.net, such as `edgeStyle=entityRelationEdgeStyle`, `shape=pipe` and
 `sourcePerimeterSpacing`.
+
+### Bundled lines
+
+With two or more lines chosen, “Bundle the lines” in the format panel puts a tie where they run closest together. From then on they
+run side by side through it, each in its own lane, and still join the same shapes. Drag the tie, and the lines follow. Choose the
+lines again to add a second tie. The panel of a tie has the space between the lines, a button that chooses them, and “Let the
+lines go”. Corners put in by hand do not count while a line is bundled. `.drawio` files say it as `ties` and `tieSpacing`.
 
 ## Where lines cross
 

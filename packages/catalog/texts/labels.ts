@@ -68,6 +68,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Whole Document': '文章全体を直す',
     'Picture With Settings': '画像や HTML に書き出す',
     'Screens As Code': '動く画面を HTML・CSS・JS に書き出す',
+    'Bundled Lines': '束ねた線',
     'Texts On Lines': '線の文字',
     'Large As Text': '文字に合わせた大きさ',
     'Link Actions': 'リンクの動作',

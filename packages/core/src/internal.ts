@@ -94,6 +94,7 @@ export {
 } from './editor/stacks';
 export { isForm } from './editor/kinds';
 export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
+export { laneOf, TIE } from './lines/ties';
 export { type OrderName, ORDERS, type Ordering } from './ordering';
 export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
