@@ -9,6 +9,7 @@ import { Menu, MenuItem, Notice } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
 import { FilePick } from './filePick';
+import { FontNotes } from './fontNotes';
 import { fontsFor } from './fonts';
 import { type Font, OtherFont } from './otherFont';
 import { askFile } from './save';
@@ -89,6 +90,7 @@ export function FontRows({ editor, words, family, set }: FontRowsProps) {
           }}
         />
       ) : null}
+      <FontNotes editor={editor} words={words} family={family} />
       <FilePick
         inputRef={fileRef}
         accept=".ttf,.otf,.woff,.woff2"

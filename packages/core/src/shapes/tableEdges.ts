@@ -2,6 +2,7 @@
  * The lines of a table, found for each cell. One between two cells belongs to both, and is drawn with the one that is
  * painted later: over the colors of the two.
  */
+import { Color, sure } from '../brands';
 import type { Shape } from '../model';
 import { paramsOf, titleOf } from './lanes';
 import type { Edge, Edges, Family } from './place';
@@ -24,13 +25,13 @@ export const OPPOSITE: Readonly<Record<Side, Side>> = {
   right: 'left',
 };
 /** The word for a color that is the one of the table. */
-export const INHERIT = 'inherit';
+export const INHERIT = sure(Color, 'inherit');
 const STANDARD = '#000000';
 
 const hasSide = ({ params }: Shape, side: Side): boolean => params[side] !== 0;
 const isFlat = (side: Side): boolean => side === 'top' || side === 'bottom';
 
-const colorIn = (shape: Shape, row: Shape | undefined, table: Shape): string | undefined =>
+const colorIn = (shape: Shape, row: Shape | undefined, table: Shape): Color | undefined =>
   [shape, row, table].find((one) => one !== undefined && one.look.stroke !== INHERIT)?.look.stroke;
 
 type Pen = Edge & { readonly isOwn: boolean };

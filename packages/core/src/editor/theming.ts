@@ -1,4 +1,5 @@
 /** Slides in the colors and fonts of their theme. */
+import type { Color } from '../brands';
 import { chartInTheme } from '../chart';
 import { isDarkPage } from '../draw/dark';
 import type { Diagram, Line, Page, Shape, Thing } from '../model';
@@ -46,7 +47,7 @@ const inFont = <T extends Shape | Line>(thing: T, was: ThemeFonts, is: ThemeFont
     : { ...thing, textLook: { ...thing.textLook, family: is[part] } };
 };
 
-const accentsOf = ({ colors }: SlideTheme): readonly string[] => [
+const accentsOf = ({ colors }: SlideTheme): readonly Color[] => [
   colors.accent1,
   colors.accent2,
   colors.accent3,
@@ -103,7 +104,7 @@ export function dressed(page: Page, styles: Styles | undefined, before = styles)
 }
 
 /** Whether a background is one that the theme gave. */
-export const isOfTheme = (background: string | undefined, styles: Styles | undefined): boolean => {
+export const isOfTheme = (background: Color | undefined, styles: Styles | undefined): boolean => {
   const theme = themeOf(styles);
   if (theme === undefined || background === undefined) return false;
   return [theme.colors.paper, theme.colors.accent1].includes(background);

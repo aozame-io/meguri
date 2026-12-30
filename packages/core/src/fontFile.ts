@@ -1,4 +1,5 @@
 /** Files of fonts that a drawing brings along, so that its letters are the same for whoever opens it. */
+import { base64Of, bytesOf } from './bytes';
 import { newId } from './id';
 import { MOST } from './outside';
 
@@ -11,6 +12,8 @@ export type FontFile = {
   readonly italic: boolean;
   /** The file, as a `data:` address. */
   readonly file: string;
+  /** The letters that are in it, where it came with a part of them only. */
+  readonly letters?: string | undefined;
 };
 
 /** The largest file, in bytes. One with all Japanese letters has about 10 MB. */
@@ -69,6 +72,38 @@ function weightAxis(bytes: Uint8Array): string | undefined {
   return `${String(view.getInt16(axis + 4))} ${String(view.getInt16(axis + 12))}`;
 }
 
+const inFile = ({ file }: FontFile): Uint8Array<ArrayBuffer> =>
+  bytesOf(file.slice(file.indexOf(',') + 1));
+export type FontRights = 'cut' | 'whole' | 'none';
+const rights = new WeakMap<FontFile, FontRights>();
+/**
+ * What its maker lets others do with it, as the file says: give it on with some of its letters, only as it is, or not at all. One
+ * that is packed for the web does not say, and stays as it is.
+ */
+export function fontRights(font: FontFile): FontRights {
+  const known = rights.get(font);
+  if (known !== undefined) return known;
+  const read = (): FontRights => {
+    if (!/^data:font\/(?:ttf|otf);/u.test(font.file)) return 'whole';
+    try {
+      const table = fontTable(inFile(font), 'OS/2');
+      if (table === undefined) return 'cut';
+      const signs = table.view.getUint16(table.at + 8);
+      // Of several signs, the one that allows the most counts. The next says that only pictures of its letters may go along
+      if ((signs & 0b1110) === 0b10 || (signs & 0x2_00) !== 0) return 'none';
+      return (signs & 0x1_00) === 0 ? 'cut' : 'whole';
+    } catch {
+      return 'whole';
+    }
+  };
+  const found = read();
+  rights.set(font, found);
+  return found;
+}
+/** The address of a font that was made here. */
+export const fontAddress = (bytes: Uint8Array): string =>
+  `data:font/${bytes[0] === 0x4f ? 'otf' : 'ttf'};base64,${base64Of(bytes)}`;
+
 const WEIGHTS: readonly (readonly [RegExp, number])[] = [
   [/thin|hairline/iu, 100],
   [/(?:extra|ultra)[ _-]?light/iu, 200],
@@ -110,16 +145,6 @@ function told(bytes: Uint8Array, name: string): Pick<FontFile, 'family' | 'weigh
   }
 }
 
-const inBase64 = (file: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener('load', () => {
-      const address = typeof reader.result === 'string' ? reader.result : '';
-      resolve(address.slice(address.indexOf(',') + 1));
-    });
-    reader.addEventListener('error', () => reject(new Error('the file cannot be read')));
-    reader.readAsDataURL(file);
-  });
 /** `family`: under which name, where the file does not have to say it. Nothing for a file that is no font, or too large. */
 export async function fontFrom(
   file: Blob & { readonly name?: string },
@@ -137,7 +162,7 @@ export async function fontFrom(
     ...about,
     id: newId(),
     family: named,
-    file: `data:font/${kind};base64,${await inBase64(file)}`,
+    file: `data:font/${kind};base64,${base64Of(bytes)}`,
   };
 }
 

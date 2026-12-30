@@ -3,6 +3,7 @@
  * `mxgraph.aws4.lambda`. An icon set that has them says which names they have there; once it was read, they are drawn.
  * The shapes stay as they are, and so does the file.
  */
+import type { Color } from './brands';
 import { isOwnStroke } from './file/cloudNames';
 import { shapeOf } from './file/names';
 import { parseStyle } from './file/style';
@@ -11,7 +12,7 @@ import type { SetPart } from './iconSet';
 import type { Shape, Thing } from './model';
 import type { Small } from './picture';
 
-type Logo = { image: string; back: string | undefined; colors: ReadonlySet<string> };
+type Logo = { image: string; back: Color | undefined; colors: ReadonlySet<string> };
 type Named = {
   /** What the picture is called in the file. */
   name: string;

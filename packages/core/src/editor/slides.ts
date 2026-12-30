@@ -1,5 +1,5 @@
 /** Slides: pages of a fixed size, what they begin with, and their order. */
-import { NO_THING, type ThingId } from '../brands';
+import { type Color, NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { newShape } from '../file/fresh';
 import { newPage, plain, type Diagram, type Page, type Shape, type TextLook } from '../model';
@@ -101,7 +101,7 @@ export function newSlide(
   name: string,
   slide: Slide,
   layout: SlideLayout,
-  background?: string,
+  background?: Color,
 ): Page {
   const page = { ...newPage(name), grid: false, background, slide };
   const layer = layerOf(page, undefined);

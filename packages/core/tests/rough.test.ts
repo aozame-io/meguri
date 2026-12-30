@@ -1,8 +1,9 @@
 /** A drawing as an AI writes it: in short, without places. */
 import { expect, test } from 'bun:test';
 
+import { contentsOf } from '../src/editor/outline';
 import { checkFile, readDiagram, writeDiagram, type Diagram, type Shape } from '../src/index';
-import { thingIds } from './ids';
+import { thingId, thingIds } from './ids';
 
 type Written = Readonly<Record<string, unknown>>;
 const fileOf = (things: readonly Written[], page: Written = {}): string =>
@@ -79,4 +80,33 @@ test('a new shape goes on in the way of the lines that are there, level with wha
   // The frame makes room for what is put into it
   const inside = shapes.get('in')?.box;
   expect(shapes.get('frame')?.box.height).toBeGreaterThanOrEqual((inside?.y ?? 0) + 500);
+});
+
+const listOf = ({ pages }: Diagram): string[] =>
+  pages[0] === undefined ? [] : contentsOf(pages[0]).map(({ id }) => id);
+
+test('what says no layer is in the list of the layers, and its line in the file stays as it was', async () => {
+  const drawing = await readDiagram(fileOf(SHORT));
+  expect(listOf(drawing).toSorted()).toEqual(['a', 'a-b', 'a-b-2', 'group']);
+  const saved = writeDiagram(drawing, 'json');
+  expect(saved).toContain('{"kind":"layer","id":"layer"}');
+  expect(saved).not.toContain('"parent":"layer"');
+  expect(listOf(await readDiagram(saved))).toEqual(listOf(drawing));
+});
+
+test('it goes into the layer that the page has, where all the others say so', async () => {
+  const things = [
+    { kind: 'layer', id: 'base' },
+    { kind: 'layer', id: 'one', parent: 'base' },
+    { id: 'old', parent: 'one', box: [0, 0, 80, 40] },
+    { id: 'new' },
+  ];
+  const drawing = await readDiagram(fileOf(things));
+  expect(drawing.pages[0]?.things.find(({ id }) => id === 'new')?.parent).toBe(thingId('one'));
+  expect(writeDiagram(drawing, 'json')).toContain('"id":"old","parent":"one"');
+});
+
+test('what lies in something that is not there is listed too', async () => {
+  const drawing = await readDiagram(fileOf([{ id: 'a' }, { id: 'b', parent: 'gone' }]));
+  expect(listOf(drawing)).toEqual(['b', 'a']);
 });

@@ -70,7 +70,7 @@ test('a shape gives its look to shapes, and of that its line and letters to line
 test('the corners and the shadow go along, and the usual ones take the place of others', async () => {
   const { editor, commands, get, ids } = flow();
   const [a = '', b = '', c = ''] = ids;
-  const shade = { color: '#ff0000', opacity: 0.5, x: 0, y: 8, blur: 12 };
+  const shade = { color: '#ff0000', opacity: 0.5, x: 0, y: 8, blur: 12 } as const;
   editor.edit((page) => withLook(page, [a, b, c], { rounded: true, shadow: true }));
   editor.edit((page) => withRadius(withLook(page, [a], { shade }), [a], 7));
   editor.select(thingIds(a));

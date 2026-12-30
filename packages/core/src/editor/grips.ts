@@ -1,5 +1,5 @@
 /** What is taken hold of over the drawing: a sign with room around it to hit it by. */
-import type { Point } from '../canvas/geometry';
+import type { ScreenPoint } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 
 /** Everything that a press takes hold of what is chosen by. */
@@ -12,7 +12,7 @@ export const reachOf = (touch: boolean): number => (touch ? 14 : 8);
 export const isGrip = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(HELD) !== null;
 
-export function grip(at: Point, attrs: Mark['attrs'], touch: boolean, shape: Mark): Mark {
+export function grip(at: ScreenPoint, attrs: Mark['attrs'], touch: boolean, shape: Mark): Mark {
   const reach = reachOf(touch);
   return mark('g', attrs, [
     mark('rect', {

@@ -1,5 +1,5 @@
 /** The earlier states of the drawing that is open, read to be looked at. */
-import { DiagramError, readDiagram, type Diagram } from 'meguri/preact';
+import { cutFonts, DiagramError, readDiagram, type CutFonts, type Diagram } from 'meguri/preact';
 
 import { readAs, textFor } from './format';
 import type { History, Version } from './history';
@@ -12,6 +12,9 @@ export type Past = {
   readonly now: Diagram;
 };
 
+/** The drawing to be given to somebody, with no more of its fonts than it needs. */
+export type Given = { readonly text: string } & Pick<CutFonts, 'whole' | 'left'>;
+
 type Open = {
   current: () => { diagram: Diagram; name: string };
   /** Puts another drawing into its place. */
@@ -22,6 +25,11 @@ export const pastOf = (history: History | undefined, slot: Slot | undefined, ope
   text(): string {
     const { diagram, name } = open.current();
     return textFor(name, diagram);
+  },
+  async given(): Promise<Given> {
+    const { diagram, name } = open.current();
+    const { diagram: cut, ...fonts } = await cutFonts(diagram);
+    return { text: textFor(name, cut), ...fonts };
   },
   async past(): Promise<Past> {
     await slot?.noted();

@@ -1,5 +1,5 @@
 /** The shapes and lines of a sequence diagram. */
-import { NO_THING, type ThingId } from '../brands';
+import { type Color, NO_COLOR, NO_THING, type ThingId } from '../brands';
 import { add, type Box } from '../canvas/geometry';
 import { broken, guessed } from '../draw/text';
 import { heightOf } from '../draw/textLines';
@@ -48,12 +48,12 @@ function figureOf({ figure }: Player, parent: ThingId, width: number): Shape[] {
 }
 
 /** A frame with its word and a line before each further part, and what is said of each of them. */
-function frameOf(frame: Frame, layer: ThingId, back: string | undefined) {
+function frameOf(frame: Frame, layer: ThingId, back: Color | undefined) {
   const { step, left, right, top, bottom, parts } = frame;
   const box = { x: left, y: top, width: right - left, height: bottom - top };
   if (step.fill !== undefined) {
     const shape = newShape('rectangle', layer, box);
-    const fill = step.fill === 'none' ? undefined : step.fill;
+    const fill = step.fill === NO_COLOR ? undefined : step.fill;
     return { shapes: [{ ...shape, look: { ...shape.look, fill, stroke: undefined } }], said: [] };
   }
   const shape = dressed(newShape('umlFrame', layer, box), step.word, {

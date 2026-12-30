@@ -20,7 +20,8 @@ const ENTRIES = {
 export const BROUGHT = ['mathjax-full', '@resvg/resvg-js'] as const;
 /** Loaded with the first page that has formulas, and only an app with some installs MathJax. So it is with resvg. */
 const EXTERNAL = ['mathjax-full/*', '@resvg/resvg-js', 'valibot'];
-const TEXTS = ['README.md', 'LICENSE'];
+/** The license of HarfBuzz, which cuts fonts, is with them. */
+const TEXTS = ['README.md', 'LICENSE', 'harfbuzz.txt'];
 /** Of the crates in the program that paints with the graphics card, which is among the scripts. */
 const LICENSES = 'licenses.txt';
 

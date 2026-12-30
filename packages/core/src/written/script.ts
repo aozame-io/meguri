@@ -1,4 +1,5 @@
 /** What a sequence diagram says, from the top to the bottom, before it has any places. */
+import type { Color } from '../brands';
 
 export type Player = {
   readonly id: string;
@@ -11,7 +12,7 @@ export type Player = {
 /** Players that belong together, with a color behind them. */
 export type Company = {
   readonly label: string;
-  readonly fill: string | undefined;
+  readonly fill: Color | undefined;
   readonly players: readonly string[];
 };
 export type Message = {
@@ -25,7 +26,7 @@ export type Message = {
   readonly start: string;
   readonly end: string;
   readonly isDashed: boolean;
-  readonly stroke?: string | undefined;
+  readonly stroke?: Color | undefined;
   /** Whether the one it comes to begins to work with it, or the one it comes from ends. */
   readonly begins: boolean;
   readonly ends: boolean;
@@ -54,7 +55,7 @@ export type Step =
       readonly kind: 'open';
       readonly word: string;
       readonly label: string;
-      readonly fill?: string | undefined;
+      readonly fill?: Color | undefined;
     }
   /** The next part of the frame that is open. */
   | { readonly kind: 'part'; readonly label: string }

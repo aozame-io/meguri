@@ -1,10 +1,11 @@
 /** What becomes of a paint when it gets another kind or another color. */
+import type { Color } from '@meguri-dev/core';
 import { isBlend, type Paint, type Stop } from '@meguri-dev/core/internal';
 
 export const FIRST = '#7b61ff';
 const LAST = '#ffffff';
 /** From the color of the fill to another one, so that something is seen at once. */
-export const begun = (fill: string | undefined): Paint => ({
+export const begun = (fill: Color | undefined): Paint => ({
   as: 'linear',
   stops: [
     { at: 0, color: fill === undefined || fill === LAST ? FIRST : fill },

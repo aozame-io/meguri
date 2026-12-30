@@ -1,11 +1,12 @@
 /** The things of a page as thin lines around their forms, without colors, pictures and effects. */
+import { Color, sure } from '../brands';
 import { sceneOf, type Scene } from '../draw/scene';
 import type { Measure } from '../draw/text';
-import { LOOK, type Look, type Page, type Thing } from '../model';
+import { LOOK, type Look, type Page, type TextLook, type Thing } from '../model';
 
 const INK = '#1b1f24';
 /** Still there for the pointer. */
-const CLEAR = 'transparent';
+const CLEAR = sure(Color, 'transparent');
 
 const bareLook = ({ fill, body, rounded }: Look): Look => ({
   ...LOOK,
@@ -21,7 +22,7 @@ function bared(thing: Thing): Thing {
   if (thing.kind === 'layer') return thing;
   const before = known.get(thing);
   if (before !== undefined) return before;
-  const textLook = { ...thing.textLook, color: INK, back: undefined, edge: undefined };
+  const textLook: TextLook = { ...thing.textLook, color: INK, back: undefined, edge: undefined };
   const look = bareLook(thing.look);
   const text = thing.text.map((run) => ({ ...run, color: undefined, back: undefined }));
   const now =

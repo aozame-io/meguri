@@ -1,4 +1,4 @@
-import { NO_THING } from '../brands';
+import { NO_COLOR, NO_THING } from '../brands';
 import type { Box } from '../canvas/geometry';
 /** Reads a sequence diagram on a page: who takes part, and all that happens, with the height that each of it has. */
 import { colorOf } from '../file/color';
@@ -167,7 +167,7 @@ export function scoreOf(
     };
     const isColor = shape.shape === 'rectangle';
     const open = isColor
-      ? { word: '', label: '', fill: shape.look.fill ?? 'none' }
+      ? { word: '', label: '', fill: shape.look.fill ?? NO_COLOR }
       : isKnown
         ? { word: word.toLowerCase(), label: labelAt(0) }
         : { word: 'opt', label: labelAt(0) === '' ? word : labelAt(0) };

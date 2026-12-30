@@ -1,6 +1,7 @@
 /** Flowcharts of Mermaid as diagrams. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { plain } from '../src/model';
 import { forms, joins, lines, shapes } from './writtenThings';
 
@@ -117,8 +118,8 @@ describe('flowcharts', () => {
     const [a, b] = shapes(text);
     expect(a?.look).toMatchObject({ fill: 'rgb(1, 2, 3)', stroke: undefined });
     expect(b?.look).toMatchObject({ stroke: '#080', strokeWidth: 3, dash: [4, 2] });
-    expect(b?.textLook.color).toBe('blue');
-    expect(lines(text)[0]?.look.stroke).toBe('red');
+    expect(b?.textLook.color).toBe(sure(Color, 'blue'));
+    expect(lines(text)[0]?.look.stroke).toBe(sure(Color, 'red'));
     expect(shapes('graph TD\nA\nstyle A fill:url(x)')[0]?.look.fill).toBe('#ffffff');
   });
   test('texts with line breaks, signs and Markdown', () => {

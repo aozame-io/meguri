@@ -1,4 +1,5 @@
 /** Mind maps (`@startmindmap`) and work breakdowns (`@startwbs`) of PlantUML: the signs before a text say how far down it is. */
+import { NO_COLOR } from '../brands';
 import { DiagramError } from '../file/error';
 import { cannotRead } from '../written/lines';
 import type { IdeaShape } from '../written/mindThings';
@@ -54,7 +55,7 @@ export function readPlantIdeas(text: string): IdeaShape[] {
       parent: parent === -1 ? undefined : parent,
       look: {
         ...(color === undefined ? {} : lookIn(color)),
-        ...(bare === undefined ? {} : { fill: 'none', stroke: 'none' }),
+        ...(bare === undefined ? {} : { fill: NO_COLOR, stroke: NO_COLOR }),
       },
     };
   });

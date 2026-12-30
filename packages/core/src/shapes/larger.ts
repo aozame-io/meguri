@@ -34,6 +34,7 @@ const lookBy = (look: Look, by: number): Look => ({
   ...change('border', look.border, (border) => ({
     ...border,
     ...change('sides', border.sides, (all) => sides(all, by)),
+    ...change('waver', border.waver, ({ far, often }) => ({ far: far * by, often: often * by })),
     ...change('paints', border.paints, (all) => paintsBy(all, by)),
   })),
   ...change('shade', look.shade, (shade) => times(shade, by, 'x', 'y', 'blur')),

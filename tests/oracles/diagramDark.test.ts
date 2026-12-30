@@ -10,6 +10,7 @@ import { expect } from 'bun:test';
 
 import { constantFrom, integer, oneof, record } from 'fast-check';
 
+import { Color, sure } from '../../packages/core/src/brands';
 import { darkOf } from '../../packages/core/src/draw/dark';
 import { oracle } from './oracle';
 
@@ -40,12 +41,17 @@ oracle({
     { a: '#550181', b: '#0db60b' },
   ],
   check({ a, b }) {
-    const [before, now] = [contrast(a, b), contrast(darkOf(a), darkOf(b))];
-    expect(darkOf(a)).toMatch(/^#[\da-f]{6}$/u);
+    const [before, now] = [
+      contrast(a, b),
+      contrast(darkOf(sure(Color, a)), darkOf(sure(Color, b))),
+    ];
+    expect(darkOf(sure(Color, a))).toMatch(/^#[\da-f]{6}$/u);
     if (before >= 4.5) expect(now).toBeGreaterThan(3.75);
     // Darker on white paper is lighter on dark paper
     if (before > 1.1)
-      expect(luminance(a) < luminance(b)).toBe(luminance(darkOf(a)) > luminance(darkOf(b)));
+      expect(luminance(a) < luminance(b)).toBe(
+        luminance(darkOf(sure(Color, a))) > luminance(darkOf(sure(Color, b))),
+      );
     return Promise.resolve();
   },
 });

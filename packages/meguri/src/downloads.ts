@@ -2,6 +2,7 @@
 import {
   archiveOf,
   buildSite,
+  cutFonts,
   type Diagram,
   DIAGRAM_FILES,
   DiagramError,
@@ -111,6 +112,8 @@ const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
   'md',
   'pptx',
 ]);
+/** Those that others see with the fonts in them. What can be opened again keeps all of its fonts. */
+const GIVEN: ReadonlySet<DownloadKind> = new Set(['svg', 'html', 'site', 'exports']);
 /** What the file is called, and the words for what is written in it. */
 type Titled = {
   readonly name: string;
@@ -123,7 +126,8 @@ export async function download(
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
   const { editor } = stage;
-  const diagram = editor.diagram();
+  const own = editor.diagram();
+  const { diagram } = GIVEN.has(kind) ? await cutFonts(own) : { diagram: own };
   const shown = {
     ...look,
     page: editor.place(),
