@@ -6,14 +6,14 @@ import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Opening } from '../../core/src/opening';
 import { cells, fileOf } from '../../core/tests/samples';
-import { clear, click, open } from './editorStage';
+import { clear, click, open, type Opened } from './editorStage';
 
 setupDom();
 afterEach(clear);
 
 const HIDES = `data:action/json,${JSON.stringify({ actions: [{ hide: { cells: ['a'] } }] })}`;
 
-test('the steps are tried in the window for presenting, and the drawing stays as it is', async () => {
+async function openHiding(): Promise<Opened> {
   const drawn = await readDrawio(
     fileOf(
       cells(
@@ -23,7 +23,11 @@ test('the steps are tried in the window for presenting, and the drawing stays as
   );
   const opening: Opening = { link: HIDES, once: true };
   const pages = drawn.pages.map((page) => ({ ...page, opening }));
-  const editor = await open({ defaultDiagram: { ...drawn, pages } });
+  return open({ defaultDiagram: { ...drawn, pages } });
+}
+
+test('the steps are tried in the window for presenting, and the drawing stays as it is', async () => {
+  const editor = await openHiding();
   const was = editor.now();
   await click('Try it');
   await waitFor(() => all('dialog [role="application"]').length === 1);
@@ -31,4 +35,14 @@ test('the steps are tried in the window for presenting, and the drawing stays as
   expect(one('dialog').querySelector('[data-thing="a"]')).toBeNull();
   expect(all('[data-thing="a"]')).toHaveLength(1);
   expect(editor.now()).toEqual(was);
+});
+
+test('a second change before the first is drawn keeps both', async () => {
+  const editor = await openHiding();
+  const boxes = all('section[aria-label="When the page opens"] input[type="checkbox"]');
+  boxes.slice(-2).forEach((box) => {
+    box.click();
+  });
+  await flush();
+  expect(editor.now().pages[0]?.opening).toMatchObject({ once: undefined, off: true });
 });

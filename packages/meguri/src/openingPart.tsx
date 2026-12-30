@@ -25,6 +25,12 @@ export function OpeningPart({ toPresent, ...props }: OpeningPartProps) {
       group === undefined ? {} : { group: `opening ${group}` },
     );
   };
+  /** From the page as it is by then: the last edit may not be drawn yet, and would be lost. */
+  const turn = (change: Partial<NonNullable<Page['opening']>>): void => {
+    editor.edit((page) =>
+      page.opening === undefined ? page : { ...page, opening: { ...page.opening, ...change } },
+    );
+  };
   return (
     <section className={s['part']} aria-label={words.opening}>
       <Fold key={id} editor={editor} title={words.opening} isSet={opening !== undefined}>
@@ -40,14 +46,14 @@ export function OpeningPart({ toPresent, ...props }: OpeningPartProps) {
             <Choice
               type="checkbox"
               checked={opening.once !== true}
-              onChange={(on: boolean) => set({ ...opening, once: on ? undefined : true })}
+              onChange={(on: boolean) => turn({ once: on ? undefined : true })}
             >
               {words.openingAgain}
             </Choice>
             <Choice
               type="checkbox"
               checked={opening.off === true}
-              onChange={(off: boolean) => set({ ...opening, off: off ? true : undefined })}
+              onChange={(off: boolean) => turn({ off: off ? true : undefined })}
             >
               {words.openingOff}
             </Choice>
