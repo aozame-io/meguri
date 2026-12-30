@@ -16,7 +16,7 @@ import { readDiagram } from '../file/open';
 import { isOwn, parseJson, readOwn } from '../file/ownRead';
 import { askedBy } from '../file/values';
 import { isArrow } from '../lines/arrows';
-import { plain, type Diagram, type Page, type Shape, type Thing } from '../model';
+import { LOOK, plain, TEXT_LOOK, type Diagram, type Page, type Shape, type Thing } from '../model';
 import { isKnownForm } from '../shapes/forms';
 import { isLane } from '../shapes/lanes';
 import { around, textBox, type Placed } from '../shapes/place';
@@ -39,6 +39,15 @@ export type Checked = {
 
 const isParts = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+const WORDS = new Set(['label', 'title', 'value', 'caption']);
+/** Where a name belongs that was written into the wrong place, or else all that are known there. */
+function hintFor(name: string, known: ReadonlySet<string>): string {
+  const homes = Object.entries({ look: LOOK, textLook: TEXT_LOOK });
+  const home = homes.find(([at, names]) => known.has(at) && name in names)?.[0];
+  if (home !== undefined) return `Write it into “${home}”: { "${home}": { "${name}": … } }`;
+  if (WORDS.has(name) && known.has('text')) return 'The words of it are its “text”';
+  return `Known are ${[...known].join(', ')}`;
+}
 /** Names that nothing reads: written wrong, or of something else. */
 function strangeNames(file: unknown): Finding[] {
   const asked = askedBy(() => {
@@ -56,7 +65,7 @@ function strangeNames(file: unknown): Finding[] {
           {
             level: 'error',
             ids: id,
-            text: `${at === '' ? 'the file' : at}: “${name}” is not known and will be lost. Known are ${[...known].join(', ')}`,
+            text: `${at === '' ? 'the file' : at}: “${name}” is not known and will be lost. ${hintFor(name, known)}`,
           },
         ];
       return visit(one, at === '' ? name : `${at}.${name}`);

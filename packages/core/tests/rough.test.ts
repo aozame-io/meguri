@@ -110,3 +110,10 @@ test('what lies in something that is not there is listed too', async () => {
   const drawing = await readDiagram(fileOf([{ id: 'a' }, { id: 'b', parent: 'gone' }]));
   expect(listOf(drawing)).toEqual(['b', 'a']);
 });
+
+test('a name in the wrong place is told where it belongs', async () => {
+  const things = [{ id: 'a', fill: '#fff' }, { id: 'b' }, { from: 'a', to: 'b', label: 'x' }];
+  const { findings } = await checkFile(fileOf(things), 'plan.megu');
+  expect(findings[0]?.text).toContain('Write it into “look”');
+  expect(findings[1]?.text).toContain('its “text”');
+});

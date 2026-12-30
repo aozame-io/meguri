@@ -1,5 +1,4 @@
 /** The tool: `meguri <command> <file>`. All of it works without a screen, a server and a network. */
-import { writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -10,11 +9,13 @@ import {
   DiagramError,
   drawPng,
   drawSvg,
+  findingsIn,
   formNames,
   openComments,
   cutFonts,
   writeDiagram,
   STANDINGS,
+  type Checked,
   type Diagram,
   type Standing,
   ThingId,
@@ -23,7 +24,7 @@ import {
 
 import { pageWith } from '../../page/fill';
 import { answered, commentedOn } from './comments';
-import { checked, earlier, given, opened, save, ToldError } from './files';
+import { checked, earlier, followed, given, opened, put, save, ToldError } from './files';
 import guide from './guide.md' with { type: 'text' };
 import { iconsFor } from './icons';
 import { emptyPage } from './packed';
@@ -69,7 +70,7 @@ async function draw(name: string, { out, page, only, dark }: Given): Promise<voi
     ...(only === undefined ? {} : { only: only.split(',').map((id) => sure(ThingId, id)) }),
     theme: dark === true ? ('dark' as const) : ('light' as const),
   };
-  if (file.toLowerCase().endsWith('.svg')) await writeFile(file, drawSvg(diagram, options));
+  if (file.toLowerCase().endsWith('.svg')) await put(file, drawSvg(diagram, options));
   else {
     const painter = painterWith((letters) => {
       say(
@@ -77,7 +78,7 @@ async function draw(name: string, { out, page, only, dark }: Given): Promise<voi
       );
     });
     const picture = await drawPng(diagram, { ...options, painter });
-    await writeFile(file, new Uint8Array(await picture.arrayBuffer()));
+    await put(file, new Uint8Array(await picture.arrayBuffer()));
   }
   say(`${file} (page ${String(options.page + 1)} of ${String(diagram.pages.length)})`);
 }
@@ -91,16 +92,20 @@ function standingOf(as: string | undefined): Standing | undefined {
 }
 
 /** Says what is wrong, and whether that is only how it looks. */
-async function look(name: string): Promise<{ diagram: Diagram | undefined; isSound: boolean }> {
-  const found = await checked(name);
+function told(name: string, found: Checked): boolean {
   say(tellFindings(name, found));
   const isSound = found.findings.every(({ level }) => level === 'look');
   if (!isSound) process.exitCode = 1;
-  return { diagram: found.diagram, isSound };
+  return isSound;
 }
 async function tidy(name: string, out = name): Promise<void> {
-  const { diagram, isSound } = await look(name);
-  if (diagram !== undefined && isSound) await save(out, diagram);
+  const found = await checked(name);
+  const isSound = found.findings.every(({ level }) => level === 'look');
+  // A drawing that follows a text is looked over as it is now, and not as the text alone would be drawn
+  const next = isSound ? await followed(name, out) : undefined;
+  const last = next === undefined ? found : { diagram: next, findings: findingsIn(next) };
+  if (told(next === undefined ? name : out, last) && last.diagram !== undefined)
+    await save(out, last.diagram);
   else say(`${out} was not written`);
 }
 
@@ -137,7 +142,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     takes: '<file…>: what is wrong, and what is hard to read',
     run: async (names) => {
       one(names);
-      await inTurn(names, look);
+      await inTurn(names, async (name) => told(name, await checked(name)));
     },
   },
   draw: {
@@ -192,12 +197,12 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       if (out === undefined) throw new ToldError('name the page with -o');
       const name = one(names);
       const before = since === undefined ? undefined : await earlier(name, since);
-      const told = { text: writeDiagram(await opened(name)), name: basename(name) };
+      const written = { text: writeDiagram(await opened(name)), name: basename(name) };
       const page = pageWith(await emptyPage(), {
-        ...told,
+        ...written,
         earlier: before && writeDiagram(before),
       });
-      await writeFile(out, page);
+      await put(out, page);
       say(out);
     },
   },
@@ -218,7 +223,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     run: async (names, { out }) => {
       if (out === undefined) throw new ToldError('name the file with -o');
       await save(out, await given(one(names)));
-      await look(out);
+      told(out, await checked(out));
     },
   },
   shapes: {
