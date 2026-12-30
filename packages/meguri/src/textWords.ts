@@ -1,93 +1,66 @@
 /** The words for how letters look. */
+import { FONT_WORDS, type FontWords } from './fontWords';
 import { LETTER_WORDS, type LetterWords } from './letterWords';
 import type { TextPlace } from './textPlaceRows';
 
-export type TextWords = LetterWords & {
-  textColor: string;
-  font: string;
-  /** Kinds of fonts, of which the device takes its own. */
-  fonts: { serif: string; monospace: string };
-  fontSize: string;
-  /** A font that is not in the list. */
-  otherFont: string;
-  fontFrom: string;
-  fontPlaces: { device: string; google: string; web: string };
-  fontName: string;
-  fontAddress: string;
-  useFont: string;
-  fontRefused: string;
-  /** The fonts of a drawing that come from another site. */
-  webFonts: string;
-  webFontsAsked: (hosts: string) => string;
-  loadWebFonts: string;
-  webFontsMissing: (names: string) => string;
-  bold: string;
-  italic: string;
-  underline: string;
-  strike: string;
-  /** Dots or numbers before the lines. */
-  lists: Readonly<Record<'dot' | 'number', string>>;
-  /** The button for lines that reach from edge to edge. */
-  justify: string;
-  /** How the letters are shown. */
-  letterCase: string;
-  letterCases: Readonly<Record<'typed' | 'upper' | 'lower' | 'title', string>>;
-  /** The kind of the line under the letters. */
-  underlineAs: string;
-  underlines: Readonly<Record<'plain' | 'double' | 'dotted' | 'dashed' | 'wavy', string>>;
-  /** What happens to a text that its shape has no room for. */
-  long: string;
-  longs: Readonly<Record<'over' | 'shrink' | 'cut', string>>;
-  /** With 0, as many as there is room for. */
-  maxLines: string;
-  paragraphGap: string;
-  lineHeight: string;
-  letterSpacing: string;
-  /** Where the text of a shape stands. */
-  textPlace: string;
-  textPlaces: Readonly<Record<TextPlace, string>>;
-  textRuns: string;
-  textWays: Readonly<Record<'across' | 'up' | 'vertical-rl' | 'vertical-lr' | 'rtl', string>>;
-  wraps: string;
-  textBack: string;
-  textEdge: string;
-  /** The title of what is asked for seldom. */
-  moreText: string;
-  /** How far the text stays from the edges of its shape. */
-  textSides: string;
-  textEnds: string;
-  /** The name of the buttons beside the field a text is typed in, for the letters chosen there. */
-  letters: string;
-  smaller: string;
-  larger: string;
-  /** Makes the letters look as the rest of the text. */
-  plainLetters: string;
-  /** The buttons that write at a place of a line, and those places. */
-  writeOnLine: string;
-  lineSpots: Readonly<Record<'start' | 'middle' | 'end', string>>;
-  /** What a text on a line is called, beside the own one of that. */
-  lineText: string;
-};
+export type TextWords = LetterWords &
+  FontWords & {
+    textColor: string;
+    fontSize: string;
+    bold: string;
+    italic: string;
+    underline: string;
+    strike: string;
+    /** Dots or numbers before the lines. */
+    lists: Readonly<Record<'dot' | 'number', string>>;
+    /** The button for lines that reach from edge to edge. */
+    justify: string;
+    /** How the letters are shown. */
+    letterCase: string;
+    letterCases: Readonly<Record<'typed' | 'upper' | 'lower' | 'title', string>>;
+    /** The kind of the line under the letters. */
+    underlineAs: string;
+    underlines: Readonly<Record<'plain' | 'double' | 'dotted' | 'dashed' | 'wavy', string>>;
+    /** What happens to a text that its shape has no room for. */
+    long: string;
+    longs: Readonly<Record<'over' | 'shrink' | 'cut', string>>;
+    /** With 0, as many as there is room for. */
+    maxLines: string;
+    paragraphGap: string;
+    lineHeight: string;
+    letterSpacing: string;
+    /** Where the text of a shape stands. */
+    textPlace: string;
+    textPlaces: Readonly<Record<TextPlace, string>>;
+    textRuns: string;
+    textWays: Readonly<Record<'across' | 'up' | 'vertical-rl' | 'vertical-lr' | 'rtl', string>>;
+    wraps: string;
+    textBack: string;
+    textEdge: string;
+    /** The title of what is asked for seldom. */
+    moreText: string;
+    /** How far the text stays from the edges of its shape. */
+    textSides: string;
+    textEnds: string;
+    /** The name of the buttons beside the field a text is typed in, for the letters chosen there. */
+    letters: string;
+    smaller: string;
+    larger: string;
+    /** Makes the letters look as the rest of the text. */
+    plainLetters: string;
+    /** The buttons that write at a place of a line, and those places. */
+    writeOnLine: string;
+    lineSpots: Readonly<Record<'start' | 'middle' | 'end', string>>;
+    /** What a text on a line is called, beside the own one of that. */
+    lineText: string;
+  };
 
 export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
   en: {
     ...LETTER_WORDS.en,
+    ...FONT_WORDS.en,
     textColor: 'Text color',
-    font: 'Font',
-    fonts: { serif: 'Serif', monospace: 'Monospaced' },
     fontSize: 'Text size',
-    otherFont: 'Another font…',
-    fontFrom: 'Where it is',
-    fontPlaces: { device: 'On this device', google: 'Google Fonts', web: 'At a web address' },
-    fontName: 'Name of the font',
-    fontAddress: 'Address of the font',
-    useFont: 'Use this font',
-    fontRefused: 'It takes a name, and an address that begins with https://.',
-    webFonts: 'Fonts from the web',
-    webFontsAsked: (hosts) =>
-      `This drawing is written in fonts from ${hosts}. To load them, the browser asks that site.`,
-    loadWebFonts: 'Load the fonts',
-    webFontsMissing: (names) => `Could not be loaded: ${names}`,
     bold: 'Bold',
     italic: 'Italic',
     underline: 'Underline',
@@ -151,22 +124,9 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
   },
   ja: {
     ...LETTER_WORDS.ja,
+    ...FONT_WORDS.ja,
     textColor: '文字の色',
-    font: 'フォント',
-    fonts: { serif: '明朝体', monospace: '等幅' },
     fontSize: '文字の大きさ',
-    otherFont: 'ほかのフォント…',
-    fontFrom: 'フォントのある場所',
-    fontPlaces: { device: 'この端末', google: 'Google Fonts', web: 'Web のアドレス' },
-    fontName: 'フォントの名前',
-    fontAddress: 'フォントのアドレス',
-    useFont: 'このフォントを使う',
-    fontRefused: '名前と、https:// で始まるアドレスを入れてください。',
-    webFonts: 'Web のフォント',
-    webFontsAsked: (hosts) =>
-      `この図は ${hosts} のフォントを使っています。読み込むと、ブラウザーがそのサイトに接続します。`,
-    loadWebFonts: 'フォントを読み込む',
-    webFontsMissing: (names) => `読み込めませんでした: ${names}`,
     bold: '太字',
     italic: '斜体',
     underline: '下線',
@@ -224,21 +184,9 @@ export const TEXT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', TextWords>> = {
   },
   zh: {
     ...LETTER_WORDS.zh,
+    ...FONT_WORDS.zh,
     textColor: '文字颜色',
-    font: '字体',
-    fonts: { serif: '衬线', monospace: '等宽' },
     fontSize: '文字大小',
-    otherFont: '其他字体…',
-    fontFrom: '字体来源',
-    fontPlaces: { device: '此设备', google: 'Google Fonts', web: '网址' },
-    fontName: '字体名称',
-    fontAddress: '字体的网址',
-    useFont: '使用此字体',
-    fontRefused: '请输入名称，以及以 https:// 开头的网址。',
-    webFonts: '网络字体',
-    webFontsAsked: (hosts) => `此图使用 ${hosts} 的字体。加载时，浏览器会连接该网站。`,
-    loadWebFonts: '加载字体',
-    webFontsMissing: (names) => `无法加载：${names}`,
     bold: '粗体',
     italic: '斜体',
     underline: '下划线',

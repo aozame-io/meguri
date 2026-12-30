@@ -1133,8 +1133,21 @@ A new text is ready to be written on, and is as wide as its longest line. Pull a
 lines break. A text that you paste gets a width right away when its lines are long.
 
 Under “Text” in the format panel, make the text of the chosen things bold, italic, underlined or struck through, and choose
-its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
-place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
+its font, size and color. “Serif” and “Monospaced” leave it to each computer which font that is.
+
+The button beside the font has more of them:
+
+- **“Open a font file…”** puts a TTF, OTF, WOFF or WOFF2 file of up to 30 MB into the drawing and gives it to what is chosen.
+  Choose several files for regular and bold. The font goes with the drawing: it is the same for whoever opens the file, in
+  pictures and prints, and in the HTML that is built. The drawing gets larger by the font, too large for a link if the
+  font has all Japanese letters.
+- **“List the fonts of this computer”** adds them to the list, in Chrome and Edge, once you allow it. The drawing then keeps
+  only the name, and on a computer without that font another one takes its place, with lines that may break elsewhere.
+  “Put “…” into the drawing” brings its files along.
+
+Before you give a drawing to others, check that the license of the font lets you pass it on. PowerPoint files name the font,
+but do not bring it along. Where there is no browser, only fonts from TTF and OTF files are drawn, by the
+[tool for AI](./ai.md).
 
 “Another font…” takes a font by its name: one of your device, one of Google Fonts, or one whose CSS or font file is at a web
 address. The drawing keeps the address, so the font is the same for others, and a PNG or an SVG has its letters in it. To load a
@@ -2064,7 +2077,7 @@ as there is room. With slides, the button “Present” in the bar does the same
 
 A page can also move by itself when it comes. With nothing chosen, add steps under “When the page opens” in the format panel:
 hide everything, show one shape after the other, make one stand out or go to it, with the same steps as those of
-a link. They begin again at the end unless you take that away. Who asked the system for less motion sees them once, without the
+a link. “Try it” below them presents the page, and Esc brings you back. They begin again at the end unless you take that away. Who asked the system for less motion sees them once, without the
 fading. In a `.drawio` file they are the animation of the page, as diagrams.net has it, and so they are read from there.
 
 A slide fills the screen, and what lies beside it is not seen. A click or a swipe goes on to the next one too, and so does

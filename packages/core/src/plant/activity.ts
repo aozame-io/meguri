@@ -1,6 +1,7 @@
 /** Activity diagrams of PlantUML, whose steps follow each other line by line: `start`, `:do this;`, `if (ready?) then (yes)`. */
 import { readLines } from '../written/lines';
 import { drafting, type Sketch, type SketchNode } from '../written/sketch';
+import { BLACK } from '../written/states';
 import { labelOf } from '../written/words';
 import { inOne, STEP, STEPS } from './steps';
 import { colorIn, lookIn, PASSED, saidIn } from './text';
@@ -17,7 +18,6 @@ type Block = {
   back?: string;
 };
 
-const BLACK = { fill: '#000000' };
 const DOT = { width: 24, height: 24 };
 const BAR: Partial<SketchNode> = {
   shape: 'rectangle',

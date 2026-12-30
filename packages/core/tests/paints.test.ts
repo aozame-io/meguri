@@ -1,6 +1,7 @@
 /** Paints over the fill of a shape: how they are drawn, and what files and CSS say of them. */
 import { describe, expect, test } from 'bun:test';
 
+import { Color, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { drawSvg } from '../src/draw/svg';
 import { guessed } from '../src/draw/text';
@@ -13,8 +14,8 @@ import { canPaint, MOST_PAINTS, soundPaints, type Paint } from '../src/paint';
 import { NO_STYLES } from '../src/style';
 import { thingId } from './ids';
 
-const RED = { at: 0, color: '#ff0000' };
-const BLUE = { at: 1, color: '#0000ff', opacity: 0.5 };
+const RED = { at: 0, color: '#ff0000' } as const;
+const BLUE = { at: 1, color: '#0000ff', opacity: 0.5 } as const;
 
 /** A drawing with one shape of 200 to 100. */
 function holding(look: Partial<Look>, form = 'rectangle'): Diagram {
@@ -66,7 +67,7 @@ test('both kinds of files keep them, and say nothing where there are none', asyn
       as: 'linear',
       angle: 45,
       opacity: 0.8,
-      stops: [RED, { at: 0.25, color: 'rgb(1 2 3)' }, BLUE],
+      stops: [RED, { at: 0.25, color: sure(Color, 'rgb(1 2 3)') }, BLUE],
     },
     { as: 'dots', off: true, gap: 9, size: 2.5, opacity: 0.5, stops: [RED] },
   ];

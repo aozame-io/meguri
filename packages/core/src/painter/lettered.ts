@@ -1,3 +1,4 @@
+import { facesFor } from '../draw/fontFaces';
 import { realOf } from './forms';
 /** A text as a picture, for what a canvas cannot do with letters. */
 import type { Letters, Stamped } from './stamped';
@@ -32,6 +33,7 @@ function pieceOf({ text, look, lines, drop }: Letters, shade: (color: string) =>
 export function letteredPicture(
   { x, y, anchor, pieces, style = '' }: Text,
   shade: (color: string) => string,
+  page: Document,
 ): Pick<Extract<Stamped, { kind: 'image' }>, 'href' | 'box'> {
   const size = Math.max(...pieces.map(({ look }) => realOf(look['font-size'])));
   const wide = pieces.reduce(
@@ -44,6 +46,6 @@ export function letteredPicture(
   ];
   const box = [left, y - 2 * size, wide, 3.5 * size] as const;
   const text = `<text x="${String(x)}" y="${String(y)}" text-anchor="${safe(anchor)}" xml:space="preserve" style="${safe(style)}">${pieces.map((piece) => pieceOf(piece, shade)).join('')}</text>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(box[2])}" height="${String(box[3])}" viewBox="${box.join(' ')}">${text}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(box[2])}" height="${String(box[3])}" viewBox="${box.join(' ')}"><style>${facesFor(page, text)}</style>${text}</svg>`;
   return { href: `data:image/svg+xml,${encodeURIComponent(svg)}`, box };
 }

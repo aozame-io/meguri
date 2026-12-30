@@ -16,7 +16,7 @@ const text = (name: string, content: string, type: string): ExportedFile => ({
   file: new Blob([content], { type }),
 });
 /** With their names in a folder, `index.html` first. `archiveOf` puts them into one file. */
-export function siteFiles({ html, css, js, pictures }: Site): ExportedFile[] {
+export function siteFiles({ html, css, js, pictures, fonts }: Site): ExportedFile[] {
   return [
     text('index.html', html, 'text/html'),
     text('style.css', css, 'text/css'),
@@ -26,11 +26,16 @@ export function siteFiles({ html, css, js, pictures }: Site): ExportedFile[] {
         ? text(name, content.svg, 'image/svg+xml')
         : { name, file: bytesOf(content.data) },
     ),
+    ...fonts.map(({ name, file }) => ({ name, file: bytesOf(file) })),
   ];
 }
 
 /** All of it in one text of HTML, to be shown at once. */
-export function siteInOne({ html, css, js, pictures }: Site): string {
+export function siteInOne({ html, css, js, pictures, fonts }: Site): string {
+  const sheet = fonts.reduce(
+    (all, { name, file }) => all.replace(`url(${name})`, () => `url(${file})`),
+    css,
+  );
   const addresses = new Map(
     pictures.map(({ name, content }) => [
       name,
@@ -43,7 +48,7 @@ export function siteInOne({ html, css, js, pictures }: Site): string {
     .replaceAll(/(?<= (?:src|poster)=")images\/[^"]+/gu, (name) => addresses.get(name) ?? name)
     .replace(
       '<link rel="stylesheet" href="style.css">',
-      () => `<style>\n${css.replaceAll('</', String.raw`<\/`)}</style>`,
+      () => `<style>\n${sheet.replaceAll('</', String.raw`<\/`)}</style>`,
     )
     .replace('    <script src="script.js" defer></script>\n', '')
     .replace('  </body>', () => `    <script>\n${js}</script>\n  </body>`);

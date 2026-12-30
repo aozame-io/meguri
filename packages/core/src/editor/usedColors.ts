@@ -1,5 +1,5 @@
 /** The colors of what is chosen, with all that lies in it: each is changed at once wherever it is. */
-import type { ThingId } from '../brands';
+import type { Color, ThingId } from '../brands';
 import type { Line, Look, Page, Shape } from '../model';
 import { stopsSeen, type Paint, type Stop } from '../paint';
 import { familyOf, withInner } from '../shapes/place';
@@ -51,7 +51,7 @@ function placesIn(page: Page, ids: readonly ThingId[]): Place[] {
 }
 
 /** With another color where the parts say so. */
-function paintsWith({ paints }: Look, parts: ReadonlySet<Part>, color: string): Partial<Look> {
+function paintsWith({ paints }: Look, parts: ReadonlySet<Part>, color: Color): Partial<Look> {
   if (paints === undefined) return {};
   const stopWith = (stop: Stop, name: Part): Stop => (parts.has(name) ? { ...stop, color } : stop);
   const paintWith = (paint: Paint, i: number): Paint => ({
@@ -60,7 +60,7 @@ function paintsWith({ paints }: Look, parts: ReadonlySet<Part>, color: string): 
   });
   return { paints: paints.map(paintWith) };
 }
-function painted(thing: Drawn, parts: ReadonlySet<Part>, color: string): Drawn {
+function painted(thing: Drawn, parts: ReadonlySet<Part>, color: Color): Drawn {
   const having = (names: readonly Part[]): Record<string, string> =>
     Object.fromEntries(names.filter((name) => parts.has(name)).map((name) => [name, color]));
   return {
@@ -104,7 +104,7 @@ export function colorCommands(editor: Editor) {
       return all.map((places) => ({ color: places[0]?.color ?? '', count: places.length }));
     },
     /** Puts another color in place of one of them, by its place in the list. */
-    changeUsedColor(index: number, color: string): void {
+    changeUsedColor(index: number, color: Color): void {
       const parts = Map.groupBy(grouped()[index] ?? [], ({ id }) => id);
       editor.edit(
         (page) =>

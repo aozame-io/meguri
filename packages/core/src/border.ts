@@ -1,4 +1,5 @@
 /** The line around a shape, where it is not the usual one: in the middle of the edge, round, and as wide on all sides. */
+import type { Color } from './brands';
 import { soundPaints, type Paint } from './paint';
 
 export type Wide = {
@@ -97,7 +98,7 @@ export const borderReach = ({
   strokeWidth,
 }: {
   readonly border?: Border | undefined;
-  readonly stroke: string | undefined;
+  readonly stroke: Color | undefined;
   readonly strokeWidth: number;
 }): number => {
   if (stroke === undefined || border?.place === 'inside') return 0;

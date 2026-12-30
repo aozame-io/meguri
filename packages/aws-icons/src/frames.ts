@@ -1,10 +1,11 @@
 /** What goes around the icons. The colors and the kinds of edges are those of AWS, as is the picture in the corner. */
+import type { Color } from '@meguri-dev/core';
 type Names = readonly [en: string, ja: string, zh: string];
 export type Frame = {
   readonly names: Names;
   /** The name of the picture in the corner. */
   readonly icon?: string;
-  readonly color: string;
+  readonly color: Color;
   readonly edge?: 'dashed' | 'dotted';
   readonly size: readonly [width: number, height: number];
   readonly uses?: string;
@@ -20,7 +21,7 @@ const [COSMOS, TEAL, GALAXY, ENDOR, MARS, SMILE, GRAY] = [
   '#dd344c',
   '#ed7100',
   '#7d8998',
-];
+] as const;
 
 /** From the outside to the inside. */
 export const FRAMES: Readonly<Record<string, Frame>> = {

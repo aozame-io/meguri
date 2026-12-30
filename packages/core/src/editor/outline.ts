@@ -65,10 +65,16 @@ export function contentsOf(page: Page): readonly Entry[] {
   const family = familyOf(page.things);
   const layers = layersOf(page);
   const [only] = layers;
-  const entries =
+  // What lies in something that is not there is drawn, so it is listed too
+  const strays = (family.within.get(undefined) ?? [])
+    .filter(({ kind }) => kind !== 'layer')
+    .map((thing) => entryOf(family, thing))
+    .toReversed();
+  const listed =
     layers.length === 1 && only !== undefined && !only.hidden && !only.locked
       ? entriesIn(family, only)
       : layers.toReversed().map((layer) => entryOf(family, layer));
+  const entries = strays.length === 0 ? listed : [...strays, ...listed];
   kept.set(page.things, entries);
   return entries;
 }

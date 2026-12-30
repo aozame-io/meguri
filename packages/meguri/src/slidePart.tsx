@@ -55,7 +55,7 @@ export function SlidePart({ editor, commands, words }: PanelProps & { commands: 
       </section>
       <TurnsPart editor={editor} commands={commands} words={words} />
       <NotesPart key={editor.page().id} editor={editor} commands={commands} words={words} />
-      <ThemePart commands={commands} words={words} />
+      <ThemePart commands={commands} diagram={editor.diagram()} words={words} />
     </>
   );
 }

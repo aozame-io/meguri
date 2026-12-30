@@ -1,4 +1,5 @@
 /** Reads a sequence diagram of Mermaid. */
+import { type Color, NO_COLOR } from '../brands';
 import { colorOf } from '../file/color';
 import { bare, readLines } from './lines';
 import type { Company, Player, Script, Step } from './script';
@@ -46,7 +47,7 @@ function sidesOf(text: string): Sides | undefined {
 }
 
 /** A color, if the first word is one, and the rest. */
-function painted(text: string): { fill: string | undefined; rest: string } {
+function painted(text: string): { fill: Color | undefined; rest: string } {
   const word = /^(?:(?:rgb|hsl)a?\([^)]*\)|[^\s(]+)/iu.exec(text)?.[0] ?? '';
   const isName = /^[a-z]+$/iu.test(word);
   // Any word could be the name of a color. Mermaid asks the browser, and there may be none here
@@ -76,7 +77,7 @@ export function cast() {
       if (!players.has(id) && isInCompany) companies.at(-1)?.players.push(id);
       players.set(id, { ...(players.get(id) ?? { id, label: labelOf(id) }), ...what });
     },
-    openCompany: (label: string, fill: string | undefined): void => {
+    openCompany: (label: string, fill: Color | undefined): void => {
       companies.push({ label, fill, players: [] });
       isInCompany = true;
     },
@@ -171,7 +172,7 @@ export function readSequence(whole: string): Script {
       /^rect\b ?(?<text>.*)$/iu,
       ({ text = '' }) => {
         depth += 1;
-        steps.push({ kind: 'open', word: '', label: '', fill: painted(text).fill ?? 'none' });
+        steps.push({ kind: 'open', word: '', label: '', fill: painted(text).fill ?? NO_COLOR });
       },
     ],
     [

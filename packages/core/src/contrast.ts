@@ -1,4 +1,5 @@
 /** How well a color can be read on another one, as the guidelines for the web (WCAG 2) count it. */
+import type { Color } from './brands';
 import { linear, litTo, luminanceOf, partsIn, twoDigits } from './draw/dark';
 
 /** Red, green and blue as light, from 0 to 1. */
@@ -38,7 +39,7 @@ export function readable(ratio: number, large: boolean): Readable {
 /** A little more than needed, as the color is rounded. */
 const ROOM = 1.02;
 /** The same color, only as much lighter or darker as it needs to be read there. */
-export function madeReadable(color: string, back: Light, large: boolean): string | undefined {
+export function madeReadable(color: string, back: Light, large: boolean): Color | undefined {
   const parts = partsIn(color);
   if (parts === undefined) return undefined;
   const light = parts.rgb.map(linear);

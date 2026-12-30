@@ -1,6 +1,7 @@
 /** Activity diagrams as PlantUML had them first: `(*) --> "First step"`, `if "ready?" then`, `-->[yes] "Go"`. */
 import { readLines } from '../written/lines';
 import { drafting, type Sketch, type SketchNode } from '../written/sketch';
+import { BLACK } from '../written/states';
 import { lookIn, PASSED, saidIn } from './text';
 
 const STEP = String.raw`\(\*(?:top)?\)|"[^"]*"|===[^=]+===|[\p{L}\p{N}_][\p{L}\p{N}_.]*`;
@@ -9,7 +10,6 @@ const JOIN = new RegExp(
   String.raw`^(?:(?<from>${STEP})(?: as (?<fromAlias>[\p{L}\p{N}_]+))? ?)?${ARROW} ?(?:\[(?<label>[^\]]*)\])? ?(?<to>${STEP})(?: as (?<alias>[\p{L}\p{N}_]+))?(?: ?<<.*?>>)?(?: ?(?<color>#\S+))?$`,
   'iu',
 );
-const BLACK = { fill: '#000000' };
 const DOT = { width: 24, height: 24 };
 const START = '(*) start';
 const END = '(*) end';

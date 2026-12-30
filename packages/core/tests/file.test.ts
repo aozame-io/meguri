@@ -9,7 +9,15 @@ import { writeHtml } from '../src/file/htmlWrite';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { parseXml, writeXml } from '../src/file/xml';
-import { newDiagram, plain, type Diagram, type Line, type Page, type Shape } from '../src/model';
+import {
+  newDiagram,
+  plain,
+  type Diagram,
+  type Line,
+  type Page,
+  type RichText,
+  type Shape,
+} from '../src/model';
 import { thingId } from './ids';
 import { BOX, cells, fileOf, packed, PAIR, vertex } from './samples';
 
@@ -102,7 +110,7 @@ describe('reading', () => {
 });
 
 describe('rich text', () => {
-  test.each([
+  test.each<[string, RichText]>([
     ['a <b>b</b> c', [{ text: 'a ' }, { text: 'b', bold: true }, { text: ' c' }]],
     ['one<br>two', [{ text: 'one\ntwo' }]],
     ['<div>one</div><div>two</div>', [{ text: 'one\ntwo' }]],

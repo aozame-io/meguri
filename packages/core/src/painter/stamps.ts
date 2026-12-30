@@ -263,7 +263,7 @@ export class Stamps {
   }
   /** A canvas knows nothing of the forms of a font, but a picture with a text in it does. */
   #styled(stamped: Extract<Stamped, { kind: 'text' }>): Drawn | undefined {
-    const { href, box } = letteredPicture(stamped, this.shade);
+    const { href, box } = letteredPicture(stamped, this.shade, this.#page);
     return this.#image({ kind: 'image', href, fit: 'none', box, tone: undefined });
   }
   #image({ href, fit, box, tone }: Extract<Stamped, { kind: 'image' }>): Drawn | undefined {

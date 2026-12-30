@@ -42,6 +42,12 @@ export function onFonts(listener: () => void): () => void {
   };
 }
 
+/** Fonts have come: what was measured and kept was in others. */
+export function fontsCame(): void {
+  age += 1;
+  listeners.forEach((listener) => listener());
+}
+
 const HEX = /^U\+(?<from>[\da-f?]{1,6})(?:-(?<to>[\da-f]{1,6}))?$/iu;
 export function rangesIn(text: string): Range[] {
   return text.split(',').flatMap((one): Range[] => {
@@ -153,10 +159,7 @@ export async function loadFonts(wanted: readonly WantedFont[]): Promise<readonly
       }
     }),
   );
-  if (outcomes.some(({ isNew }) => isNew)) {
-    age += 1;
-    listeners.forEach((listener) => listener());
-  }
+  if (outcomes.some(({ isNew }) => isNew)) fontsCame();
   return outcomes.flatMap(({ family, failed }) => (failed ? [family] : []));
 }
 
@@ -191,17 +194,26 @@ function wantedIn(things: readonly Thing[]): WantedFont[] {
 export const fontsOf = ({ pages }: Diagram): WantedFont[] =>
   wantedIn(pages.flatMap(({ things }) => things));
 
+const ruleFor = ({ family, weight, style, ranges, data }: Loaded): string => {
+  const range = ranges === undefined ? '' : `unicode-range:${rangeText(ranges)};`;
+  return `@font-face{font-family:"${family.replaceAll(/["\\<>{}]/gu, '')}";font-weight:${weight};font-style:${style};${range}src:url(${data})}`;
+};
+/** The same for one text, as it is written into a picture. */
+export function fontRulesIn(text: string): string {
+  if (loaded.size === 0) return '';
+  const letters = new Set(Array.from(text, (letter) => letter.codePointAt(0) ?? 0));
+  return [...loaded.values()]
+    .filter((part) => text.includes(part.family) && has(part, letters))
+    .map((part) => ruleFor(part))
+    .join('');
+}
 /** The fonts of the page that have come, as CSS with the fonts in it. Nothing where there are none. */
-export function fontRules({ things }: Page): string | undefined {
+export function fontRules({ things }: Pick<Page, 'things'>): string | undefined {
   if (loaded.size === 0) return undefined;
   const wanted = wantedIn(things);
   const rules = [...loaded.values()].flatMap((part) => {
     const one = wanted.find(({ family }) => family === part.family);
-    if (one === undefined || !has(part, one.letters)) return [];
-    const range = part.ranges === undefined ? '' : `unicode-range:${rangeText(part.ranges)};`;
-    return [
-      `@font-face{font-family:"${part.family.replaceAll(/["\\<>{}]/gu, '')}";font-weight:${part.weight};font-style:${part.style};${range}src:url(${part.data})}`,
-    ];
+    return one === undefined || !has(part, one.letters) ? [] : [ruleFor(part)];
   });
   return rules.length === 0 ? undefined : rules.join('');
 }

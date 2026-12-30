@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import type { Diagram } from 'meguri/preact';
 
 import { FormatPanel } from '../../../meguri/src/formatPanel';
+import { presented } from '../../../meguri/src/presented';
 import { samples } from '../samples';
 import { BesideDrawing } from './inPanel';
 
@@ -16,16 +17,17 @@ const meta: Meta<Args> = {
   argTypes: { diagram: { control: false }, chosen: { control: false } },
   render: ({ label, diagram, chosen }) => (
     <BesideDrawing label={label} diagram={diagram} chosen={chosen}>
-      {({ editor, commands }, words) => (
+      {(stage, words) => (
         <FormatPanel
-          editor={editor}
-          commands={commands}
+          editor={stage.editor}
+          commands={stage.commands}
           words={words}
           math={false}
           screens={undefined}
           catalogs={[]}
           onDownload={() => Promise.resolve()}
           onText={() => undefined}
+          toPresent={() => presented(stage, undefined)}
           narrow={false}
           forms={FORMS}
         />
