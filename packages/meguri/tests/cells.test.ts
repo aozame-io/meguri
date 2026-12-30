@@ -24,8 +24,7 @@ async function begin(text = COSTS, props: Partial<DiagramEditorProps> = {}) {
     defaultDiagram: await readDiagram(text, { name: 'costs.csv' }),
     ...props,
   });
-  // The table is drawn a moment before it hears the keys: what is set along with that says when
-  await waitFor(() => all('[data-writer="cell"] textarea[spellcheck="false"]').length > 0);
+  await waitFor(() => all('[data-writer="cell"] textarea').length > 0);
   field().focus();
   return { ...editor, text: () => writeDiagram(editor.now(), 'csv') };
 }

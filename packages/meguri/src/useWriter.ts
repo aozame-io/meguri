@@ -4,7 +4,7 @@
  */
 import { CARRIED_KIND, isFormula, spotName, textAt } from '@meguri-dev/core/later';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from '#jsx';
+import { useCallback, useLayoutEffect, useRef, useState } from '#jsx';
 
 import { roomOf, type Place } from './cellsPlaces';
 import type { CellsDone } from './useCells';
@@ -114,7 +114,8 @@ export function useWriter(
     // The next letter takes the place of all of it
     if (cell === cell.ownerDocument.activeElement) cell.select();
   }, [fieldOf, writing, text, spot.row, spot.column]);
-  useEffect(() => {
+  // Not after it is seen: a key that is pressed right then would be lost
+  useLayoutEffect(() => {
     const whole = wholeRef.current;
     if (whole === null) return undefined;
     const gone = new AbortController();
