@@ -1,15 +1,28 @@
 /** The line around a shape, where it is not the usual one. */
 import { isByHand, longestTip, type Wide } from '../border';
+import { boxAround, cornersOf, type Box } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
 import { shownOf } from '../layered';
 import type { Look } from '../model';
+import type { Paint } from '../paint';
 import { combined } from '../shapes/combine';
 import { waysOfPath } from '../shapes/dividing';
 import type { Radii } from '../shapes/form';
-import { boundsOfWay, pathOfWay, wayAt, type Way } from '../shapes/knots';
+import { boundsOfWay, pathOfWay, type Way } from '../shapes/knots';
 import { lineForm } from '../shapes/lineForm';
-import { CLOSE, curve, jump, line, open, pathText, ROUND, type Path } from '../shapes/path';
+import {
+  CLOSE,
+  curve,
+  flattened,
+  jump,
+  line,
+  mapped,
+  open,
+  pathText,
+  ROUND,
+  type Path,
+} from '../shapes/path';
 import { BORDER } from './fading';
 import { handLine } from './handLine';
 import { paintMarks } from './paintMarks';
@@ -151,19 +164,31 @@ function formed({ form, size, radii }: Omit<Outline, 'd'>, look: Look): Way | un
   const way = waysOfPath(form);
   return way && lineForm(way, look);
 }
+type Inked = { readonly path: Path; readonly box: Box };
+export const inkedWay = (way: Way): Inked => ({ path: pathOfWay(way), box: boundsOfWay(way) });
+/** A line drawn by hand, as it is: chalk has thousands of grains, which take seconds to be made points. */
+export function inkedHand(form: Path, look: Look): Inked | undefined {
+  const path = handLine(form, look);
+  const box = boxAround(flattened(path));
+  return box && { path, box };
+}
+/** The paints within forms, from one side of the box around all of them to the other. */
+export function paintedIn(paints: readonly Paint[], forms: readonly Inked[]): Mark[] {
+  const box = boxAround(forms.flatMap((form) => cornersOf(form.box)));
+  if (box === undefined) return [];
+  const { x, y, ...size } = box;
+  const inside = forms.flatMap(({ path }) =>
+    paintMarks(paints, size, pathText(mapped(path, (at) => ({ x: at.x - x, y: at.y - y })))),
+  );
+  return [mark('g', { transform: `translate(${String(tidy(x))} ${String(tidy(y))})` }, inside)];
+}
 /** What lies over the color of the line. It goes through the box of the line, not only through that of the shape. */
 export function borderPaints(outline: Omit<Outline, 'd'>, look: Look): Mark[] {
   const paints = shownOf(look.border?.paints);
   if (paints === undefined || look.stroke === undefined || look.strokeWidth === 0) return [];
-  const way = formed(outline, look);
-  if (way === undefined) return [];
-  const { x, y, ...size } = boundsOfWay(way);
-  const d = pathText(pathOfWay(wayAt(way, (at) => ({ x: at.x - x, y: at.y - y }))));
-  return [
-    mark(
-      'g',
-      { transform: `translate(${String(tidy(x))} ${String(tidy(y))})` },
-      paintMarks(paints, size, d),
-    ),
-  ];
+  const { border } = look;
+  const isWhole = isByHand(border) && border?.place === undefined;
+  const way = isWhole ? undefined : formed(outline, look);
+  const inked = isWhole ? inkedHand(outline.form, look) : way && inkedWay(way);
+  return inked === undefined ? [] : paintedIn(paints, [inked]);
 }

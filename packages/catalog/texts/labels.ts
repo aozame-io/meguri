@@ -160,6 +160,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Repeating: 'くり返し',
     'Drawing A Screen': '画面を描く',
     'Turned In Space': '立体に傾ける',
+    'Painted Connectors': '色を重ねたつなぐ線',
     'Words Along A Line': '線に沿う文字',
     'Line Draws Itself': '描かれていく線',
     'Letters As Shape': '図形にした文字',
