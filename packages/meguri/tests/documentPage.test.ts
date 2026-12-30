@@ -86,6 +86,30 @@ test('Enter goes on in a new paragraph, and an arrow in the next block', async (
   expect(field().value).toBe('The endAnd more');
   expect(writeDiagram(editor.now())).toBe(NOTE.replace('The end', 'The endAnd more'));
 });
+test('whoever types faster than the drawing follows keeps the field and every letter', async () => {
+  const editor = await begin();
+  await click('Edit: The end');
+  const press = (more: string): void => {
+    field().setRangeText(more, field().value.length, field().value.length, 'end');
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    field().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+  };
+  const letters = ' of all that is planned'.split('');
+  // So short a rest that the page is often in the middle of drawing the letter before
+  await letters.reduce<Promise<void>>(async (before, letter) => {
+    await before;
+    press(letter);
+    await Bun.sleep(1);
+  }, Promise.resolve());
+  await flush();
+  expect(isWriting()).toBe(true);
+  expect(field().value).toBe('The end of all that is planned');
+  expect(writeDiagram(editor.now())).toBe(
+    NOTE.replace('The end', 'The end of all that is planned'),
+  );
+});
 test('what is changed can be undone, step by step', async () => {
   const editor = await begin();
   await click('Edit: The end');
