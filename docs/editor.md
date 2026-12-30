@@ -153,14 +153,15 @@ Files of SQL (`.sql`) with a `CREATE TABLE` become the [tables of a database](#f
 
 In code, a drawing with one such text goes back into it, and follows it when the text was changed somewhere else:
 
-```ts
+```ts nocheck
 import { readDiagram, withTold, writeTold } from 'meguri';
 
 const diagram = await readDiagram(sql, { name: 'shop.sql' });
-writeTold(diagram); // the same text, with only what was changed in the drawing
-withTold(diagram, newSql); // what is still there keeps its place and its look
+writeTold(diagram);
+withTold(diagram, newSql);
 ```
 
+`writeTold` gives the same text, with only what was changed in the drawing. With `withTold`, what is still there keeps its place and its look.
 Both throw a `DiagramError` when the drawing has not one text of a kind that can be written; PlantUML is only read.
 
 “Download Mermaid” in the File menu writes the page as a `.mmd` file:
@@ -949,6 +950,19 @@ back one” in the menu “Order and groups” or of the right button. They beco
 cuts the others. Double-click in the group to move what is cut. “Remove the mask” shows all of it again.
 
 A mask cuts by its outline, and its color and its opacity do not count. In diagrams.net nothing is cut, and the shape is seen behind the others.
+
+### Drawing a shape again and again
+
+“Repeat” in the format panel draws a shape many times, with all that lies in it: in rows, or around a ring. Only the first one is there, so
+changing it changes them all, and pressing any of them chooses it.
+
+- In rows, you set how many stand beside and below each other, and the room between them. With less than 0 they lie on each other. Each can
+  be turned against the one before, and be larger or smaller than it.
+- In a ring, you set how many there are and the radius. “Keep them upright” lets them go around without turning.
+- “Make a shape of each” ends the repeat and gives you shapes that you can change one by one.
+
+There are at most 100 in a row or a ring, and 1000 in all. When a group repeats, a shape of it lies in front of all repeats of the shapes
+behind it. A `.drawio` file keeps the repeat, but diagrams.net shows only the first one.
 
 ## Lines that go around shapes
 
@@ -2214,6 +2228,9 @@ does not put them together.
 
 “Copy the open ones for the AI” copies all comments that are not settled, with the ids of what they are on. Paste them into the
 chat of Claude Code or Codex to have them worked off.
+
+Once you have written something, the arrow beside “Send” can send it as the decision or as an objection. A decision settles the
+comment, and with “Show settled ones” it stands right below the question, so that the reasons are still there later.
 
 Without `author`, the comments of a file can be read.
 

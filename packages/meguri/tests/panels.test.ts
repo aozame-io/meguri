@@ -33,7 +33,10 @@ beforeAll(async () => {
 afterEach(clear);
 
 const field = (label: string): HTMLInputElement | HTMLSelectElement => {
-  const rows = all('label').filter((el) => el.textContent.startsWith(label));
+  // The windows of the lists have fields too, which nobody sees while they are closed
+  const rows = all('label').filter(
+    (el) => el.closest('dialog:not([open])') === null && el.textContent.startsWith(label),
+  );
   // “Width” is not “Width by”
   const row = rows.find((el) => el.firstElementChild?.textContent === label) ?? rows[0];
   const found = row?.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
@@ -211,7 +214,8 @@ describe('the format panel', () => {
 
 describe('the bar', () => {
   test('duplicate, order, delete and the zoom', async () => {
-    const editor = await open({ diagram: pair });
+    // As wide as the bar needs to have all of its buttons
+    const editor = await open({ diagram: pair }, 1200);
     await press(thing('a'), 60, 60);
     await click('Duplicate');
     expect(textsOf(editor.now())).toEqual(['One', 'Two', 'goes', 'One']);

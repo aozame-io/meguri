@@ -1,4 +1,4 @@
-import type { ThingId } from '../brands';
+import type { Address, ThingId } from '../brands';
 import type { Size } from '../canvas/view';
 import { actionsOf } from '../file/actions';
 /** Where a click on a thing leads: to another page of the drawing, or out of it. Or what it does on the page. */
@@ -12,7 +12,7 @@ import { createPerforming } from './performing';
 /** Opens the address beside the page that shows the drawing, which it then knows nothing of. */
 export const visitFrom =
   ({ defaultView }: Document) =>
-  (address: string): void => {
+  (address: Address): void => {
     defaultView?.open(address, '_blank', 'noopener,noreferrer');
   };
 
@@ -23,7 +23,7 @@ type Place = Exclude<Target, { actions: unknown }>;
 type LinkOptions = {
   screen: () => Size;
   isCalm?: (() => boolean) | undefined;
-  visit: (address: string) => void;
+  visit: (address: Address) => void;
   fit: () => void;
   /** What a link has just shown is to be seen. */
   bring: (ids: readonly ThingId[]) => void;

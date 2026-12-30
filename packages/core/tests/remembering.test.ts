@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { setupDom } from '../../../tests/dom';
+import { ModeId, StyleId, sure } from '../src/brands';
 import { plain, type Diagram, type Shape, type Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
 import { worthOf } from '../src/play/values';
@@ -53,8 +54,13 @@ describe('while the screens are tried', () => {
   test('a press changes what goes by the style, and starting again brings it back', () => {
     const { canRestart, restart } = open(
       shape(thingId('first'), 0),
-      button('greeting', 100, { text: [{ text: 'Hello' }], styled: { words: 'hello' } }),
-      button('change', 200, { deeds: [{ does: 'set', style: 'hello', to: 'Hi there' }] }),
+      button('greeting', 100, {
+        text: [{ text: 'Hello' }],
+        styled: { words: sure(StyleId, 'hello') },
+      }),
+      button('change', 200, {
+        deeds: [{ does: 'set', style: sure(StyleId, 'hello'), to: 'Hi there' }],
+      }),
     );
     expect([seen('greeting'), canRestart()]).toEqual(['Hello', false]);
     press('change');
@@ -68,8 +74,8 @@ describe('while the screens are tried', () => {
   test('a shape says a number', () => {
     open(
       shape(thingId('first'), 0),
-      button('sum', 100, { text: [{ text: '2' }], styled: { words: 'count' } }),
-      button('more', 200, { deeds: [{ does: 'add', style: 'count', by: 1 }] }),
+      button('sum', 100, { text: [{ text: '2' }], styled: { words: sure(StyleId, 'count') } }),
+      button('more', 200, { deeds: [{ does: 'add', style: sure(StyleId, 'count'), by: 1 }] }),
     );
     press('more');
     press('more');
@@ -78,11 +84,11 @@ describe('while the screens are tried', () => {
   test('a switch shows and hides, and stays as it is on the next screen', () => {
     open(
       shape(thingId('first'), 0),
-      button('sign', 100, { hidden: true, styled: { shown: 'agreed' } }),
-      button('agree', 200, { deeds: [{ does: 'turn', style: 'agreed' }] }),
+      button('sign', 100, { hidden: true, styled: { shown: sure(StyleId, 'agreed') } }),
+      button('agree', 200, { deeds: [{ does: 'turn', style: sure(StyleId, 'agreed') }] }),
       button('next', 300, {}),
       shape(thingId('last'), 400),
-      { ...part('other', 420, 100), hidden: true, styled: { shown: 'agreed' } },
+      { ...part('other', 420, 100), hidden: true, styled: { shown: sure(StyleId, 'agreed') } },
       line('next', 'last'),
     );
     expect(seen('sign')).toBeUndefined();
@@ -97,20 +103,23 @@ describe('while the screens are tried', () => {
   test('a mode changes words and colors at once', () => {
     open(
       shape(thingId('first'), 0),
-      button('greeting', 100, { text: [{ text: 'Hello' }], styled: { words: 'hello' } }),
-      button('night', 200, { deeds: [{ does: 'mode', mode: 'night' }] }),
+      button('greeting', 100, {
+        text: [{ text: 'Hello' }],
+        styled: { words: sure(StyleId, 'hello') },
+      }),
+      button('night', 200, { deeds: [{ does: 'mode', mode: sure(ModeId, 'night') }] }),
     );
     press('night');
     expect(seen('greeting')).toBe('Good night');
   });
   const checked = (): readonly Thing[] => [
     shape(thingId('first'), 0),
-    button('agree', 200, { deeds: [{ does: 'turn', style: 'agreed' }] }),
+    button('agree', 200, { deeds: [{ does: 'turn', style: sure(StyleId, 'agreed') }] }),
     button('next', 300, {}),
     shape(thingId('done'), 400),
     shape(thingId('ask'), 800),
     line('next', 'ask'),
-    line('next', 'done', { when: { style: 'agreed', how: 'is', than: true } }),
+    line('next', 'done', { when: { style: sure(StyleId, 'agreed'), how: 'is', than: true } }),
   ];
   test('of two lines from a button, the one whose check holds goes before the one without', () => {
     const { moves, back } = open(...checked());
@@ -134,28 +143,32 @@ describe('while the screens are tried', () => {
       shape(thingId('first'), 0),
       button('next', 300, {
         deeds: [
-          { does: 'add', style: 'count', by: 1 },
-          { does: 'add', style: 'count', by: 1 },
+          { does: 'add', style: sure(StyleId, 'count'), by: 1 },
+          { does: 'add', style: sure(StyleId, 'count'), by: 1 },
           {
             does: 'set',
-            style: 'hello',
+            style: sure(StyleId, 'hello'),
             to: 'Not said',
-            when: { style: 'count', how: 'more', than: 9 },
+            when: { style: sure(StyleId, 'count'), how: 'more', than: 9 },
           },
-          { does: 'turn', style: 'agreed' },
+          { does: 'turn', style: sure(StyleId, 'agreed') },
         ],
       }),
       shape(thingId('last'), 400),
       line('next', 'last'),
       {
         ...part('few', 420, 100),
-        deeds: [{ does: 'back', when: { style: 'count', how: 'less', than: 4 } }],
+        deeds: [{ does: 'back', when: { style: sure(StyleId, 'count'), how: 'less', than: 4 } }],
       },
       {
         ...part('many', 420, 200),
-        deeds: [{ does: 'back', when: { style: 'count', how: 'is', than: 4 } }],
+        deeds: [{ does: 'back', when: { style: sure(StyleId, 'count'), how: 'is', than: 4 } }],
       },
-      { ...part('text', 420, 300), text: [{ text: 'Hello' }], styled: { words: 'hello' } },
+      {
+        ...part('text', 420, 300),
+        text: [{ text: 'Hello' }],
+        styled: { words: sure(StyleId, 'hello') },
+      },
     );
     press('next');
     expect(now()).toBe('last');
@@ -165,10 +178,10 @@ describe('while the screens are tried', () => {
   test('a button of the app beside the screen does the same', () => {
     const { moves, go } = open(
       shape(thingId('first'), 0, {
-        deeds: [{ does: 'turn', style: 'agreed', trigger: { on: 'key', key: 'n' } }],
+        deeds: [{ does: 'turn', style: sure(StyleId, 'agreed'), trigger: { on: 'key', key: 'n' } }],
       }),
       shape(thingId('last'), 400),
-      { ...part('sign', 420, 100), hidden: true, styled: { shown: 'agreed' } },
+      { ...part('sign', 420, 100), hidden: true, styled: { shown: sure(StyleId, 'agreed') } },
       line('first', 'last', { trigger: { on: 'key', key: 'n' } }),
     );
     const [next] = moves();
@@ -181,11 +194,16 @@ describe('while the screens are tried', () => {
       shape(thingId('first'), 0),
       button('greeting', 300, {
         text: [{ text: 'Hello' }],
-        styled: { words: 'hello' },
+        styled: { words: sure(StyleId, 'hello') },
         deeds: [
-          { does: 'set', style: 'hello', to: 'Down', trigger: { on: 'down' } },
-          { does: 'set', style: 'hello', to: 'Up', trigger: { on: 'up' } },
-          { does: 'set', style: 'hello', to: 'Key', trigger: { on: 'key', key: 'k' } },
+          { does: 'set', style: sure(StyleId, 'hello'), to: 'Down', trigger: { on: 'down' } },
+          { does: 'set', style: sure(StyleId, 'hello'), to: 'Up', trigger: { on: 'up' } },
+          {
+            does: 'set',
+            style: sure(StyleId, 'hello'),
+            to: 'Key',
+            trigger: { on: 'key', key: 'k' },
+          },
         ],
       }),
     );
@@ -199,10 +217,18 @@ describe('while the screens are tried', () => {
   test('what waits happens once, however the values change in the meantime', async () => {
     open(
       shape(thingId('first'), 0, {
-        deeds: [{ does: 'add', style: 'count', by: 1, trigger: { on: 'wait', time: 20 } }],
+        deeds: [
+          { does: 'add', style: sure(StyleId, 'count'), by: 1, trigger: { on: 'wait', time: 20 } },
+        ],
       }),
       button('three', 100, {
-        deeds: [{ does: 'turn', style: 'agreed', when: { style: 'count', how: 'is', than: 3 } }],
+        deeds: [
+          {
+            does: 'turn',
+            style: sure(StyleId, 'agreed'),
+            when: { style: sure(StyleId, 'count'), how: 'is', than: 3 },
+          },
+        ],
       }),
     );
     expect(all('button[aria-label="three"]')).toHaveLength(0);
@@ -215,11 +241,11 @@ describe('while the screens are tried', () => {
   test('what waits for a value begins when that is there', async () => {
     open(
       shape(thingId('first'), 0),
-      button('agree', 200, { deeds: [{ does: 'turn', style: 'agreed' }] }),
+      button('agree', 200, { deeds: [{ does: 'turn', style: sure(StyleId, 'agreed') }] }),
       shape(thingId('last'), 400),
       line('first', 'last', {
         trigger: { on: 'wait', time: 20 },
-        when: { style: 'agreed', how: 'is', than: true },
+        when: { style: sure(StyleId, 'agreed'), how: 'is', than: true },
       }),
     );
     await still();
@@ -232,8 +258,8 @@ describe('while the screens are tried', () => {
     const first = shape(thingId('first'), 0);
     const text = button('greeting', 100, {
       text: [{ text: 'Hello' }],
-      styled: { words: 'hello' },
-      deeds: [{ does: 'set', style: 'hello', to: 'Hi' }],
+      styled: { words: sure(StyleId, 'hello') },
+      deeds: [{ does: 'set', style: sure(StyleId, 'hello'), to: 'Hi' }],
     });
     open(first, text);
     one('.meguri-play button').click();

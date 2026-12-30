@@ -42,6 +42,7 @@ import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
 import type { Presented } from './presented';
 import { RelationPart } from './relationPart';
+import { RepeatPart } from './repeatPart';
 import { RulesPart } from './rulesPart';
 import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
@@ -165,15 +166,27 @@ export function FormatPanel({
         <PlacePart {...some} narrow={narrow} shape={single} />
       )}
       {line === undefined || commands.relation() === undefined ? null : (
-        <RelationPart key={line.id} editor={editor} commands={commands} words={words} line={line} />
+        <RelationPart
+          key={`relation ${line.id}`}
+          editor={editor}
+          commands={commands}
+          words={words}
+          line={line}
+        />
       )}
       <MeaningPart commands={commands} words={words} />
       <KindPart commands={commands} words={words} forms={forms} />
       {shape === undefined ? null : <DeedPart {...some} commands={commands} shape={shape} />}
-      <CombinePart key={ids.join(' ')} editor={editor} commands={commands} words={words} />
+      <CombinePart
+        key={`combine ${ids.join(' ')}`}
+        editor={editor}
+        commands={commands}
+        words={words}
+      />
       <LayoutPart editor={editor} commands={commands} words={words} />
       {shape === undefined || isCell ? null : <StackPart {...some} shape={shape} />}
       {shape === undefined ? null : <ColumnsPart {...some} shape={shape} />}
+      {shape === undefined ? null : <RepeatPart {...some} commands={commands} shape={shape} />}
       {shape === undefined ? null : <AnchorPart {...some} shape={shape} />}
       {shape === undefined ? null : <TiePart {...some} commands={commands} shape={shape} />}
       <LayerRow {...some} />

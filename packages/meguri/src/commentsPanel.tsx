@@ -1,7 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { openComments, type Comment, type Editor, type Remark } from '@meguri-dev/core';
-import { newId } from '@meguri-dev/core/internal';
+import {
+  openComments,
+  type Comment,
+  type Editor,
+  type Remark,
+  type Standing,
+  CommentId,
+  freshId,
+} from '@meguri-dev/core';
 
 import { useEffect, useRef } from '#jsx';
 import { Button, Choice, CopyButton, Heading, Muted, TextField } from '#najimu-ui';
@@ -15,12 +22,15 @@ import type { DiagramWords } from './words';
 
 import s from './comments.module.css';
 
-const remarkOf = (by: string, text: string): Remark => ({
-  id: newId(),
+const remarkOf = (by: string, text: string, as: Standing | undefined): Remark => ({
+  id: freshId(CommentId),
   by,
   at: new Date().toISOString(),
   text,
+  ...(as === undefined ? {} : { as }),
 });
+/** With a decision the talk is over. */
+const doneBy = (as: Standing | undefined) => (as === 'decision' ? { done: true } : {});
 
 export type CommentsPanelProps = {
   editor: Editor;
@@ -73,8 +83,10 @@ export function CommentsPanel(props: CommentsPanelProps) {
             send={words.sendComment}
             cancel={words.cancel}
             onCancel={written}
-            onSend={(text) => {
-              const comment = { ...remarkOf(author, text), ...draft, replies: [] };
+            otherwise={words}
+            onSend={(text, as) => {
+              const own = { ...remarkOf(author, text, as), ...doneBy(as) };
+              const comment = { ...own, ...draft, replies: [] };
               editor.comment((all) => [...all, comment]);
               written();
               setOpen(comment.id);
@@ -109,10 +121,14 @@ export function CommentsPanel(props: CommentsPanelProps) {
               author={author}
               isOpen={isOpen}
               onOpen={() => setOpen(isOpen ? undefined : id, page.id)}
-              onReply={(text) => {
+              onReply={(text, as) => {
                 if (author === undefined) return;
-                const reply = remarkOf(author, text);
-                change(id, (one) => ({ ...one, replies: [...one.replies, reply] }));
+                const reply = remarkOf(author, text, as);
+                change(id, (one) => ({
+                  ...one,
+                  ...doneBy(as),
+                  replies: [...one.replies, reply],
+                }));
               }}
               onChange={(next) => change(id, () => next)}
             />

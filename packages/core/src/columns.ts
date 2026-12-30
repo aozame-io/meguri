@@ -1,9 +1,11 @@
 /** Columns, rows and squares that a frame is laid out by: only seen while it is edited, and what lies in it lines up with them. */
+import type { ModeId } from './brands';
 import type { Box, Point } from './canvas/geometry';
 import type { Exported } from './exported';
 import type { Handed } from './handover';
 import type { Motion } from './motion';
 import type { Ordering } from './ordering';
+import type { Repeat } from './repeat';
 import type { Slot } from './slide';
 import type { Anchors, Sizing, Stack } from './stack';
 import type { Deed } from './trigger';
@@ -26,9 +28,11 @@ export type Arranged = Handed & {
   readonly span?: number | undefined;
   /** Whether it stays where it was put in a stack, which goes on as if it were not there. */
   readonly floats?: boolean | undefined;
+  /** Drawn again and again with all that lies in it, though only the first one is there. */
+  readonly repeats?: Repeat | undefined;
   readonly anchors?: Anchors | undefined;
   /** The mode that the styles have for it and for what lies in it. */
-  readonly mode?: string | undefined;
+  readonly mode?: ModeId | undefined;
   readonly columns?: Columns | undefined;
   readonly rows?: Columns | undefined;
   /** The side of the squares in it, which what is moved in it keeps to. */

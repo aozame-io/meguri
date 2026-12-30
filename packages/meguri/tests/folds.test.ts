@@ -39,6 +39,7 @@ test('what few need is closed for a usual shape, and what most need is no part t
   expect(titles('details')).toEqual([
     'Auto layout',
     MORE,
+    'Forms of the letters',
     'Line and corners',
     'Details of the form',
     'Points of the shape',

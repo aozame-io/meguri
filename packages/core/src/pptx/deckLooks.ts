@@ -1,4 +1,5 @@
 /** Fills, lines and shadows of a PowerPoint file as ours. */
+import type { StyleId } from '../brands';
 import type { XmlElement } from '../file/xml';
 import { NO_ARROW, type Arrow, type Look } from '../model';
 import { MOST_STOPS, type Paint } from '../paint';
@@ -12,7 +13,7 @@ export type Painter = Pick<DeckTheme, 'inkIn' | 'fills' | 'lines' | 'effects'> &
 export type Filling = {
   readonly look: Pick<Look, 'fill' | 'gradient' | 'gradientTo' | 'paints'>;
   readonly alpha: number;
-  readonly style: string | undefined;
+  readonly style: StyleId | undefined;
   /** A picture that fills it. */
   readonly blip?: XmlElement | undefined;
 };
@@ -109,7 +110,7 @@ export function fillBy(reference: XmlElement | undefined, painter: Painter): Fil
 export type Stroke = {
   readonly look: Pick<Look, 'stroke' | 'strokeWidth' | 'dash'>;
   readonly alpha: number;
-  readonly style: string | undefined;
+  readonly style: StyleId | undefined;
   readonly start: Arrow;
   readonly end: Arrow;
 };

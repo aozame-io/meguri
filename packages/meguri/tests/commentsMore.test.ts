@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Comment, Diagram } from '../../core/src';
-import { PageId, sure } from '../../core/src/brands';
+import { CommentId, PageId, sure } from '../../core/src/brands';
 import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, click, open, thing, type Opened } from './editorStage';
@@ -12,7 +12,7 @@ import { clear, click, open, thing, type Opened } from './editorStage';
 setupDom();
 afterEach(clear);
 
-const said = (id: string, by: string, text: string, change: Partial<Comment> = {}): Comment => ({
+const said = (id: CommentId, by: string, text: string, change: Partial<Comment> = {}): Comment => ({
   id,
   by,
   at: '2026-12-24T09:30:00.000Z',
@@ -23,11 +23,13 @@ const said = (id: string, by: string, text: string, change: Partial<Comment> = {
   ...change,
 });
 const COMMENTS: readonly Comment[] = [
-  said('1', 'Ken', 'Is this right?', {
-    replies: [{ id: 'r', by: 'Mika', at: '2026-12-24T10:00:00.000Z', text: 'Nearly' }],
+  said(sure(CommentId, '1'), 'Ken', 'Is this right?', {
+    replies: [
+      { id: sure(CommentId, 'r'), by: 'Mika', at: '2026-12-24T10:00:00.000Z', text: 'Nearly' },
+    ],
   }),
-  said('2', 'Mika', 'Too small'),
-  said('3', 'Ken', 'Old news', { done: true }),
+  said(sure(CommentId, '2'), 'Mika', 'Too small'),
+  said(sure(CommentId, '3'), 'Ken', 'Old news', { done: true }),
 ];
 const at = (id: string, x: number) =>
   made(thingId(id), [100, 40], {
@@ -99,7 +101,7 @@ describe('finding', () => {
     expect(listed()).toEqual(['1', '2']);
   });
   test('those of one person, with what they answered', async () => {
-    await show(drawn([...COMMENTS, said('4', 'Ada', 'Nice')]));
+    await show(drawn([...COMMENTS, said(sure(CommentId, '4'), 'Ada', 'Nice')]));
     const choice = one(`${PANEL} select`);
     if (!(choice instanceof HTMLSelectElement)) throw new Error('no choice');
     expect([...choice.options].map(({ text }) => text)).toEqual([
@@ -118,7 +120,7 @@ describe('finding', () => {
     expect(listed()).toEqual(['4']);
   });
   test('those of all pages, and a press goes to the page', async () => {
-    await show(drawn(COMMENTS, [said('5', 'Ken', 'Over there')]));
+    await show(drawn(COMMENTS, [said(sure(CommentId, '5'), 'Ken', 'Over there')]));
     expect(listed()).toEqual(['1', '2']);
     await tick('On all pages');
     expect(listed()).toEqual(['1', '2', '5']);

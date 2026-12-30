@@ -39,7 +39,7 @@ export async function chooseSpring(steps: Steps): Promise<void> {
   await openFormat(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'While you try the screens' }));
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Speed' }), 'Your own curve');
-  await expect(part.getByRole('spinbutton', { name: 'Point 1, time' })).toHaveValue(0);
+  await expect(await part.findByRole('spinbutton', { name: 'Point 1, time' })).toHaveValue(0);
   await userEvent.selectOptions(part.getByRole('combobox', { name: 'Speed' }), 'Bouncy spring');
   const bounce = await part.findByRole('spinbutton', { name: /^Bounce/u });
   await userEvent.clear(bounce);

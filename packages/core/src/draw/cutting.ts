@@ -6,6 +6,7 @@ import type { Shape } from '../model';
 import { pathText } from '../shapes/path';
 import { around, asRuled, cornersOn, type Placed } from '../shapes/place';
 import { doesMask, isMask, maskOf } from './masks';
+import { repeated, repeatedBox } from './repeating';
 import type { Scene } from './scene';
 import { shapePath, transformOf } from './thingMarks';
 
@@ -21,27 +22,39 @@ export type Cutting = {
   readonly shiftOf?: (frame: ThingId, id: ThingId) => Point;
 };
 const clipsIn = ({ clips, collapsed }: Shape): boolean => clips === true && !collapsed;
-/** Whether something else is seen only in part because of it. */
-export const cuts = (shape: Shape): boolean => clipsIn(shape) || isMask(shape);
+/** Whether something else is seen only in part because of it, or more than once. */
+export const cuts = (shape: Shape): boolean =>
+  shape.repeats !== undefined || clipsIn(shape) || isMask(shape);
 
-/** The frames and masks that cut a thing, from the nearest outwards. */
-export function framesOf(
-  { family, placed }: Standing,
-  id: string,
-  { counts }: Cutting = {},
-): Placed[] {
+/** What cuts a thing, or draws it again and again, from the nearest outwards. */
+type Around = { readonly placed: Placed; readonly does: 'cut' | 'repeat' };
+function aroundOf({ family, placed }: Standing, id: string, { counts }: Cutting = {}): Around[] {
   const thing = family.byId.get(id);
   if (thing === undefined) return [];
+  const does = (as: Around['does'], by: Placed | undefined): Around | undefined =>
+    by !== undefined && counts?.(by.shape.id) !== false ? { placed: by, does: as } : undefined;
   return [thing, ...around(family, thing)].flatMap((one) => {
     const [frame, mask] = [placed.get(one.id), placed.get(maskOf(family, one) ?? NO_THING)];
     const isFrame = one !== thing && frame !== undefined && clipsIn(frame.shape);
-    return [isFrame ? frame : undefined, mask].flatMap((by) =>
-      by !== undefined && counts?.(by.shape.id) !== false ? [by] : [],
-    );
+    return [
+      does('cut', isFrame ? frame : undefined),
+      does('repeat', frame?.shape.repeats === undefined ? undefined : frame),
+      does('cut', mask),
+    ].filter((found) => found !== undefined);
   });
 }
+/** The frames and masks that cut a thing, from the nearest outwards. */
+export const framesOf = (scene: Standing, id: string, how: Cutting = {}): Placed[] =>
+  aroundOf(scene, id, how).flatMap(({ placed, does }) => (does === 'cut' ? [placed] : []));
 
-/** What is left of a box on the sheet; nothing when all of it is cut off. */
+/** A box with all places where it is drawn again, whether it is cut there or not. */
+export const boxWithRepeats = (scene: Standing, id: ThingId, box: Box): Box =>
+  aroundOf(scene, id).reduce(
+    (sum, { placed, does }) => (does === 'repeat' ? repeatedBox(sum, placed) : sum),
+    box,
+  );
+
+/** What is left of a box on the sheet; nothing when all of it is cut off. With all places where it is drawn again. */
 export function cutBox(
   scene: Standing,
   id: ThingId,
@@ -50,7 +63,11 @@ export function cutBox(
 ): Box | undefined {
   let left = box;
   // oxlint-disable-next-line no-restricted-syntax -- stops at the first frame that leaves nothing
-  for (const frame of framesOf(scene, id, how)) {
+  for (const { placed: frame, does } of aroundOf(scene, id, how)) {
+    if (does === 'repeat') {
+      left &&= repeatedBox(left, frame);
+      continue;
+    }
     const edge = boxAround(cornersOn(frame));
     if (left === undefined || edge === undefined) return undefined;
     const { width: wide, height: high } = left;
@@ -77,7 +94,7 @@ function windowOf(frame: Placed): { readonly id: string; readonly made: Mark } {
 }
 
 /** The last one of each: a mark that is the same as before is not looked into again. */
-const cutBefore = new WeakMap<Mark, { readonly frames: readonly Placed[]; readonly made: Mark }>();
+const cutBefore = new WeakMap<Mark, { readonly frames: readonly Around[]; readonly made: Mark }>();
 
 /** The marks of a scene without what the frames cut off. */
 export function cutting(
@@ -89,17 +106,23 @@ export function cutting(
     const thing = scene.family.byId.get(id);
     if (thing !== undefined && doesMask(scene.family, thing)) return undefined;
     const whole = wholeOf(id);
-    const frames = framesOf(scene, id, how);
+    const frames = aroundOf(scene, id, how);
     if (whole === undefined || frames.length === 0) return whole;
     const { shiftOf } = how;
     const before = shiftOf === undefined ? cutBefore.get(whole) : undefined;
     if (
       before?.frames.length === frames.length &&
-      before.frames.every((one, i) => one === frames[i])
+      before.frames.every(
+        ({ placed, does }, i) => placed === frames[i]?.placed && does === frames[i].does,
+      )
     )
       return before.made;
     let made = whole;
-    frames.forEach((frame) => {
+    frames.forEach(({ placed: frame, does }) => {
+      if (does === 'repeat') {
+        made = repeated(made, frame, id);
+        return;
+      }
       const { id: name, made: edge } = windowOf(frame);
       const { x, y } = shiftOf?.(frame.shape.id, id) ?? ZERO;
       if (x !== 0 || y !== 0) {

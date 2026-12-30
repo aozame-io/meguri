@@ -2,7 +2,7 @@
  * Says which part of a drawing is meant, in a few lines for the chat of an AI that has the file: the ids are those in
  * the file, where it has any. It is the same in all languages, and nothing in it depends on a screen.
  */
-import type { Comment } from './comment';
+import { decisionOf, type Comment, type Remark } from './comment';
 import { plain, type Diagram, type Page, type Thing } from './model';
 
 const MOST_INSIDE = 3;
@@ -79,27 +79,35 @@ export function pointTo(
 }
 
 /** What was said, with the lines after the first one as far in. */
-const said = ({ by, text }: Pick<Comment, 'by' | 'text'>): string =>
-  `  ${by}: ${text.trim().replaceAll(/\r?\n/gu, '\n    ')}`;
+const said = ({ by, as, text }: Remark): string =>
+  `  ${by}${as === undefined ? '' : ` (${as})`}: ${text.trim().replaceAll(/\r?\n/gu, '\n    ')}`;
 function commented(where: Place, comment: Comment): string {
-  const { id, on, place, replies } = comment;
+  const { id, on, place, done, replies } = comment;
   const thing = where.page.things.find((one) => one.id === on);
   const at =
     thing === undefined
       ? `at x=${String(place.x)} y=${String(place.y)}`
       : `on ${described(where, thing)}`;
-  return [`- comment ${idOf(id)} ${at}`, said(comment), ...replies.map(said)].join('\n');
+  return [
+    `- comment ${idOf(id)}${done === true ? ' (settled)' : ''} ${at}`,
+    said(comment),
+    ...replies.map(said),
+  ].join('\n');
 }
-/** The comments that are not settled, on all pages. It is empty when there are none. */
-export function openComments(
-  { pages }: Pick<Diagram, 'pages'>,
-  { file }: Pick<PointOptions, 'file'> = {},
-): string {
+type Listed = Pick<Diagram, 'pages'>;
+type ListOptions = Pick<PointOptions, 'file'>;
+function listed({ pages }: Listed, file: string | undefined, is: (one: Comment) => boolean) {
   return pages
     .flatMap((page) => {
-      const open = (page.comments ?? []).filter(({ done }) => done !== true);
-      const all = open.map((comment) => commented({ page, file }, comment));
+      const found = (page.comments ?? []).filter(is);
+      const all = found.map((comment) => commented({ page, file }, comment));
       return all.length === 0 ? [] : [`${[placeOf({ page, file }), ...all].join('\n')}\n`];
     })
     .join('\n');
 }
+/** The comments that are not settled, on all pages. It is empty when there are none. */
+export const openComments = (diagram: Listed, { file }: ListOptions = {}): string =>
+  listed(diagram, file, ({ done }) => done !== true);
+/** What was decided about the drawing, on all pages, with what was said for and against it. It is empty when there is nothing. */
+export const decisions = (diagram: Listed, { file }: ListOptions = {}): string =>
+  listed(diagram, file, (one) => decisionOf(one) !== undefined);

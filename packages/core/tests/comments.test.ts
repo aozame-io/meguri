@@ -1,6 +1,7 @@
 /** Comments in the files and in the steps of the editor. */
 import { describe, expect, test } from 'bun:test';
 
+import { CommentId, sure } from '../src/brands';
 import type { Comment } from '../src/comment';
 import { sceneOf } from '../src/draw/scene';
 import { createEditor } from '../src/editor/editor';
@@ -11,7 +12,7 @@ import type { Diagram } from '../src/model';
 import { thingId } from './ids';
 import { BOX, cells, fileOf, PAIR } from './samples';
 
-const said = (id: string, more: Partial<Comment> = {}): Comment => ({
+const said = (id: CommentId, more: Partial<Comment> = {}): Comment => ({
   id,
   by: 'Mika',
   at: '2026-12-24T09:30:00.000Z',
@@ -21,12 +22,18 @@ const said = (id: string, more: Partial<Comment> = {}): Comment => ({
   ...more,
 });
 const COMMENTS = [
-  said('one', {
+  said(sure(CommentId, 'one'), {
     on: thingId('a'),
     place: { x: 1, y: 0.25 },
-    replies: [said('reply')].map(({ id, by, at, text }) => ({ id, by, at, text })),
+    replies: [said(sure(CommentId, 'reply'))].map(({ id, by, at, text }) => ({
+      id,
+      by,
+      at,
+      text,
+      as: 'objection',
+    })),
   }),
-  said('two', { done: true }),
+  said(sure(CommentId, 'two'), { done: true, as: 'decision' }),
 ];
 const commented = (diagram: Diagram, comments?: readonly Comment[]): Diagram => ({
   ...diagram,

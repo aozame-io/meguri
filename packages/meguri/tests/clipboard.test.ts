@@ -46,7 +46,7 @@ async function clipboard(type: 'copy' | 'cut' | 'paste', text = ''): Promise<str
 
 test('after a click on a button, the keys with Ctrl and the clipboard still go to the drawing', async () => {
   const editor = await open({ diagram: pair });
-  one('button[aria-label="Zoom in"]').focus();
+  one('button[aria-label="Show everything"]').focus();
   expect(await key('a', { ctrlKey: true })).toBe(true);
   expect(said()).toBe('3 selected');
   expect(await clipboard('copy')).toStartWith('<mxfile');

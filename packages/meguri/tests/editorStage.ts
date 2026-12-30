@@ -19,13 +19,13 @@ export const canvas = (): HTMLElement => one('[role="application"]');
 /** What a screen reader is told; the search has a line of its own before it. */
 export const said = (): string => all('[role="status"]').at(-1)?.textContent ?? '';
 
-/** A window of 800 × 600, which happy-dom does not lay out by itself. */
-export async function open(props: Partial<DiagramEditorProps> = {}): Promise<Opened> {
+/** A window of 800 × 600 or another width, which happy-dom does not lay out by itself. */
+export async function open(props: Partial<DiagramEditorProps> = {}, width = 800): Promise<Opened> {
   const seen: Diagram[] = [];
   // Before the editor reads them: it fits the drawing into its window as it appears
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: width, configurable: true });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });
-  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, width, 600);
   HTMLElement.prototype.setPointerCapture = () => undefined;
   // Nothing is laid out here: a test that lets go of something over a thing says which
   document.elementsFromPoint = () => [];
@@ -128,10 +128,21 @@ export const titleOf = (el: Element): string =>
     .join('')
     .trim();
 
-export async function click(name: string): Promise<void> {
-  const buttons = all('button, summary').filter(
+const buttonsOf = (name: string): HTMLElement[] =>
+  all('button, summary').filter(
     (one_) => one_.getAttribute('aria-label') === name || titleOf(one_) === name,
   );
+/** What is in a kind of shapes is only made when that is opened. */
+async function openKinds(): Promise<void> {
+  all('aside[aria-label="Shapes"] details:not([open])').forEach((kind) => {
+    kind.toggleAttribute('open', true);
+    kind.dispatchEvent(new Event('toggle'));
+  });
+  await flush();
+}
+export async function click(name: string): Promise<void> {
+  if (buttonsOf(name).length === 0) await openKinds();
+  const buttons = buttonsOf(name);
   // A thing on the page can have the name of a button: that is in the list of what is there
   const button = buttons.find((one_) => one_.closest('[role="treeitem"]') === null) ?? buttons[0];
   if (button === undefined) throw new Error(`no button ${name}`);

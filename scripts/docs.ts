@@ -2,7 +2,7 @@
  * docs/ の検査（`mise run test:docs`）と、props の表の書き直し（`mise run docs:props`）。
  *
  * 1. props の表が、エディターのソースのコメントと同じか（`--write` なら書き直して終わる）
- * 2. 訳（docs/ja・docs/zh）の見出しの段とコードが、原文（docs/ 直下）と同じか
+ * 2. 訳（docs/ja・docs/zh）の見出しの段とコードが、原文（docs/ 直下）と同じか。中の文章も訳すコードには `translated` を付ける
  * 3. `file=…` の付いたサンプルが、React のアプリとして型検査とビルドに通るか。`file=` の無い ts・tsx には `nocheck` を付ける
  */
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -81,7 +81,10 @@ const blocksOf = (text: string): Block[] =>
 
 /** 訳しても変わらないもの */
 const shape = (text: string): string =>
-  JSON.stringify([blocksOf(text), text.replaceAll(/```[\s\S]*?```/gu, '').match(/^#+(?= )/gmu)]);
+  JSON.stringify([
+    blocksOf(text).map(({ info, code }) => (/\btranslated\b/u.test(info) ? info : { info, code })),
+    text.replaceAll(/```[\s\S]*?```/gu, '').match(/^#+(?= )/gmu),
+  ]);
 
 async function translations(pages: readonly string[]): Promise<string[]> {
   const checked = pages.flatMap((page) =>

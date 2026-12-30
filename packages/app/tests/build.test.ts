@@ -73,7 +73,7 @@ test('the app starts with little to load', async () => {
   const needed = [...(await neededBy(out, main))];
   const byLanguage = await wordFiles();
   const sizes = [...byLanguage.values()].map((file) => Bun.file(join(out, file)).size);
-  const styles = files.filter((file) => /^main-.*\.css$/u.test(file));
+  const styles = files.filter((file) => file.endsWith('.css'));
   expect(styles).toHaveLength(1);
   const size = [...needed, ...styles].reduce(
     (sum, file) => sum + Bun.file(join(out, file)).size,

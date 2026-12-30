@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
-import { type Color, PageId, sure } from '../../core/src/brands';
+import { type Color, PageId, StyleId, sure } from '../../core/src/brands';
 import { writeDiagram } from '../../core/src/file/open';
 import { newDiagram, newPage, richOf, type Diagram } from '../../core/src/model';
 import { thingId } from '../../core/tests/ids';
@@ -23,13 +23,13 @@ const parts = (color: Color, words = 'Buy'): Diagram => {
       text: richOf(words),
       component: { name: 'Button' },
       look: { ...look, fill: color },
-      styled: { fill: 'main' },
+      styled: { fill: sure(StyleId, 'main') },
     }),
   ]);
   const [page = newPage('')] = diagram.pages;
   return {
     ...diagram,
-    styles: { colors: [{ id: 'main', name: 'Main', color }], texts: [] },
+    styles: { colors: [{ id: sure(StyleId, 'main'), name: 'Main', color }], texts: [] },
     pages: [{ ...page, id: sure(PageId, 'parts') }],
   };
 };

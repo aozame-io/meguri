@@ -1,6 +1,7 @@
 /** The look of one thing for others, and pages as a whole. */
 import { expect, test } from 'bun:test';
 
+import { CommentId, sure } from '../src/brands';
 import type { Comment } from '../src/comment';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
@@ -35,7 +36,7 @@ function open(diagram: Diagram) {
 const flow = () => open(diagramFromText('flowchart LR\n  a --> b\n  b --> c'));
 
 const COMMENT: Comment = {
-  id: 'c',
+  id: sure(CommentId, 'c'),
   on: undefined,
   place: { x: 0, y: 0 },
   by: 'Ann',

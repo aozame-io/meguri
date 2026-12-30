@@ -74,6 +74,14 @@
 
 已解决的评论。列出所有页面时，还会显示所在页面。
 
+## parts-comments-commentcard--decided
+
+即使收起，决定的内容也显示在问题下方。
+
+## parts-comments-commentcard--decided-open
+
+展开后可以看到理由和反对意见。
+
 ## parts-comments-commentcard--to-read
 
 没有作者名称时只能阅读。
@@ -85,6 +93,10 @@
 ## parts-comments-write--default
 
 为空时不会发送，光标会进入此栏。
+
+## parts-comments-write--otherwise
+
+写入内容后，会出现可作为决定或反对意见发送的菜单。
 
 ## parts-comments-write--changing
 

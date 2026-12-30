@@ -1,6 +1,7 @@
 /** Styles: what follows them, and what stops to. */
 import { expect, test } from 'bun:test';
 
+import { StyleId, sure } from '../src/brands';
 import { guessed } from '../src/draw/text';
 import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
@@ -38,7 +39,7 @@ function filled() {
   commands.makeStyle('fill', 'Main');
   const id = commands.styles().colors[0]?.id ?? '';
   editor.select(thingIds('b'));
-  commands.applyStyle('fill', id);
+  commands.applyStyle('fill', sure(StyleId, id));
   return { ...all, id };
 }
 
@@ -94,12 +95,12 @@ test('copies take the style of their component, unless they have a color of thei
   commands.addColorStyle('Other', '#123456');
   const other = commands.styles().colors[1]?.id ?? '';
   editor.select(thingIds('b'));
-  commands.applyStyle('fill', other);
+  commands.applyStyle('fill', sure(StyleId, other));
   expect(shape(plain)).toMatchObject({ styled: { fill: other }, look: { fill: '#123456' } });
   expect(shape(own)).toMatchObject({ styled: undefined, look: { fill: '#0000ff' } });
   commands.changeColorStyle(other, { color: '#654321' });
   expect(shape(plain).look.fill).toBe('#654321');
-  expect(shape('a').styled?.fill).toBe(id);
+  expect(shape('a').styled?.fill).toBe(sure(StyleId, id));
 });
 test('files of both kinds keep styles, and a drawing without any says nothing of them', async () => {
   const { editor, commands, id } = filled();

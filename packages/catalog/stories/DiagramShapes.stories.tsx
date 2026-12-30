@@ -16,6 +16,7 @@ import {
 import { swapNumbered } from './diagramNumbers';
 import { orderParts } from './diagramOrdering';
 import { drawHtmlCard } from './diagramPictures';
+import { repeatPetal } from './diagramRepeats';
 import {
   drawOnAws,
   findEntities,
@@ -33,6 +34,7 @@ import { library } from './sampleEntities';
 import { forms } from './sampleForms';
 import { counted } from './sampleNumbers';
 import { unordered } from './sampleOrdered';
+import { repeats } from './sampleRepeats';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
 
@@ -47,6 +49,12 @@ const meta: Meta<DiagramEditorProps> = {
 export default meta;
 
 type Story = StoryObj<DiagramEditorProps>;
+
+/** “Repeat” in the format panel draws a shape again and again, in rows or around a ring. Only the first one is there, and changing it changes them all. */
+export const Repeating: Story = {
+  args: { label: 'Poster', defaultDiagram: repeats },
+  play: inEnglish(repeatPetal),
+};
 
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */
 export const EntitiesAndSigns: Story = { play: inEnglish(findEntities) };

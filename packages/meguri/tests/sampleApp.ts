@@ -160,3 +160,6 @@ export async function sampleApp(file: string): Promise<SampleApp> {
     },
   };
 }
+
+/** What is in a kind of shapes is only made when that is opened. */
+export const OPEN_KINDS = `document.querySelectorAll('aside[aria-label="Shapes"] details').forEach((kind) => { kind.open = true; })`;

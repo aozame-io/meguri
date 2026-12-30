@@ -93,6 +93,19 @@
   width: 100%;
 }
 
+/* What was decided, below the question */
+.outcome {
+  display: block;
+  margin-block-start: var(--najimu-space-xs);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Who only wants to say something never sees it: it comes with the first letter */
+.write:has(textarea:placeholder-shown) .otherwise {
+  display: none;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

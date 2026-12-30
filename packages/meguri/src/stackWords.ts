@@ -1,8 +1,10 @@
 /** What the panel says about frames that put what lies in them in a row, in each language. */
 import type { Anchor, Scrolls, Sizing, Stack } from '@meguri-dev/core';
 
+import { REPEAT_WORDS, type RepeatWords } from './repeatWords';
+
 type Named<T extends string> = Readonly<Record<T, string>>;
-export type StackWords = {
+export type StackWords = RepeatWords & {
   /** The title over the fields. */
   stack: string;
   stackWay: string;
@@ -63,6 +65,7 @@ export type StackWords = {
 
 export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   en: {
+    ...REPEAT_WORDS.en,
     clips: 'Cut off what reaches beyond it',
     scrolls: 'Scrolls when tried',
     scrollWays: { none: 'No', down: 'Up and down', across: 'Sideways', both: 'Both ways' },
@@ -125,6 +128,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   ja: {
+    ...REPEAT_WORDS.ja,
     clips: 'はみ出した部分を隠す',
     scrolls: '試すときのスクロール',
     scrollWays: { none: 'しない', down: '縦', across: '横', both: '縦と横' },
@@ -187,6 +191,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
     },
   },
   zh: {
+    ...REPEAT_WORDS.zh,
     clips: '隐藏超出的部分',
     scrolls: '试用时滚动',
     scrollWays: { none: '不滚动', down: '纵向', across: '横向', both: '纵向和横向' },
