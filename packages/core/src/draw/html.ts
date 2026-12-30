@@ -3,6 +3,7 @@
  * zoom and search in it. Where scripts are not allowed, the pages stand below each other.
  */
 import { svgText } from '../canvas/marks';
+import { withCellsDrawn } from '../cells/drawing';
 import { fontFace } from '../fontFile';
 import type { Diagram } from '../model';
 import { VIEWER, VIEWER_HASH } from '../viewer/code';
@@ -13,8 +14,10 @@ import { fontRules } from './webFonts';
 
 export type HtmlOptions = Pick<
   SvgOptions,
-  'margin' | 'grid' | 'theme' | 'embed' | 'measure' | 'formulas' | 'screens' | 'moves'
+  'margin' | 'grid' | 'embed' | 'measure' | 'formulas' | 'screens' | 'moves'
 > & {
+  /** Left out, the theme of whoever reads it. */
+  readonly theme?: 'light' | 'dark' | 'auto' | undefined;
   /** What the tab of the browser says. Left out, the name of the first page. */
   readonly title?: string | undefined;
   /** The address of the list that this page is from. It gets a link to it, as an installed app has no way back of its own. */
@@ -37,7 +40,7 @@ const POLICY = [
 
 /** What the viewer (`viewer/viewer.ts`) goes through: a `section` for each page, and the rules of the fonts for the style sheet. */
 export function drawnPages(
-  diagram: Diagram,
+  given: Diagram,
   {
     theme = 'auto',
     embed = true,
@@ -45,6 +48,7 @@ export function drawnPages(
     ...rest
   }: Omit<HtmlOptions, 'title' | 'lang' | 'home'> = {},
 ): { readonly sections: string; readonly faces: string } {
+  const diagram = withCellsDrawn(given);
   const { pages } = diagram;
   // Once, and not in the picture of each page
   const faces = [

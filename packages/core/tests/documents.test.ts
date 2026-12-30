@@ -9,6 +9,7 @@ import {
   type DocumentOptions,
 } from '../src/documents/document';
 import { printOf } from '../src/documents/marks';
+import { documentHead, wayBetween } from '../src/documents/ways';
 import { readDiagram } from '../src/file/open';
 import type { Diagram, Thing } from '../src/model';
 import { diagramFromText } from '../src/written/fromText';
@@ -219,6 +220,27 @@ describe('a text of somebody', () => {
     const ids = new Set(documentParts(shop).map(({ id }) => id));
     expect(['page system', 'screen list', 'decision c1'].filter((id) => !ids.has(id))).toEqual([]);
   });
+});
+
+describe('the way to the drawing', () => {
+  test('goes from one file to the other', () => {
+    expect(wayBetween('design.md', 'shop.megu')).toBe('shop.megu');
+    expect(wayBetween('docs/design.md', 'shop.megu')).toBe('../shop.megu');
+    expect(wayBetween('docs/design.md', 'docs/a/shop.megu')).toBe('a/shop.megu');
+    expect(wayBetween('docs/design.md', 'docs')).toBe('../docs');
+    expect(wayBetween('ガ.md'.normalize('NFD'), 'ガ.megu'.normalize('NFD'))).toBe('ガ.megu');
+  });
+  test.each(['design.md', 'design.mdx'])(
+    'stands in the head, whatever it is called: %s',
+    (file) => {
+      const drawing = '../お店 --> 100%/a*/b---.megu';
+      const { text } = make(shop, { file, drawing });
+      expect(documentHead(text)).toMatchObject({ kind: 'design', language: 'en', drawing });
+      expect(make(shop, { file, before: text }).text).toBe(text);
+      const moved = make(shop, { file, before: text, drawing: 'shop.megu' }).text;
+      expect(documentHead(moved)?.drawing).toBe('shop.megu');
+    },
+  );
 });
 
 test('the number is that of the words, and not of the spaces', () => {

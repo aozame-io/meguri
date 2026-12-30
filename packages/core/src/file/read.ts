@@ -1,6 +1,7 @@
 /** Opens a `.drawio` file. Everything in it that we do not know is kept, and is written back. */
 import { newId } from '../id';
 import { newDiagram, type Diagram, type Page, type Thing } from '../model';
+import { cellsIn } from './cells';
 import { colorOf } from './color';
 import { commentsIn } from './comments';
 import { inflated } from './deflate';
@@ -19,18 +20,18 @@ import { sharedIn } from './shared';
 import { backdropIn, paperIn } from './sheets';
 import { notesIn, slideIn } from './slides';
 import { soundThings } from './sound';
+import type { KnownStyles } from './styleRead';
 import { pageId } from './values';
 import { elementsOf, parseXml, textIn, XmlError, type XmlElement } from './xml';
 
-const thingsOf = (root: XmlElement | undefined): readonly Thing[] =>
-  asOurs(
-    soundThings(
-      (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
-        const kept = keptOf(element);
-        return kept === undefined ? [] : [readCell(kept)];
-      }),
-    ),
-  );
+function thingsOf(root: XmlElement | undefined): readonly Thing[] {
+  const known: KnownStyles = new Map();
+  const things = (root === undefined ? [] : elementsOf(root)).flatMap((element) => {
+    const kept = keptOf(element);
+    return kept === undefined ? [] : [readCell(kept, known)];
+  });
+  return asOurs(soundThings(things));
+}
 
 async function pageOf(page: XmlElement, at: number): Promise<Page> {
   const [inside] = elementsOf(page, 'mxGraphModel');
@@ -46,6 +47,7 @@ async function pageOf(page: XmlElement, at: number): Promise<Page> {
     id: pageId(page.attrs['id'] ?? newId(), 'the id of a page'),
     name: page.attrs['name'] ?? `Page-${String(at + 1)}`,
     folder: folderIn(things[0]?.kept?.around),
+    cells: cellsIn(things[0]?.kept?.around),
     things,
     grid: model.attrs['grid'] !== '0',
     gridSize: Math.max(1, numberOf(model.attrs['gridSize'], 10)),

@@ -12,15 +12,13 @@ import {
   openComments,
   cutFonts,
   writeDiagram,
-  STANDINGS,
   type Checked,
-  type Standing,
   ThingId,
   sure,
 } from '@meguri-dev/core';
 
 import { pageWith } from '../../page/fill';
-import { answered, commentedOn } from './comments';
+import { answered, commentedOn, standingOf } from './comments';
 import { makeDocument } from './documents';
 import { draw, pageIn } from './drawing';
 import {
@@ -29,6 +27,7 @@ import {
   earlier,
   followed,
   given,
+  inTurn,
   opened,
   put,
   save,
@@ -39,6 +38,7 @@ import guide from './guide.md' with { type: 'text' };
 import { tellIcons } from './icons';
 import { emptyPage } from './packed';
 import { onProject } from './project';
+import { talkIn } from './talk';
 import { tellChanges, tellFindings } from './telling';
 
 const APP = 'https://aozame-io.github.io/meguri/app/';
@@ -63,14 +63,6 @@ const OPTIONS = {
 } as const;
 const readArgs = () => parseArgs({ allowPositionals: true, options: OPTIONS });
 type Given = ReturnType<typeof readArgs>['values'];
-
-/** What `--as` says that a remark is. */
-function standingOf(as: string | undefined): Standing | undefined {
-  const found = STANDINGS.find((one) => one === as);
-  if (as !== undefined && found === undefined)
-    throw new ToldError(`--as is one of ${STANDINGS.join(', ')}`);
-  return found;
-}
 
 /** Says what is wrong, and whether that is only how it looks. */
 function told(name: string, found: Checked): boolean {
@@ -99,15 +91,6 @@ const one = ([name]: readonly string[]): string => {
   if (name === undefined) throw new ToldError('name a file');
   return name;
 };
-const inTurn = (
-  names: readonly string[],
-  work: (name: string) => Promise<unknown>,
-): Promise<unknown> =>
-  names.reduce<Promise<unknown>>(async (before, name) => {
-    await before;
-    return work(name);
-  }, Promise.resolve());
-
 const COMMANDS: Readonly<Record<string, Command>> = {
   guide: {
     takes: 'how a drawing is written, and how to work on one',
@@ -127,9 +110,18 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       await inTurn(names, async (name) => told(name, await checked(name)));
     },
   },
+  slides: {
+    takes:
+      '<talk.md> -o <talk.megu>: slides of a text in Markdown. Again after a change, what was done by hand stays',
+    run: async (names, { out }) => {
+      if (out === undefined) throw new ToldError('name the drawing with -o');
+      await save(out, await talkIn(one(names), out));
+      told(out, await checked(out));
+    },
+  },
   draw: {
     takes:
-      '<file> [-o picture.png|.svg] [--page name] [--only id,id] [--dark]: a picture to look at',
+      '<file> [-o picture.png|.svg] [--page name|all] [--only id,id] [--dark]: a picture to look at',
     run: async (names, options) => say(await draw(one(names), options)),
   },
   changes: {

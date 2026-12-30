@@ -16,9 +16,17 @@ import {
   writeDiagram,
   writeMermaid,
 } from '@meguri-dev/core';
-import { drawExports, drawGif, drawHtml, drawVideo } from '@meguri-dev/core/later';
+import {
+  componentName,
+  drawExports,
+  drawGif,
+  drawHtml,
+  drawReact,
+  drawVideo,
+} from '@meguri-dev/core/later';
 
-import type { DownloadKind, Failure, Wanted } from './downloads';
+import type { DownloadKind, Failure, PictureLook, Wanted } from './downloads';
+import { drawnPages } from './drawnPages';
 import { saveFile, saveText } from './save';
 import type { SlideWords } from './slideWords';
 
@@ -30,12 +38,15 @@ type Told = {
 function pictureOf(
   kind: DownloadKind,
   diagram: Diagram,
-  look: PictureOptions & Told,
+  look: Omit<PictureOptions, 'theme'> & Pick<PictureLook, 'theme'> & Told,
 ): Promise<Blob> {
-  if (kind === 'mp4' || kind === 'webm') return drawVideo(diagram, kind, look);
-  if (kind === 'gif') return drawGif(diagram, look);
-  if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, look);
-  return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
+  const { theme, ...rest } = look;
+  // A picture has the colors of one theme
+  const own = { ...rest, theme: theme === 'dark' ? ('dark' as const) : ('light' as const) };
+  if (kind === 'mp4' || kind === 'webm') return drawVideo(diagram, kind, own);
+  if (kind === 'gif') return drawGif(diagram, own);
+  if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, own);
+  return drawPng(diagram, { ...own, embed: kind === 'drawio.png' });
 }
 /** The kinds that are no picture. */
 const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
@@ -44,10 +55,11 @@ const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
   'flow',
   'mmd',
   'md',
+  'csv',
   'pptx',
 ]);
 /** Those that others see with the fonts in them. What can be opened again keeps all of its fonts. */
-const GIVEN: ReadonlySet<DownloadKind> = new Set(['svg', 'html', 'site', 'exports']);
+const GIVEN: ReadonlySet<DownloadKind> = new Set(['svg', 'html', 'drawio.html', 'site', 'exports']);
 /** What the file is called, and the words for what is written in it. */
 type Titled = Told & {
   readonly name: string;
@@ -61,10 +73,13 @@ export async function download(
 ): Promise<Failure | undefined> {
   const { editor } = stage;
   const own = editor.diagram();
-  const { diagram } = GIVEN.has(kind) ? await cutFonts(own) : { diagram: own };
+  // A page of HTML can show a table too
+  const isWhole = (DRAWINGS.has(kind) && kind !== 'pptx') || kind === 'html';
+  const drawn = isWhole ? { diagram: own, page: editor.place() } : drawnPages(own, editor.place());
+  const { diagram } = GIVEN.has(kind) ? await cutFonts(drawn.diagram) : drawn;
   const shown = {
     ...look,
-    page: editor.place(),
+    page: drawn.page,
     only: chosen ? editor.selection() : undefined,
     formulas: editor.formulas(),
     screens: DRAWINGS.has(kind) ? undefined : await stage.screenPictures(),
@@ -74,6 +89,15 @@ export async function download(
     const { extension, type } = DIAGRAM_FILES[kind];
     const isMdx = kind === 'md' && diagram.markdown?.isMdx === true;
     await saveText(writeDiagram(diagram, kind), `${name}${extension}${isMdx ? 'x' : ''}`, type);
+  } else if (kind === 'csv') {
+    const { extension, type } = DIAGRAM_FILES.csv;
+    const page = editor.drawn();
+    // Of several tables, the one that is seen
+    await saveText(
+      writeDiagram({ ...diagram, pages: [page] }, 'csv'),
+      `${name}${diagram.pages.length > 1 ? `-${page.name}` : ''}${extension}`,
+      type,
+    );
   } else if (kind === 'mmd') {
     try {
       await saveText(writeMermaid(diagram, shown), `${name}.mmd`, 'text/vnd.mermaid');
@@ -94,10 +118,10 @@ export async function download(
     } catch {
       return 'notMade';
     }
-  } else if (kind === 'html') {
+  } else if (kind === 'html' || kind === 'drawio.html') {
     const { formulas, screens } = shown;
     await saveText(
-      drawHtml(diagram, { title: name, formulas, screens }),
+      drawHtml(diagram, { title: name, formulas, screens, embed }),
       `${name}.html`,
       'text/html',
     );
@@ -113,7 +137,13 @@ export async function download(
     } catch {
       return 'notMade';
     }
-  } else if (kind.endsWith('svg'))
+  } else if (kind === 'react')
+    await saveText(
+      drawReact(diagram, { ...shown, name }),
+      `${componentName(name)}.tsx`,
+      'text/plain',
+    );
+  else if (kind.endsWith('svg'))
     await saveText(
       drawSvg(diagram, { moves: true, ...shown, embed }),
       `${name}.${kind}`,

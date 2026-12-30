@@ -43,6 +43,8 @@ export type DrawingProps = {
   tools: 'all' | 'steps' | undefined;
   /** Makes a text of a drawing that is still empty. */
   onWrite: () => void;
+  /** Makes a table of a page that is still empty. */
+  onTable: () => void;
   /** The window that finds an action by its name. */
   actions: ActionSearch;
   /** Shows the forms that the chosen shapes can have; nothing where they stay as the app gives them. */
@@ -93,7 +95,13 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
           aria-describedby={rest.readOnly ? undefined : helpId}
         />
         <BackToDrawing stage={stage} title={words.toDrawing} />
-        <StartHint stage={stage} words={words} templates={rest.templates} onWrite={rest.onWrite} />
+        <StartHint
+          stage={stage}
+          words={words}
+          templates={rest.templates}
+          onWrite={rest.onWrite}
+          onTable={rest.onTable}
+        />
         {rest.tools === undefined ? null : (
           <ToolsOver stage={stage} words={words} mayDraw={rest.tools === 'all'} />
         )}

@@ -17,6 +17,7 @@ import { askForFont, fixFaint, hidePanels, seeDots, seeOutlines, useStyles } fro
 import {
   buildScreens,
   layOnPaper,
+  makeLiveSvg,
   makePicture,
   writeBeside,
   writeDocument,
@@ -75,7 +76,15 @@ import { giveForms, giveLines, openFonts, seeLetters } from './diagramRoom';
 import { scrollShop } from './diagramScroll';
 import { putSection } from './diagramSections';
 import { cutShelf } from './diagramShelf';
-import { countHarvest, dressSlides, makeSlides, orderTurns, showSlides } from './diagramSlides';
+import {
+  countHarvest,
+  dressSlides,
+  followPlan,
+  makeSlides,
+  orderTurns,
+  showSlides,
+  writeTalk,
+} from './diagramSlides';
 import { layDialog, layScreens, startButton } from './diagramStart';
 import { changeTheme } from './diagramThemes';
 import { growTree, makeChart } from './diagramTrees';
@@ -165,7 +174,10 @@ export const plays = {
   findEntry,
   listContents,
   makePicture,
+  makeLiveSvg,
   makeSlides,
+  writeTalk,
+  followPlan,
   countHarvest,
   dressSlides,
   orderTurns,

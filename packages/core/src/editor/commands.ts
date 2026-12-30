@@ -50,6 +50,7 @@ import { severalCommands } from './several';
 import { shapeCommands } from './shaping';
 import { sightOf } from './sight';
 import { sizing } from './sizing';
+import { filled } from './slideRoom';
 import { slideCommands } from './slides';
 import { stacking } from './stackCommands';
 import { slotAt, slotted, steppedInStack } from './stacks';
@@ -98,15 +99,14 @@ export function createCommands(editor: Editor, options: CommandOptions) {
   /** Moves the sheet just as far as is needed to see what is chosen. */
   const show = (gap?: number): void => {
     const box = editor.bounds(editor.selection());
-    const { view } = editor.state();
-    if (box !== undefined && screen().width > 0) setView(reveal(view, box, screen(), gap));
+    if (box === undefined || screen().width === 0) return;
+    setView(reveal(editor.state().view, box, screen(), gap));
   };
   /** Moves it just as far as is needed to see where a comment is. */
   const showComment = (place: CommentPlace): void => {
     const spot = spotOfComment(editor.scene(), place);
     if (spot === undefined || screen().width === 0) return;
-    const { view } = editor.state();
-    setView(reveal(view, { ...spot, width: 0, height: 0 }, screen(), 40));
+    setView(reveal(editor.state().view, { ...spot, width: 0, height: 0 }, screen(), 40));
   };
   const isInSight = (...ids: readonly ThingId[]): boolean => {
     const box = editor.bounds(ids);
@@ -163,10 +163,10 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
     const by =
       // Below a slide it would be out of it
-      all === undefined || box === undefined || editor.page().slide !== undefined
+      all === undefined || box === undefined || page.slide !== undefined
         ? ZERO
         : { x: all.x - box.x, y: all.y + all.height + APART - box.y };
-    put({ page: moved(page, ids, by), ids });
+    put({ page: filled(page, ids, editor.measure) ?? moved(page, ids, by), ids });
   };
 
   const adding = {

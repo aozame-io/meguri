@@ -116,7 +116,7 @@ test('the timeline opens from the panel, and closes with the drawing as it was',
   await begun(slide);
   const before = drawnAt();
   await click('Edit the times…');
-  expect(all(timeline)).toHaveLength(1);
+  await waitFor(() => all(timeline).length === 1);
   await goTo(1000);
   expect(drawnAt() - before).toBe(100);
   await click('Close the timeline');

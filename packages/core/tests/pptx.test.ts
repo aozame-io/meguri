@@ -3,10 +3,11 @@ import { describe, expect, test } from 'bun:test';
 
 import { assert, property, integer, nat, string } from 'fast-check';
 
-import { type Color, StyleId, sure } from '../src/brands';
+import { type Color, PageId, StyleId, sure } from '../src/brands';
 import { newSlide, SLIDE_LAYOUTS } from '../src/editor/slides';
 import { dressed } from '../src/editor/theming';
-import { newDiagram, type Diagram, type Shape, type Thing } from '../src/model';
+import { newShape } from '../src/file/fresh';
+import { newDiagram, newPage, type Diagram, type Shape, type Thing } from '../src/model';
 import { SLIDE_SIZES, type Slide } from '../src/slide';
 import { THEMES } from '../src/theme';
 import { thingId } from './ids';
@@ -25,6 +26,19 @@ describe('the file', () => {
     expect(slides).toHaveLength(SLIDE_LAYOUTS.length);
     const notes = await file.xml('ppt/notesSlides/notesSlide1.xml');
     expect(linesIn(notes)).toEqual(['Say hello', '', 'and wait']);
+  });
+  test('a diagram that a slide shows is only on that slide', async () => {
+    const plan = { ...newPage('Plan'), id: sure(PageId, 'plan') };
+    const talk = newSlide('Talk', SLIDE_SIZES.wide, 'blank');
+    const parent = talk.things[0]?.id ?? thingId('layer');
+    const picture = newShape('image', parent, { x: 0, y: 0, width: 90, height: 60 });
+    const shown = { ...picture, shows: plan.id, image: 'data:image/png;base64,iVBORw0KGgo=' };
+    const page = { ...talk, things: [...talk.things, shown] };
+    const file = await opened(
+      { ...newDiagram(), pages: [page, plan] },
+      { painter: painter().paint },
+    );
+    expect(every(await file.xml('ppt/presentation.xml'), 'p:sldId')).toHaveLength(1);
   });
   test('says nothing of notes where there are none', async () => {
     const { zip } = await opened(deck(() => []));

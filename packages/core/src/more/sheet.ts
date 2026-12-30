@@ -91,7 +91,13 @@ export function sheetFor(home: Home): Sheet {
       const line = newLine(layer, endOn(first), endOn(last), 'straight');
       const none = { ...line.end, head: 'none' };
       const via = points.slice(1, -1);
-      return keep(key, looked({ ...line, via, start: none, end: none }, look));
+      return keep(
+        key,
+        looked(
+          { ...line, via, start: none, end: none, look: { ...line.look, rounded: false } },
+          look,
+        ),
+      );
     },
     join(key, from, to, label, change, look) {
       const line = newLine(layer, endAt(from.id), endAt(to.id), home.route);

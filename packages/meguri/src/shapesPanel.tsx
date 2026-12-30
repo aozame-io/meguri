@@ -3,7 +3,7 @@
 import type { Diagram, Kit, OwnShape, Stage, StepKind } from '@meguri-dev/core';
 
 import { AppsIcon, ComponentIcon, LayersIcon, PlayIcon } from '#icons';
-import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from '#jsx';
 import { TabPanel, Tabs } from '#najimu-ui';
 
 import { CatalogList } from './catalogList';
@@ -17,9 +17,10 @@ import { Outline } from './outline';
 import { OwnShapes } from './ownShapes';
 import { PageTabs } from './pageTabs';
 import { Palette } from './palette';
-import { SlideList } from './slideList';
+import { SlideListLater } from './slideListLater';
 import { StepList } from './stepList';
 import type { Catalogs } from './useCatalogs';
+import { usedOn } from './usedShapes';
 import type { DiagramWords } from './words';
 
 import s from './outline.module.css';
@@ -98,6 +99,25 @@ export function ShapesPanel(props: ShapesPanelProps) {
   useEffect(() => {
     if (isMade) setWasShown(true);
   }, [isMade]);
+  // As one text, which is the same as long as they are
+  const used = stage === undefined ? '' : usedOn(stage.editor.page()).join('\n');
+  // Its hundreds of buttons are the same with each step of an edit, and mostly hidden behind the list of what is there
+  const palette = useMemo(
+    () => (
+      <Palette
+        stage={() => stage}
+        words={words}
+        used={used === '' ? [] : used.split('\n')}
+        onAdded={onAdded}
+        onPictures={(files) => {
+          onFailed(undefined);
+          stage?.addPictures(files);
+          onAdded();
+        }}
+      />
+    ),
+    [stage, words, used, onAdded, onFailed],
+  );
   return (
     <aside ref={ref} hidden={!isShown} className={cx(className, s['panel'])} aria-label={title}>
       <Tabs
@@ -120,7 +140,9 @@ export function ShapesPanel(props: ShapesPanelProps) {
       />
       <TabPanel tabs={id} selected={tab}>
         {tab === 'shapes' ? <p className={s['by-finger']}>{words.holdToDrag}</p> : null}
-        {tab === 'slides' && stage !== undefined ? <SlideList stage={stage} words={words} /> : null}
+        {tab === 'slides' && stage !== undefined ? (
+          <SlideListLater stage={stage} words={words} />
+        ) : null}
         {tab === 'contents' && stage !== undefined ? (
           <>
             {props.hasPages ? (
@@ -135,16 +157,7 @@ export function ShapesPanel(props: ShapesPanelProps) {
         {steps === undefined && isMade ? (
           // As for the whole panel: what is open in it stays so while another tab is shown
           <div hidden={tab !== 'shapes'}>
-            <Palette
-              stage={() => stage}
-              words={words}
-              onAdded={onAdded}
-              onPictures={(files) => {
-                onFailed(undefined);
-                stage?.addPictures(files);
-                onAdded();
-              }}
-            />
+            {palette}
             <OwnShapes
               shapes={own}
               onChange={onOwn}

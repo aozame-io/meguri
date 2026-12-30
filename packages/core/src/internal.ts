@@ -3,6 +3,7 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { lettersMissing } from './cutting/letters';
+export { loadCsv } from './cells/later';
 export { fontRights } from './fontFile';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
@@ -100,6 +101,7 @@ export { FARTHEST_TILT, FLAT, type Tilt } from './tilt';
 export { FARTHEST_REPEAT, MOST_REPEATS, type Repeat } from './repeat';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
+export { pagesOnSlides } from './draw/showing';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
 export {
   canStack,

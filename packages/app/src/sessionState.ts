@@ -32,6 +32,8 @@ export type State = {
   readonly reviews: boolean;
   /** Whether something would be lost: it is not in its file, or not kept in the app. */
   readonly edited: boolean;
+  /** Whether there is more in it than one table: a file of CSV keeps nothing else. */
+  readonly isMore: boolean;
   /** Whether it belongs to a file. */
   readonly inFile: boolean;
   /** Whether the app has it, so that nobody has to save it. Missing until it was tried. */
@@ -60,6 +62,7 @@ export const stateOf = (opened: Diagram, kept: false | undefined): State => ({
   before: undefined,
   reviews: false,
   edited: false,
+  isMore: false,
   inFile: false,
   kept,
   fromLink: false,

@@ -19,7 +19,7 @@ import {
 import { failureOf, isNamed, unsavedFor } from './failure';
 import { fileFor, namedAs, readAs, sameForm, savedName } from './format';
 import { readLink } from './link';
-import { lookedAt, openedIn } from './opened';
+import { factsOf, isFact, lookedAt, openedIn } from './opened';
 import { outsideOf, UNTOUCHED } from './outside';
 import { pastOf } from './past';
 import type { FileHandle } from './platform';
@@ -39,7 +39,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
   let state = stateOf(now, shelf === undefined ? false : undefined);
 
   const set = (next: Partial<State>): void => {
-    state = { ...state, ...next, edited: now !== saved, inFile: place !== undefined };
+    state = { ...state, ...next, ...factsOf(now, saved, place) };
     state = { ...state, current: slot?.isUsed() === true && !state.atList ? slot.id() : undefined };
     onState?.(state);
   };
@@ -231,7 +231,7 @@ export function createSession(words: Words, shelf?: Shelf): Session {
       now = diagram;
       if (now !== saved) slot?.use();
       const name = namedAs(state.name, words.untitled, now);
-      if (state.edited !== (now !== saved) || state.name !== name) set({ name });
+      if (state.name !== name || !isFact(state, factsOf(now, saved, place))) set({ name });
       if (slot?.isUsed() !== true) return;
       clearTimeout(later);
       later = setTimeout(() => void keep(false), slot.pause());

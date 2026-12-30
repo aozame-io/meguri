@@ -48,6 +48,10 @@
 
 从“文件”菜单的“制作幻灯片”开始。按加号按钮选择版式，就会添加带有文字位置的幻灯片。
 
+## diagrams-slides--shown-page
+
+幻灯片可以显示同一张图的其他页面。修改原页面后，幻灯片上的画面也会随之更新。
+
 ## diagrams-slides--slide-show
 
 用工具栏上的“演示”开始。演示时，幻灯片占满整个屏幕。单击或按方向键进入下一张，指针停下后按钮会消失。
@@ -55,6 +59,10 @@
 ## diagrams-slides--themes
 
 选择主题后，所有幻灯片的颜色和字体都会统一。颜色也会成为样式，之后添加的图形也会使用。
+
+## diagrams-slides--write-a-talk
+
+可以用文字写出整个演示，每个 --- 之间的部分成为一张幻灯片。窗口中预先写好的草稿用于请大家一起做决定。
 
 ## diagrams-reading--finding-comments
 
@@ -87,6 +95,10 @@
 ## diagrams-files--picture-with-settings
 
 在“文件”菜单的“导出（PNG、SVG、HTML 等）…”中，可以选择大小、边距和背景，先看效果再下载。
+
+## diagrams-files--svg-for-every-screen
+
+SVG 可以跟随查看者的屏幕，显示为浅色或深色。窗口中会并排显示两种效果，也可以复制代码。不常用的设置已折叠起来。
 
 ## diagrams-files--screens-as-code
 
@@ -548,6 +560,14 @@ Mermaid 的 C4 图。修改方框中的文字，或把方框拖到另一个边�
 
 Mermaid 的图表和看板：饼图、XY 图、象限图、时间线、用户旅程图和看板。修改文本，图会改变；修改图，文本也会改变。拖动一个点，数值会改变；把卡片移到另一列，它就属于那一列。
 
+## diagrams-files--from-graphs
+
+由文本决定位置的 Mermaid 图：Git 图、架构图、方块图、需求图和桑基图。修改文字、画线或拖动方块，文本也会改变。流的粗细由写在上面的数值决定。
+
+## diagrams-files--from-parts
+
+展示事物构成的 Mermaid 图：数据包、雷达图、矩形树图、文件树、韦恩图、鱼骨图、Cynefin 和沃德利地图。拖动雷达图上的点或沃德利地图中的部件，数值会随之改变。矩形树图的大小由写在上面的数值决定。
+
 ## diagrams-files--from-markdown
 
 Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
@@ -559,6 +579,14 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-files--from-mdx
 
 MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
+
+## diagrams-files--from-csv
+
+CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，也能计算、排序和筛选。没有改动的行在文件中一字不变。
+
+## diagrams-files--chart-of-table
+
+表格上方的“制作图表”会在旁边的页面上生成图表。图表随表格中的数字变化，也能返回原表格。
 
 ## diagrams-files--whole-document
 
@@ -787,3 +815,7 @@ DynamoDB 的设计，从“要读取什么”（访问模式）开始。每个�
 ## diagrams-reading--document-of-a-drawing
 
 可以用图的内容生成 Markdown 格式的设计文档、决定记录或界面一览。修改图后再次生成时，人写的文字会保留。
+
+## diagrams-reading--document-in-a-folder
+
+传入 `documentFolder` 后，文档会保存到应用的文件夹中。下次打开窗口时会自动找到该文档，更新时保留人写的文字。

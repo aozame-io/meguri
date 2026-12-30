@@ -13,7 +13,10 @@ type HostRef = { current: HTMLElement | null };
 export function useBare(stage: Stage | undefined, hostRef: HostRef): string | undefined {
   const bare = stage?.editor.state().bare === true;
   useEffect(() => {
-    stage?.editor.set({ nudges: keptNudges(), sketching: keptSketching() });
+    const nudges = keptNudges();
+    // Mostly there are none, and another empty one would draw all panels once more
+    const own = Object.keys(nudges).length > 0 && { nudges };
+    stage?.editor.set({ ...own, sketching: keptSketching() });
   }, [stage]);
   useWebFonts(stage);
   const lastRef = useRef({ bare, left: 0, top: 0 });

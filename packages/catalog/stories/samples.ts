@@ -58,7 +58,7 @@ import { longPage } from './sampleScroll';
 import { sectioned } from './sampleSections';
 import { running } from './sampleServices';
 import { shelf } from './sampleShelf';
-import { beds, harvest, talk } from './sampleSlides';
+import { beds, harvest, planned, talk } from './sampleSlides';
 import { shop, strays } from './sampleStyles';
 import { settings } from './sampleSwitches';
 import { ticket } from './sampleTicket';
@@ -95,6 +95,7 @@ export const samples = {
   cardsBefore,
   shelf,
   talk,
+  planned,
   beds,
   harvest,
   longPage,

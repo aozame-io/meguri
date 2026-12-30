@@ -61,7 +61,7 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 ## A folder of drawings
 
 “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
+computer, those in the folders within it, the [files of Markdown and MDX](./editor.md#files-of-markdown), and [tables](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
 Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
@@ -141,6 +141,8 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
+- “Open” also takes a [table](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
+  such as a chart, is not kept there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
   another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.

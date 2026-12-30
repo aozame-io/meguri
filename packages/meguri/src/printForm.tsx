@@ -1,13 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { hasFrames } from '@meguri-dev/core/internal';
+import { hasFrames, pagesOnSlides } from '@meguri-dev/core/internal';
 
 import { useState } from '#jsx';
 import { Button, DialogActions, Muted } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import type { Pictured } from './pictureWindow';
-import { framesPicture, piecesOf, type PrintLook } from './printing';
+import { framesPicture, pagesToPrint, piecesOf, type PrintLook } from './printing';
 import type { PrintWindowProps } from './printWindow';
 import { PAPERS, type Laid, type Paper, type PaperLook } from './sheets';
 
@@ -50,17 +50,24 @@ export function PrintForm({ id, of, words, onPrint }: PrintFormProps) {
   const [across, setAcross] = useState(2);
   const [percent, setPercent] = useState(100);
   const [margin, setMargin] = useState(10);
-  const [alone, setAlone] = useState(false);
-  const { diagram, page } = of;
+  const [which, setWhich] = useState<'talk' | 'all' | 'this'>('talk');
+  const { diagram } = of;
   const look = isPaper(paper) ? { paper, turned, fit, across, percent, margin } : undefined;
   const asked: PrintLook = {
     paper: look,
     own: paper === OWN,
     ...(paper === FRAMES ? { frames: true } : {}),
   };
+  const hasSources = pagesOnSlides(diagram).size > 0;
+  const chosen: PrintLook = {
+    page: which === 'this' ? of.page : undefined,
+    ...(which === 'all' && hasSources ? { sources: true } : {}),
+  };
+  const pages = pagesToPrint(diagram, chosen);
+  // What is open may be left out: then the first that is printed is shown
+  const page = pages.includes(of.page) ? of.page : (pages[0] ?? of.page);
   const offersFrames = diagram.pages.some(hasFrames);
-  const pages = alone ? [page] : diagram.pages.map((_, i) => i);
-  const drawn = new Map([page, ...pages].map((i) => [i, piecesOf(diagram, i, of, asked)]));
+  const drawn = new Map(pages.map((i) => [i, piecesOf(diagram, i, of, asked)]));
   const sheets = pages
     .flatMap((i) => drawn.get(i) ?? [])
     .map(({ laid }) => (laid === undefined ? 1 : laid.columns * laid.rows))
@@ -147,12 +154,13 @@ export function PrintForm({ id, of, words, onPrint }: PrintFormProps) {
           {diagram.pages.length === 1 ? null : (
             <ChooseRow
               label={words.printPages}
-              value={alone ? 'this' : 'all'}
+              value={which === 'talk' && !hasSources ? 'all' : which}
               options={[
-                ['all', words.allPages],
+                ...(hasSources ? [['talk', words.pagesOfTalk] as const] : []),
+                ['all', words.everyPage],
                 ['this', words.thisPage],
               ]}
-              onChange={(to) => setAlone(to === 'this')}
+              onChange={setWhich}
             />
           )}
           <div role="status">
@@ -169,7 +177,7 @@ export function PrintForm({ id, of, words, onPrint }: PrintFormProps) {
           emphasis="strong"
           closes={id}
           disabled={isTooMany}
-          onClick={() => onPrint({ page: alone ? page : undefined, ...asked })}
+          onClick={() => onPrint({ ...chosen, ...asked })}
         >
           {words.goPrint}
         </Button>

@@ -29,7 +29,7 @@ flowchart LR
 | 1 | 2 |
 
 \`\`\`mermaid
-sankey-beta
+notYetKnown
 a,b,1
 \`\`\`
 `;

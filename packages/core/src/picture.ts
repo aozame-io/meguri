@@ -1,4 +1,5 @@
 /** Pictures in shapes: which part of one is shown, and how that lies in the box of its shape. */
+import type { PageId } from './brands';
 import type { Box } from './canvas/geometry';
 import type { Film } from './film';
 import type { Sides } from './stack';
@@ -9,6 +10,8 @@ export type Fit = 'cover' | 'stretch';
 export type Pictured = {
   /** A picture, as a `data:` address. */
   readonly image: string | undefined;
+  /** The page of the drawing that it is a picture of. It is drawn anew when that page is changed. */
+  readonly shows?: PageId | undefined;
   /** The video that the picture is from. */
   readonly film?: Film | undefined;
   /** Left out, all of the picture is seen, and there may be room beside it. */
