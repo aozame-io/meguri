@@ -16,13 +16,14 @@ function entriesOf(value: unknown): Entries | undefined {
   if (Array.isArray(value)) return value.map((one: unknown, i) => [String(i + 1), one] as const);
   return typeof value === 'object' && value !== null ? Object.entries(value) : undefined;
 }
-const SIGNS = new Map<unknown, string>([
+type Signs = ReadonlyMap<unknown, string>;
+const SIGNS: Signs = new Map<unknown, string>([
   [true, '☑ true'],
   [false, '☐ false'],
   [null, '␀'],
 ]);
-const saidOf = (value: unknown): string =>
-  SIGNS.get(value) ?? (typeof value === 'string' ? value : JSON.stringify(value));
+const saidOf = (value: unknown, signs: Signs): string =>
+  signs.get(value) ?? (typeof value === 'string' ? value : JSON.stringify(value));
 
 function parsed(text: string): unknown {
   const { kind } = KIND.exec(text)?.groups ?? {};
@@ -36,7 +37,7 @@ function parsed(text: string): unknown {
 }
 
 /** The tables for a value, joined with each other. */
-function sketchOfData(all: unknown): Sketch {
+export function sketchOfData(all: unknown, signs = SIGNS): Sketch {
   const draft = drafting();
   draft.turn('right');
   let count = 0;
@@ -44,7 +45,7 @@ function sketchOfData(all: unknown): Sketch {
     const isList = value.every(([name], i) => name === String(i + 1));
     const rows = value.map(([name, one]) => {
       if (entriesOf(one) !== undefined) return isList ? `${name}.` : name;
-      return isList ? saidOf(one) : `${name}: ${saidOf(one)}`;
+      return isList ? saidOf(one, signs) : `${name}: ${saidOf(one, signs)}`;
     });
     draft.node(id, { label, shape: 'swimlane', rows: [rows] });
     value.forEach(([name, one], i) => {
@@ -65,7 +66,7 @@ function sketchOfData(all: unknown): Sketch {
     });
   };
   const entries = entriesOf(all);
-  if (entries === undefined) draft.node('root', { label: saidOf(all) });
+  if (entries === undefined) draft.node('root', { label: saidOf(all, signs) });
   else table('root', Array.isArray(all) ? '[ ]' : '{ }', entries);
   return draft.finish();
 }

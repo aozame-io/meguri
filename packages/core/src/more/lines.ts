@@ -35,14 +35,14 @@ const ASIDE =
 const COMMENT = /(?<=^(?:[^"\n]|"[^"\n]*")*)[^\S\n]%%(?!\{)[^\n]*/gmu;
 
 /** Where a block ends that begins at `from`, with those that are in it. */
-function closeOf(
+export function closeOf(
   text: string,
   from: number,
   [open, close]: readonly [string, string],
 ): number | undefined {
   const [first = '', last] = [open.at(-1), close];
   let depth = 0;
-  const signs = /"(?:[^"\\\n]|\\.)*"|[{}]/gu;
+  const signs = /"(?:[^"\\\n]|\\.)*"|[{}()[\]]/gu;
   // oxlint-disable-next-line no-restricted-syntax -- stops at the first end that closes all
   for (const { 0: sign, index } of text.slice(from).matchAll(signs)) {
     if (sign === first) depth += 1;

@@ -572,6 +572,10 @@ Mermaid 的图表和看板：饼图、XY 图、象限图、时间线、用户旅
 
 展示谁做什么的 Mermaid 图：用例图、泳道图、智能体流程，以及 C4 的新写法。把图形从一个框拖到另一个框，文字里也会跟着移动。
 
+## diagrams-files--from-rules
+
+展示规则、事件、调用和数据的 Mermaid 图：事件建模、语法的铁路图、ZenUML 和 YAML。事件的名称和语法里的词也可以在图上修改，其余的在文字里修改。ZenUML、JSON 和 YAML 只用于显示。
+
 ## diagrams-files--from-markdown
 
 Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。

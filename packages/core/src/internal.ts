@@ -23,7 +23,7 @@ export { fitsAddress, isNarrow } from './catalog/values';
 export { measuring } from './draw/text';
 export { UNDERLINE } from './draw/underlines';
 export { soundAxes, soundForms } from './textFlow';
-export { isScribed } from './written/scribe';
+export { isOnlyShown, isScribed } from './written/scribe';
 export { BPMN_SHAPES, GATEWAY_KINDS, type GatewayKind, paramsFor } from './editor/bpmnShapes';
 export { componentsOf, type Listed } from './editor/components';
 export type { AskKind } from './asks';

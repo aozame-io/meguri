@@ -17,6 +17,7 @@ import { grouped } from './sampleGroups';
 import { markdown, mdx } from './sampleMarkdown';
 import { boards, graphs, parts, systems } from './sampleMoreMermaid';
 import { plant } from './samplePlant';
+import { rules } from './sampleRules';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
 
@@ -161,6 +162,11 @@ export const FromParts: Story = {
 /** Mermaid diagrams of who does what: use cases, a swimlane diagram, the flow of an agent, and the newer way to write C4. What is moved from one frame to another is moved in the text too. */
 export const FromSystems: Story = {
   args: { label: 'Who looks after the plants', defaultDiagram: systems },
+};
+
+/** Mermaid diagrams of rules, events, calls and data: event modeling, a grammar as a railroad diagram, ZenUML and YAML. The names of the events and the words of the rules can be changed in the drawing, all else in the text. ZenUML, JSON and YAML are only shown. */
+export const FromRules: Story = {
+  args: { label: 'The rules of a greenhouse', defaultDiagram: rules },
 };
 
 /** “Edit as XML…” in the File menu shows all pages as a `.drawio` file has them. What is changed there is taken as one step. */
