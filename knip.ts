@@ -63,6 +63,8 @@ export default {
     'packages/cli': {
       entry: ['src/main.ts'],
       project: ['**/*.ts'],
+      // src/packed.ts が書体のファイルを場所で読む
+      ignoreDependencies: ['@expo-google-fonts/arimo', '@expo-google-fonts/noto-sans-jp'],
     },
     // build.ts が src/main.ts をパスで束ねる
     'packages/demo': {

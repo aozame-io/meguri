@@ -23,7 +23,7 @@ const names = (): string[] =>
 const chosen = (): number => all('[data-part="frame"]').length;
 const contents = async (): Promise<void> => {
   all('[role="tab"]')
-    .find((tab) => tab.textContent === 'Contents')
+    .find((tab) => tab.textContent === 'Layers')
     ?.click();
   await flush();
 };

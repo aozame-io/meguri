@@ -92,7 +92,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
           touch,
           only: options.only?.(),
         }),
-        ...commands.notedMarks(seen.has),
+        ...commands.notedMarks(seen.has, host.clientWidth),
         ...commands.foreseen(),
       ]),
     );

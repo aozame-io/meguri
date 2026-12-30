@@ -10,7 +10,10 @@ import type { ColorWay } from './colorWays';
 import { cssIn } from './cssIn';
 import type { Editor } from './editor';
 import { patched } from './edits';
-import { changeGlows, measureMarks, noteMarks, readyMarks } from './noteMarks';
+import { changeGlows, measureMarks, noteMarks, noteSigns, readyMarks } from './noteMarks';
+
+/** So many rows of a note are read at once. */
+const LONGEST = 60;
 
 export function handCommands(editor: Editor) {
   let known: { was: Diagram; now: Diagram; changes: readonly Change[] } | undefined;
@@ -79,6 +82,12 @@ export function handCommands(editor: Editor) {
     showNotes(noted: boolean): void {
       editor.set({ noted });
     },
+    /** Opens the note of a shape on the drawing, or closes it. */
+    readNote(id: string | undefined): void {
+      const { reading } = editor.state();
+      if (id !== reading || id !== undefined)
+        editor.set({ reading: id === reading ? undefined : id });
+    },
     /** The shapes of the page that are ready, from the back to the front. */
     readyShapes: (): Shape[] =>
       editor
@@ -122,12 +131,21 @@ export function handCommands(editor: Editor) {
         return { ...page, measures: measures.length === 0 ? undefined : measures };
       });
     },
-    /** What of all that is seen on the drawing. */
-    notedMarks(seen: (id: ThingId) => boolean): Mark[] {
-      const { view, noted, colorWay: way } = editor.state();
+    /** What of all that is seen on the drawing. `right` is the end of the screen. */
+    notedMarks(seen: (id: ThingId) => boolean, right = Infinity): Mark[] {
+      const { view, noted, reading, colorWay: way } = editor.state();
       const scene = editor.scene();
       const ready = readyMarks(scene, view, seen);
-      if (!noted) return ready;
+      if (!noted) {
+        const isRead = (id: ThingId): boolean => id === reading && seen(id);
+        const read = noteMarks(scene, view, {
+          seen: isRead,
+          cssOf: () => '',
+          most: LONGEST,
+          right,
+        });
+        return [...ready, ...noteSigns(scene, view, seen), ...read];
+      }
       const cssOf = (id: ThingId): string =>
         cssIn(scene, id, { styles: editor.diagram().styles, way }) ?? '';
       // The same id can be on another page too

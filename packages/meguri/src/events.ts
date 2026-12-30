@@ -1,6 +1,14 @@
 /** What is used of the events of the frameworks, which each types in its own way. */
 export type FieldEvent = { currentTarget: EventTarget | null };
 export type KeyEvent = FieldEvent & { key: string; preventDefault: () => void };
+/** A key with those that are held. */
+export type HeldKeyEvent = KeyEvent & {
+  code: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+};
 /** A key in a field where Enter takes what was found. */
 export type SearchKeyEvent = KeyEvent & { altKey: boolean; keyCode: number };
 export type PressEvent = FieldEvent & {

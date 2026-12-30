@@ -11,7 +11,7 @@ import {
 } from '@meguri-dev/core';
 import { isPlayable } from '@meguri-dev/core/internal';
 
-import { useMemo, useState } from '#jsx';
+import { useEffect, useState } from '#jsx';
 import { Button, Choice, Dialog, DialogActions, Muted } from '#najimu-ui';
 
 import type { PictureLook, Wanted } from './downloads';
@@ -55,9 +55,17 @@ const SCALES = ['1', '2', '3', '4'] as const;
 /** The page that is built, as it works. What it does stays in it: it has an origin of its own. */
 function SitePreview({ of, title }: { of: Pictured; title: string }) {
   const { diagram, page, formulas, screens } = of;
-  const html = useMemo(() => {
-    const site = buildSite(diagram, { page, formulas, screens });
-    return site === undefined ? '' : siteInOne(site);
+  const [html, setHtml] = useState('');
+  useEffect(() => {
+    let isGone = false;
+    const build = async (): Promise<void> => {
+      const site = await buildSite(diagram, { page, formulas, screens });
+      if (!isGone && site !== undefined) setHtml(siteInOne(site));
+    };
+    void build();
+    return () => {
+      isGone = true;
+    };
   }, [diagram, page, formulas, screens]);
   // oxlint-disable-next-line jsx-safety/no-html-string -- its script has to run to try it, and `sandbox` keeps that away from the app
   return <iframe title={title} sandbox="allow-scripts" srcDoc={html} />;

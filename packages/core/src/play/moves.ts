@@ -12,7 +12,7 @@ import { plain, type Arrow, type Line, type Shape } from '../model';
 import { turnedAround, type Passage } from '../passage';
 import { isLane } from '../shapes/lanes';
 import { around } from '../shapes/place';
-import type { Check, Trigger } from '../trigger';
+import { isUnheld, type Check, type Trigger } from '../trigger';
 import { scenariosAt } from './scenarios';
 
 export type Move = {
@@ -26,7 +26,7 @@ export type Move = {
   readonly at: ThingId;
   /**
    * Where on the screen it begins, from the corner of it. `undefined` for the screen as a whole, and for what no hand
-   * begins at a place: a key, and waiting.
+   * begins at a place: a key, a video, and waiting.
    */
   readonly place: Box | undefined;
   /** How that screen comes. `undefined` for at once. */
@@ -110,9 +110,6 @@ export const nameOf = (scene: Scene, id: ThingId): string => {
   return shape.name ?? (plain(shape.text).trim() || (screenOf(shape) ?? ''));
 };
 
-/** Whether it begins without a place that is pressed. */
-const isElsewhere = (trigger: Trigger | undefined): boolean =>
-  trigger?.on === 'key' || trigger?.on === 'wait';
 const hasHead = ({ head }: Arrow): boolean => head !== 'none' && head !== '';
 
 export type Prototype = {
@@ -179,7 +176,7 @@ export function prototypeOf(
     const passage = scrolls && !isHere ? undefined : wanted;
     const [box, outer] = [boundsOf(scene, begin), boundsOf(scene, from)];
     const place =
-      isElsewhere(trigger) || begin === from || box === undefined || outer === undefined
+      isUnheld(trigger) || begin === from || box === undefined || outer === undefined
         ? undefined
         : { ...minus(box, outer), width: box.width, height: box.height };
     const pressed = begin === from ? '' : plain(scene.placed.get(begin)?.shape.text ?? []);

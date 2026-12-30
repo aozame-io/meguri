@@ -1,4 +1,5 @@
 /** The script of a page: first what happens on its screens, one line for each, and below how that is done. */
+import { easeRule } from '../ease';
 import type { Passage } from '../passage';
 import type { Move } from '../play/moves';
 import type { Check, Setting } from '../trigger';
@@ -32,13 +33,6 @@ const objectOf = (values: Readonly<Record<string, unknown>>): string => {
   return parts.length === 0 ? '' : `{ ${parts.join(', ')} }`;
 };
 
-const EASES = {
-  out: undefined,
-  in: 'ease-in',
-  both: 'ease-in-out',
-  even: 'linear',
-  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-} as const;
 /** Things that are on both screens do not move to their new places there: the screens fade into each other. */
 const wayOf = ({ as }: Passage): string => (as === 'morph' ? 'fade' : as);
 const passageOf = (passage: Passage | undefined, at: string): string =>
@@ -48,7 +42,8 @@ const passageOf = (passage: Passage | undefined, at: string): string =>
         as: wayOf(passage),
         from: passage.side,
         time: passage.time,
-        ease: EASES[passage.ease ?? 'out'],
+        ease:
+          passage.ease === undefined || passage.ease === 'out' ? undefined : easeRule(passage.ease),
         shade: passage.shade === 'none' ? 'transparent' : passage.shade,
         keeps: passage.keeps,
         below: passage.side === 'under' ? at : undefined,
@@ -92,10 +87,16 @@ type Told = {
   readonly nameOf: Names;
   readonly memory: Memory;
 };
-function actOf(act: SiteAct, { memory }: Told): string | undefined {
+function actOf(act: SiteAct, { memory, nameOf }: Told): string | undefined {
   if ('back' in act) return 'back()';
   if ('become' in act) return `become(${said(act.become.of)}, ${said(act.become.is)})`;
   if ('visit' in act) return `window.open(${said(act.visit)}, '_blank', 'noopener')`;
+  if ('film' in act) {
+    const { how, time, film } = act.film;
+    const video = film === undefined ? undefined : nameOf(film);
+    const parts = [video ?? null, how, ...(time === undefined ? [] : [time])];
+    return `direct(${parts.map(said).join(', ')})`;
+  }
   return 'set' in act ? setOf(act.set, memory) : undefined;
 }
 function goOf({ to, passage }: Move, from: string, { nameOf }: Told): string | undefined {
@@ -142,8 +143,8 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   const { screen, at: from, doing } = wired;
   const act = functionOf(wired, told);
   if (act === undefined) return undefined;
-  const uses = (['bringIntoSight', 'become', 'set', 'changeMode'] as const).filter((name) =>
-    act.includes(`${name}(`),
+  const uses = (['bringIntoSight', 'become', 'set', 'changeMode', 'direct'] as const).filter(
+    (name) => act.includes(`${name}(`),
   );
   const { trigger } = doing;
   const call = (name: PartName, first: string, ...more: unknown[]) => ({
@@ -155,6 +156,8 @@ function lineOf(wired: Wired, told: Told): { line: string; parts: PartName[] } |
   if (trigger === undefined) return call('onPress', from);
   if (trigger.on === 'key') return call('onKey', screen, trigger.key);
   if (trigger.on === 'wait') return call('onWait', screen, trigger.time);
+  if (trigger.on === 'moment') return call('onVideo', from, trigger.time);
+  if (trigger.on === 'end') return call('onVideo', from, null);
   if (trigger.on === 'drag') return call('onDrag', from);
   if (trigger.on === 'hover') return call('whileOver', from);
   if (trigger.on === 'hold') return call('whilePressed', from);

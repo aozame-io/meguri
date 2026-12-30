@@ -12,7 +12,7 @@ import { Asking } from './asking';
 import { FileOf, fittingOf } from './checked';
 import { DrawingList } from './drawingList';
 import { formOf, isToldFile } from './format';
-import { HistoryView } from './historyView';
+import { History } from './historyLater';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
 import { platform } from './platform';
@@ -283,7 +283,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           )}
         </div>
         {over === 'history' ? (
-          <HistoryView language={language} name={words.history} session={session} title={title} />
+          <History language={language} name={words.history} session={session} title={title} />
         ) : null}
       </main>
     </UiProvider>

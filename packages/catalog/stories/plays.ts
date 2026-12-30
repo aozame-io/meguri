@@ -11,7 +11,7 @@ import { changeComponent, chooseSize, trySwitches } from './diagramComponents';
 import { addPort, changeStyle, spreadLines, stopFlow, switchShadow } from './diagramEdges';
 import { addEffect, makeGlass } from './diagramEffects';
 import { addPicture } from './diagramExports';
-import { fixFaint, hidePanels } from './diagramFaint';
+import { fixFaint, hidePanels, seeDots, seeOutlines, useStyles } from './diagramFaint';
 /** What the stories of the editor do, by name, so that their file does not begin with a long list. */
 import {
   buildScreens,
@@ -51,8 +51,8 @@ import {
   turnPaper,
   turnWrap,
 } from './diagramPanels';
-import { askOnTop } from './diagramPassages';
-import { drawShapes, formLine, ringShape, shapeCup } from './diagramPen';
+import { askOnTop, chooseSpring } from './diagramPassages';
+import { drawShapes, formLine, paintWave, ringShape, shapeCup } from './diagramPen';
 import { cropHills } from './diagramPictures';
 import { beginPrototype } from './diagramPrototype';
 import {
@@ -64,6 +64,7 @@ import {
   readCard,
   readChanges,
   readNotes,
+  readOneNote,
 } from './diagramReading';
 import { findComment, pointOut } from './diagramRemarks';
 import { giveForms, giveLines } from './diagramRoom';
@@ -97,6 +98,9 @@ export const plays = {
   addEffect,
   fixFaint,
   hidePanels,
+  seeDots,
+  seeOutlines,
+  useStyles,
   makeGlass,
   addGuideLine,
   changeCards,
@@ -117,6 +121,7 @@ export const plays = {
   layScreens,
   ...ways,
   askOnTop,
+  chooseSpring,
   pullToOrder,
   orderTwo,
   openRedTea,
@@ -157,8 +162,10 @@ export const plays = {
   readCard,
   readChanges,
   readNotes,
+  readOneNote,
   drawShapes,
   ringShape,
+  paintWave,
   scrollShop,
   settleComment,
   formLine,

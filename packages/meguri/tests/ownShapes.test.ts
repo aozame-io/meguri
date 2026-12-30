@@ -33,7 +33,7 @@ const names = (): string[] =>
   all('[aria-label="My shapes"] li button:first-child').map((el) => el.title);
 /** The button of one's own shape, once its drawing was read. */
 const own = async (name: string): Promise<HTMLElement> => {
-  const selector = `aside li button[title="${name}"]`;
+  const selector = `[aria-label="My shapes"] li button[title="${name}"]`;
   await waitFor(() => all(`${selector}:not([disabled])`).length === 1);
   return one(selector);
 };

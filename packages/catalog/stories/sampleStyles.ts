@@ -1,5 +1,5 @@
 /** Styles, for the diagram editor: a color and a text that the parts of a small site share. */
-import { readDrawio, type Diagram } from 'meguri/preact';
+import { readDrawio, type Diagram, type Thing } from 'meguri/preact';
 
 const STYLES = JSON.stringify({
   colors: [
@@ -39,3 +39,18 @@ export const shop: Diagram = await readDrawio(
       `<mxCell id="${id}" value="${text}" style="${style}${WRAP}" vertex="1" parent="1"><mxGeometry ${place} as="geometry"/></mxCell>`,
   ).join('')}</root></mxGraphModel></diagram></mxfile>`,
 );
+
+/** The same with two cards that nobody has given the styles to. */
+const OWN_WAY = new Set(['card-2', 'card-3']);
+const [page] = shop.pages;
+if (page === undefined) throw new Error('the sample has no page');
+const things = page.things.map((thing): Thing =>
+  thing.kind === 'shape' && OWN_WAY.has(thing.id)
+    ? {
+        ...thing,
+        styled: undefined,
+        look: { ...thing.look, fill: '#dcf0de', stroke: '#207a40' },
+      }
+    : thing,
+);
+export const strays: Diagram = { ...shop, pages: [{ ...page, things }] };

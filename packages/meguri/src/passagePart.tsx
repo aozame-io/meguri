@@ -5,7 +5,6 @@ import {
   isOneScreen,
   isPlayable,
   LONGEST_PASSAGE,
-  PASSAGE_EASES,
   PASSAGE_PLACES,
   PASSAGE_SIDES,
   PASSAGE_TIME,
@@ -17,6 +16,7 @@ import {
 import { Choice, Heading } from '#najimu-ui';
 
 import { CheckRows } from './checkRows';
+import { EaseRows } from './easeRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
 import { TriggerRows } from './triggerRows';
@@ -57,11 +57,11 @@ function MotionRows({ words, passage, set }: MotionProps) {
         unit="ms"
         onChange={(next) => set({ time: soundTime(next) }, 'passage time')}
       />
-      <ChooseRow
+      <EaseRows
         label={words.passageEase}
-        value={ease}
-        options={PASSAGE_EASES.map((one) => [one, words.passageEases[one]] as const)}
-        onChange={(to) => set({ ease: to === 'out' ? undefined : to })}
+        words={words}
+        ease={ease}
+        onChange={(to) => set({ ease: to === 'out' ? undefined : to }, 'passage ease')}
       />
       {isOver ? (
         <>
@@ -151,6 +151,7 @@ export function PassagePart({ editor, commands, words, ids, line }: PassageProps
           <TriggerRows
             words={words}
             trigger={trigger}
+            isFilm={editor.scene().placed.get(from)?.shape.film !== undefined}
             onChange={(next, group) => edit(() => ({ trigger: next }), group)}
           />
           <CheckRows

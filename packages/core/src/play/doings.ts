@@ -3,7 +3,7 @@ import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
 import { addressOf } from '../file/address';
 import { plain } from '../model';
-import type { Check, Setting, Trigger } from '../trigger';
+import type { Check, Deed, FilmAct, Setting, Trigger } from '../trigger';
 import { nameOf, type Move, type Prototype } from './moves';
 
 /** One of the things that happen, one after the other. */
@@ -11,7 +11,8 @@ export type Act =
   | { readonly go: Move }
   | { readonly back: true }
   | { readonly visit: string }
-  | { readonly set: Setting };
+  | { readonly set: Setting }
+  | { readonly film: FilmAct };
 export type Doing = {
   /** Another one for each, and the same as long as it is there. */
   readonly key: string;
@@ -34,6 +35,10 @@ export type Group = Pick<Doing, 'at' | 'trigger'> & {
 /** Signs that every reader knows, for a button without a text. */
 const [BACK, OTHER] = ['←', '•'] as const;
 
+const actOf = (deed: Deed): Act => {
+  if (deed.does === 'back') return { back: true };
+  return deed.does === 'film' ? { film: deed } : { set: deed };
+};
 /** All that may happen on a screen, whether or not the checks hold. */
 export function groupsOn(scene: Scene, prototype: Prototype, screen: ThingId): readonly Group[] {
   type Open = Pick<Group, 'at' | 'trigger'> & {
@@ -51,7 +56,7 @@ export function groupsOn(scene: Scene, prototype: Prototype, screen: ThingId): r
   const inside = [screen, ...prototype.inside(screen)];
   inside.forEach((at) => {
     scene.placed.get(at)?.shape.deeds?.forEach((deed) => {
-      const act = deed.does === 'back' ? ({ back: true } as const) : { set: deed };
+      const act = actOf(deed);
       groupOf(at, deed.trigger).acts.push({ act, when: deed.when });
     });
   });

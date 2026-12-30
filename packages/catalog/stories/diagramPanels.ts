@@ -2,6 +2,8 @@
 import type { StoryObj } from '@soroe/soroe';
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
+import { listShapes } from './listShapes';
+
 export type Steps = Parameters<NonNullable<StoryObj['play']>>[0];
 
 /** Shows the format panel. On a phone it is closed at first. */
@@ -15,6 +17,11 @@ export async function openFormat(canvas: Steps['canvas'], user: Steps['userEvent
 
 const end = (of: Element | null | undefined): number => of?.getBoundingClientRect().bottom ?? 0;
 
+/** Until it is open all the way, what follows lies over what is in it, and the check of touch targets sees that. */
+export async function opened(part: Element | null): Promise<void> {
+  await waitFor(() => expect(end(part?.lastElementChild)).toBeLessThanOrEqual(end(part) + 1));
+}
+
 /** Opens the format panel, and in it a part that is closed until it is asked for. */
 export async function unfold(
   canvas: Steps['canvas'],
@@ -26,10 +33,9 @@ export async function unfold(
   const part = heading.closest('details');
   if (part?.open === false) await user.click(heading);
   // It opens in a slow motion, and nothing in it has the focus before
-  const field = part?.querySelector('input, select');
+  const field = part?.querySelector('input, select, button');
   await waitFor(() => expect(field?.checkVisibility()).toBe(true));
-  // Until it is open all the way, what follows lies over what is in it, and the check of touch targets sees that
-  await waitFor(() => expect(end(part?.lastElementChild)).toBeLessThanOrEqual(end(part) + 1));
+  await opened(part);
 }
 
 /** Opens the format panel: beside the drawing, or below it where that is narrow too. */
@@ -180,8 +186,7 @@ export async function fillCard({ canvas, canvasElement, userEvent }: Steps): Pro
 export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
   await waitFor(() => expect(drawing.querySelectorAll('[data-thing]')).toHaveLength(11));
-  if (canvas.queryByRole('region', { name: 'My shapes' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   await waitFor(() => expect(canvas.getByRole('button', { name: 'Sign-in' })).toBeEnabled());
   drawing.focus();
   await userEvent.keyboard('{Enter}');
@@ -194,7 +199,6 @@ export async function keepShape({ canvas, userEvent }: Steps): Promise<void> {
 /** Puts a template on the page. */
 export async function insertTemplate({ canvas, userEvent }: Steps): Promise<void> {
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(canvas.getByLabelText('File', { selector: 'summary' }));
   await userEvent.click(await canvas.findByRole('menuitem', { name: 'Insert a template' }));
   await userEvent.click(await canvas.findByRole('button', { name: 'Mind map' }));

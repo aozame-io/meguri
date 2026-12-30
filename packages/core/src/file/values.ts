@@ -16,6 +16,7 @@ import {
 
 import { Color, Coordinate, Length, PageId, ThingId } from '../brands';
 import type { Box, Point } from '../canvas/geometry';
+import { easeOf, type Ease } from '../ease';
 import { isRaw, type Raw } from '../loose';
 import { isTooMuch, MOST, numberUpTo, textUpTo } from '../outside';
 import type { Sides } from '../stack';
@@ -61,6 +62,11 @@ export const oneOf =
     if (found === undefined) throw wrong(at, `one of ${names.join(', ')}`);
     return found;
   };
+export const aEase: Read<Ease> = (value, at) => {
+  const found = typeof value === 'string' ? easeOf(value) : undefined;
+  if (found === undefined) throw wrong(at, 'a way to change the speed');
+  return found;
+};
 /** `null` is written for what has no value where the usual thing is to have one. */
 export const maybe =
   <T>(read: Read<T>): Read<T | undefined> =>

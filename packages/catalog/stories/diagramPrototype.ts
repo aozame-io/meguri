@@ -5,7 +5,6 @@ import type { Steps } from './diagramPanels';
 
 /** Takes the template from the empty page, and looks at a tea in it. */
 export async function beginPrototype({ canvas, userEvent }: Steps): Promise<void> {
-  await canvas.findByRole('navigation', { name: 'Pages' });
   await userEvent.click(await canvas.findByRole('button', { name: 'Insert a template' }));
   await userEvent.click(await canvas.findByRole('button', { name: 'Prototype of an app' }));
   await userEvent.click(await canvas.findByRole('button', { name: 'Try the screens' }));

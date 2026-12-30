@@ -48,6 +48,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   chooseMore: choose,
   chooseAgain: choose,
   selectAll: ({ commands }) => commands.selectAll(),
+  selectMatching: ({ commands }) => commands.selectMatching(),
+  styleStrays: ({ commands }) => commands.styleStrays(),
   selectOthers: ({ commands }) => commands.selectOthers(),
   makeLegible: ({ commands }) => commands.makeLegible(),
   step: ({ commands }, chance) => commands.step(by(chance)),

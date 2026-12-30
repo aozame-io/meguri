@@ -21,6 +21,7 @@ import type { Jump } from './jump';
 import type { Kit } from './kit';
 import type { Look, TextLook } from './look';
 import type { Markdown } from './markdown';
+import type { Opening } from './opening';
 import type { PageGuides } from './pageGuides';
 import type { Passage } from './passage';
 import type { Pictured } from './picture';
@@ -168,6 +169,8 @@ export type Page = {
   /** What the speaker wants to say. The others do not see it. */
   readonly notes?: string | undefined;
   readonly guides?: PageGuides | undefined;
+  /** What it does by itself while it is presented. */
+  readonly opening?: Opening | undefined;
   /** Distances that whoever builds it is to see. One whose shapes are gone is not shown. */
   readonly measures?: readonly Measured[] | undefined;
   /** The size of the sheets of paper it is meant for, in hundredths of an inch. Left out, no sheets are shown. */

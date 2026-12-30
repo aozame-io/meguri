@@ -74,7 +74,7 @@ test('the name is written in the panel, and the keys make a component and end it
   if (!(field instanceof HTMLInputElement)) throw new TypeError('no field');
   field.value = 'Main button';
   field.dispatchEvent(new Event('input', { bubbles: true }));
-  await waitFor(() => all('li button[title="Main button"]').length === 1);
+  await waitFor(() => all('[aria-label="Components"] button[title="Main button"]').length === 1);
   canvas().focus();
   await key('b', { code: 'KeyB', ctrlKey: true, altKey: true });
   expect(shape(editor.now(), 'buy').component).toBeUndefined();

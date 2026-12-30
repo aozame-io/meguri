@@ -219,8 +219,6 @@ export const en: DiagramWords = {
   layers: 'Layers',
   layer: 'Layer',
   layerName: (number) => `Layer ${number}`,
-  hideLayer: (name) => `Hide ${name}`,
-  lockLayer: (name) => `Lock ${name}`,
   addLayer: 'Add a layer',
   removeLayer: 'Delete the marked layer',
   layerUp: 'Move the layer forward',

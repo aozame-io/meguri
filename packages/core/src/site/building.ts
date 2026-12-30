@@ -129,7 +129,8 @@ export function builder({ scene, measure, found, look, files, wiring, memory, va
   const build = (shape: Shape, isInButton: boolean): Element[] => {
     const name = nameOfShape(shape);
     const doings = doingsAt.get(shape.id) ?? [];
-    if (doings.length === 0) {
+    // What begins with a time of a video, or a while after, needs no button
+    if (!doings.some(isForPointer)) {
       const seen = media(shape, name);
       if (seen !== undefined) return [seen];
     }

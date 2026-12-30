@@ -9,7 +9,8 @@ export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
 export { type Font, guessed, type Measure } from './draw/text';
 export { drawHtml, type HtmlOptions } from './draw/html';
-export { buildSite, type Site, type SiteOptions } from './site/site';
+export { buildSite } from './site/build';
+export type { Site, SiteOptions } from './site/site';
 export { siteFiles, siteInOne } from './site/files';
 export { drawGif, type GifPictureOptions } from './draw/moving';
 export { drawPicture, type PictureOptions } from './draw/picture';
@@ -68,7 +69,7 @@ export { partThings } from './iconSet';
 export type { IconSet, Planned, SetFrame, SetIcon, SetPart, SetPlan } from './iconSet';
 export type { Motion, MotionKey } from './motion';
 export type { Passage } from './passage';
-export type { Check, Deed, Setting, Trigger, Worth } from './trigger';
+export type { Check, Deed, FilmAct, Setting, Trigger, Worth } from './trigger';
 export type { MatchRule, Rule, RuleSign, ScaleRule } from './rule';
 export type { Anchor, Anchors, Sizing, Stack } from './stack';
 export type {

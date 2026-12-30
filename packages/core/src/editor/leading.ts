@@ -25,6 +25,14 @@ export const screensFrom = (scene: Scene, id: ThingId): Screen[] =>
       ? [{ id: thing.id, name: nameOf(scene, thing.id) }]
       : [],
   );
+/** The videos on the same screen as something. One without a name goes by its number there. */
+export const filmsFrom = (scene: Scene, id: ThingId): Screen[] =>
+  scene.order
+    .filter(
+      (thing) =>
+        thing.kind === 'shape' && thing.film !== undefined && isOneScreen(scene, thing.id, id),
+    )
+    .map(({ id: film }, i) => ({ id: film, name: nameOf(scene, film) || String(i + 1) }));
 /** The one that it leads to now. */
 export const leadsTo = (scene: Scene, id: ThingId): string | undefined => {
   const to = lineFrom(scene, id)?.to.thing;

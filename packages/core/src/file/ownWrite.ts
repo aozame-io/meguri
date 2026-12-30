@@ -65,6 +65,7 @@ function pageAs(page: Page, pictures: Pictures): string {
       part('slide', page.slide),
       part('notes', page.notes),
       part('guides', page.guides),
+      part('opening', page.opening),
       part('measures', page.measures),
       part('paper', page.paper),
       part('backdrop', backdropAs(page, pictures)),

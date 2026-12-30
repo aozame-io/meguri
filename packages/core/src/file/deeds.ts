@@ -1,22 +1,27 @@
 /** What begins something while the screens are tried, what shapes do then, and when, in a file. diagrams.net keeps the words, which are our own. */
+import type { ThingId } from '../brands';
 import {
   CHECKS,
   CUES,
   DEEDS,
+  FILM_ACTS,
   HAND_CUES,
+  LONGEST_FILM,
+  soundMoment,
   soundWait,
   WAIT_TIME,
   type Check,
   type Deed,
+  type FilmAct,
   type Trigger,
   type Worth,
 } from '../trigger';
 import { heard, numberOf, said, type Find } from './find';
-import { number, oneOf, partsOf, string, type Read } from './values';
+import { idIn, number, oneOf, partsOf, string, thingId, type Read } from './values';
 
 const DEED = 'meguriDeeds';
 
-/** The kind, and the key or the time: `key Enter`, `wait 800`. */
+/** The kind, and the key or the time: `key Enter`, `wait 800`, `moment 1000`. */
 export function triggerOf(text: string | undefined): Trigger | undefined {
   const [kind, more] = text?.trim().split(/\s+/u) ?? [];
   if (kind === 'key') {
@@ -24,12 +29,16 @@ export function triggerOf(text: string | undefined): Trigger | undefined {
     return key === '' ? undefined : { on: 'key', key };
   }
   if (kind === 'wait') return { on: 'wait', time: soundWait(numberOf(more, WAIT_TIME)) };
+  if (kind === 'moment') return { on: 'moment', time: soundMoment(numberOf(more, 0)) };
+  if (kind === 'end') return { on: 'end' };
   const on = HAND_CUES.find((one) => one === kind);
   return on && { on };
 }
 export const triggerIn = (trigger: Trigger | undefined): string | undefined => {
   if (trigger?.on === 'key') return `key ${said(trigger.key) ?? ''}`;
-  return trigger?.on === 'wait' ? `wait ${String(trigger.time)}` : trigger?.on;
+  if (trigger?.on === 'wait' || trigger?.on === 'moment')
+    return `${trigger.on} ${String(trigger.time)}`;
+  return trigger?.on;
 };
 
 /** A letter for the kind goes before it: `n5`, `b1`, `sHello`. */
@@ -60,8 +69,24 @@ type Does = Deed extends infer One
     ? Omit<One, 'trigger' | 'when'>
     : never
   : never;
+const soundBy = (time: number): number =>
+  Math.min(LONGEST_FILM, Math.max(-LONGEST_FILM, Math.round(time)));
+/** What is done, how far, and the video if it is a certain one. */
+function filmAct(how: FilmAct['how'], time: number, film: ThingId | undefined): FilmAct {
+  return {
+    does: 'film',
+    how,
+    ...(how === 'to' ? { time: soundMoment(time) } : {}),
+    ...(how === 'by' ? { time: soundBy(time) } : {}),
+    ...(film === undefined || film === '' ? {} : { film }),
+  };
+}
 function doesOf(text: string): Does | undefined {
-  const [does, name, value] = text.trim().split(/\s+/u);
+  const [does, name, value, more] = text.trim().split(/\s+/u);
+  if (does === 'film') {
+    const how = FILM_ACTS.find((one) => one === name);
+    return how && filmAct(how, numberOf(value, 0), idIn(heard(more)));
+  }
   const style = heard(name) ?? '';
   if (does === 'back') return { does };
   if (does === 'mode') return { does, mode: style === '' ? undefined : style };
@@ -73,6 +98,8 @@ function doesOf(text: string): Does | undefined {
 }
 function doesIn(deed: Deed): string {
   if (deed.does === 'back') return 'back';
+  if (deed.does === 'film')
+    return `film ${deed.how} ${String(deed.time ?? 0)} ${said(deed.film) ?? ''}`.trim();
   if (deed.does === 'mode') return `mode ${said(deed.mode) ?? ''}`.trim();
   const words = [deed.does, said(deed.style)];
   if (deed.does === 'set') words.push(worthIn(deed.to));
@@ -112,6 +139,7 @@ export const readTrigger: Read<Trigger> = (value, at) => {
   const { need, get } = partsOf(value, at);
   const on = need('on', oneOf(...CUES));
   if (on === 'key') return { on, key: need('key', string) };
+  if (on === 'moment') return { on, time: soundMoment(get('time', number, 0)) };
   return on === 'wait' ? { on, time: soundWait(get('time', number, WAIT_TIME)) } : { on };
 };
 const readWorth: Read<Worth> = (value, at) =>
@@ -137,6 +165,10 @@ export const readDeed: Read<Deed> = (value, at) => {
   const does = need('does', oneOf(...DEEDS));
   if (does === 'back') return { ...own, does };
   if (does === 'mode') return { ...own, does, mode: get('mode', string, undefined) };
+  if (does === 'film') {
+    const how = need('how', oneOf(...FILM_ACTS));
+    return { ...own, ...filmAct(how, get('time', number, 0), get('film', thingId, undefined)) };
+  }
   const style = need('style', string);
   if (does === 'turn') return { ...own, does, style };
   return does === 'add'

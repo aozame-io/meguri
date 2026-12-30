@@ -272,9 +272,17 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
 
+## diagrams-reading--changed-text
+
+AI が Markdown のファイルで変えた所が、文章の中のその場所に、前の文と今の文で並びます。1 つずつ元に戻せます。
+
 ## diagrams-reading--notes-to-build
 
 作る人のための図です。角の印は、その画面を作ってよいことを表します。注記と、図形の間の長さが図の上に残ります。
+
+## diagrams-reading--reading-a-note
+
+注記のある図形には角に印が付き、押すと読めます。一覧の「このページの図形」には、もう使っている図形が並びます。
 
 ## diagrams-reading--read-only
 
@@ -288,13 +296,29 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 12 列のガイドを敷いたフレームです。中の図形を動かしたり、辺を引っ張ったりすると、列にそろいます。画像や印刷には入りません。
 
-## diagrams-design--hard-to-read
+## diagrams-seeing
+
+図の見え方を変えたり、直したほうがよい所を見つけたりするときの `DiagramEditor` です。
+
+## diagrams-seeing--nearly-a-style
+
+スタイルとほとんど同じ色が一覧に出ます。押すと、そのスタイルを使うようになります。
+
+## diagrams-seeing--hard-to-read
 
 読みにくい文字が一覧に出ます。そのうち 1 つの色を、読めるところまで濃くします。
 
-## diagrams-design--only-the-drawing
+## diagrams-seeing--only-the-drawing
 
 パネルを隠して、図だけを表示します。
+
+## diagrams-seeing--only-outlines
+
+色と効果を外して、図形の輪郭だけを表示します。
+
+## diagrams-seeing--in-pixels
+
+絵に書き出したときの点を、大きくして表示します。
 
 ## diagrams-design--rulers-and-guides
 
@@ -343,6 +367,10 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 ## diagrams-design--timeline
 
 順番に現れる図形です。図の下のタイムラインで、いつ何が変わるかを直せます。「画面を試す」では画面が出たときに動き始め、GIF でも動きます。
+
+## diagrams-design--speed-of-motion
+
+動きの速さの変わり方です。用意されたものから選ぶか、曲線やばねを自分で決めます。
 
 ## diagrams-design--screen-motion
 
@@ -416,6 +444,10 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 
 A4 の用紙に区切ったページです。後ろに別のページを敷いています。どちらも、何も選んでいないときの書式のパネルの「用紙と背景」で決めます。印刷すると、この区切りのとおりの紙になります。
 
+## diagrams-files--opening-slowly
+
+何も選んでいないときの書式のパネルにある「ページを開いたときの動き」です。発表でこのページが出ると、並べた動作が順番に進みます。
+
 ## diagrams-files--page-groups
 
 図の下のページを、まとまりに分けた例です。ページのメニューから入れられます。名前を押すと、まとまりがたたまれます。
@@ -479,6 +511,10 @@ MDX のファイルも、Markdown と同じように書けます。部品のタ�
 ## diagrams-lines--freehand
 
 ツールバーの「フリーハンド」は、ポインターの動いたとおりに描きます。ここでは図形を囲んでいて、囲んだ図形は隠れません。
+
+## diagrams-lines--painting
+
+「フリーハンド」を選んでいる間、書式のパネルで筆に替えられます。ペンを強く押すと太くなります。ペンだけで描き、指では図を動かす設定もあります。
 
 ## diagrams-lines--first-flow
 

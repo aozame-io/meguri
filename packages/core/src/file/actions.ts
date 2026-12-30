@@ -2,6 +2,7 @@
  * Links that do something in the drawing instead of leading away from it. They are written as diagrams.net has them:
  * `data:action/json,` and a list of actions. What is not known here stays in the link, and is passed over.
  */
+import { ThingId, sure } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { isRaw, isText, jsonIn, listIn, numberIn, rawIn, wordIn, type Raw } from '../loose';
 
@@ -191,6 +192,9 @@ export function actionsOf(link: string): readonly Action[] | undefined {
   return actions?.some(({ does }) => does !== 'wait') === true ? actions : undefined;
 }
 
+const mapped = (raw: Raw, to: (entry: readonly [string, unknown]) => unknown): Raw =>
+  Object.fromEntries(Object.entries(raw).map((entry) => [entry[0], to(entry)]));
+
 /** One action as it is in the file, to be edited. */
 export type Step = Raw;
 export const stepsOf = (link: string): readonly Step[] | undefined =>
@@ -198,5 +202,23 @@ export const stepsOf = (link: string): readonly Step[] | undefined =>
 /** The link with other actions, and all else that it says. */
 export const withSteps = (link: string, actions: readonly Step[]): string =>
   `${ACTIONS}${JSON.stringify({ ...saidIn(link), actions })}`;
+const NAMING = new Set(['cells', 'layers', 'excludeCells']);
+/** The link for a copy of what it was for: the things in it have other ids there. */
+export function forCopies(link: string, idOf: (id: ThingId) => string): string {
+  const steps = stepsOf(link);
+  if (steps === undefined) return link;
+  const renamed = steps.map((step) =>
+    mapped(step, ([, given]) =>
+      isRaw(given)
+        ? mapped(given, ([name, ids]) =>
+            NAMING.has(name) && Array.isArray(ids)
+              ? ids.map((id: unknown) => (isText(id) ? idOf(sure(ThingId, id)) : id))
+              : ids,
+          )
+        : given,
+    ),
+  );
+  return withSteps(link, renamed);
+}
 /** The link that shows all that have the tag, or hides them again. */
 export const toToggle = (tag: string): string => withSteps('', [{ toggle: { tags: [tag] } }]);

@@ -9,7 +9,7 @@ import { newDiagram, readDiagram } from 'meguri/preact';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { LANGUAGES } from '../../meguri/src/languages';
-import { buildApp } from '../build';
+import { buildApp, neededBy } from '../build';
 import { manifest } from '../manifest';
 import { formOf, savedName } from '../src/format';
 import { languageOf, wordsIn } from '../src/words';
@@ -46,20 +46,6 @@ test('everything the page and the manifest name is there, by a relative path', a
   expect(kinds.toSorted()).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
 });
 
-/** That file, and those that it needs before it can start. What is loaded later with `import()` is not among them. */
-async function neededBy(file: string, known: ReadonlySet<string>): Promise<ReadonlySet<string>> {
-  if (known.has(file)) return known;
-  const code = await Bun.file(join(out, file)).text();
-  const next = Array.from(
-    code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/(?<file>[^"]+\.js)"/gu),
-    ({ groups }) => groups?.['file'] ?? '',
-  );
-  return next.reduce<Promise<ReadonlySet<string>>>(
-    async (before, one) => neededBy(one, await before),
-    Promise.resolve(new Set([...known, file])),
-  );
-}
-
 /** The file with the words of the editor in each language. */
 async function wordFiles(): Promise<ReadonlyMap<string, string>> {
   const scripts = files.filter((file) => /^part-.*\.js$/u.test(file));
@@ -74,7 +60,7 @@ async function wordFiles(): Promise<ReadonlyMap<string, string>> {
 
 test('the words of each language are in a file of their own, none of them there at the start', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
-  const needed = await neededBy(main, new Set());
+  const needed = await neededBy(out, main);
   const byLanguage = await wordFiles();
   const own = [...byLanguage.values()];
   expect(new Set(own).size).toBe(3);
@@ -84,30 +70,37 @@ test('the words of each language are in a file of their own, none of them there 
 test('the app starts with little to load', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
   // All of them: code that moves from one file into another one that is loaded at once makes nothing smaller
-  const needed = [...(await neededBy(main, new Set()))];
+  const needed = [...(await neededBy(out, main))];
   const byLanguage = await wordFiles();
   const sizes = [...byLanguage.values()].map((file) => Bun.file(join(out, file)).size);
-  const size = needed.reduce(
+  const styles = files.filter((file) => /^main-.*\.css$/u.test(file));
+  expect(styles).toHaveLength(1);
+  const size = [...needed, ...styles].reduce(
     (sum, file) => sum + Bun.file(join(out, file)).size,
     Math.max(...sizes),
   );
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,210,000 when this was written, and 100,000 more take about 0.04 s on a slow phone. An `import()` helps only for
-  // what shares little with the rest: with the writer of PowerPoint files behind one, which takes most of `core`, the sum was
-  // 35,000 larger. Of the words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
-  // With the history of a drawing it was 1,506,000, and 1,554,000 with the building of pages and the meaning of what is drawn freely.
-  // Files of SQL that are written back are 15,000 of what it is now, and Valibot, which checks what comes from outside, 6,000
-  expect(size).toBeLessThan(1_620_000);
+  // It was 1,844,000 when the styles were first counted here: 1,663,000 of code and 181,000 of styles. 100,000 more take about
+  // 0.04 s on a slow phone. An `import()` helps only for what shares little with the rest: with the writer of PowerPoint files
+  // behind one, which takes most of `core`, the sum was 35,000 larger. Behind one, what plays the screens saves only 5,000. Of the
+  // words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
+  // The parts of Najimu bring their own styles: `@najimu/ui/styles.css` would bring 160,000 a second time
+  expect(size).toBeLessThan(1_900_000);
 });
 
 test('the page asks at once for all that the start needs, and for nothing else', async () => {
   const page = await Bun.file(join(out, 'index.html')).text();
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
+  const needed = [...(await neededBy(out, main))];
   const asked = Array.from(
     page.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/gu),
     ([, file]) => file ?? '',
   );
-  expect([main, ...asked].toSorted()).toEqual([...(await neededBy(main, new Set()))].toSorted());
+  expect([main, ...asked].toSorted()).toEqual(needed.toSorted());
+  // The words in each language, of which a small script asks for those of the reader
+  const words = /const files = (?<files>\{[^}]+\})/u.exec(page)?.groups?.['files'] ?? '';
+  const byLanguage = [...(await wordFiles())].map(([name, file]) => [name, `./${file}`]);
+  expect(JSON.parse(words)).toEqual(Object.fromEntries(byLanguage));
   // The style sheet holds back what comes after it
   expect(page.indexOf('id="start"')).toBeWithin(1, page.indexOf('rel="stylesheet"'));
 });
@@ -122,7 +115,7 @@ test('what draws formulas is in a file of its own, and its license is there', as
 
 test('the logos of AWS are not loaded at the start, and their license is there', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
-  const needed = await neededBy(main, new Set());
+  const needed = await neededBy(out, main);
   const scripts = files.filter((file) => file.endsWith('.js') && file !== 'sw.js');
   const codes = await Promise.all(scripts.map((file) => Bun.file(join(out, file)).text()));
   const withLogos = scripts.filter((_, i) => codes[i]?.includes('simple-storage-service') === true);

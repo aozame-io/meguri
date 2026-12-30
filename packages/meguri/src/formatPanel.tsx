@@ -28,7 +28,7 @@ import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
-import { LayerRow, LayersPart } from './layersPart';
+import { LayerRow } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { FaintPart } from './legible';
 import { LinePart } from './linePart';
@@ -36,6 +36,7 @@ import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
 import { MeaningPart } from './meaningPart';
 import { MotionPart } from './motionPart';
+import { OpeningPart } from './openingPart';
 import { PaintsPart } from './paintsPart';
 import { PassagePart } from './passagePart';
 import { FilmPart, PicturePart } from './picturePart';
@@ -45,8 +46,10 @@ import { ScalePart } from './scalePart';
 import { ScreenPart, type ScreenChoice } from './screenPart';
 import { SeveralPart } from './severalPart';
 import { SheetPart } from './sheetPart';
+import { SketchPart } from './sketchPart';
 import { SlidePart } from './slidePart';
 import { StackPart } from './stackPart';
+import { StrayPart } from './strayPart';
 import { StyledPart, StylesPart } from './stylesPart';
 import { TablePart } from './tablePart';
 import { TagRows, TagsPart } from './tagsPart';
@@ -87,17 +90,19 @@ export function FormatPanel({
   if (first === undefined)
     return (
       <>
+        <SketchPart editor={editor} words={words} />
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <FaintPart editor={editor} commands={commands} words={words} />
         <SheetPart editor={editor} words={words} />
+        <OpeningPart editor={editor} commands={commands} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
         <StylesPart commands={commands} words={words} />
+        <StrayPart commands={commands} words={words} />
         <RulesPart editor={editor} commands={commands} words={words} />
         <LayoutPart editor={editor} commands={commands} words={words} />
-        <LayersPart editor={editor} words={words} />
         <TagsPart commands={commands} words={words} />
       </>
     );

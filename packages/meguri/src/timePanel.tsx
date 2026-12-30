@@ -1,15 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Motion, MotionKey, Shape, Stage } from '@meguri-dev/core';
-import { clockOf, MOTION_WAYS, PASSAGE_EASES, type MotionWay } from '@meguri-dev/core/internal';
+import { clockOf, MOTION_WAYS, type MotionWay } from '@meguri-dev/core/internal';
 
 import { CloseIcon, PauseIcon, PlayIcon, TrashIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 import { Choice, Muted, Slider, Tool, ToolButton } from '#najimu-ui';
 
 import { calledOf } from './describe';
+import { EaseRows } from './easeRows';
 import type { FieldEvent, KeyEvent, PressEvent } from './events';
-import { ChooseRow } from './fields';
 import { saidKey, saidTime } from './motionValues';
 import type { DiagramWords } from './words';
 
@@ -221,15 +221,11 @@ function Timeline({ stage, words }: TimeProps) {
         <TimeTools stage={stage} words={words} whole={whole} />
         {chosen === undefined || key === undefined ? null : (
           <span className={s['chosen']}>
-            <ChooseRow
+            <EaseRows
               label={words.keyEase}
-              value={key.ease ?? 'out'}
-              options={PASSAGE_EASES.map((ease) => [ease, words.passageEases[ease]] as const)}
-              onChange={(to) =>
-                commands.changeKey(chosen.id, chosen.way, chosen.at, {
-                  ease: PASSAGE_EASES.find((ease) => ease === to),
-                })
-              }
+              words={words}
+              ease={key.ease ?? 'out'}
+              onChange={(ease) => commands.changeKey(chosen.id, chosen.way, chosen.at, { ease })}
             />
             <ToolButton
               icon={<TrashIcon />}

@@ -13,7 +13,7 @@ import {
   TrashIcon,
 } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
-import { Menu, MenuItem, TextField, Tool, ToolButton } from '#najimu-ui';
+import { Heading, Menu, MenuItem, MenuSeparator, TextField, Tool, ToolButton } from '#najimu-ui';
 
 import { cx } from './cx';
 import { dragLine } from './dragEntry';
@@ -23,14 +23,20 @@ import type { DiagramWords } from './words';
 
 import s from './diagram.module.css';
 
-export type PageTabsProps = { stage: Stage; words: DiagramWords; readOnly: boolean };
+export type PageTabsProps = {
+  stage: Stage;
+  words: DiagramWords;
+  readOnly: boolean;
+  /** One below the other, in the panel on the left. */
+  isList?: boolean;
+};
 
 const [PAGE, FOLDER] = ['page ', 'folder '];
 const pageEntry = (id: string): string => `${PAGE}${id}`;
 const folderEntry = (name: string): string => `${FOLDER}${name}`;
 
-/** The pages of the drawing, below it. */
-export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
+/** The pages of the drawing: below it, or in the panel beside it. */
+export function PageTabs({ stage, words, readOnly, isList = false }: PageTabsProps) {
   const { editor, commands } = stage;
   const { pages } = editor.diagram();
   const now = editor.drawn();
@@ -68,7 +74,7 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
     if (readOnly) return;
     const own = 'page' in what ? pageEntry(what.page) : folderEntry(what.folder);
     dragLine(event, {
-      isAcross: true,
+      isAcross: !isList,
       canHold: () => false,
       canDrop: ({ id }) => id !== own,
       drop: ({ id, where }) => {
@@ -148,6 +154,59 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
       </span>
     );
   };
+  const add = (
+    <ToolButton
+      icon={<PlusIcon />}
+      label={hasSlides ? words.addSlide : words.addPage}
+      onClick={() => {
+        if (hasSlides) commands.addSlide(words.slideName(pages.length + 1));
+        else editor.addPage(words.pageName(pages.length + 1));
+      }}
+    />
+  );
+  const items = (
+    <>
+      <MenuItem
+        title={words.duplicatePage}
+        onClick={() => commands.duplicatePage(words.copiedPage(now.name))}
+      />
+      {commands.canMovePage(-1) ? (
+        <MenuItem title={words.pageBack} onClick={() => commands.movePage(-1)} />
+      ) : null}
+      {commands.canMovePage(1) ? (
+        <MenuItem title={words.pageOn} onClick={() => commands.movePage(1)} />
+      ) : null}
+      {hasSlides ? null : <FolderItems stage={stage} words={words} onName={() => name('folder')} />}
+    </>
+  );
+  if (isList)
+    return (
+      <nav className={s['page-list']} aria-label={words.pages}>
+        <div className={s['page-head']}>
+          <Heading level={3} className={s['page-title']}>
+            {words.pages}
+          </Heading>
+          <Menu label={words.pageMenu} icon={<EllipsisIcon />} align="end">
+            <MenuItem title={words.renamePage} onClick={() => name('page')} />
+            {items}
+            {pages.length < 2 ? null : (
+              <>
+                <MenuSeparator />
+                <MenuItem
+                  title={words.removePage}
+                  tone="danger"
+                  onClick={() => editor.removePage(now.id)}
+                />
+              </>
+            )}
+          </Menu>
+          {add}
+        </div>
+        <span ref={tabsRef} className={cx(s['tabs'], s['is-list'])}>
+          {commands.pageRuns().map(runOf)}
+        </span>
+      </nav>
+    );
   return (
     <nav className={s['pages']} aria-label={words.pages}>
       {hasSlides ? (
@@ -172,14 +231,7 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
       </span>
       {readOnly ? null : (
         <>
-          <ToolButton
-            icon={<PlusIcon />}
-            label={hasSlides ? words.addSlide : words.addPage}
-            onClick={() => {
-              if (hasSlides) commands.addSlide(words.slideName(pages.length + 1));
-              else editor.addPage(words.pageName(pages.length + 1));
-            }}
-          />
+          {add}
           <ToolButton
             icon={<PencilIcon />}
             label={words.renamePage}
@@ -194,19 +246,7 @@ export function PageTabs({ stage, words, readOnly }: PageTabsProps) {
             onClick={() => editor.removePage(now.id)}
           />
           <Menu label={words.pageMenu} icon={<EllipsisIcon />}>
-            <MenuItem
-              title={words.duplicatePage}
-              onClick={() => commands.duplicatePage(words.copiedPage(now.name))}
-            />
-            {commands.canMovePage(-1) ? (
-              <MenuItem title={words.pageBack} onClick={() => commands.movePage(-1)} />
-            ) : null}
-            {commands.canMovePage(1) ? (
-              <MenuItem title={words.pageOn} onClick={() => commands.movePage(1)} />
-            ) : null}
-            {hasSlides ? null : (
-              <FolderItems stage={stage} words={words} onName={() => name('folder')} />
-            )}
+            {items}
           </Menu>
         </>
       )}

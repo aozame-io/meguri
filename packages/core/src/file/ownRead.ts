@@ -29,6 +29,7 @@ import { readFilm } from './films';
 import { readMeasures } from './handover';
 import { readJump } from './jumps';
 import { readKits } from './kits';
+import { readOpening } from './opening';
 import { TYPE, VERSION } from './ownForm';
 import { kept, keptPage, xml } from './ownKept';
 import { arrow, flow, look, richText, textLook } from './ownLooks';
@@ -225,6 +226,7 @@ const page =
       slide: get('slide', readSlide, undefined),
       notes: get('notes', readNotes, undefined),
       guides: get('guides', readGuides, undefined),
+      opening: get('opening', readOpening, undefined),
       measures: get('measures', readMeasures, undefined),
       paper: get('paper', readPaper, undefined),
       backdrop: get('backdrop', readBackdrop(still(image)), undefined),

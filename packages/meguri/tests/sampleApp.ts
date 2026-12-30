@@ -141,7 +141,7 @@ export async function sampleApp(file: string): Promise<SampleApp> {
     ),
   ]);
   await Promise.all(
-    ['react', 'react-dom', 'scheduler', 'preact'].map((name) =>
+    ['react', 'react-dom', 'scheduler', 'preact', 'valibot'].map((name) =>
       symlink(installed(name), join(app, 'node_modules', name)),
     ),
   );

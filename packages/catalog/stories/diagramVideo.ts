@@ -3,6 +3,7 @@ import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
 import type { Steps } from './diagramPanels';
+import { listShapes } from './listShapes';
 import { BALL } from './sampleVideo';
 
 /** Puts another video on the page from a file, and plays the one on the phone. */
@@ -10,9 +11,7 @@ export async function playVideo(steps: Steps): Promise<void> {
   const { canvas, canvasElement, userEvent } = steps;
   await drawnThings(4)(steps);
   const file = new File([Uint8Array.fromBase64(BALL)], 'ball.webm', { type: 'video/webm' });
-  // On a phone the list is closed at first
-  if (canvas.queryByRole('button', { name: 'Picture or video from a file' }) === null)
-    await userEvent.click(canvas.getByRole('button', { name: 'Shapes' }));
+  await listShapes({ canvas, userEvent });
   const field = canvasElement.querySelector<HTMLInputElement>('input[type="file"][accept*="webm"]');
   if (field === null) throw new Error('no field for files');
   await userEvent.upload(field, file);

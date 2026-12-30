@@ -3,10 +3,11 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
-import { changeSteps, checkTables, putBack } from './diagramReading';
+import { changeSteps, checkTables, checkText, putBack } from './diagramReading';
 import { plays } from './plays';
 import { guided } from './sampleActions';
 import { lending, lendingLater } from './sampleDatabase';
+import { markdown, markdownLater } from './sampleMarkdown';
 import { samples } from './samples';
 
 const LOCKED = { control: false } as const;
@@ -62,10 +63,27 @@ export const PuttingOneChangeBack: Story = {
   play: inEnglish(putBack),
 };
 
+/** What an AI changed in a file of Markdown stands in the text itself: the words as they were and as they are. Each change can be put back. */
+export const ChangedText: Story = {
+  args: {
+    label: 'How we ship',
+    defaultDiagram: markdownLater,
+    earlier: markdown,
+    readOnly: false,
+  },
+  play: inEnglish(checkText),
+};
+
 /** For whoever builds it: the sign on the corner says that the form is ready, and a note and a distance stay on the drawing. */
 export const NotesToBuild: Story = {
   args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
   play: inEnglish(plays.readNotes),
+};
+
+/** A shape with a note has a sign on its corner, and a press on it opens the note. “On this page” lists the shapes that are used already. */
+export const ReadingANote: Story = {
+  args: { label: 'A form', defaultDiagram: samples.handed, readOnly: false },
+  play: inEnglish(plays.readOneNote),
 };
 
 /** Comments are found by a word or by who wrote them. Who wrote one can put it in other words, and its sign goes where it is dragged. */
