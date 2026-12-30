@@ -10,7 +10,7 @@ import {
   type ScreenPictures,
   type Stage,
 } from '@meguri-dev/core';
-import { framesOn, mark, svgText } from '@meguri-dev/core/internal';
+import { framesOn, mark, pagesOnSlides, svgText } from '@meguri-dev/core/internal';
 
 import { laidAs, lay, svgSize, type Laid, type PaperLook } from './sheets';
 
@@ -22,6 +22,8 @@ const EDGE = 2;
 export type PrintLook = {
   /** The place of the only page to print, from 0. Left out, all of them. */
   page?: number | undefined;
+  /** Also the pages of diagrams that a slide shows, which are left out else. */
+  sources?: boolean | undefined;
   /** Left out, the paper that a page has itself, and where it has none, a sheet as large as what is on the page. */
   paper?: PaperLook | undefined;
   /** A sheet as large as what is on it also for a page that has paper. */
@@ -30,6 +32,13 @@ export type PrintLook = {
   frames?: boolean | undefined;
 };
 const px = (value: number): string => `${value.toFixed(3)}px`;
+
+/** The places of the pages that are printed. */
+export function pagesToPrint(diagram: Diagram, { page, sources }: PrintLook): number[] {
+  if (page !== undefined) return [page];
+  const left = sources === true ? undefined : pagesOnSlides(diagram);
+  return diagram.pages.flatMap(({ id }, i) => (left?.has(id) === true ? [] : [i]));
+}
 
 type Printed = { style: string; body: string };
 
@@ -144,13 +153,12 @@ export function printed(
   given: PrintedWith = {},
   look: PrintLook = {},
 ): string {
-  const pages = diagram.pages.flatMap((_, i) => {
-    if (look.page !== undefined && look.page !== i) return [];
-    return piecesOf(diagram, i, given, look).map(({ svg, laid }, j) => {
+  const pages = pagesToPrint(diagram, look).flatMap((i) =>
+    piecesOf(diagram, i, given, look).map(({ svg, laid }, j) => {
       const sheet = `p${String(i)}${j === 0 ? '' : `-${String(j)}`}`;
       return laid === undefined ? ownSheet(svg, sheet) : onPaper(svg, sheet, laid);
-    });
-  });
+    }),
+  );
   return [
     '<!doctype html><html><head><meta charset="utf-8">',
     svgText(mark('title', {}, [name])),

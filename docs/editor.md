@@ -2275,6 +2275,7 @@ drawing” in the panel on the right, and choose the page. It is drawn anew when
 the page” in the panel leads there.
 
 - While you present, only the slides follow each other, and the pages with the diagrams are left out.
+- “Print or save as PDF…” leaves these pages out as well. To hand them out too, choose “All pages” at “Pages” there.
 - If the page is deleted, the last picture of it stays on the slide.
 
 Tables, charts and diagrams that you add to a slide with only a title or an empty text take the free place on it, with letters

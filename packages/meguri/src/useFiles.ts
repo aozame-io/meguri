@@ -5,7 +5,7 @@ import { readMarkdown } from '@meguri-dev/core/internal';
 import type { DiagramEditorProps, FileItem } from './diagramEditorProps';
 import { openedFile, type Failure, type Wanted } from './downloads';
 import { show } from './opening';
-import { printStage, type PrintLook } from './printing';
+import type { PrintLook } from './printing';
 import { askFile } from './save';
 import type { DiagramWords } from './words';
 
@@ -52,6 +52,10 @@ export function useFiles(
     const { download } = await import('./downloading');
     setFailed(await download(stage, { name, words, onStep }, ...wanted));
   };
+  const print = async (look: PrintLook): Promise<void> => {
+    const { printStage } = await import('./printing');
+    await printStage(stage, name, look);
+  };
   return {
     files: {
       name,
@@ -60,7 +64,7 @@ export function useFiles(
       onOpen: onOpen ?? (() => askFile(input.current)),
       onSave: onSave && (() => stage && onSave(stage.editor.diagram())),
       onDownload: (...wanted) => void save(...wanted),
-      onPrint: (look) => void printStage(stage, name, look),
+      onPrint: (look) => void print(look),
       save,
     },
     choose: (chosen) => void open(chosen),

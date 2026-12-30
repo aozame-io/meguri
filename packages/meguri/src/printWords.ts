@@ -20,7 +20,9 @@ export type PrintWords = {
   sheetsAcross: string;
   percent: string;
   printPages: string;
-  allPages: string;
+  /** All but those that a slide shows. */
+  pagesOfTalk: string;
+  everyPage: string;
   thisPage: string;
   sheetCount: (count: number) => string;
   /** There would be more sheets than that. */
@@ -46,7 +48,8 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     sheetsAcross: 'Sheets side by side',
     percent: 'Percent',
     printPages: 'Pages',
-    allPages: 'All pages',
+    pagesOfTalk: 'All but the diagrams on slides',
+    everyPage: 'All pages',
     thisPage: 'This page',
     sheetCount: (count) => (count === 1 ? '1 sheet' : `${String(count)} sheets`),
     tooManySheets: (most) => `No more than ${String(most)} sheets can be printed at once.`,
@@ -69,7 +72,8 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     sheetsAcross: '横に並べる枚数',
     percent: '倍率',
     printPages: 'ページ',
-    allPages: 'すべて',
+    pagesOfTalk: 'スライドに載せた図のページは除く',
+    everyPage: 'すべて',
     thisPage: 'このページだけ',
     sheetCount: (count) => `${String(count)} 枚`,
     tooManySheets: (most) => `一度に印刷できるのは ${String(most)} 枚までです。`,
@@ -92,7 +96,8 @@ export const PRINT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', PrintWords>> = {
     sheetsAcross: '横向张数',
     percent: '比例',
     printPages: '页面',
-    allPages: '所有页面',
+    pagesOfTalk: '不含幻灯片上已有的图',
+    everyPage: '所有页面',
     thisPage: '仅此页',
     sheetCount: (count) => `${String(count)} 张`,
     tooManySheets: (most) => `一次最多打印 ${String(most)} 张。`,
