@@ -90,7 +90,7 @@
   }
 
   /* Only the outlines (editor/outlines.ts), as thin at any scale */
-  .meguri-paper [data-outlines] * {
+  .meguri-paper [data-outlines] :is(path, rect, ellipse, circle) {
     vector-effect: non-scaling-stroke;
   }
 
@@ -103,8 +103,8 @@
     top: 0;
     /* stylelint-disable-next-line najimu/both-directions -- a place in the drawing counts from the left, whichever way the page is written */
     left: 0;
-    transform-origin: 0 0;
     image-rendering: pixelated;
+    transform-origin: 0 0;
   }
 
   .meguri-paper {
