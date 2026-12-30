@@ -3,6 +3,7 @@ import { tidy } from '../canvas/marks';
 import { easeRule, type Ease } from '../ease';
 import type { Shape } from '../model';
 import { valueAt, type Motion, type MotionKey, type MotionWay } from '../motion';
+import { FLAT, tiltRule, type Tilt } from '../tilt';
 
 /** A property, with the ways that it says and how it says them. */
 type Property = {
@@ -12,11 +13,17 @@ type Property = {
 };
 const px = (value: number | undefined): string => `${String(tidy(value ?? 0))}px`;
 const plain = (value: number | undefined): string => String(tidy(value ?? 0));
-const propertiesOf = (opacity: number): readonly Property[] => [
+const propertiesOf = (opacity: number, tilt: Tilt): readonly Property[] => [
   { name: 'translate', ways: ['x', 'y'], said: (x, y) => `${px(x)} ${px(y)}` },
   { name: 'scale', ways: ['scale'], said: plain },
   { name: 'rotate', ways: ['turn'], said: (turn) => `${plain(turn)}deg` },
   { name: 'opacity', ways: ['opacity'], said: (value = 1) => plain(value * opacity) },
+  {
+    name: 'transform',
+    ways: ['tiltX', 'tiltY', 'depth'],
+    said: (x = 0, y = 0, depth = 0) =>
+      tiltRule({ ...tilt, x: tilt.x + x, y: tilt.y + y, depth: tilt.depth + depth }, true),
+  },
 ];
 
 /** So many steps stand for a way that no curve of CSS says. */
@@ -58,10 +65,10 @@ const wordOf = ({ name = '' }: Shape): string =>
 /** What the element says of its motion, and the blocks that this names. */
 export function motionAs(
   motion: Motion,
-  { word, opacity }: { word: string; opacity: number },
+  { word, opacity, tilt = FLAT }: { word: string; opacity: number; tilt?: Tilt | undefined },
 ): { rule: string; blocks: readonly string[] } {
   const { length, again } = motion;
-  const moving = propertiesOf(opacity).filter(({ ways }) =>
+  const moving = propertiesOf(opacity, tilt).filter(({ ways }) =>
     ways.some((way) => motion.keys[way] !== undefined),
   );
   if (moving.length === 0) return { rule: '', blocks: [] };
@@ -84,6 +91,6 @@ export function motionRules(shape: Shape): string {
   const { motion, look } = shape;
   if (motion === undefined) return '';
   const word = /^\d/u.test(wordOf(shape)) ? `motion-${wordOf(shape)}` : wordOf(shape);
-  const { rule, blocks } = motionAs(motion, { word, opacity: look.opacity });
+  const { rule, blocks } = motionAs(motion, { word, opacity: look.opacity, tilt: shape.tilt });
   return rule === '' ? '' : [`${rule};`, ...blocks].join('\n');
 }

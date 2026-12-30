@@ -66,6 +66,7 @@ function lettersOnly({ shape, box }: Placed): Shape {
     chart: undefined,
     component: undefined,
     repeats: undefined,
+    tilt: undefined,
     number: undefined,
     motion: undefined,
     hidden: false,

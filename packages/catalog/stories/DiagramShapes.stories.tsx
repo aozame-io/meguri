@@ -19,7 +19,7 @@ import { drawLine } from './diagramLineMotion';
 import { swapNumbered } from './diagramNumbers';
 import { orderParts } from './diagramOrdering';
 import { drawHtmlCard } from './diagramPictures';
-import { repeatPetal } from './diagramRepeats';
+import { leanBack, repeatPetal } from './diagramRepeats';
 import {
   drawOnAws,
   findEntities,
@@ -45,6 +45,7 @@ import { repeats } from './sampleRepeats';
 import { signs } from './sampleSigns';
 import { sketch } from './sampleSketch';
 import { tiles } from './sampleTiles';
+import { tilts } from './sampleTilts';
 
 const LOCKED = { control: false } as const;
 /** The shapes that `DiagramEditor` has in its list, on a page. */
@@ -86,6 +87,12 @@ export const ShapeAsPattern: Story = {
 export const Repeating: Story = {
   args: { label: 'Poster', defaultDiagram: repeats },
   play: inEnglish(repeatPetal),
+};
+
+/** “3D” in the format panel turns a shape in space, with all that lies in it: back, sideways, and nearer. */
+export const TurnedInSpace: Story = {
+  args: { label: 'Cards', defaultDiagram: tilts },
+  play: inEnglish(leanBack),
 };
 
 /** Entities with their attributes and relations, and a few signs. “Find a shape” brings up what is needed for a kind of diagram. */

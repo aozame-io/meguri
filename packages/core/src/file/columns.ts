@@ -18,6 +18,7 @@ import { motionIn, motionOf, readMotion } from './motions';
 import { readOrdering } from './orderings';
 import { readRepeat, repeatIn, repeatOf } from './repeats';
 import { readAnchors, readSizing, readStack } from './stacks';
+import { readTilt, tiltIn, tiltOf } from './tilts';
 import { flag, list, modeId, modeIn, number, oneOf, partsOf, type Read } from './values';
 
 const COLUMNS = 'meguriColumns';
@@ -54,6 +55,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
     repeats: get('repeats', readRepeat, undefined),
+    tilt: get('tilt', readTilt, undefined),
     mode: get('mode', modeId, undefined),
     anchors: get('anchors', readAnchors, undefined),
     columns: get('columns', readColumns, undefined),
@@ -117,6 +119,7 @@ export function clipsOf(
     | 'span'
     | 'starts'
     | 'stays'
+    | 'tilt'
   > {
   const way = find(SCROLLS);
   const mode = modeIn(heard(find(MODE)));
@@ -126,6 +129,7 @@ export function clipsOf(
   return {
     ...handedOf(find),
     ...repeatOf(find),
+    ...tiltOf(find),
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
@@ -150,12 +154,14 @@ export const clipsIn = ({
   motion,
   span,
   repeats,
+  tilt,
   ready,
   note,
 }: Arranged): Record<string, string | undefined> => ({
   ...handedIn({ ready, note }),
   ...motionIn(motion),
   ...repeatIn(repeats),
+  ...tiltIn(tilt),
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
   [SCROLLS]: scrolls,
