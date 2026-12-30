@@ -83,7 +83,8 @@ function besideOthers(
 
 /** The way that most lines of a page go already. */
 function wayOn({ things }: Page): Direction {
-  const leans = things.flatMap((one) => (one.kind === 'line' ? [one.leans] : []));
+  // A line that was just added says nothing yet
+  const leans = things.flatMap((one) => (one.kind === 'line' ? (one.leans ?? []) : []));
   return leans.filter((one) => one === 'across').length * 2 > leans.length ? 'right' : 'down';
 }
 

@@ -27,7 +27,7 @@ export type FolderHandle = {
 type FileTypes = { types: { description: string; accept: Record<string, readonly string[]> }[] };
 
 type LaunchQueue = {
-  setConsumer: (consumer: (launch: { files?: readonly FileHandle[] }) => void) => void;
+  setConsumer: (consumer: (launch: { files?: unknown }) => void) => void;
 };
 
 export type Platform = {

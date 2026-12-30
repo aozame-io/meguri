@@ -200,6 +200,10 @@ BPMN で描いた業務の流れです。右のパネルで、選んだイベン
 
 `catalogs` を渡すと、デザインシステムの本物のコンポーネントが図形と一緒に並びます。図の中でもアプリと同じものが表示され、パネルで props を変えたり、コードをコピーしたりできます。
 
+## diagrams-design--assets
+
+「アセット」では、Soroe や Storybook で作ったほかのカタログを開けます。Web の URL からでも、パソコンにあるフォルダーや ZIP からでもかまいません。`onCatalogFiles` を渡すと、アプリがそのファイルを受け取って保存します。この見本では、何を選んでもカタログは見つかりません。
+
 ## diagrams-diagrameditor--drawn-with-the-pen
 
 ツールバーの「ペン」で描いた形です。形をダブルクリックすると点が出て、動かしたり、足したり、なめらかにしたりできます。
@@ -263,6 +267,10 @@ HTML の見た目を、画像にして図に入れます。元の HTML も控え
 ## diagrams-reading--changed-tables
 
 AI がデータベースのどこを変えたかを確かめます。テーブルごとに 1 件にまとまり、追加した列、削除した列、変えた列の前と今が並びます。
+
+## diagrams-reading--putting-one-change-back
+
+一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
 
 ## diagrams-reading--notes-to-build
 
