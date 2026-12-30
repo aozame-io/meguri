@@ -10,7 +10,7 @@ import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
 import { DrawingList } from './drawingList';
-import { formOf } from './format';
+import { formOf, isToldFile } from './format';
 import { HistoryView } from './historyView';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
@@ -209,6 +209,9 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
           )}
           {isLinked && opened !== noted ? (
             <Notice onClose={() => setNoted(opened)}>{words.fromLink}</Notice>
+          ) : null}
+          {isToldFile(name) && inFile && opened !== noted ? (
+            <Notice onClose={() => setNoted(opened)}>{words.told}</Notice>
           ) : null}
           {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
             <Notice onClose={() => setNoted(opened)}>

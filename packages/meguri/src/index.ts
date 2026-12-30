@@ -60,6 +60,7 @@ export {
   type GifPictureOptions,
   type HtmlOptions,
   type IconSet,
+  isTold,
   type Kit,
   type KitSource,
   type Layer,
@@ -113,12 +114,14 @@ export {
   type WorkflowRules,
   type WorkflowStep,
   withStates,
+  withTold,
   writeDiagram,
   writeDrawio,
   writeLibrary,
   writeMermaid,
   writeSql,
   writeSqlChanges,
+  writeTold,
 } from '@meguri-dev/core';
 export type { WorkflowOptions } from './workflow';
 

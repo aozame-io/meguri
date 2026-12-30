@@ -17,7 +17,7 @@ export function readMermaid(text: string, name = 'Page-1'): Diagram {
   return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
 }
 
-const tellersIn = ({ things }: Scope): Shape[] =>
+export const tellersIn = ({ things }: Scope): Shape[] =>
   things.filter(
     (thing): thing is Shape => thing.kind === 'shape' && thing.told?.text !== undefined,
   );

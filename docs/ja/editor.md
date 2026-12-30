@@ -113,11 +113,23 @@ export default function OpenPlan() {
 
 ## Mermaid のファイル
 
-「開く」と `readDiagram` では、[Mermaid](https://mermaid.js.org) のファイル（`.mmd`、`.mermaid`）も開けます。中身は、[テキストから作れる図](#テキストから図を作る)のどれかです。図には元のテキストが残るので、図からもテキストからも直せます。保存すると `.megu` になり、元の Mermaid のファイルは変わりません。Mermaid のテキストをページに貼り付けても、同じように図になります。`CREATE TABLE` のある SQL を貼り付けると、テーブルになります。
+「開く」と `readDiagram` では、[Mermaid](https://mermaid.js.org) のファイル（`.mmd`、`.mermaid`）も開けます。中身は、[テキストから作れる図](#テキストから図を作る)のどれかです。図には元のテキストが残るので、図からもテキストからも直せます。エディターでは `.megu` に保存します。[アプリ](./app.md#sql-と-mermaid-のファイル)では、変えた所を元のファイルに書き戻すこともできます。Mermaid のテキストをページに貼り付けても、同じように図になります。`CREATE TABLE` のある SQL を貼り付けると、テーブルになります。
 
 PlantUML のファイル（`.puml`、`.plantuml`、`.pu`）も同じように開けます。`@startuml`、`@startmindmap`、`@startwbs` ごとに 1 ページになります。
 
 `CREATE TABLE` が入った SQL のファイル（`.sql`）を開くと、[データベースのテーブル](#テキストから図を作る)になります。元の SQL も同じように残ります。
+
+コードからは、テキストが 1 つだけの図を、そのテキストに書き戻せます。テキストがほかの所で変わったときは、図をそれに合わせられます。
+
+```ts
+import { readDiagram, withTold, writeTold } from 'meguri';
+
+const diagram = await readDiagram(sql, { name: 'shop.sql' });
+writeTold(diagram); // 元のテキストのまま、図で変えた所だけが変わる
+withTold(diagram, newSql); // 残っている物の場所と見た目は変わらない
+```
+
+書ける種類のテキストが 1 つだけでないときは、どちらも `DiagramError` を投げます。PlantUML は読み込むだけです。
 
 「ファイル」メニューの「Mermaid（.mmd）でダウンロード」は、ページを `.mmd` ファイルに書き出します。
 

@@ -17,6 +17,7 @@ export { diagramFromText, type FromTextOptions } from './written/written';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, OPENED_FILES, readDiagram, writeDiagram } from './file/open';
 export { writeMermaid, type MermaidOptions } from './file/mermaid';
+export { isTold, withTold, writeTold } from './file/told';
 export type { ColumnKey } from './database/row';
 export {
   type Column as DataColumn,
