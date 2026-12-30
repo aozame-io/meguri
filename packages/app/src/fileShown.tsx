@@ -7,8 +7,10 @@ import { DiagramEditor } from 'meguri/preact';
 import { useEffect, useState } from '#jsx';
 
 import type { FilesWords } from './filesWords';
+import { inField } from './fileText';
 import { PdfView } from './pdfView';
 import type { Seen } from './seen';
+import { TextEdit } from './textEdit';
 
 import s from './files.module.css';
 
@@ -37,7 +39,15 @@ function Picture({ file, type, words }: PictureProps) {
   );
 }
 
-export function FileShown({ seen, words }: { seen: Seen; words: FilesWords }) {
+type FileShownProps = {
+  seen: Seen;
+  words: FilesWords;
+  /** What was typed and is not in the file yet. */
+  typed: string | undefined;
+  /** Missing where the file cannot be written. */
+  onType: ((text: string) => void) | undefined;
+};
+export function FileShown({ seen, words, typed, onType }: FileShownProps) {
   const { file } = seen;
   if (seen.kind === 'pdf') return <PdfView file={file} words={words} />;
   if (seen.kind === 'picture') return <Picture file={file} type={seen.type} words={words} />;
@@ -60,9 +70,11 @@ export function FileShown({ seen, words }: { seen: Seen; words: FilesWords }) {
       />
     );
   }
+  if (seen.fixed === undefined && onType !== undefined)
+    return <TextEdit label={file.name} text={typed ?? inField(seen.text)} onType={onType} />;
   return (
     <>
-      {seen.isCut ? <Notice>{words.cut}</Notice> : null}
+      {seen.fixed === undefined ? null : <Notice>{words[seen.fixed]}</Notice>}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the keys scroll it */}
       <pre className={s['text']} tabIndex={0} role="region" aria-label={file.name}>
         {seen.text}
