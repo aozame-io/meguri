@@ -61,10 +61,10 @@ shows the apps that can send it. Whoever opens the link sees the drawing in thei
 ## A folder of drawings
 
 “Open a folder” in the list of drawings shows the `.megu`, `.drawio` and `*.flow.json` files of a folder on your
-computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
+computer, those in the folders within it, the [files of Markdown and MDX](./editor.md#files-of-markdown), and [tables](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), of PlantUML, and schemas of Drizzle (`schema.ts`, `….schema.ts`). The last two are only read: what you make of them
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`), schemas of Drizzle (`schema.ts`, `….schema.ts`), and files of PlantUML. PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
 - In Chrome, Edge and the app in a window of its own, the app remembers the folder. After a new start, press “Show the drawings”, and
@@ -98,11 +98,11 @@ Each requirement, design and test has a number and says what it comes from: a ro
 - what was made of each requirement, up to the tests and their results
 - how many tests went well, and how many bugs they found
 
-A step that nobody has begun is not told as a gap. The view is only read; it shows changes to the files when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
+A step that nobody has begun is not told as a gap. Press a number or a place to open its file; a table opens with that row chosen, so that you can put it right and save. Changes by other programs show when you come back to the window. An AI can check the same with [`meguri project`](./ai.md#what-the-ai-does-with-it).
 
 ## Files of SQL and Mermaid
 
-A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
+A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. So does a [schema of Drizzle](./editor.md#files-of-mermaid) (`.ts`). “Save” writes your changes back
 into it.
 
 - Only what you changed is written. A `.dynamo` file is the exception: it is written anew, with the same rows. Comments, indents and all other statements stay as they are.
@@ -141,6 +141,8 @@ A drawing of the app is kept by itself. This is about files: only “Save” wri
   `.megu` or `.drawio` file, and the first file stays as it is. So it is with a file of PlantUML (`.puml`).
 - “Open” also takes a [file of Markdown](./editor.md#files-of-markdown) (`.md`), with a page for each Mermaid diagram in it. Saving
   writes the diagrams back to the same file. Places and sizes are not saved there.
+- “Open” also takes a [table](./editor.md#tables-and-files-of-csv) (`.csv`, `.tsv`), and saves it to the same file. The app says so when something,
+  such as a chart, is not kept there.
 - When another program has changed the file since you opened it, the app asks before it replaces those changes.
 - A window with changes that are not saved in their file asks before it closes. The app keeps those changes too, also when you open
   another drawing or the computer stops: in the list the file is marked with “unsaved changes”, and “Save” still writes them to it.

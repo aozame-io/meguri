@@ -204,7 +204,10 @@ export async function makeDocument(steps: Steps): Promise<void> {
 export async function renewInFolder(steps: Steps): Promise<void> {
   const { userEvent } = steps;
   const made = await documentWindow(steps);
-  await userEvent.click(await made.findByRole('button', { name: 'Save to the folder' }));
+  const save = await made.findByRole('button', { name: 'Save to the folder' });
+  // Not before the folder is read: until then nobody knows whether a document is there
+  await waitFor(() => expect(save).toBeEnabled());
+  await userEvent.click(save);
   await expect(await made.findByText('Saved: “docs/shop-design.md”')).toBeVisible();
   await userEvent.click(await made.findByRole('button', { name: 'Close' }));
   const again = await documentWindow(steps);

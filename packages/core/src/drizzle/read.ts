@@ -3,66 +3,21 @@ import { DiagramError } from '../file/error';
 import { leave, mark, markTogether, type Reading, type Table } from '../written/sqlKeys';
 import type { SqlRead } from '../written/sqlRead';
 import { sameName } from '../written/sqlTokens';
-import { readColumn, type Leading, type Making } from './columns';
-import { itemsOf, resultOf, settingsOf, stepsOf, type Node, type Told } from './nodes';
+import { readColumn, type Leading } from './columns';
+import { columnsOf, extraIn } from './extras';
+import { itemsOf, resultOf, stepsOf, type Entry, type Node, type Step, type Told } from './nodes';
 import { readRelations } from './relations';
 import { namesIn } from './script';
 import { entriesOf, textOf, valueOf, type Names } from './values';
 
-/** The columns that `t.name` and the like stand for. Nothing when one of them is more than that. */
-function columnsOf(told: Told, nodes: readonly Node[]): string[] | undefined {
-  const found = nodes.map((node) => {
-    const [, column, ...more] = stepsOf(node);
-    // The order that an index has anyway
-    const isPlain = more.every(({ name }) => name === 'asc');
-    return isPlain && column?.args === undefined ? told.columns.get(column?.name ?? '') : undefined;
-  });
-  return found.length > 0 && found.every((one) => one !== undefined) ? found : undefined;
-}
-/** What `index('by_name').on(t.name)` and the like say of a table. */
-function readExtra(
-  names: Names,
-  node: Node,
-  told: Told,
-  { reading: { left }, leading, self }: Making & { readonly self: string | undefined },
-): void {
-  const [first, ...more] = stepsOf(valueOf(names, node));
-  if (first === undefined) {
-    leave(left, 'other');
-    return;
-  }
-  const word = first.name;
-  const { table } = told;
-  const settings = settingsOf(first.args?.[0]);
-  if (word === 'primaryKey') {
-    const listed = settings.get('columns');
-    const columns = columnsOf(told, listed === undefined ? (first.args ?? []) : itemsOf(listed));
-    if (columns === undefined) leave(left, word);
-    else mark(table, columns, 'PK');
-  } else if (word === 'foreignKey') {
-    const own = columnsOf(told, itemsOf(settings.get('columns')));
-    const targets = itemsOf(settings.get('foreignColumns'));
-    const actionOf = (name: string): string | undefined =>
-      textOf(more.find((step) => step.name === name)?.args?.[0])?.toUpperCase();
-    const [onDelete, onUpdate] = [actionOf('onDelete'), actionOf('onUpdate')];
-    if (own?.length === targets.length)
-      leading.push({ from: told, own, targets, self, onDelete, onUpdate });
-    else leave(left, word);
-  } else if (['index', 'uniqueIndex', 'unique'].includes(word)) {
-    const on = more.find(({ name }) => name === 'on' || name === 'using');
-    const [way, ...rest] = on?.args ?? [];
-    // The first thing that `using` is given is its method, but for that of MySQL
-    const method = on?.name === 'using' ? textOf(way) : undefined;
-    const isOther = method !== undefined && method !== 'btree';
-    const columns = columnsOf(told, method === undefined ? (on?.args ?? []) : rest);
-    if (columns === undefined || isOther || more.some(({ name }) => name === 'where'))
-      leave(left, word);
-    else markTogether(table, columns, word === 'index' ? 'IX' : 'UK');
-  } else leave(left, word);
-}
-
 type Plan = {
   readonly name: string;
+  /** The call that makes the table, and all of it with what stands around that. */
+  readonly step: Step;
+  readonly call: Node;
+  /** What is put around the name that stands there, and the schema that the call is of. */
+  readonly around?: readonly [string, string] | undefined;
+  readonly schema?: string | undefined;
   readonly isSnaked: boolean;
   readonly columns: Node | undefined;
   readonly extra: Node | undefined;
@@ -71,20 +26,28 @@ type Plan = {
 function planOf(names: Names, node: Node): Plan | undefined {
   const steps = stepsOf(node);
   const at = steps.findIndex(({ args }) => args !== undefined && args.length > 1);
-  const { name: word = '', args = [] } = steps[at] ?? {};
+  const step = steps[at];
+  if (step === undefined) return undefined;
+  const { name: word, args = [] } = step;
   const before = steps[at - 1];
   const own = textOf(valueOf(names, args[0]));
   if (own === undefined) return undefined;
   const [, columns, extra] = args;
-  const plan = { name: own, columns, extra };
-  const maker = names.get(word === 'withRLS' ? (before?.name ?? '') : word);
+  const plan = { name: own, columns, extra, step, call: node };
+  // `auth.table(…)` is that of a schema, whatever else the file calls so
+  const maker = names.get(
+    word === 'withRLS' ? (before?.name ?? '') : before === undefined ? word : '',
+  );
   const [creator] = stepsOf(maker);
   if (creator?.name.endsWith('TableCreator') === true) {
     const [rename, casing] = creator.args ?? [];
     const result = resultOf(rename);
     const parts = result?.kind === 'template' ? result.parts : undefined;
     const isSnaked = textOf(casing) === 'snake_case';
-    return { ...plan, isSnaked, name: parts?.length === 2 ? parts.join(own) : own };
+    const [front, back] = parts ?? [];
+    return parts?.length === 2 && front !== undefined && back !== undefined
+      ? { ...plan, isSnaked, name: front + own + back, around: [front, back] }
+      : { ...plan, isSnaked };
   }
   if (word === 'table' && before !== undefined) {
     if (before.name === 'snakeCase' || before.name === 'camelCase')
@@ -93,7 +56,9 @@ function planOf(names: Names, node: Node): Plan | undefined {
     const made = before.args === undefined ? stepsOf(names.get(before.name)) : steps.slice(0, at);
     const schema = textOf(made.at(-1)?.args?.[0]);
     const isSnaked = made[0]?.name === 'snakeCase';
-    return schema === undefined ? undefined : { ...plan, isSnaked, name: `${schema}.${own}` };
+    return schema === undefined
+      ? undefined
+      : { ...plan, isSnaked, name: `${schema}.${own}`, schema };
   }
   return /^[a-z\d]+Table$/u.test(word) ||
     (word === 'withRLS' && before?.name.endsWith('Table') === true)
@@ -104,14 +69,36 @@ function planOf(names: Names, node: Node): Plan | undefined {
 /** What a file has beside its tables that finds no place in their drawing. */
 const ASIDE = /(?:Enum|View|Sequence|Policy|Role)$/u;
 
-export function readDrizzle(text: string): SqlRead {
+/** A table, with the places in the file that say it. */
+export type ReadTable = Told & {
+  /** What the file calls it. */
+  readonly key: string;
+  readonly plan: Plan;
+  readonly statement: Entry;
+  /** What the third part calls the table, and what is listed there. */
+  readonly self: string | undefined;
+  readonly extras: Node | undefined;
+};
+export type Parsed = {
+  readonly text: string;
+  readonly entries: readonly Entry[];
+  readonly names: Names;
+  readonly tables: readonly ReadTable[];
+  readonly reading: Reading;
+};
+export const extrasIn = (extras: Node | undefined): readonly Node[] =>
+  extras?.kind === 'record' ? extras.entries.map(({ value }) => value) : itemsOf(extras);
+
+/** All that a file says of tables, which can be nothing. */
+export function parsed(text: string): Parsed {
   const entries = namesIn(text);
   const names: Names = new Map(entries.map(({ key, value }) => [key, value]));
   const reading: Reading = { references: [], left: new Map() };
   const { references, left } = reading;
   const leading: Leading[] = [];
-  const told = new Map<string, Told>();
-  entries.forEach(({ key, value, note }) => {
+  const told = new Map<string, ReadTable>();
+  entries.forEach((statement) => {
+    const { key, value, note } = statement;
     const plan = planOf(names, value);
     if (plan === undefined) {
       const { name = '', args } = stepsOf(value).at(-1) ?? {};
@@ -120,24 +107,23 @@ export function readDrizzle(text: string): SqlRead {
       return;
     }
     const table: Table = { name: plan.name, columns: [], ...(note === undefined ? {} : { note }) };
-    const one: Told = { table, columns: new Map() };
+    const { extra } = plan;
+    const self = extra?.kind === 'function' ? extra.params[0] : undefined;
+    const extras = valueOf(names, resultOf(extra));
+    const one: ReadTable = { table, columns: new Map(), key, plan, statement, self, extras };
     const making = { reading, leading, isSnaked: plan.isSnaked };
     told.set(key, one);
     entriesOf(names, resultOf(plan.columns)).forEach((entry) => {
       readColumn(names, entry, one, making);
     });
-    const { extra } = plan;
-    const self = extra?.kind === 'function' ? extra.params[0] : undefined;
-    const result = valueOf(names, resultOf(extra));
-    const extras =
-      result?.kind === 'record' ? result.entries.map((entry) => entry.value) : itemsOf(result);
-    extras.forEach((node) => {
-      readExtra(names, node, one, { ...making, self });
+    extrasIn(extras).forEach((node) => {
+      const fact = extraIn(names, node, one);
+      if (fact.kind === 'other') leave(left, fact.word);
+      else if (fact.kind === 'FK') leading.push({ ...fact, from: one, self });
+      else if (fact.kind === 'PK') mark(table, fact.columns, 'PK');
+      else markTogether(table, fact.columns, fact.kind);
     });
   });
-  const tables = [...told.values()].map(({ table }) => table);
-  if (tables.length === 0) throw new DiagramError('there is no table in the schema');
-
   leading.forEach(({ from, own, targets, self, onDelete, onUpdate }) => {
     const { name = '' } = stepsOf(targets[0])[0] ?? {};
     const to = name === self ? from : told.get(name);
@@ -157,6 +143,12 @@ export function readDrizzle(text: string): SqlRead {
     }
   });
   readRelations(entries, { tables: told, reading });
+  return { text, entries, names, tables: [...told.values()], reading };
+}
+export function readDrizzle(text: string): SqlRead {
+  const { tables: told, reading } = parsed(text);
+  const tables = told.map(({ table }) => table);
+  if (tables.length === 0) throw new DiagramError('there is no table in the schema');
   const find = (name: string): Table | undefined => tables.find((one) => sameName(one.name, name));
   return { ...reading, tables, find };
 }

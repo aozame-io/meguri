@@ -137,6 +137,7 @@ export const zh: DiagramWords = {
   open: '打开…',
   save: '保存',
   downloads: {
+    csv: '下载 .csv',
     json: '下载 .megu',
     drawio: '下载 .drawio',
     mmd: '下载 Mermaid（.mmd）',

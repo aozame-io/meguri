@@ -1,5 +1,6 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import { NO_THING, type ThingId } from '../brands';
+import { drizzleHere } from '../drizzle/later';
 import { isDesign } from '../dynamo/known';
 import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
@@ -25,7 +26,7 @@ import { scribedScore } from './sequenceScribe';
 import { scribedTables } from './sqlScribe';
 import { STATE_GRAMMAR, STATE_TONGUE } from './stateScribe';
 import type { Home } from './things';
-import { tellsTables } from './written';
+import { tellsTables, writesDrizzle } from './written';
 
 type Scribe = {
   readonly header: RegExp;
@@ -73,12 +74,15 @@ const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
   [/^mindmap(?!\S)/u, scribedIdeas],
   [GANTT, planned],
 ];
+/** A schema of Drizzle, as soon as what writes it is there. */
+const scribedSchema: typeof scribedScore = (text, scope, old, read) =>
+  scribedTables(text, scope, old, read, drizzleHere());
 const ownScribe = (text: string): typeof scribedScore | undefined => {
   if (isDesign(text)) return dynamoHere()?.scribedDesign;
   const start = bare(text).trimStart();
   return (
     OWN.find(([header]) => header.test(start))?.[1] ??
-    (tellsTables(text) ? scribedTables : undefined)
+    (tellsTables(text) ? scribedTables : writesDrizzle(text) ? scribedSchema : undefined)
   );
 };
 const NOTHING: Saying = { nodes: new Map(), groups: new Map(), edges: new Map() };

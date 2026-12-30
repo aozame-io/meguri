@@ -4,10 +4,12 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { DiagramEditor, type DiagramEditorProps } from 'meguri/preact';
 
 import { inEnglish } from '../texts/language';
+import { drawTable, orderRows } from './diagramCells';
 import { drawBlock, readDocument, writeBlock } from './diagramDocument';
 import { foldGroup } from './diagramGroups';
 import { openSlowly, turnSheets } from './diagramSheets';
 import { plays } from './plays';
+import { sales } from './sampleCells';
 import { contexts } from './sampleContexts';
 import { gantt } from './sampleGantt';
 import { bakery } from './sampleGliffy';
@@ -91,6 +93,18 @@ export const DiagramInMarkdown: Story = {
 export const FromMdx: Story = {
   args: { label: 'Refunds', defaultDiagram: mdx },
   play: inEnglish(readDocument),
+};
+
+/** A file of CSV is a table to work in: with the keys of a spreadsheet, sums, an order and a filter. Rows that nobody changes stay in the file to the letter. */
+export const FromCsv: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(orderRows),
+};
+
+/** “Make a chart” over a table puts one on a page beside it. It follows the numbers, and leads back to them. */
+export const ChartOfTable: Story = {
+  args: { label: 'Sales of a week', defaultDiagram: sales },
+  play: inEnglish(drawTable),
 };
 
 /** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */

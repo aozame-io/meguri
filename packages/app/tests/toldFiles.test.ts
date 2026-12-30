@@ -97,6 +97,24 @@ test('a drawing that no text was made into is saved in a form of ours, whatever 
   expect(savedName('shop.sql', { ...opened, pages: [] })).toBe('shop.megu');
 });
 
+test('a schema of Drizzle is written back into the code, with all that the drawing does not know', async () => {
+  const code = `import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+
+export const users = pgTable('users', {
+  id: integer().primaryKey(),
+  name: text().$defaultFn(() => made()), // who
+});
+export type User = typeof users.$inferSelect;
+`;
+  file = fakeFile('schema.ts', code);
+  await launch();
+  expect(session.state()).toMatchObject({ inFile: true, name: 'schema.ts', edited: false });
+  session.edit(renamed(session.state().opened, 'name', 'title: text'));
+  await session.save();
+  expect(file.text).toBe(code.replace('text().', "text('title')."));
+  expect(session.state()).toMatchObject({ edited: false, failed: undefined });
+});
+
 test('a design for DynamoDB is saved as the text it was', async () => {
   const text =
     'dynamodb\n\nreads All\n  one: User by id\n\ntable App\n  key: PK\n\nitem User\n  PK = USER#{id}\n  name: S\n';

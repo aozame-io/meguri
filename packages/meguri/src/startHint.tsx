@@ -18,9 +18,11 @@ type StartHintProps = {
   templates: TemplateWindow | undefined;
   /** Makes a text of a drawing that is still empty. */
   onWrite: () => void;
+  /** Makes a table of the page that is still empty. */
+  onTable: () => void;
 };
 /** On a page with nothing on it: how to begin. It goes with the first shape. */
-export function StartHint({ stage, words, templates, onWrite }: StartHintProps) {
+export function StartHint({ stage, words, templates, onWrite, onTable }: StartHintProps) {
   const [talks, setTalks] = useState(false);
   if (stage === undefined || templates === undefined) return null;
   const { things, slide, backdrop } = stage.editor.page();
@@ -34,6 +36,10 @@ export function StartHint({ stage, words, templates, onWrite }: StartHintProps) 
         <Button opens={templates.id} onClick={templates.ask}>
           {words.fromTemplate}
         </Button>
+        {/* Those files have no words for it */}
+        {format === 'md' || format === 'flow' ? null : (
+          <Button onClick={onTable}>{words.newTable}</Button>
+        )}
         {/* One that belongs to a file stays what it is */}
         {pages.length > 1 || format !== undefined ? null : (
           <>

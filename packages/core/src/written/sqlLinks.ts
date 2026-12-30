@@ -72,15 +72,21 @@ export function linesOn(
   const namesOf = (ids: readonly string[]): string[] =>
     ids.flatMap((id) => wantedNames.get(id) ?? []);
   const seen = new Set<number>();
-  const found = now.references.flatMap((one): { id: string; reference: WantedReference }[] => {
-    const [from, to] = [wantedNames.get(one.from), wantedNames.get(one.to)];
-    if (from === undefined || to === undefined) return [];
-    const number = numberOf(one.id);
+  const found = now.references.flatMap((line): { id: string; reference: WantedReference }[] => {
+    const number = numberOf(line.id);
     const link = number === undefined || seen.has(number) ? undefined : links[number];
     if (number !== undefined) seen.add(number);
     const was = before.references.find(({ id }) => old.names.lines.get(id) === String(number));
     const isSame =
-      link && was && joins(one, nowCalled) === joins(was, (id) => old.names.things.get(id));
+      link && was && joins(line, nowCalled) === joins(was, (id) => old.names.things.get(id));
+    // Where two tables lead to each other, only the text knows which of them this one begins at
+    const isTurned =
+      isSame === true &&
+      matched.get(line.from)?.table !== link.from &&
+      matched.get(line.to)?.table === link.from;
+    const one = isTurned ? { ...line, from: line.to, to: line.from } : line;
+    const [from, to] = [wantedNames.get(one.from), wantedNames.get(one.to)];
+    if (from === undefined || to === undefined) return [];
     const actions = { onDelete: actionOf(one.onDelete), onUpdate: actionOf(one.onUpdate) };
     // The text knows better which columns go together, as long as the line goes where it went
     const own = isSame === true ? linkedNames(link, one, { matched, wantedNames }) : undefined;

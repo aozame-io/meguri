@@ -1,6 +1,6 @@
-import { drizzleTables } from '../drizzle/later';
-import { isDrizzle } from '../drizzle/text';
 /** A text that tells a diagram, made into one that can be edited. */
+import { drizzleHere } from '../drizzle/later';
+import { dialectOfDrizzle, isDrizzle } from '../drizzle/text';
 import { isDesign, mayBeDynamoFile } from '../dynamo/known';
 import { dynamoHere, dynamoNow } from '../dynamo/later';
 import { DiagramError } from '../file/error';
@@ -64,7 +64,7 @@ export function toldBy(text: string, home: Home): Thing[] {
   if (isDesign(clean)) return dynamoNow().designThings(clean, home);
   const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
-  if (isDrizzle(clean)) return thingsOf(sketchOfTables(drizzleTables(clean)), home);
+  if (isDrizzle(clean)) return thingsOf(sketchOfTables(drizzleHere().read(clean)), home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
   if (isCsv(clean)) return csvThings(readCsv(clean), home);
   if (isPlainList(clean)) return thingsOf(readPlainList(clean), home);
@@ -77,8 +77,11 @@ export function toldBy(text: string, home: Home): Thing[] {
 export const tellsDesign = (text: string): boolean => isDesign(unfenced(text));
 const isOther = (text: string): boolean =>
   isPlant(text) || tellsDesign(text) || readerOf(unfenced(text)) !== undefined;
-/** Whether a text is a schema of Drizzle, which is only read. */
+/** Whether a text is a schema of Drizzle. */
 export const tellsDrizzle = (text: string): boolean => !isOther(text) && isDrizzle(unfenced(text));
+/** Whether it is one for a database that such a text can be written for too. */
+export const writesDrizzle = (text: string): boolean =>
+  tellsDrizzle(text) && dialectOfDrizzle(text) !== undefined;
 /** Whether a text is the SQL that makes the tables of a database. */
 export const tellsTables = (text: string): boolean =>
   !isOther(text) && !isDrizzle(unfenced(text)) && isSql(unfenced(text));
@@ -99,7 +102,7 @@ export function halfTypedLine(text: string, old: string): number | undefined {
 export function leftOutOf(text: string): readonly (readonly [string, number])[] {
   if (mayBeDynamoFile(text)) return [...(dynamoHere()?.toldByJsonText(text)?.left ?? [])];
   try {
-    if (tellsDrizzle(text)) return [...drizzleTables(unfenced(text)).left];
+    if (tellsDrizzle(text)) return [...drizzleHere().read(unfenced(text)).left];
     if (!tellsTables(text)) return [];
     return [...leftOutOfSql(unfenced(text))];
   } catch {

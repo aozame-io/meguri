@@ -3,6 +3,7 @@
  * released together, and each version of the editor asks for exactly its own version of this package.
  */
 export { lettersMissing } from './cutting/letters';
+export { loadCsv } from './cells/later';
 export { fontRights } from './fontFile';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
@@ -192,7 +193,7 @@ export type { DynamoTitles } from './dynamo/write';
 export { showsOnlyTables } from './file/mermaid';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
-export { leftOutOf, tellsTables } from './written/written';
+export { leftOutOf, tellsDrizzle, tellsTables } from './written/written';
 export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';

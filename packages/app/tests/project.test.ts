@@ -4,6 +4,8 @@ import { expect, test } from 'bun:test';
 import { newProject } from '@meguri-dev/project';
 
 import { beginProject, openProject } from '../src/projectFolder';
+import { createSession } from '../src/session';
+import { wordsIn } from '../src/words';
 import { fakeFile, fakeFolder } from './fakes';
 
 test('a folder without a project is one after its documents were put in', async () => {
@@ -34,4 +36,24 @@ test('nothing is written when the reader does not allow it', async () => {
   folder.allowed = 'denied';
   expect(await beginProject(folder, '在庫')).toBe(false);
   expect(folder.inside).toEqual([]);
+});
+
+test('a table opens at the row of a number, also below a cell with several lines', async () => {
+  const table = fakeFile('要件一覧.csv', '番号,要件\nREQ-001,"見る\n探す"\n\nREQ-002,売る\n');
+  const folder = fakeFolder('在庫', [
+    fakeFile('プロジェクト.md', '# 在庫\n'),
+    fakeFolder('01_要件定義', [table]),
+  ]);
+  const { project } = await openProject(folder);
+  const second = project?.traces[1]?.requirement;
+  expect(second).toMatchObject({ id: 'REQ-002', line: 5, row: { place: 3 } });
+  const session = createSession(wordsIn('ja'));
+  session.launch(table, second?.row?.place);
+  await Bun.sleep(5);
+  expect(session.state().row).toBe(3);
+  expect(session.state().opened.pages[0]?.cells?.rows[3]).toEqual(['REQ-002', '売る']);
+  // The next file has nothing to do with it
+  session.launch(fakeFile('課題.csv', '番号\n'));
+  await Bun.sleep(5);
+  expect(session.state()).toMatchObject({ name: '課題.csv', row: undefined });
 });

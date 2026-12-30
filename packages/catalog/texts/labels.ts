@@ -86,6 +86,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'From Markdown': 'Markdown の文章',
     'Diagram In Markdown': 'Markdown の中の図',
     'From Mdx': 'MDX の文章',
+    'From Csv': 'CSV の表',
+    'Chart Of Table': '表のグラフ',
     'Whole Document': '文章全体を直す',
     'Picture With Settings': '画像や HTML に書き出す',
     'Svg For Every Screen': 'SVG を見る人の画面に合わせる',

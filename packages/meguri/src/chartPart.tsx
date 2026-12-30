@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Chart, Commands } from '@meguri-dev/core';
+import type { Chart, Commands, PageId } from '@meguri-dev/core';
 import {
   CHART_KINDS,
   cellTextsOf,
@@ -128,13 +128,21 @@ function Numbers({
 /** More of them than this are not told apart by their colors. */
 const MOST_COLORS = 12;
 
+type ChartPartProps = {
+  commands: Commands;
+  words: DiagramWords;
+  /** Whether the drawing still has that page. */
+  hasPage: (page: PageId) => boolean;
+  onTable: (page: PageId) => void;
+};
 /** What the chosen chart shows, and how. */
-export function ChartPart({ commands, words }: { commands: Commands; words: DiagramWords }) {
+export function ChartPart({ commands, words, hasPage, onTable }: ChartPartProps) {
   const id = useId();
   /** What is in the fields, also where it is no number yet. */
   const [cells, setCells] = useState<Cells>([]);
   const chart = commands.chart();
   if (chart === undefined) return null;
+  const from = chart.from !== undefined && hasPage(chart.from.page) ? chart.from : undefined;
   const change = (to: Partial<Chart>): void => commands.setChart({ ...chart, ...to });
   return (
     <section className={p['part']} aria-label={words.chart}>
@@ -147,9 +155,14 @@ export function ChartPart({ commands, words }: { commands: Commands; words: Diag
         options={CHART_KINDS.map((kind) => [kind, words.chartKinds[kind]] as const)}
         onChange={(as) => change({ as })}
       />
-      <Button opens={id} onClick={() => setCells(chartCells(chart))}>
-        {words.editNumbers}
-      </Button>
+      {/* Numbers from a table are changed there */}
+      {from === undefined ? (
+        <Button opens={id} onClick={() => setCells(chartCells(chart))}>
+          {words.editNumbers}
+        </Button>
+      ) : (
+        <Button onClick={() => onTable(from.page)}>{words.toTable}</Button>
+      )}
       <div className={p['checks']}>
         <Choice
           type="checkbox"
