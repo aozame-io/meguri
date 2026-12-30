@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from '#jsx';
 import { Button, Dialog, DialogActions, FormField, TextArea } from '#najimu-ui';
 
 import { picturesOf } from './documentPictures';
-import { lexer } from './lexer';
+import { lexer, mdxLexer } from './lexer';
 import { MarkdownView } from './markdownView';
 import { useLater } from './useLater';
 import type { DiagramWords } from './words';
@@ -25,7 +25,7 @@ function Document({ id, stage, words }: DocumentProps) {
   /** The drawing before the first letter. Each text is read against it, so that half a word takes no page away. */
   const beforeRef = useRef(editor.diagram());
   const [shown, setShown] = useState(editor.diagram());
-  const read = useLater(lexer);
+  const read = useLater(shown.markdown?.isMdx ? mdxLexer : lexer);
   /** What the field begins with. From then on it is the reader's. */
   const [typed] = useMemo(() => [writeDiagram(editor.diagram(), 'md')], [editor]);
   const text = useMemo(() => writeDiagram(shown, 'md'), [shown]);

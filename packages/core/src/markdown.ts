@@ -15,4 +15,6 @@ export type Markdown = {
   /** What stands around the diagrams: one more than there are of them. */
   readonly parts: readonly string[];
   readonly blocks: readonly MarkdownBlock[];
+  /** It is MDX: there can be components and expressions in it. They are never run. */
+  readonly isMdx?: true;
 };

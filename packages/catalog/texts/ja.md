@@ -288,6 +288,14 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 12 列のガイドを敷いたフレームです。中の図形を動かしたり、辺を引っ張ったりすると、列にそろいます。画像や印刷には入りません。
 
+## diagrams-design--hard-to-read
+
+読みにくい文字が一覧に出ます。そのうち 1 つの色を、読めるところまで濃くします。
+
+## diagrams-design--only-the-drawing
+
+パネルを隠して、図だけを表示します。
+
 ## diagrams-design--rulers-and-guides
 
 2 つの辺のものさしと、そこから引き出すガイド線、行のガイドと升目を敷いたフレームです。動かした図形は、そのどれにもそろいます。
@@ -439,6 +447,10 @@ Markdown のファイルは、読む形で表示されます。段落を押す�
 ## diagrams-files--diagram-in-markdown
 
 Markdown のファイルの中の Mermaid の図は、1 つずつページになります。ページの名前は、すぐ上の見出しです。図を直すと、図のテキストが変わります。
+
+## diagrams-files--from-mdx
+
+MDX のファイルも、Markdown と同じように書けます。部品のタグなどのコードは書いた文字のまま表示し、実行しません。
 
 ## diagrams-files--whole-document
 

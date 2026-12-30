@@ -127,6 +127,8 @@ export { found } from './editor/search';
 export { placedAt, turnedTo } from './editor/sizes';
 export { DRAFT_PIN } from './editor/pins';
 export { darkOf } from './draw/dark';
+export type { Readable } from './contrast';
+export { MOST_NUDGE, type Nudges, nudgeOf, nudgesFrom } from './editor/nudges';
 export { partsAt } from './editor/styles';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';

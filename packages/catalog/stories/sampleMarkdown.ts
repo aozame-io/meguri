@@ -25,3 +25,28 @@ sequenceDiagram
 `,
   { name: 'ship.md' },
 );
+
+export const mdx = await readDiagram(
+  `import { Note } from './parts';
+
+export const days = 14;
+
+# Refunds
+
+Everybody can send a thing back for {days} days.
+
+<Note kind="info">
+
+**Keep the box**, so that it comes back whole.
+
+</Note>
+
+\`\`\`mermaid
+flowchart LR
+  sent[Sent back] --> check{Whole?}
+  check -->|yes| paid([Paid back])
+  check -->|no| ask[Ask the customer]
+\`\`\`
+`,
+  { name: 'refunds.mdx' },
+);

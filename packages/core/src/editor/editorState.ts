@@ -8,6 +8,7 @@ import type { Blending } from './blending';
 import type { ColorWay } from './colorWays';
 import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
+import type { Nudges } from './nudges';
 import type { Piecing } from './pieces';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
@@ -58,6 +59,10 @@ export type EditorState = {
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
   readonly rulers: boolean | undefined;
+  /** Whether only the drawing is on the screen, without the bar and the panels. */
+  readonly bare: boolean;
+  /** How far the arrow keys move something. */
+  readonly nudges: Nudges;
   /** The id of a scenario that stands out from what it does not pass. */
   readonly scenario: string | undefined;
   /** Whether what flows along the lines stands still. */
@@ -97,6 +102,8 @@ export const beginning = (moment: Moment): EditorState => ({
   runs: false,
   whitePaper: false,
   rulers: undefined,
+  bare: false,
+  nudges: {},
   scenario: undefined,
   still: false,
   noted: false,

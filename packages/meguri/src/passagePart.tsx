@@ -14,7 +14,7 @@ import {
   soundTime,
 } from '@meguri-dev/core/internal';
 
-import { Choice } from '#najimu-ui';
+import { Choice, Heading } from '#najimu-ui';
 
 import { CheckRows } from './checkRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
@@ -124,7 +124,9 @@ export function PassagePart({ editor, commands, words, ids, line }: PassageProps
   const now = ways.find((as) => as === passage?.as);
   return (
     <section className={s['part']} aria-label={words.passage}>
-      <h3 className={s['title']}>{words.passage}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.passage}
+      </Heading>
       <ChooseRow
         label={isHere ? words.passageHere : words.passageAs}
         value={now ?? 'none'}

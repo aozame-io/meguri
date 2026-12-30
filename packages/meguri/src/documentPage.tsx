@@ -7,7 +7,7 @@ import { PencilIcon, PlusIcon } from '#icons';
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from '#jsx';
 import { Button, ToolButton } from '#najimu-ui';
 
-import { picturesOf } from './documentPictures';
+import { pictured, picturesOf } from './documentPictures';
 import { DocumentTools } from './documentTools';
 import { keyed } from './keyed';
 import { MarkdownView } from './markdownView';
@@ -241,7 +241,8 @@ export function DocumentPage(props: DocumentPageProps) {
       <div className={s['paper']}>
         <article className={s['page']} aria-label={words.documentRead}>
           {keyed(all ?? [], ({ text }) => text).map(([key, block], i) => {
-            const picture = pictures.get(pictured(block.text));
+            const tokens = tokensOf(block);
+            const picture = pictures.get(pictured(tokens));
             return i === at ? (
               // oxlint-disable-next-line react/forbid-elements -- it looks like the text of the page, not like a field of a form
               <textarea
@@ -254,7 +255,7 @@ export function DocumentPage(props: DocumentPageProps) {
               />
             ) : (
               <div key={key} className={s['block']} data-block={i}>
-                <MarkdownView tokens={tokensOf(block)} pictures={pictures} />
+                <MarkdownView tokens={tokens} pictures={pictures} />
                 {readOnly ? null : (
                   <span className={s['hand']}>
                     <ToolButton
@@ -287,11 +288,6 @@ export function DocumentPage(props: DocumentPageProps) {
     </div>
   );
 }
-/** What is in the code block, if it is one of a diagram. */
-const pictured = (text: string): string =>
-  /^\s*(?:`{3,}|~{3,})\s*mermaid[^\n]*\n(?<inner>[\s\S]*)\n[^\n]*$/iu
-    .exec(text)
-    ?.groups?.['inner']?.trim() ?? '';
 /** Enough of a block to know it by. */
 const shortened = (text: string): string => {
   const [line = ''] = text.replace(/^[\s#>*+-]+/u, '').split('\n');

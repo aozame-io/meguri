@@ -4,7 +4,7 @@ import type { Commands, Editor, Shape } from '@meguri-dev/core';
 import { TELLS } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef } from '#jsx';
-import { Choice, Choices, Muted, TextArea, Tool } from '#najimu-ui';
+import { Choice, Choices, Heading, Muted, TextArea, Tool } from '#najimu-ui';
 
 import { calledOf } from './describe';
 import { valueOf, type FieldEvent } from './events';
@@ -27,7 +27,9 @@ export function HandPart({ editor, commands, words, shape }: HandProps & { shape
   if (fixed && !ready && text === '') return null;
   return (
     <section ref={ref} className={s['part']} aria-label={words.toBuild}>
-      <h3 className={s['title']}>{words.toBuild}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.toBuild}
+      </Heading>
       {fixed ? (
         <>
           {ready ? <p className={s['said']}>{words.isReady}</p> : null}
@@ -81,7 +83,9 @@ export function ReadyList({ editor, commands, words }: HandProps) {
   if (ready.length === 0) return null;
   return (
     <section className={s['part']} aria-label={words.readyShapes}>
-      <h3 className={s['title']}>{words.readyShapes}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.readyShapes}
+      </Heading>
       <ul className={s['problems']}>
         {ready.map((shape) => (
           <li key={shape.id}>

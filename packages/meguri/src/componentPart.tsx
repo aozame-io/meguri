@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { Commands } from '@meguri-dev/core';
 
-import { Button, Link, Muted } from '#najimu-ui';
+import { Button, Heading, Link, Muted } from '#najimu-ui';
 
 import { AnswerRows } from './askPart';
 import { ChooseRow, TextRow } from './fields';
@@ -31,7 +31,9 @@ export function ComponentPart({ commands, words }: { commands: Commands; words: 
   );
   return (
     <section className={s['part']} aria-label={words.component}>
-      <h3 className={s['title']}>{words.component}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.component}
+      </Heading>
       {found.kind === 'main' ? (
         <>
           <TextRow

@@ -29,6 +29,18 @@ export const RulersAndGuides: Story = {
   play: inEnglish(plays.addGuideLine),
 };
 
+/** Texts that are hard to read are in a list. The color of one of them is made darker until it can be read. */
+export const HardToRead: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.faint },
+  play: inEnglish(plays.fixFaint),
+};
+
+/** Only the drawing, with the panels out of the way. */
+export const OnlyTheDrawing: Story = {
+  args: { label: 'Cards', defaultDiagram: samples.faint },
+  play: inEnglish(plays.hidePanels),
+};
+
 /** Several cards at once: one gap between them, one text for all, and names that are counted. */
 export const SeveralAtOnce: Story = {
   args: { label: 'Cards', defaultDiagram: samples.cards },

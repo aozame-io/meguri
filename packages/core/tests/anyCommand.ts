@@ -46,6 +46,8 @@ export const DOINGS: Readonly<Record<string, Doing>> = {
   chooseMore: choose,
   chooseAgain: choose,
   selectAll: ({ commands }) => commands.selectAll(),
+  selectOthers: ({ commands }) => commands.selectOthers(),
+  makeLegible: ({ commands }) => commands.makeLegible(),
   step: ({ commands }, chance) => commands.step(by(chance)),
   add: (told, chance) => roomy(told) && told.commands.add(chance.pick(FORMS) ?? '', point(chance)),
   addToMiddle: (told, { pick }) => roomy(told) && told.commands.addToMiddle(pick(FORMS) ?? ''),
