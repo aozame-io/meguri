@@ -5,6 +5,8 @@ import type { Editor } from '@meguri-dev/core';
 import { useLayoutEffect, useRef, useState, type ReactNode } from '#jsx';
 import { Disclosure } from '#najimu-ui';
 
+import { restIf } from './rest';
+
 import s from './panel.module.css';
 
 /** What a person has opened by hand: it is open for what is chosen next too. */
@@ -15,15 +17,20 @@ type FoldProps = {
   title: string;
   /** Whether something in it is not as usual, which has to be seen at once. */
   isSet: boolean;
+  /** It is for what is chosen, and not one of many that could be set: it always shows. */
+  isNear?: boolean;
   /** 4 for one in a part that has a title of its own. */
   level?: 3 | 4;
   children: ReactNode;
 };
-function OneFold({ editor, title, isSet, level = 3, children }: FoldProps) {
+function OneFold({ editor, title, isSet, isNear = false, level = 3, children }: FoldProps) {
   const ref = useRef<HTMLDivElement>(null);
   // oxlint-disable-next-line react/hook-use-state -- only how it starts: the browser opens and closes it
   const [isOpen] = useState(isSet || opened.get(editor)?.has(title) === true);
+  // While one thing is worked on, nothing goes away by itself
+  const [wasSet, setWasSet] = useState(isOpen);
   useLayoutEffect(() => {
+    if (isSet) setWasSet(true);
     // Also what is set later, from the drawing or a menu
     const details = ref.current?.querySelector('details');
     if (details && isSet) details.open = true;
@@ -41,7 +48,7 @@ function OneFold({ editor, title, isSet, level = 3, children }: FoldProps) {
     return () => summary?.removeEventListener('click', press);
   }, [editor, title]);
   return (
-    <div ref={ref}>
+    <div ref={ref} {...restIf(level === 3 && !isNear && !isSet && !wasSet)}>
       <Disclosure title={title} level={level} open={isOpen}>
         <div className={s['inside']}>{children}</div>
       </Disclosure>

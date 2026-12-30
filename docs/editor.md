@@ -184,7 +184,7 @@ becomes a page, called as the heading above it. The file stays a file of Markdow
 - Only the diagrams that say something else now are written anew, in the block that they came from. Not a letter of the rest
   changes: words, spaces, line ends and other code blocks.
 - Places, sizes and shadows have no words in Mermaid, so they are not saved. To keep them, save the drawing as `.megu`.
-- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map or from a Gantt chart, is not saved either.
+- A shape that stands apart from a sequence, state, class or entity relationship diagram, from a mind map, from a Gantt chart or from a C4 diagram, is not saved either.
 - A page that you add comes at the end of the file as a new diagram. When you delete a page, its diagram goes.
 - Diagrams of other kinds, and those with a line that cannot be read, get no page. They stay in the file as they are.
 - The file has to be in UTF-8. Any other is not opened, because it could not be written back.
@@ -392,7 +392,7 @@ A page with nothing on it shows a button for this too, until the first shape is 
 like any others from then on: they can be moved, written on and joined. The text can be
 
 - a diagram of [Mermaid](https://mermaid.js.org): a flowchart, a state diagram, a class diagram, an entity
-  relationship diagram, a sequence diagram, a mind map or a Gantt chart
+  relationship diagram, a sequence diagram, a mind map, a Gantt chart or a C4 diagram
 - a diagram of [PlantUML](https://plantuml.com), from `@startuml` to `@enduml`: a sequence, class, object, entity, use case,
   component, deployment, state or activity diagram. Swimlanes of an activity diagram stand side by side.
   The C4 model (`Person`, `Container`, `Rel` …) and the first kind of activity diagram (`(*) --> "Step"`) are read as well.
@@ -468,6 +468,10 @@ sizes and shadows, stays in the drawing.
   is written in those. Tasks that wait for it (`after`) go with it. Drag it up or down to put it in another row or section.
   The arrow keys move it by a day or a row. A copy of a bar, or a new rectangle in the group of the chart, is a new task.
   Days without work (`excludes`) are gray, and are not counted. Colors stay in the drawing.
+- In a C4 diagram, a box says its name, then what it is and what it is made with (`[Container: Go]`), then what it does. Change any
+  of them, or drag the box or a whole boundary to another boundary. A new shape is a `System`, or a `Person` when it looks like one,
+  until you write such a second line in it. Colors get an `UpdateElementStyle` or `UpdateRelStyle`; those of boundaries stay in the
+  drawing.
 
 SQL goes both ways too. Tables, columns, types, keys, defaults, indexes, references and descriptions that you change in the
 drawing are changed in the SQL, and a new name also changes in the statements that use it. The rest of the SQL stays as
@@ -622,7 +626,8 @@ Where there is little room, as on a phone, the bar has the drawing tools too, an
 The format panel shows what most drawings need: the place, the look and the text. The rest is closed under its title, such
 as “Auto layout”, “More about the text”, “More about the line”, “Tags” and “Link and data”. With several shapes chosen,
 so are “Make one shape” and “Arrange by the lines”, and on a phone “Position and size”. A part is open where the chosen shape has something in
-it, and one that you open stays open for the next shape too.
+it, and one that you open stays open for the next shape too. Parts that the chosen shape does not use yet are left out:
+press “More settings” at the end of the panel for all of them, or find one by its name with Ctrl+K (⌘K on a Mac).
 
 ### Phones, tablets and Apple Pencil
 
@@ -970,6 +975,18 @@ changing it changes them all, and pressing any of them chooses it.
 
 There are at most 100 in a row or a ring, and 1000 in all. When a group repeats, a shape of it lies in front of all repeats of the shapes
 behind it. A `.drawio` file keeps the repeat, but diagrams.net shows only the first one.
+
+### Turning a shape in space
+
+“3D” in the format panel turns a shape with all that lies in it, as a card that is held aslant. It stays flat itself.
+
+- “Tip back” turns it around the line across its middle, and “Turn sideways” around the one down its middle.
+- “Nearer” brings it closer, or farther away with less than 0. It is only seen with perspective.
+- “Seen from” is how far away the eye is: the nearer, the more its sides run together. With 0 there is no perspective.
+
+Under “Motion” the same three can change over time, and “Turns to the front” is there for a card that turns up. “Copy as CSS” writes `perspective`, `rotateX`
+and `rotateY`. The frame around a chosen shape and the ends of lines stay where the shape lies flat, and what is in front goes by the order of the
+shapes, not by how near they are. A `.drawio` file keeps it, but diagrams.net shows the shape flat.
 
 ## Lines that go around shapes
 
@@ -2287,7 +2304,7 @@ Who draws can leave word in the same panel. All of it is saved in the file, and 
 “Compare with a file…” takes an earlier file of the drawing, and lists what is new, gone or changed since then, on all pages.
 A press goes to a shape and shows the lines of its CSS that are not the same. What is new and what has changed stands out on the
 drawing. The file is only read, and the drawing stays as it is.
-Choose a change in the list and press “Put this back” to make that one thing what it was before, with the lines and the things in it that it cannot be without.
+Press “Put back” at a change in the list to make that one thing what it was before, with the lines and the things in it that it cannot be without.
 
 A [table of a database](#tables-of-a-database) is one item, with its columns below it: which are new or gone, and how the others were and are now. A line between
 tables says which column refers to which. A table or a column that has another id in the file, as when a program wrote it anew, is known by its name.

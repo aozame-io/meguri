@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { drawnThings } from './diagramKits';
-import { openFormat, type Steps, unfold } from './diagramPanels';
+import { showAll, type Steps, unfold } from './diagramPanels';
 
 /** Puts stripes over the last shape. */
 export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Promise<void> {
@@ -11,7 +11,7 @@ export async function addPaint({ canvas, canvasElement, userEvent }: Steps): Pro
   await waitFor(() => expect(last()).not.toBeNull());
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Paints over the fill' }));
   await waitFor(() => expect(part.queryByRole('group', { name: 'Paint 1' })).toBeNull());
   await userEvent.click(part.getByRole('button', { name: 'Add a paint' }));
@@ -33,7 +33,7 @@ export async function pullSun(steps: Steps): Promise<void> {
   const drawing = canvas.getByRole('application', { name: 'Drawing' });
   drawing.focus();
   await userEvent.keyboard('{Enter}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Paints over the fill' }));
   await userEvent.click(await part.findByRole('button', { name: 'Pull it on the drawing' }));
   const handle = (name: string): Element => {
@@ -67,7 +67,7 @@ export async function showTiles(steps: Steps): Promise<void> {
   await drawnThings(8)(steps);
   canvas.getByRole('application', { name: 'Drawing' }).focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Paints over the fill' }));
   const size = await part.findByRole('spinbutton', { name: /^Size of each/u });
   await expect(size).toHaveValue(50);
@@ -84,7 +84,7 @@ export async function brushLine(steps: Steps): Promise<void> {
   await drawnThings(8)(steps);
   canvas.getByRole('application', { name: 'Drawing' }).focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   // The panel follows the selection a moment later
   await waitFor(() => expect(canvas.getByRole('spinbutton', { name: 'X' })).toHaveValue(445));
   await unfold(canvas, userEvent, 'Line and corners');
@@ -104,7 +104,7 @@ export async function paintLine(steps: Steps): Promise<void> {
   await drawnThings(8)(steps);
   canvas.getByRole('application', { name: 'Drawing' }).focus();
   await userEvent.keyboard('{Enter}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}{Tab}');
-  await openFormat(canvas, userEvent);
+  await showAll(canvas, userEvent);
   const part = within(await canvas.findByRole('region', { name: 'Paints over the line' }));
   await userEvent.click(await part.findByRole('button', { name: 'Add a paint' }));
   await part.findByRole('group', { name: 'Paint 2' });

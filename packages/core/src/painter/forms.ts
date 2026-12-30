@@ -8,7 +8,8 @@ export function realOf(value: string | number | undefined, without = 0): number 
   return Number.isFinite(real) ? real : without;
 }
 
-const times = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [
+/** The second step first, and then the first. */
+export const times = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [
   a * g + c * h,
   b * g + d * h,
   a * i + c * j,

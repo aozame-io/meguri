@@ -52,7 +52,7 @@ export const ChangedTables: Story = {
   play: inEnglish(checkTables),
 };
 
-/** The change that is chosen in the list has a button that puts it back, and the others stay. */
+/** Each change in the list has a button that puts it back, and the others stay. */
 export const PuttingOneChangeBack: Story = {
   args: {
     label: 'A lending library',

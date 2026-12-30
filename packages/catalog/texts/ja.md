@@ -274,7 +274,7 @@ AI がデータベースのどこを変えたかを確かめます。テーブ�
 
 ## diagrams-reading--putting-one-change-back
 
-一覧で選んだ変更にだけ、元に戻すボタンが出ます。ほかの変更はそのまま残ります。
+変更ごとに「戻す」ボタンがあります。押したものだけが戻り、ほかの変更はそのまま残ります。
 
 ## diagrams-reading--changed-text
 
@@ -351,6 +351,10 @@ SVG の画像を図形に変え、線の太さと角の丸みも同じ割合で�
 ## diagrams-shapes--repeating
 
 書式のパネルの「くり返し」で、図形をまっすぐ、または輪に並べて何度も描けます。本物は最初の 1 つだけなので、それを直すと全部が変わります。
+
+## diagrams-shapes--turned-in-space
+
+書式のパネルの「立体」で、図形を中身ごと奥へ倒したり、横へ向けたり、手前に出したりできます。
 
 ## diagrams-shapes--line-draws-itself
 
@@ -515,6 +519,10 @@ PlantUML の `.puml` ファイルを開くか、テキストをページに貼�
 ## diagrams-files--from-gantt
 
 Mermaid のガントチャートです。棒を別の日にドラッグすると、その作業を待つ作業も一緒に動き、テキストの日付も変わります。灰色は休みの日です。
+
+## diagrams-files--from-c-4
+
+Mermaid の C4 図です。箱の文字を直したり、箱をほかの境界へドラッグしたりすると、テキストも変わります。箱の 2 行目は、種類と使っている技術です。
 
 ## diagrams-files--from-markdown
 

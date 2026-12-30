@@ -2,7 +2,7 @@
 import { expect, waitFor, within } from '@soroe/soroe/test';
 
 import { askFirst } from './asking';
-import { openFormat, type Steps } from './diagramPanels';
+import { openFormat, showAll, type Steps } from './diagramPanels';
 import { listShapes } from './listShapes';
 
 /** The list of shapes, which a narrow place closes once the drawing is there. */
@@ -37,6 +37,7 @@ export async function startButton(steps: Steps): Promise<void> {
     ),
   );
   await userEvent.keyboard('{Escape}');
+  await showAll(canvas, userEvent);
   const styles = within(await canvas.findByRole('region', { name: 'Styles' }));
   await userEvent.click(styles.getByLabelText('Make a style', { selector: 'summary' }));
   await userEvent.click(await styles.findByRole('menuitem', { name: 'Fill' }));

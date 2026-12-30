@@ -220,7 +220,8 @@ describe('in the app', () => {
         ?.click();
       await flush();
       await waitFor(() => all(`${view} section[aria-label="What has changed"]`).length > 0);
-      expect(one(`${view} [data-thing="a"]`).textContent).toContain('Two');
+      // The drawing beside the list comes a moment later
+      await waitFor(() => one(`${view} [data-thing="a"]`).textContent.includes('Two'));
       await press('Go back to this state');
       await waitFor(() => all(view).length === 0);
       expect(one('[data-thing="a"]').textContent).toContain('One');

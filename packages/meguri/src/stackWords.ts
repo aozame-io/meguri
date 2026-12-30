@@ -2,70 +2,73 @@
 import type { Anchor, Scrolls, Sizing, Stack } from '@meguri-dev/core';
 
 import { REPEAT_WORDS, type RepeatWords } from './repeatWords';
+import { TILT_WORDS, type TiltWords } from './tiltWords';
 
 type Named<T extends string> = Readonly<Record<T, string>>;
-export type StackWords = RepeatWords & {
-  /** The title over the fields. */
-  stack: string;
-  stackWay: string;
-  stackWays: Named<Stack['way'] | 'grid' | 'none'>;
-  /** Of a grid. */
-  stackColumns: string;
-  /** Over how many of them a shape goes. */
-  span: string;
-  /** Lets a shape stay where it is put in such a frame. */
-  floats: string;
-  gap: string;
-  /** Lets what has no room go into another line. */
-  wrap: string;
-  lineGap: string;
-  paddingAcross: string;
-  paddingDown: string;
-  stackAlign: string;
-  stackAlong: string;
-  stackAligns: Named<Stack['along'] | Stack['align']>;
-  /** What the width and the height go by. */
-  widthBy: string;
-  heightBy: string;
-  sizings: Named<NonNullable<Sizing['width']> | 'fixed'>;
-  /** Shows the fields for that. */
-  limits: string;
-  /** How short and how long such a side may get; 0 is no limit. */
-  least: Named<'width' | 'height'>;
-  most: Named<'width' | 'height'>;
-  /** Puts a frame around what is chosen. */
-  makeStack: string;
-  makeSection: string;
-  /** What a frame is laid out by. */
-  layoutGuides: string;
-  showColumns: string;
-  columnCount: string;
-  columnGap: string;
-  columnMargin: string;
-  showRows: string;
-  rowCount: string;
-  rowGap: string;
-  rowMargin: string;
-  showSquares: string;
-  squareSize: string;
-  /** Whether a frame hides what lies in it beyond its edge. */
-  clips: string;
-  /** Which way that comes into sight while the screens are tried. */
-  scrolls: string;
-  scrollWays: Named<Scrolls | 'none'>;
-  /** For a shape in a frame that scrolls. */
-  stays: string;
-  /** What a shape does when its container gets another size. */
-  anchor: string;
-  anchorX: string;
-  anchorY: string;
-  anchorsX: Named<Anchor | 'start'>;
-  anchorsY: Named<Anchor | 'start'>;
-};
+export type StackWords = RepeatWords &
+  TiltWords & {
+    /** The title over the fields. */
+    stack: string;
+    stackWay: string;
+    stackWays: Named<Stack['way'] | 'grid' | 'none'>;
+    /** Of a grid. */
+    stackColumns: string;
+    /** Over how many of them a shape goes. */
+    span: string;
+    /** Lets a shape stay where it is put in such a frame. */
+    floats: string;
+    gap: string;
+    /** Lets what has no room go into another line. */
+    wrap: string;
+    lineGap: string;
+    paddingAcross: string;
+    paddingDown: string;
+    stackAlign: string;
+    stackAlong: string;
+    stackAligns: Named<Stack['along'] | Stack['align']>;
+    /** What the width and the height go by. */
+    widthBy: string;
+    heightBy: string;
+    sizings: Named<NonNullable<Sizing['width']> | 'fixed'>;
+    /** Shows the fields for that. */
+    limits: string;
+    /** How short and how long such a side may get; 0 is no limit. */
+    least: Named<'width' | 'height'>;
+    most: Named<'width' | 'height'>;
+    /** Puts a frame around what is chosen. */
+    makeStack: string;
+    makeSection: string;
+    /** What a frame is laid out by. */
+    layoutGuides: string;
+    showColumns: string;
+    columnCount: string;
+    columnGap: string;
+    columnMargin: string;
+    showRows: string;
+    rowCount: string;
+    rowGap: string;
+    rowMargin: string;
+    showSquares: string;
+    squareSize: string;
+    /** Whether a frame hides what lies in it beyond its edge. */
+    clips: string;
+    /** Which way that comes into sight while the screens are tried. */
+    scrolls: string;
+    scrollWays: Named<Scrolls | 'none'>;
+    /** For a shape in a frame that scrolls. */
+    stays: string;
+    /** What a shape does when its container gets another size. */
+    anchor: string;
+    anchorX: string;
+    anchorY: string;
+    anchorsX: Named<Anchor | 'start'>;
+    anchorsY: Named<Anchor | 'start'>;
+  };
 
 export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   en: {
     ...REPEAT_WORDS.en,
+    ...TILT_WORDS.en,
     clips: 'Cut off what reaches beyond it',
     scrolls: 'Scrolls when tried',
     scrollWays: { none: 'No', down: 'Up and down', across: 'Sideways', both: 'Both ways' },
@@ -129,6 +132,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   },
   ja: {
     ...REPEAT_WORDS.ja,
+    ...TILT_WORDS.ja,
     clips: 'はみ出した部分を隠す',
     scrolls: '試すときのスクロール',
     scrollWays: { none: 'しない', down: '縦', across: '横', both: '縦と横' },
@@ -192,6 +196,7 @@ export const STACK_WORDS: Readonly<Record<'en' | 'ja' | 'zh', StackWords>> = {
   },
   zh: {
     ...REPEAT_WORDS.zh,
+    ...TILT_WORDS.zh,
     clips: '隐藏超出的部分',
     scrolls: '试用时滚动',
     scrollWays: { none: '不滚动', down: '纵向', across: '横向', both: '纵向和横向' },

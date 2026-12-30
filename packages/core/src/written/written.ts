@@ -6,6 +6,7 @@ import { newPage, type Diagram, type Thing } from '../model';
 import { plantThings } from '../plant/plant';
 import { isPlant } from '../plant/text';
 import { readClasses } from './classes';
+import { CONTEXT_HEADER, readContexts } from './contexts';
 import { csvThings } from './csv';
 import { isCsv, readCsv } from './csvText';
 import { readEntities } from './entities';
@@ -36,6 +37,7 @@ const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
   [/^sequenceDiagram\b/u, (text, home) => playedThings(readSequence(text), home)],
   [/^mindmap(?!\S)/u, (text, home) => ideaThings(readIdeas(text).ideas, home)],
   [/^gantt\b/iu, planThings],
+  [CONTEXT_HEADER, sketched(readContexts)],
 ];
 
 /** The text of a code block of a Markdown file, when it is one. */
@@ -104,7 +106,7 @@ export type FromTextOptions = {
   measure?: Measure | undefined;
 };
 /**
- * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram, a mind map or a Gantt chart of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
+ * A diagram from a text: a flowchart, state, class, entity relationship or sequence diagram, a mind map, a Gantt chart or a C4 diagram of Mermaid, a diagram of PlantUML, `CREATE TABLE` of SQL, a table with commas (CSV), or a list with steps or arrows (`a -> b`).
  * Throws a `DiagramError` with the line that cannot be read.
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
