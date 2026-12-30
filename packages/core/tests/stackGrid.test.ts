@@ -215,6 +215,8 @@ test('files keep all of it, and the CSS says it', async () => {
   read.forEach(({ pages: [again] }) => {
     if (again === undefined) throw new Error('no page');
     expect(get(again, 'frame').stack).toMatchObject({ align: 'baseline', columns: 3, lineGap: 4 });
+    // How it arranges what is in it is not where its own text goes
+    expect(get(again, 'frame').textLook.along).toBeUndefined();
     expect(get(again, 'a').span).toBe(2);
     expect(get(again, 'b').floats).toBe(true);
   });
