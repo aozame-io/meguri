@@ -1,6 +1,6 @@
 /** The colors of what is chosen, with all that lies in it: each is changed at once wherever it is. */
 import type { Line, Look, Page, Shape } from '../model';
-import type { Paint, Stop } from '../paint';
+import { stopsSeen, type Paint, type Stop } from '../paint';
 import { familyOf, withInner } from '../shapes/place';
 import { INHERIT } from '../shapes/tableEdges';
 import type { Editor } from './editor';
@@ -27,8 +27,8 @@ function placesOn({ id, look, textLook, text }: Drawn): Place[] {
   const colors: [Part, string | undefined][] = [
     ['fill', look.fill],
     ['gradient', look.fill === undefined ? undefined : look.gradient],
-    ...(look.paints ?? []).flatMap(({ stops }, i) =>
-      stops.map(({ color }, j): [Part, string] => [`paint ${i} ${j}`, color]),
+    ...(look.paints ?? []).flatMap((paint, i) =>
+      stopsSeen(paint).map(({ color }, j): [Part, string] => [`paint ${i} ${j}`, color]),
     ),
     ['body', look.body],
     ['stroke', look.strokeWidth > 0 && look.stroke !== INHERIT ? look.stroke : undefined],

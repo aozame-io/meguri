@@ -5,9 +5,10 @@
 import { bytesOf } from '../bytes';
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
-import { shade, writeThing, type Flat, type Stamped } from './flat';
+import { shade, writeThing, type Flat } from './flat';
 import { Kept, restOf, type Area, type At } from './kept';
 import { NotDrawnError } from './looks';
+import type { Stamped } from './stamped';
 import { Stamps } from './stamps';
 
 const programOf = () => import('./glue');

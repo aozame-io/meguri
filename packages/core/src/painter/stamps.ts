@@ -4,8 +4,8 @@
  * when the view is zoomed.
  */
 import { toned } from '../tone';
-import type { Letters, Stamped } from './flat';
 import { placed, realOf } from './forms';
+import type { Letters, Stamped } from './stamped';
 
 /** The sides of a sheet, in dots. */
 const SIDE = 2048;

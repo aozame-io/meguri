@@ -10,7 +10,8 @@ import { EFFECTS } from '../src/effects';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Diagram, Shape } from '../src/model';
-import { writeThing, type Stamped } from '../src/painter/flat';
+import { writeThing } from '../src/painter/flat';
+import type { Stamped } from '../src/painter/stamped';
 import { matrixFor, soundTone, toned, toneRule, type Tone } from '../src/tone';
 import { cells, fileOf, vertex } from './samples';
 

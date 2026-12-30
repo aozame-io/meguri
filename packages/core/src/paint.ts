@@ -7,7 +7,8 @@ import { CELL, TABLE } from './shapes/tables';
 
 const BLENDS = ['linear', 'radial', 'conic', 'diamond'] as const;
 const PATTERNS = ['dots', 'lines', 'grid', 'checks', 'grain'] as const;
-export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'color'] as const;
+export const PAINT_KINDS = [...BLENDS, ...PATTERNS, 'picture', 'color'] as const;
+export const PAINT_FITS = ['whole', 'stretch', 'tile'] as const;
 export type PaintKind = (typeof PAINT_KINDS)[number];
 /** A color, and where it is on the way from 0 to 1. */
 export type Stop = {
@@ -33,8 +34,19 @@ export type Paint = Hideable & {
   readonly down?: number | undefined;
   /** How far one from the middle goes. Left out it is 1, and the last color is at the edges of the shape. */
   readonly reach?: number | undefined;
+  /** Of a `picture`, as a `data:` address. Without one, nothing is drawn. */
+  readonly image?: string | undefined;
+  /** How large that picture is by itself, in pixels. */
+  readonly wide?: number | undefined;
+  readonly high?: number | undefined;
+  /** How it lies in the shape. Left out, it fills the shape, and what does not fit is cut off. */
+  readonly fit?: (typeof PAINT_FITS)[number] | undefined;
+  /** For `tile`: how many times as large as by itself each one is. */
+  readonly scale?: number | undefined;
 };
 export const isBlend = ({ as }: Paint): boolean => BLENDS.some((one) => one === as);
+/** Its colors that are seen: a picture keeps those of the kind that it was before. */
+export const stopsSeen = ({ as, stops }: Paint): readonly Stop[] => (as === 'picture' ? [] : stops);
 export const isPattern = ({ as }: Paint): boolean => PATTERNS.some((one) => one === as);
 /** What is left out, as it is then. */
 export const GAP = 12;
@@ -66,6 +78,11 @@ function soundPaint({ as, stops, off, angle, gap, size, opacity, ...round }: Pai
     opacity: part(opacity),
     across: placed(round.across),
     down: placed(round.down),
+    image: round.image,
+    wide: known(round.wide, 1, 1e5),
+    high: known(round.high, 1, 1e5),
+    fit: round.fit,
+    scale: round.scale === 1 ? undefined : known(round.scale, 0.01, 100),
     reach: round.reach === 1 ? undefined : known(round.reach, 0.05, 4),
   };
   return {
