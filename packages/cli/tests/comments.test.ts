@@ -14,8 +14,7 @@ const QUEUE = sure(ThingId, 'queue');
 
 test('a decision is left on a shape, and somebody speaks against it', async () => {
   const said = { text: 'Orders come in bursts.', by: 'Claude', as: 'decision' } as const;
-  const first = commentedOn(await readDiagram(FILE), 0, QUEUE, said);
-  const id = first.pages[0]?.comments?.[0]?.id ?? '';
+  const { diagram: first, id } = commentedOn(await readDiagram(FILE), 0, QUEUE, said);
   const against = { text: 'Costly', by: 'Codex', as: 'objection', isDone: false } as const;
   const told = decisions(answered(first, id, against));
   expect(told).toContain('on rectangle "Queue" id=queue');

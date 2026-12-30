@@ -21,6 +21,7 @@ import { LOOK, plain, TEXT_LOOK, type Diagram, type Page } from '../model';
 import { isKnownForm } from '../shapes/forms';
 import { isLane } from '../shapes/lanes';
 import { textBox, type Placed } from '../shapes/place';
+import { checkNames, checkWays } from './names';
 
 export type Finding = {
   /** `error`: it is lost, or not what was meant. `look`: it is drawn, and may be hard to read. */
@@ -93,7 +94,7 @@ function strangeIds(file: unknown): Finding[] {
   });
 }
 
-type Say = (level: Finding['level'], ids: readonly string[], text: string) => void;
+export type Say = (level: Finding['level'], ids: readonly string[], text: string) => void;
 const quoted = (id: string): string => `“${id}”`;
 
 function checkJoins({ things }: Page, say: Say): void {
@@ -152,7 +153,8 @@ function checkPlaces(scene: Scene, say: Say): void {
     const text = lineTextBox(laid, guessed);
     seen.forEach(({ shape, box }) => {
       if (!isStrange(family, laid, shape)) return;
-      if (goesOver(laid, box)) say('look', [line.id, shape.id], 'the line goes over the shape');
+      if (goesOver(laid.points, box))
+        say('look', [line.id, shape.id], 'the line goes over the shape');
       else if (text !== undefined && !isLane(shape) && overlaps(grow(box, -GIVE), text))
         say('look', [line.id, shape.id], 'the text of the line lies on the shape');
     });
@@ -202,6 +204,8 @@ export function findingsIn(diagram: Diagram): readonly Finding[] {
     const scene = sceneOf(page, { measure: measureOn(page, guessed), live: false });
     checkPlaces(scene, say);
     checkTexts(scene, say);
+    checkNames(scene, say);
+    checkWays(scene, say);
     return found;
   });
   const inTables = problemsIn(databaseOf(diagram)).map(({ kind, id, names }): Finding => ({

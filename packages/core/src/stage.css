@@ -547,6 +547,10 @@
     stroke-linejoin: round;
   }
 
+  .meguri-over [data-part="marked"] [data-part="glow"] {
+    stroke-width: 10px;
+  }
+
   .meguri-over [data-part="foreseen"] [data-part="glow"] {
     stroke-width: 1.5px;
     stroke-dasharray: 5 3;

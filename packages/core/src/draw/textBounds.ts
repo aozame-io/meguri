@@ -45,6 +45,12 @@ function shapeTextBox(placed: Placed, measure: Measure): Box | undefined {
   return textAround(text, shape.textLook, box, measure);
 }
 
+/** The name that is written beside a shape, as below a logo, which its box knows nothing of. */
+export const nameBeside = (placed: Placed, measure: Measure): Box | undefined => {
+  const { x, y } = asRuled(placed).shape.textLook.beside;
+  return x === 0 && y === 0 ? undefined : shapeTextBox(placed, measure);
+};
+
 /** Whether it is all text, as one on a line is: without a size of its own, nothing of it can be pulled. */
 export const isBareText = (placed: Placed | undefined): boolean =>
   placed?.shape.placed !== undefined && placed.box.width === 0 && placed.box.height === 0;
