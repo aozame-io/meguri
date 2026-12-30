@@ -58,6 +58,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Freehand: 'フリーハンド',
     Painting: '筆で描く',
     'Rubbing Out': '消しゴム',
+    Branches: '枝分かれする線',
     'Filling Between': '囲まれた所を塗る',
     'Building Shapes': 'なぞって形を作る',
     'Drawn By Hand': 'ドラッグで描く図形',
