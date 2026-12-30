@@ -94,11 +94,11 @@
 }
 
 .body {
-  container-type: inline-size;
   position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
+  container-type: inline-size;
 }
 
 /* Out of sight while the text around the diagrams is read, but as large as before */
@@ -349,17 +349,17 @@
   border: 0;
 }
 
-.is-list .folder .page:not(.folder-name),
-.is-list .folder .page-name {
-  margin-inline-start: var(--najimu-space-l);
-}
-
 .tabs.is-list .page,
 .tabs.is-list .page-name {
   max-width: none;
   height: var(--najimu-control-s);
   padding: 0 var(--najimu-space-xs);
   text-align: start;
+}
+
+.is-list .folder .page:not(.folder-name),
+.is-list .folder .page-name {
+  margin-inline-start: var(--najimu-space-l);
 }
 
 .is-list [data-drop="before"] {

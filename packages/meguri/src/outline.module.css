@@ -27,12 +27,17 @@
 
 .tabs.tabs [role="tab"] {
   flex-direction: column;
-  gap: 2px;
+  gap: var(--najimu-space-2xs);
   justify-content: center;
   height: auto;
   padding: var(--najimu-space-xs) 0;
-  font-size: 10px;
+  font-size: calc(var(--najimu-text-s) * 0.8);
   border-radius: var(--najimu-radius-s);
+}
+
+.kind svg {
+  width: var(--najimu-icon-s);
+  height: var(--najimu-icon-s);
 }
 
 .tabs.tabs [role="tab"] svg {
@@ -72,11 +77,6 @@
   justify-content: center;
   width: var(--najimu-icon-m);
   color: var(--najimu-text-muted);
-}
-
-.kind svg {
-  width: var(--najimu-icon-s);
-  height: var(--najimu-icon-s);
 }
 
 .outline {
