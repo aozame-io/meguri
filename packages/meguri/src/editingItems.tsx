@@ -169,6 +169,13 @@ export function EditingItems(props: ItemsProps) {
         />
       ) : null}
       <MenuItem title={words.selectAlike.look} onClick={() => commands.selectAlike('look')} />
+      {commands.hasMatching() ? (
+        <MenuItem
+          title={words.selectMatching}
+          {...keysOf('selectMatching')}
+          onClick={() => commands.selectMatching()}
+        />
+      ) : null}
       <MenuItem
         title={words.selectOthers}
         {...keysOf('selectOthers')}

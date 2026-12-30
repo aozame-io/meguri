@@ -131,6 +131,7 @@ export { darkOf } from './draw/dark';
 export type { Readable } from './contrast';
 export { MOST_NUDGE, type Nudges, nudgeOf, nudgesFrom } from './editor/nudges';
 export { partsAt } from './editor/styles';
+export type { Stray } from './editor/strays';
 export { type Change, type Difference } from './comparing';
 export type { RowChange } from './comparingTables';
 export { type ColorWay, COLOR_WAYS } from './editor/colorWays';
