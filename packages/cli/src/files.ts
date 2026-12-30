@@ -63,7 +63,7 @@ async function handed(): Promise<string> {
   }
   return Buffer.concat(parts).toString();
 }
-async function textOf(name: string): Promise<string> {
+export async function textOf(name: string): Promise<string> {
   try {
     if (name === '-') return await handed();
     const { size } = await stat(name);

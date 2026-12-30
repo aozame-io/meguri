@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { problemsIn } from '../src/database/checks';
 import { columnOf, rowOfColumn, type ColumnText } from '../src/database/row';
 import { databaseIn, databaseOf, singular } from '../src/database/tables';
-import { sheetOf } from '../src/database/tableSheet';
+import { sheetsOf } from '../src/database/tableSheet';
 import { DIALECTS } from '../src/database/types';
 import { diagramFromText, readDiagram, writeDiagram, writeSql } from '../src/index';
 import { newDiagram } from '../src/model';
@@ -252,7 +252,11 @@ test('as a document', () => {
   const text = `CREATE TABLE users (id int PRIMARY KEY);
     CREATE TABLE logs (user_id int NOT NULL REFERENCES users (id), kind text DEFAULT 'a|b');
     COMMENT ON TABLE logs IS 'What *was* done';`;
-  expect(sheetOf(tablesOf(text), titles)).toBe(String.raw`## users
+  expect(
+    `${sheetsOf(tablesOf(text), titles)
+      .map((one) => one.text)
+      .join('\n\n')}\n`,
+  ).toBe(String.raw`## users
 
 | Column | Type | Key | Required | Default | Refers to | Description |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -189,7 +189,6 @@ export type { DynamoProblem } from './dynamo/checks';
 export { hasDynamo } from './dynamo/known';
 export type { DynamoTitles } from './dynamo/write';
 export { showsOnlyTables } from './file/mermaid';
-export { type SheetTitles, sheetOf } from './database/tableSheet';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
 export { leftOutOf, tellsTables } from './written/written';

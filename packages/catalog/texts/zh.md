@@ -638,11 +638,11 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 
 ## diagrams-shapes--database-tables
 
-数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、Drizzle、文档）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
+数据库的表。选中后，格式面板会显示各列的类型、键以及引用的表。通过“文件”菜单中的“导出表（SQL、Drizzle）…”，可以导出为 PostgreSQL、MySQL 或 SQLite 的 SQL。
 
 ## diagrams-shapes--tables-as-drizzle
 
-同样的表，写成 Drizzle 的 schema（TypeScript）。“文件”菜单中的“导出表（SQL、Drizzle、文档）…”可以按 PostgreSQL、MySQL 或 SQLite 导出。把 schema 粘贴到页面上，就会变成表。
+同样的表，写成 Drizzle 的 schema（TypeScript）。“文件”菜单中的“导出表（SQL、Drizzle）…”可以按 PostgreSQL、MySQL 或 SQLite 导出。把 schema 粘贴到页面上，就会变成表。
 
 ## diagrams-shapes--design-for-dynamo-db
 
@@ -783,3 +783,7 @@ DynamoDB 的设计，从“要读取什么”（访问模式）开始。每个�
 ## diagrams-workflow--filling-in
 
 `FormFields` 把组成的字段排列在填写页面上。宽度较窄时，列数会减少。
+
+## diagrams-reading--document-of-a-drawing
+
+可以用图的内容生成 Markdown 格式的设计文档、决定记录或界面一览。修改图后再次生成时，人写的文字会保留。

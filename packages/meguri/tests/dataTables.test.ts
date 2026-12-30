@@ -95,7 +95,7 @@ describe('the window', () => {
     await click('Database table');
     expect(item()).toBeDefined();
   });
-  test('shows the SQL of each database, and the document', async () => {
+  test('shows the SQL of each database', async () => {
     await shop('CREATE TABLE logs (at timestamp);');
     item()?.click();
     await flush();
@@ -105,8 +105,6 @@ describe('the window', () => {
     expect(dialog.textContent).toContain('One thing in the tables');
     const kind = dialog.querySelector('select');
     if (kind === null) throw new Error('no choice');
-    await tell(kind, 'sheet');
-    expect(text()).toStartWith('## users\n\n| Column | Type |');
     await tell(kind, 'mysql');
     expect(text()).toContain('CREATE TABLE orders');
   });

@@ -42,9 +42,14 @@ function Schedule({ project, words }: PartProps) {
       </Heading>
       {chart === undefined ? <p className={s['hint']}>{words.noDays}</p> : null}
       {picture === undefined ? null : (
-        <div className={s['chart']}>
-          <img src={`data:image/svg+xml,${encodeURIComponent(picture)}`} alt={words.schedule} />
-        </div>
+        <div
+          className={s['chart']}
+          role="img"
+          aria-label={words.schedule}
+          // Put in the page and not in an <img>, which cannot use the letters of the page.
+          // oxlint-disable-next-line react/no-danger -- made by drawSvg, which escapes all that comes from the file
+          dangerouslySetInnerHTML={{ __html: picture }}
+        />
       )}
     </section>
   );

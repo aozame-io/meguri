@@ -205,6 +205,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Since An Earlier State': '前の状態との違い',
     'Notes To Build': '作る人への注記',
     'Reading A Note': '図形の注記を読む',
+    'Document Of A Drawing': '図から文書を作る',
     Sections: 'セクション',
     Prototype: '画面の試作（プロトタイプ）',
     'Screens By Name': '名前から始める画面遷移図',

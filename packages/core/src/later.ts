@@ -4,6 +4,14 @@
  * into what every page starts with. As `internal.ts`, it changes without notice.
  */
 export * as dynamo from './dynamo/all';
+export {
+  documentFrom,
+  documentKindOf,
+  documentKindsOf,
+  documentTextIn,
+  isDrawnDocument,
+  type DocumentKind,
+} from './documents/document';
 export { drizzleOf } from './drizzle/write';
 export { drawExports } from './draw/exports';
 export { drawHtml } from './draw/html';

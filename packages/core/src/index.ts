@@ -42,6 +42,16 @@ export {
 } from './database/tables';
 export { writeSqlChanges } from './database/sqlChanges';
 export { type SqlOptions, writeSql } from './database/writeSql';
+export {
+  documentFrom,
+  documentKindsOf,
+  documentParts,
+  isDrawnDocument,
+  DOCUMENT_KINDS,
+  type DocumentKind,
+  type DocumentOptions,
+  type DrawnDocument,
+} from './documents/document';
 export { changeTables, type TableChanges } from './editor/changeTables';
 export { readDrawio } from './file/read';
 export { readLibrary, writeLibrary, type OwnShape } from './file/library';

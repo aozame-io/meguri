@@ -19,6 +19,7 @@ import { DatabaseWindow, type Databased } from './databaseWindow';
 import type { FileItem } from './diagramEditorProps';
 import type { DocumentWindowProps } from './documentWindow';
 import type { FileKind, Wanted } from './downloads';
+import type { DrawnDocumentProps } from './drawnDocument';
 import { keysOf } from './keyNames';
 import { later } from './later';
 import { PictureWindow, type Pictured } from './pictureWindow';
@@ -32,6 +33,8 @@ import type { DiagramWords } from './words';
 import { XmlWindow, type Written } from './xmlWindow';
 
 export type FileMenuProps = {
+  /** What the drawing is called. */
+  name: string;
   stage: Stage | undefined;
   words: DiagramWords;
   readOnly: boolean;
@@ -73,6 +76,10 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
 });
 
 const DynamoWindow = later(() => import('./dynamoWindow'));
+const DrawnDocument = later<DrawnDocumentProps>(async () => {
+  const loaded = await import('./drawnDocument');
+  return { View: loaded.DrawnDocument };
+});
 const documentWindow = () => import('./documentWindow');
 function WholeDocument(props: DocumentWindowProps) {
   const parts = useLater(documentWindow);
@@ -87,6 +94,8 @@ export function FileMenu(props: FileMenuProps) {
   const databaseId = useId();
   const [databased, setDatabased] = useState<Databased | undefined>(undefined);
   const [isDynamoOpen, setIsDynamoOpen] = useState(false);
+  const drawnId = useId();
+  const [drawn, setDrawn] = useState(false);
   const [whole, setWhole] = useState(false);
   const [written, setWritten] = useState<Written | undefined>(undefined);
   const [pictured, setPictured] = useState<Pictured | undefined>(undefined);
@@ -169,6 +178,9 @@ export function FileMenu(props: FileMenuProps) {
         {editor === undefined || !hasDynamo(editor.page()) ? null : (
           <MenuItem title={words.asDynamo} onClick={() => setIsDynamoOpen(true)} />
         )}
+        {files.includes('md') ? null : (
+          <MenuItem title={words.toDocument} onClick={() => setDrawn(true)} />
+        )}
         <MenuSeparator />
         <MenuItem
           title={words.exportWith}
@@ -204,6 +216,15 @@ export function FileMenu(props: FileMenuProps) {
       <DatabaseWindow id={databaseId} of={databased} words={words} />
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />
+      {drawn && stage !== undefined ? (
+        <DrawnDocument
+          id={drawnId}
+          stage={stage}
+          name={props.name}
+          words={words}
+          onClose={() => setDrawn(false)}
+        />
+      ) : null}
       {whole && stage !== undefined ? (
         <WholeDocument
           id={documentId}
