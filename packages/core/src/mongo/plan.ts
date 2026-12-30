@@ -82,8 +82,7 @@ function foundWith(read: Read, collection: Collection, index: Index): Found | un
   const [first] = index.parts;
   // MongoDB leaves out only what the index itself goes to
   const isInOrder =
-    sorted === order.length &&
-    read.order.every(({ path }) => !given.has(path) || bound.has(path));
+    sorted === order.length && read.order.every(({ path }) => !given.has(path) || bound.has(path));
   const isLedTo = first !== undefined && known.has(first.path) && bound.has(first.path);
   // Without a condition it is read from one end to the other, where it is in the order that is asked for
   const isWalked = all.length === 0 && order.length > 0 && isInOrder && !index.isSparse;

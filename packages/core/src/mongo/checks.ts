@@ -171,8 +171,7 @@ export function mongoProblemsIn(design: Design): MongoProblem[] {
 /** What each is called for an AI. */
 export const MONGO_SAID: Readonly<Record<MongoTrouble, string>> = {
   unread: 'this row of the design for MongoDB cannot be read',
-  badName:
-    'the name of a collection has no “$”, and does not begin with “.” or “system.”',
+  badName: 'the name of a collection has no “$”, and does not begin with “.” or “system.”',
   sameName: 'another one has this name',
   badType:
     'MongoDB has no such type. Write string, int, long, double, decimal, bool, date, objectId, object, binData or any',
