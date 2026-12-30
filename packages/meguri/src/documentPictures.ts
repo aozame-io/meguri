@@ -9,7 +9,7 @@ type Picture = { readonly name: string; readonly address: string; readonly page:
 /** Those that were drawn. A page that is the same has the same picture. */
 type Drawn = { readonly formulas: Formulas | undefined; readonly address: string };
 const drawn = new WeakMap<Page, Drawn>();
-function addressOf(diagram: Diagram, page: Page, stage: Stage): string {
+export function addressOf(diagram: Diagram, page: Page, stage: Stage): string {
   const formulas = stage.editor.formulas();
   const known = drawn.get(page);
   // What draws the formulas comes later than the drawing

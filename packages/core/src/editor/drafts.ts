@@ -1,0 +1,93 @@
+/**
+ * Screens that are only a name yet: a box with the name in it. What is typed on an empty screen is its name, and as soon
+ * as something comes into the screen, the name goes above it.
+ */
+import type { ThingId } from '../brands';
+import type { Page, Shape, TextLook, Thing } from '../model';
+import type { Family } from '../shapes/place';
+import type { Commands } from './commands';
+import type { Editor } from './editor';
+
+/** Large enough to be read where the whole page is seen, on a phone screen as on a small box. */
+export const nameSize = (width: number): number =>
+  Math.min(48, Math.max(16, Math.round(width / 12)));
+
+const isScreen = (thing: Thing): thing is Shape =>
+  thing.kind === 'shape' && thing.container && thing.clips === true;
+/** One whose text stands in the middle of it. */
+const isNamedInside = (thing: Thing): thing is Shape =>
+  isScreen(thing) &&
+  thing.text.length > 0 &&
+  thing.textLook.beside.x === 0 &&
+  thing.textLook.beside.y === 0;
+
+const ABOVE: Partial<TextLook> = { beside: { x: 0, y: -1 }, align: 'left', valign: 'bottom' };
+export const namedAbove = (screen: Shape): Shape => ({
+  ...screen,
+  textLook: { ...screen.textLook, ...ABOVE },
+});
+/** The next screen, with nothing on it and no name. */
+export const emptyScreen = (from: Shape): Shape => ({
+  ...from,
+  name: undefined,
+  text: [],
+  deeds: undefined,
+  starts: undefined,
+  scrolls: undefined,
+  image: undefined,
+  textLook: {
+    ...from.textLook,
+    beside: { x: 0, y: 0 },
+    align: 'center',
+    valign: 'middle',
+    size: nameSize(from.box.width),
+    bold: true,
+  },
+});
+export const isDraft = (thing: Shape): boolean =>
+  isScreen(thing) && thing.section !== true && thing.shape === 'rectangle';
+
+/** Whether the text of it is the name of an empty screen, which has one row. */
+function isOnlyName({ byId, within }: Family, id: string): boolean {
+  const thing = byId.get(id);
+  return thing?.kind === 'shape' && isDraft(thing) && (within.get(id)?.length ?? 0) === 0;
+}
+
+/** Whether a key ends the typing. Enter does so in the name of an empty screen, and is a new line elsewhere. */
+export function endsTyping(
+  editor: Editor,
+  id: ThingId,
+  { key, shiftKey, ctrlKey, metaKey }: KeyboardEvent,
+): boolean {
+  if (key !== 'Enter') return key === 'Escape';
+  return ctrlKey || metaKey || (!shiftKey && isOnlyName(editor.scene().family, id));
+}
+/** Where Tab goes on from a text: from the name of a screen to the next screen. */
+export const nextAfter =
+  (editor: Editor, commands: Commands) =>
+  (id: string, by: 1 | -1): void => {
+    if (by === 1 && isOnlyName(editor.scene().family, id)) commands.addChild();
+    else commands.typeNext(id, by);
+  };
+
+/** What has something in it. */
+const filled = (page: Page): Set<string | undefined> =>
+  new Set(page.things.flatMap(({ parent }) => parent ?? []));
+
+/** The page after an edit, with the names of such screens where they belong. */
+export function draftsNamed(before: Page, after: Page): Page {
+  if (before === after || !after.things.some(isNamedInside)) return after;
+  const old = new Map(before.things.map((thing) => [thing.id, thing]));
+  const [was, is] = [filled(before), filled(after)];
+  const things = after.things.map((thing) => {
+    const last = old.get(thing.id);
+    if (last?.kind !== 'shape' || !isNamedInside(thing) || was.has(thing.id)) return thing;
+    if (is.has(thing.id)) {
+      if (thing.name !== undefined) return thing;
+      return namedAbove(thing);
+    }
+    if (thing.name === undefined || last.text === thing.text) return thing;
+    return { ...thing, name: undefined };
+  });
+  return things.some((thing, i) => thing !== after.things[i]) ? { ...after, things } : after;
+}

@@ -768,6 +768,44 @@
     clip-path: polygon(30% 18%, 82% 50%, 30% 82%);
   }
 
+  /* Which way it goes on, where several lines begin at one place */
+  .meguri-play > .meguri-play-ways {
+    inset: 0 auto auto;
+    z-index: 100000;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    max-width: 100%;
+    height: auto;
+    padding: 4px;
+    font:
+      14px/1.4 system-ui,
+      sans-serif;
+    color: light-dark(#1b2330, #eef1f6);
+    background: light-dark(#fff, #1a1a1a);
+    border: 1px solid light-dark(#c5ccd6, #4a5361);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  }
+
+  .meguri-play-way {
+    min-height: 32px;
+    padding: 4px 12px;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+  }
+
+  .meguri-play-way:hover,
+  .meguri-play-way:focus-visible {
+    outline: 2px solid light-dark(#2a5bd7, #7ba0ff);
+    background: light-dark(rgb(42 91 215 / 12%), rgb(123 160 255 / 16%));
+  }
+
   /* The field a text is typed in, over its place on the paper */
   .meguri-field {
     position: absolute;

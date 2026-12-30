@@ -1,7 +1,7 @@
 /** What happens on the screens of a page, with the checks that are only answered while it is used. */
 import type { ThingId } from '../brands';
 import type { Scene } from '../draw/scene';
-import { groupsOn, labelAt, type Act } from '../play/doings';
+import { choiceOf, groupsOn, labelAt, type Act } from '../play/doings';
 import { nameOf, type Move, type Prototype } from '../play/moves';
 import { isMet } from '../play/values';
 import type { Styles } from '../style';
@@ -13,6 +13,10 @@ import { MOUSE, type Become, type Variants } from './variants';
 /** Something that happens if a check holds, or in any case. */
 type Step<T> = { readonly does: T; readonly when: Check | undefined };
 const isAsked = ({ when }: Step<Move>): boolean => when !== undefined;
+type SiteWay = Step<Move> & {
+  /** What it is called where it has to be chosen. */
+  readonly choice: string;
+};
 export type SiteAct = Act | { readonly become: Become };
 export type Happening = {
   readonly at: string;
@@ -22,9 +26,12 @@ export type Happening = {
   readonly steps: readonly Step<SiteAct>[];
   /** It only shows that the pointer is over it: nothing that somebody has to be told of. */
   readonly isQuiet?: boolean | undefined;
-  /** The first of them whose check holds is gone. */
-  readonly ways: readonly Step<Move>[];
+  /** The first of them whose check holds is gone. Of several at the end without a check, whoever presses takes one. */
+  readonly ways: readonly SiteWay[];
 };
+/** Whether a press on it asks which way to go. */
+export const isChoice = ({ ways }: Happening): boolean =>
+  ways.filter((one) => !isAsked(one)).length > 1;
 const pressOf = (some: readonly Happening[], at: string): Happening | undefined =>
   some.find((one) => one.at === at && one.trigger === undefined);
 /** Gives what happens on a screen. */
@@ -64,10 +71,16 @@ export function happeningsOf({ scene, prototype, styles, memory, variants }: Kno
   const ownOn = (screen: ThingId): Happening[] =>
     groupsOn(scene, prototype, screen).flatMap((group): Happening[] => {
       const { at, trigger, visit } = group;
-      const moves = group.moves.flatMap((move) => step(move, move.when));
-      const all = [...moves.filter(isAsked), ...moves.filter((one) => !isAsked(one))];
-      const last = all.findIndex(({ when }) => when === undefined);
-      const ways = last === -1 ? all : all.slice(0, last + 1);
+      const moves = group.moves.flatMap((move) =>
+        step(move, move.when).map(({ does, when }): SiteWay => ({
+          does,
+          when,
+          choice: choiceOf(scene, move),
+        })),
+      );
+      const free = moves.filter((one) => !isAsked(one));
+      // Only somebody who presses can be asked for the way
+      const ways = [...moves.filter(isAsked), ...(trigger === undefined ? free : free.slice(0, 1))];
       const steps = [
         ...group.acts
           .filter(({ act }) => isUseful(act))
@@ -83,7 +96,9 @@ export function happeningsOf({ scene, prototype, styles, memory, variants }: Kno
               at,
               steps.map(({ does }) => does),
             )
-          : first.does.label || nameOf(scene, first.does.to);
+          : (free.length > 1 && nameOf(scene, at)) ||
+            first.does.label ||
+            nameOf(scene, first.does.to);
       return [{ at, label, trigger, steps, ways }];
     });
   return (screen) => {

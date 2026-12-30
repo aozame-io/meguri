@@ -19,6 +19,7 @@ import { isOwn, parseJson, readOwn } from '../file/ownRead';
 import { askedBy } from '../file/values';
 import { isArrow } from '../lines/arrows';
 import { LOOK, plain, TEXT_LOOK, type Diagram, type Page } from '../model';
+import { looseOn } from '../play/loose';
 import { isKnownForm } from '../shapes/forms';
 import { textBox, type Placed } from '../shapes/place';
 
@@ -194,6 +195,9 @@ export function findingsIn(diagram: Diagram): readonly Finding[] {
       say('look', ids, text),
     );
     checkTexts(scene, say);
+    looseOn(scene).unreached.forEach((id) => {
+      say('look', [id], 'no line leads to this screen from the first one');
+    });
     return found;
   });
   const inTables = problemsIn(databaseOf(diagram)).map(({ kind, id, names }): Finding => ({
