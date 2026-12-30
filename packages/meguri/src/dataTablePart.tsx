@@ -174,6 +174,38 @@ export function DataTablePart(props: DataTableProps) {
   );
 }
 
+/** All tables of the page, wherever they stand. A press goes to one, and to its columns in the panel. */
+export function DataTableList({ editor, commands, words }: DataTableProps) {
+  const all = commands.dataTables();
+  if (all.length === 0) return null;
+  return (
+    <section className={s['part']} aria-label={words.dataTableList}>
+      <h3 className={s['title']}>{words.dataTableList}</h3>
+      <ul className={s['layers']}>
+        {all.map((table) => (
+          <li key={table.id} className={s['layer']}>
+            <Tool
+              className={s['layer-name']}
+              onClick={() => {
+                editor.select([table.id]);
+                commands.show();
+              }}
+            >
+              {titleOf(table)}
+            </Tool>
+          </li>
+        ))}
+      </ul>
+      {editor.state().fixed ? null : (
+        <Button size="s" onClick={() => commands.addTable()}>
+          <PlusIcon />
+          {words.addTable}
+        </Button>
+      )}
+    </section>
+  );
+}
+
 /** What is not yet right in the tables of the page. A press goes there. */
 export function DataProblems({ editor, commands, words }: DataTableProps) {
   const all = commands.databaseProblems();

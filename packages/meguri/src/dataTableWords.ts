@@ -22,6 +22,8 @@ export type DataTableWords = ColumnWords &
     onlyTables: string;
     /** The part of the panel for a table, and its fields. */
     dataTable: string;
+    /** The list of all of them on the page. */
+    dataTableList: string;
     tableName: string;
     tableNote: string;
     /** The list of the columns, and what is done to it. */
@@ -68,6 +70,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     asPng: 'Download as a picture (PNG)',
     onlyTables: 'Only the tables of a database can be put here, such as SQL with CREATE TABLE.',
     dataTable: 'Database table',
+    dataTableList: 'Tables of this page',
     tableName: 'Name',
     tableNote: 'Description',
     dataColumns: 'Columns of the table',
@@ -147,6 +150,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     asPng: '画像でダウンロード（PNG）',
     onlyTables: 'ここに入れられるのは、CREATE TABLE の SQL など、データベースのテーブルだけです。',
     dataTable: 'データベースのテーブル',
+    dataTableList: 'このページのテーブル',
     tableName: '名前',
     tableNote: '説明',
     dataColumns: 'テーブルの列',
@@ -218,6 +222,7 @@ export const DATA_TABLE_WORDS: Readonly<Record<'en' | 'ja' | 'zh', DataTableWord
     asPng: '下载为图片（PNG）',
     onlyTables: '这里只能放入数据库的表，例如 CREATE TABLE 的 SQL。',
     dataTable: '数据库表',
+    dataTableList: '此页面的表',
     tableName: '名称',
     tableNote: '说明',
     dataColumns: '表的列',

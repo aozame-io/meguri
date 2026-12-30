@@ -1543,7 +1543,8 @@ for a unique one, and `IX` for an index. Columns that are only unique together, 
 number is their place when it is not that of the rows: `IX1.2`. The name of the table can have a description
 in brackets as well.
 
-With nothing chosen, “Check of the tables” in the format panel says what may not be right yet: a table without a primary key, a
+With nothing chosen, “Tables of this page” in the format panel lists all tables, so that you can go to one and change it without looking for it in the drawing.
+“Check of the tables” below it says what may not be right yet: a table without a primary key, a
 foreign key without a line, or one with another type than what it refers to. A press on it goes there.
 
 “Export the tables (SQL, document)…” in the File menu shows the tables on the page as SQL for PostgreSQL, MySQL or SQLite, or as a
