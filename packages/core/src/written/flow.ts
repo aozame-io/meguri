@@ -1,14 +1,22 @@
 /** Flowcharts of Mermaid: `A[Start] --> B{Is it?}`. */
-import { parseFlow, type Chain, type FlowText, type Item } from './flowText';
+import type { Chain, FlowText, Item } from './flowItems';
+import { parseFlow } from './flowText';
 import { drafting, type Draft, type Sketch } from './sketch';
 import { classes, labelOf, lookIn, type Classes } from './words';
 
-function drawChain({ lists, links }: Chain, draft: Draft, looks: Classes): void {
+type Drawing = {
+  readonly draft: Draft;
+  readonly looks: Classes;
+  /** Those that lie in no group, wherever they are named. */
+  readonly free: ReadonlySet<string>;
+};
+function drawChain({ lists, links }: Chain, { draft, looks, free }: Drawing): void {
   lists.flat().forEach(({ id, wears, isAside, label, shape, flipped }) => {
     if (isAside !== true)
       draft.node(id, {
         ...(label === undefined ? {} : { label }),
         ...(shape === undefined ? {} : { shape, flipped }),
+        ...(free.has(id) ? { group: undefined } : {}),
       });
     if (wears !== '') looks.wear(id, wears.slice(3));
   });
@@ -39,15 +47,23 @@ function restyled(draft: Draft, styles: readonly (readonly [string, string])[]):
   });
 }
 
-function sketchOfFlow({ direction, items }: FlowText): Sketch {
+const freeIn = (items: readonly Item[], isFree = false): string[] =>
+  items.flatMap((item) => {
+    if (item.kind === 'block') return freeIn(item.items, item.word === 'global');
+    return isFree && item.kind === 'chain' ? item.lists.flat().map(({ id }) => id) : [];
+  });
+
+function sketchOfFlow({ kind, direction, items }: FlowText): Sketch {
   const draft = drafting();
   const looks = classes();
+  const free = new Set(kind === 'agents' ? freeIn(items) : []);
   const styles: [string, string][] = [];
   const draw = (item: Item): void => {
-    if (item.kind === 'chain') drawChain(item, draft, looks);
+    if (item.kind === 'chain') drawChain(item, { draft, looks, free });
     else if (item.kind === 'look') looks.read(item.raw);
     else if (item.kind === 'linkStyle') styles.push([item.which, item.style]);
     else if (item.kind === 'turn') draft.turn(item.to);
+    else if (item.kind === 'block' && item.word === 'global') item.items.forEach(draw);
     else if (item.kind === 'block') {
       draft.openGroup(item.id, item.label);
       item.items.forEach(draw);
@@ -60,6 +76,12 @@ function sketchOfFlow({ direction, items }: FlowText): Sketch {
     draft.node(id, { look });
   });
   restyled(draft, styles);
-  return draft.finish();
+  const sketch = draft.finish();
+  // A lane has no boxes in it. Where somebody wrote some, all are boxes
+  const hasLanes =
+    kind === 'lanes' &&
+    sketch.groups.length > 0 &&
+    sketch.groups.every(({ group }) => group === undefined);
+  return hasLanes ? { ...sketch, hasLanes } : sketch;
 }
 export const readFlow = (whole: string): Sketch => sketchOfFlow(parseFlow(whole));

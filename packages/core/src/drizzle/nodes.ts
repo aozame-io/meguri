@@ -2,10 +2,23 @@
 import type { Reading, Table } from '../written/sqlKeys';
 import type { Settings } from './columnTypes';
 
-/** `.notNull()` or `.id`: a name, and what it is called with. */
-export type Step = { readonly name: string; readonly args?: readonly Node[] | undefined };
-export type Entry = { readonly key: string; readonly value: Node; readonly note?: string };
-export type Node =
+/** Where something stands in the text. */
+export type Span = { readonly start: number; readonly end: number };
+/** `.notNull()` or `.id`: a name, and what it is called with. It ends behind its brackets, which begin at `open`. */
+export type Step = Span & {
+  readonly name: string;
+  readonly args?: readonly Node[] | undefined;
+  readonly open?: number | undefined;
+};
+export type Entry = Span & {
+  readonly key: string;
+  readonly value: Node;
+  /** What the comment before it says, and where that stands. */
+  readonly note?: string;
+  readonly noteAt?: Span;
+};
+export type Node = Saying & Span;
+export type Saying =
   | { readonly kind: 'text' | 'number' | 'other'; readonly text: string }
   /** A text in backticks, with what is put in between its parts. `tag` is `sql` for one of SQL. */
   | {

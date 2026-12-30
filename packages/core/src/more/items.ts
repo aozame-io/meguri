@@ -21,6 +21,8 @@ export type Item = {
   readonly was: Values;
   readonly values: Values;
   readonly raw?: string | undefined;
+  /** What stands behind all that is in a new one. */
+  readonly closing?: string | undefined;
   readonly isNode: boolean;
   readonly parent?: string | undefined;
   readonly order?: number | undefined;
@@ -89,7 +91,10 @@ export function itemsOn(
     if (thing.kind === 'layer' || known.has(thing.id) || thing.told?.text !== undefined)
       return false;
     const twin = oldKeys.get(thing.told?.key);
-    return twin === undefined || (thing.told?.key !== undefined && places.has(twin.id));
+    return (
+      twin === undefined ||
+      (thing.told?.key !== undefined && (places.has(twin.id) || extra.has(twin.id)))
+    );
   };
   const shapes = things.filter(isShape);
   const fresh = shapes.filter(
@@ -218,6 +223,8 @@ export function itemsOn(
           home: names.get(home ?? '') ?? '',
         },
         raw,
+        closing:
+          raw !== undefined && thing.kind === 'shape' && thing.container ? kind.closing : undefined,
         isNode: raw !== undefined || isNode(thing),
         parent: kind.isFlat === true ? undefined : home,
         order:

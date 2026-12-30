@@ -193,7 +193,7 @@ export type { DynamoTitles } from './dynamo/write';
 export { showsOnlyTables } from './file/mermaid';
 export { DIALECTS, type Dialect, typeWord } from './database/types';
 export { sqlOf } from './database/writeSql';
-export { leftOutOf, tellsTables } from './written/written';
+export { leftOutOf, tellsDrizzle, tellsTables } from './written/written';
 export { pagesInMarkdown, readMarkdown, rewrittenMarkdown } from './file/markdown';
 export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';

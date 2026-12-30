@@ -44,6 +44,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'From Charts And Boards': '图表与看板',
   'From Graphs': 'Git 图与架构图',
   'From Parts': '构成与原因的图',
+  'From Systems': '谁做什么的图',
   'From Markdown': 'Markdown 文档',
   'Diagram In Markdown': 'Markdown 中的图',
   'From Mdx': 'MDX 文档',

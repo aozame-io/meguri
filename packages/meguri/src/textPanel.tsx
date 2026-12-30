@@ -6,6 +6,7 @@ import {
   hasDynamo,
   isScribed,
   showsOnlyTables,
+  tellsDrizzle,
   tellsTables,
 } from '@meguri-dev/core/internal';
 
@@ -75,8 +76,9 @@ function Beside({ commands, group, words, narrow, inMarkdown }: BesideProps) {
         const now = nowRef.current;
         const { unreadLine, unfinishedLine, unknownText } = now.words;
         isRead = false;
-        // Nothing is wrong with SQL that is only not written to its end
-        const isTyped = error.line !== undefined && tellsTables(now.text);
+        // Nothing is wrong with SQL or a schema that is only not written to its end
+        const isTyped =
+          error.line !== undefined && (tellsTables(now.text) || tellsDrizzle(now.text));
         setUnfinished(isTyped ? unfinishedLine(error.line) : '');
         if (isTyped) setWrong('');
         else setWrong(error.line === undefined ? unknownText : unreadLine(error.line));
