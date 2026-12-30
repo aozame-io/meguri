@@ -23,6 +23,7 @@ import { piecingAt } from './pieces';
 import { aimAt } from './ports';
 import { pullingAt } from './pulling';
 import { framingKnots, shapingAt } from './shapingHands';
+import { isDrawn, spanning } from './spanning';
 
 const isSide = (name: string | undefined): name is Side =>
   name === 'n' || name === 'e' || name === 's' || name === 'w';
@@ -126,6 +127,7 @@ export function beginPress(
   const { fixed, tool } = editor.state();
   if (tool === 'hand') return { pan: true };
   if (!fixed && tool === 'line') return newLine(tools, at);
+  if (!fixed && isDrawn(tool)) return spanning(tools, commands, at, tool);
   if (!fixed && tool === 'freehand') return strokeAt(tools, at);
   const grip = fixed
     ? undefined

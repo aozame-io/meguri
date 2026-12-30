@@ -8,7 +8,7 @@ import { withTables } from '../database/only';
 import type { Page } from '../model';
 import { withInner, type Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
-import { copyOf, topmost } from './copies';
+import { copyOf, noteCopies, topmost } from './copies';
 import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
 import { moved } from './edits';
 import { beneath } from './nearby';
@@ -108,8 +108,10 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: string):
     },
     end(at, hasMoved) {
       guide({});
-      if (hasMoved) editor.edit(() => last.page, { select: last.ids });
-      else if (at.alt && !at.shift) {
+      if (hasMoved) {
+        editor.edit(() => last.page, { select: last.ids });
+        if (at.alt) noteCopies(editor, top, last.ids);
+      } else if (at.alt && !at.shift) {
         const reach = SNAP / editor.state().view.scale;
         const under = beneath(still, start, before, reach);
         editor.select(under === undefined ? before : [under]);
