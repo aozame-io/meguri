@@ -7,6 +7,7 @@ import { playedThings } from '../written/staged';
 import { thingsOf, type Home } from '../written/things';
 import { readActivity } from './activity';
 import { readC4 } from './c4';
+import { cleaned } from './cleaned';
 import { isData, readData } from './data';
 import { readGantt } from './gantt';
 import { ganttThings } from './ganttThings';
@@ -14,7 +15,6 @@ import { ideasKind, readPlantIdeas } from './ideas';
 import { readOldActivity } from './oldActivity';
 import { readSequence } from './sequence';
 import { readStates } from './states';
-import { cleaned } from './text';
 import { readThings } from './things';
 
 const isGantt = (text: string): boolean => /^[^\S\n]*@startgantt\b/mu.test(text);
