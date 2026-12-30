@@ -26,16 +26,37 @@ function settled(work: IDBTransaction): Promise<undefined> {
  */
 export function openStore(database: string, box: string): Store {
   let opened: Promise<IDBDatabase> | undefined;
-  const begin = async (mode: IDBTransactionMode): Promise<IDBTransaction> => {
-    if (opened === undefined) {
-      const request = indexedDB.open(database, 1);
-      request.addEventListener('upgradeneeded', () => {
-        request.result.createObjectStore(box);
-      });
-      opened = done(request);
+  const open = async (): Promise<IDBDatabase> => {
+    const request = indexedDB.open(database, 1);
+    request.addEventListener('upgradeneeded', () => {
+      request.result.createObjectStore(box);
+    });
+    const base = await done(request);
+    base.addEventListener('close', () => {
+      opened = undefined;
+    });
+    return base;
+  };
+  const baseNow = async (): Promise<IDBDatabase> => {
+    opened ??= open();
+    try {
+      return await opened;
+    } catch (error) {
+      // The next one may find it: the disk may have room by then
+      opened = undefined;
+      throw error;
     }
-    const base = await opened;
-    return base.transaction(box, mode);
+  };
+  const begin = async (mode: IDBTransactionMode): Promise<IDBTransaction> => {
+    const base = await baseNow();
+    try {
+      return base.transaction(box, mode);
+    } catch {
+      // Safari lets go of it while the app is out of sight, and does not always say so
+      opened = undefined;
+      const again = await baseNow();
+      return again.transaction(box, mode);
+    }
   };
   return {
     async read(key) {
