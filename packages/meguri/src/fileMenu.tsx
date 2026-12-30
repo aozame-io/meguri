@@ -8,7 +8,7 @@ import {
   type Stage,
   writeDiagram,
 } from '@meguri-dev/core';
-import { hasExports } from '@meguri-dev/core/internal';
+import { hasDynamo, hasExports } from '@meguri-dev/core/internal';
 
 import { FileIcon } from '#icons';
 import { useId, useState } from '#jsx';
@@ -76,6 +76,7 @@ const writtenNow = ({ editor }: Stage, before: Written | undefined): Written => 
   turn: (before?.turn ?? 0) + 1,
 });
 
+const DynamoWindow = later(() => import('./dynamoWindow'));
 const DrawnDocument = later<DrawnDocumentProps>(async () => {
   const loaded = await import('./drawnDocument');
   return { View: loaded.DrawnDocument };
@@ -93,6 +94,7 @@ export function FileMenu(props: FileMenuProps) {
   const [pictureId, printId, documentId, xmlId] = [useId(), useId(), useId(), useId()];
   const databaseId = useId();
   const [databased, setDatabased] = useState<Databased | undefined>(undefined);
+  const [isDynamoOpen, setIsDynamoOpen] = useState(false);
   const drawnId = useId();
   const [drawn, setDrawn] = useState(false);
   const [whole, setWhole] = useState(false);
@@ -174,6 +176,9 @@ export function FileMenu(props: FileMenuProps) {
             onClick={() => setDatabased(databasedNow(stage))}
           />
         ) : null}
+        {editor === undefined || !hasDynamo(editor.page()) ? null : (
+          <MenuItem title={words.asDynamo} onClick={() => setIsDynamoOpen(true)} />
+        )}
         {files.includes('md') ? null : (
           <MenuItem title={words.toDocument} onClick={() => setDrawn(true)} />
         )}
@@ -206,6 +211,9 @@ export function FileMenu(props: FileMenuProps) {
       {stage === undefined || readOnly ? null : (
         <XmlWindow id={xmlId} stage={stage} written={written} words={words} />
       )}
+      {isDynamoOpen && stage !== undefined ? (
+        <DynamoWindow stage={stage} words={words} onClose={() => setIsDynamoOpen(false)} />
+      ) : null}
       <DatabaseWindow id={databaseId} of={databased} words={words} />
       <PictureWindow id={pictureId} of={pictured} words={words} onDownload={onDownload} />
       <PrintWindow id={printId} of={pictured} words={words} onPrint={props.onPrint} />

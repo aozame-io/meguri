@@ -15,6 +15,7 @@ const mdx = { extension: '.mdx', type: 'text/mdx' };
 const TOLD = {
   mmd: { extension: '.mmd', type: 'text/vnd.mermaid' },
   sql: { extension: '.sql', type: 'application/sql' },
+  dynamo: { extension: '.dynamo', type: 'text/x-dynamodb-design' },
 } as const;
 type Form = DiagramFormat | keyof typeof TOLD;
 
@@ -32,14 +33,14 @@ export function formOf(name: string): Form | undefined {
   if (/\.(?:mdx?|markdown)$/u.test(lower)) return 'md';
   if (/\.(?:mmd|mermaid)$/u.test(lower)) return 'mmd';
   if (lower.endsWith('.sql')) return 'sql';
+  if (lower.endsWith('.dynamo')) return 'dynamo';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
 }
 
+const isToldForm = (form: Form | undefined): form is keyof typeof TOLD =>
+  form !== undefined && form in TOLD;
 /** Whether a file of this name has only what its text tells of a drawing. */
-export function isToldFile(name: string | undefined): boolean {
-  const form = formOf(name ?? '');
-  return form === 'mmd' || form === 'sql';
-}
+export const isToldFile = (name: string | undefined): boolean => isToldForm(formOf(name ?? ''));
 
 /** The name as the reader needs it to know the form: other names say nothing of it. */
 export const readAs = (name: string | undefined): { name: string | undefined } => ({
@@ -71,7 +72,7 @@ export function sameForm(before: string | undefined, name: string): string {
 /** All of a drawing of this name, as the app keeps it. */
 export function textFor(name: string, diagram: Diagram): string {
   const form = formOf(name);
-  return form === undefined || form === 'mmd' || form === 'sql'
+  return form === undefined || isToldForm(form)
     ? writeDiagram(diagram)
     : writeDiagram(diagram, form);
 }
@@ -92,6 +93,7 @@ export function kindsFor(
     md: [/x$/iu.test(name) ? mdx : md, json, drawio],
     mmd: [TOLD.mmd, json, drawio],
     sql: [TOLD.sql, json, drawio],
+    dynamo: [TOLD.dynamo, json, drawio],
   } as const;
   return forms[form].map(({ type, extension }) => ({
     description: `${description} (${extension})`,

@@ -228,6 +228,7 @@ export function linesOf(
   return [made, ...endText(made, edge.startLabel, -0.7), ...endText(made, edge.endLabel, 0.7)];
 }
 
+type Hears = (all: readonly Statement[], names?: ReadonlyMap<string, string>) => void;
 export type Home = {
   readonly layer: ThingId;
   readonly route: Line['route'];
@@ -238,7 +239,7 @@ export type Home = {
   /** Is told which step of a sequence diagram a thing is: `message 0` is the first message. */
   readonly mark?: ((id: ThingId, mark: string) => void) | undefined;
   /** Is told which words of the text each thing comes from, for the kinds of Mermaid in `more`. */
-  readonly says?: ((all: readonly Statement[]) => void) | undefined;
+  readonly says?: Hears | undefined;
   /** Is told which line of the text one on the page is, by its number among them. */
   readonly nameLine?: ((id: ThingId, number: number) => void) | undefined;
 };

@@ -7,7 +7,7 @@ import { guessed } from '../src/draw/text';
 import { siteFiles } from '../src/site/files';
 import { buildSite } from '../src/site/site';
 import { thingId } from './ids';
-import { button, cart, drawn, leads, screen, shop, switches } from './siteSamples';
+import { button, cart, drawn, leads, screen, shop, signIn, switches } from './siteSamples';
 
 const onPad = (from: string, to: string) =>
   leads(from, to, { trigger: { on: 'key', key: 'Pad A' } });
@@ -26,7 +26,7 @@ let view: Bun.WebView;
 
 beforeAll(async () => {
   const files = new Map<string, Blob>(
-    Object.entries({ shop, cart, switches, pads }).flatMap(([folder, diagram]) => {
+    Object.entries({ shop, cart, switches, pads, signIn }).flatMap(([folder, diagram]) => {
       const site = buildSite(diagram, { measure: guessed });
       return (site === undefined ? [] : siteFiles(site)).map(
         ({ name, file }) => [`/${folder}/${name}`, file] as const,
@@ -169,4 +169,28 @@ test('a button of a game controller goes on by one screen, however long it is he
   await until('two');
   await hold(true);
   await until('three');
+});
+
+test('where several lines begin at one place, a press asks which way', async () => {
+  await view.navigate(`${server.url.href}signIn/index.html`);
+  await until('login');
+  const ways = `[...document.querySelectorAll('dialog button')].map(({ textContent }) => textContent)`;
+  await click('#sign-in');
+  expect(await view.evaluate<string[]>(ways)).toEqual(['it worked', 'wrong password']);
+  await view.press('Escape');
+  await seen(`document.querySelector('dialog') === null`, '1');
+  await until('login');
+  await click('#sign-in');
+  await click('dialog button:last-child');
+  await until('failed');
+  await view.evaluate('back()');
+  await until('login');
+  await click('#sign-in');
+  await click('dialog button');
+  await until('home');
+  // From the screen itself: those are called as where they lead
+  await click('#home');
+  expect(await view.evaluate<string[]>(ways)).toEqual(['Login', 'Failed']);
+  await click('dialog button');
+  await until('login');
 });

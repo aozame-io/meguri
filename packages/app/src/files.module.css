@@ -81,6 +81,29 @@
   tab-size: 2;
 }
 
+.edit,
+.edit :has(> textarea) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.edit textarea {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: var(--najimu-space-m);
+  font-size: var(--najimu-text-s);
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+}
+
 .picture {
   display: flex;
   flex: 1;

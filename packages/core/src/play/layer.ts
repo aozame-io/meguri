@@ -1,5 +1,5 @@
 /** One screen of a drawing that is played: the real one or what is drawn, and the places on it that can be pressed. */
-import { ThingId, sure } from '../brands';
+import type { ThingId } from '../brands';
 import { add, minus, type Box, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import { catalogOf, propsOf } from '../catalog/placed';
@@ -9,10 +9,9 @@ import { boundsOf, type Scene } from '../draw/scene';
 import { screenOf, type Screens } from '../editor/screens';
 import { isUnheld, type FilmAct } from '../trigger';
 import { askWay } from './choosing';
-import type { Doing } from './doings';
+import { choiceOf, type Doing } from './doings';
 import { createFilms } from './films';
 import { nameOf } from './moves';
-import { saidBy } from './saying';
 import { createAreas, type Spot } from './scrollAreas';
 import { scrolledScreen } from './scrolling';
 import { px } from './sizes';
@@ -172,11 +171,10 @@ export function createLayer(page: Document, id: ThingId, tools: LayerTools): Lay
   const ask = (at: ThingId, ways: readonly Doing[]): void => {
     const box = spotNow(at)?.box;
     if (box === undefined) return;
-    const { lines } = view().scene;
+    const { scene } = view();
     const all = ways.map((doing) => {
-      const line = doing.does.flatMap((one) => ('go' in one ? [one.go.line] : []))[0];
-      const { when } = saidBy(lines.get(sure(ThingId, line ?? ''))?.line.text ?? []);
-      return { label: when || doing.label, take: () => tools.act(doing) };
+      const [label] = doing.does.flatMap((one) => ('go' in one ? [choiceOf(scene, one.go)] : []));
+      return { label: label ?? doing.label, take: () => tools.act(doing) };
     });
     askWay(frame, { ways: all, box, back: elements.get(at) });
   };

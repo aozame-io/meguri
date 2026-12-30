@@ -548,6 +548,10 @@ Mermaid 的 C4 图。修改方框中的文字，或把方框拖到另一个边�
 
 Mermaid 的图表和看板：饼图、XY 图、象限图、时间线、用户旅程图和看板。修改文本，图会改变；修改图，文本也会改变。拖动一个点，数值会改变；把卡片移到另一列，它就属于那一列。
 
+## diagrams-files--from-graphs
+
+由文本决定位置的 Mermaid 图：Git 图、架构图、方块图、需求图和桑基图。修改文字、画线或拖动方块，文本也会改变。流的粗细由写在上面的数值决定。
+
 ## diagrams-files--from-markdown
 
 Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
@@ -643,6 +647,10 @@ MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示
 ## diagrams-shapes--tables-as-drizzle
 
 同样的表，写成 Drizzle 的 schema（TypeScript）。“文件”菜单中的“导出表（SQL、Drizzle）…”可以按 PostgreSQL、MySQL 或 SQLite 导出。把 schema 粘贴到页面上，就会变成表。
+
+## diagrams-shapes--design-for-dynamo-db
+
+DynamoDB 的设计，从“要读取什么”（访问模式）开始。每个访问模式都有一条线，指向能够回答它的键或索引；只能读取整个表（Scan）时，线是红色的。这里添加一个索引后，线会随之改变。通过“文件”菜单可以导出为 CloudFormation。
 
 ## diagrams-shapes--relation-of-tables
 

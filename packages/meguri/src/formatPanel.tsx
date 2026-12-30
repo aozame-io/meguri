@@ -1,7 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { type Catalog, type Commands, NO_THING } from '@meguri-dev/core';
-import { canPaint, CELL, fromCatalog, isByRule, lookSeen } from '@meguri-dev/core/internal';
+import {
+  canPaint,
+  CELL,
+  fromCatalog,
+  hasDynamo,
+  isByRule,
+  lookSeen,
+} from '@meguri-dev/core/internal';
 
 import { AboutPart } from './aboutPart';
 import { AnchorPart } from './anchorPart';
@@ -28,6 +35,7 @@ import { FormPart } from './formPart';
 import { ToldPart } from './fromText';
 import { GuidesPart } from './guidesPart';
 import { KindPart } from './kindPart';
+import { later } from './later';
 import { LayerRow } from './layersPart';
 import { LayoutPart } from './layoutPart';
 import { FaintPart } from './legible';
@@ -65,6 +73,8 @@ import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
 import { WebFontsPart } from './webFontsPart';
 
+const DynamoPart = later(() => import('./dynamoPart'));
+
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
   math: boolean;
@@ -94,6 +104,7 @@ export function FormatPanel({
   forms,
 }: FormatPanelProps) {
   const chosen = editor.chosen();
+  const isDynamo = hasDynamo(editor.page());
   const shape = chosen.find((thing) => thing.kind === 'shape');
   const line = chosen.find((thing) => thing.kind === 'line');
   const first = shape ?? line;
@@ -105,6 +116,7 @@ export function FormatPanel({
         <SlidePart editor={editor} commands={commands} words={words} />
         <DataTableList editor={editor} commands={commands} words={words} />
         <DataProblems editor={editor} commands={commands} words={words} />
+        {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
         <PagePart editor={editor} words={words} math={math} />
         <LoosePart editor={editor} commands={commands} words={words} />
         <FaintPart editor={editor} commands={commands} words={words} />
@@ -152,6 +164,7 @@ export function FormatPanel({
         />
       )}
       <EnterPart commands={commands} words={words} />
+      {isDynamo ? <DynamoPart editor={editor} commands={commands} words={words} /> : null}
       <TablePart editor={editor} commands={commands} words={words} />
       <ToldPart commands={commands} words={words} onText={onText} />
       <ComponentPart commands={commands} words={words} />
