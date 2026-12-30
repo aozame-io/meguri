@@ -67,7 +67,6 @@ export const ZH: Readonly<Record<string, string>> = {
   'Office Network': '办公室网络',
   'Entities And Signs': '实体与符号',
   'Database Tables': '数据库表',
-  'Only Tables': '只绘制表',
   'Relation Of Tables': '表之间的关系',
   'Tables And Sql': '表与 SQL',
   'Sql Of Drawn Tables': '手绘表的 SQL',

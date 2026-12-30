@@ -52,10 +52,7 @@ const backdropAs = ({ backdrop }: Page, pictures: Pictures): unknown =>
     : backdrop;
 function pageAs(page: Page, pictures: Pictures): string {
   const { kept } = page;
-  const drawio =
-    kept === undefined
-      ? undefined
-      : writeXml({ ...kept.page, children: [without(kept.model, 'root')] });
+  const drawio = kept && writeXml({ ...kept.page, children: [without(kept.model, 'root')] });
   const comments = (page.comments ?? []).map((one) => `        ${JSON.stringify(commentAs(one))}`);
   const things = page.things.map((thing) => `        ${JSON.stringify(thingAs(thing, pictures))}`);
   return lines(

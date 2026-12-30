@@ -5,7 +5,6 @@ import { DiagramEditor, DiagramView, type DiagramEditorProps, newDiagram } from 
 
 import { inEnglish } from '../texts/language';
 import {
-  addTable,
   beginWithSql,
   giveMeaning,
   giveSql,
@@ -53,15 +52,9 @@ export const DatabaseTables: Story = {
   play: inEnglish(referToMember),
 };
 
-/** With `only="database"` nothing but tables can be drawn, and the editor has only what they need: a button adds one, a double click on a column goes to its fields, and an arrow of a table that is dragged to another one makes that refer to it. */
-export const OnlyTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
-  play: inEnglish(addTable),
-};
-
 /** A line between two tables is about what it means, not how it looks: which column refers to which table, how many can belong to one, and what follows when that one is deleted. The signs at its ends follow. */
 export const RelationOfTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(relateOnce),
 };
 
@@ -71,9 +64,9 @@ export const TablesAndSql: Story = {
   play: inEnglish(readInSql),
 };
 
-/** Tables that were drawn by hand get their SQL too: “Edit as SQL” above them, then “Make SQL of the tables”. Without `only`, that is “Edit as text” in the File menu. A table that is added later comes into the SQL, wherever it stands. */
+/** Tables that were drawn by hand get their SQL too: “Edit as text” in the File menu, then “Make SQL of the tables”. A table that is added later comes into the SQL, wherever it stands. */
 export const SqlOfDrawnTables: Story = {
-  args: { label: 'A lending library', defaultDiagram: lending, only: 'database' },
+  args: { label: 'A lending library', defaultDiagram: lending },
   play: inEnglish(giveSql),
 };
 

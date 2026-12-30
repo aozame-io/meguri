@@ -13,7 +13,6 @@ import { EditingItems, LinkItem, PictureItem } from './editingItems';
 import { TextWindow } from './fromText';
 import { keysOf } from './keyNames';
 import { StartHint } from './startHint';
-import { TableItems } from './tableItems';
 import type { TemplateWindow } from './templateWindow';
 import type { DiagramWords } from './words';
 
@@ -63,8 +62,7 @@ export function Drawing({ hostRef, helpId, stage, ...rest }: DrawingProps) {
     styleId,
     onStyle: () => setStyle({ text: stage?.commands.styleText() ?? '', turn: style.turn + 1 }),
   };
-  const Editing = words.offers?.only === undefined ? EditingItems : TableItems;
-  const Items = rest.readOnly ? LookingItems : Editing;
+  const Items = rest.readOnly ? LookingItems : EditingItems;
   const menu = stage === undefined ? null : <Items {...items} stage={stage} />;
   return (
     <>
