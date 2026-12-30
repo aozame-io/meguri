@@ -52,6 +52,7 @@ import { sightOf } from './sight';
 import { sizing } from './sizing';
 import { filled } from './slideRoom';
 import { slideCommands } from './slides';
+import { asHere, type Stamp } from './softening';
 import { stacking } from './stackCommands';
 import { slotAt, slotted, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
@@ -78,8 +79,6 @@ export type CommandOptions = Pick<HtmlOptions, 'only' | 'onHtml'> & {
   workflow?: (() => WorkflowRules | undefined) | undefined;
   onDetails?: (() => void) | undefined;
 };
-/** What can be put on the page: a new shape by its name, or copies of things. */
-export type Stamp = string | readonly Thing[];
 type Copies = { readonly page: Page; readonly ids: readonly ThingId[] };
 export type Commands = ReturnType<typeof createCommands>;
 
@@ -159,7 +158,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
 
   /** Things from elsewhere, below all that is on the page. */
   const stampBelow = (things: readonly Thing[]): void => {
-    const { page, ids } = withNew(things, center(), undefined);
+    const { page, ids } = withNew(asHere(editor, things), center(), undefined);
     const [all, box] = [editor.bounds(), editor.boundsIn(page, ids)];
     const by =
       // Below a slide it would be out of it
@@ -184,7 +183,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
 
   const brought = (things: readonly Thing[], point?: Point, isTold = false): void => {
     if (point === undefined) (isTold ? stampBelow : pasting)(things);
-    else add(things, point);
+    else add(isTold ? asHere(editor, things) : things, point);
     show();
   };
   const htmls = htmlCommands(editor, { ...options, bring: brought });

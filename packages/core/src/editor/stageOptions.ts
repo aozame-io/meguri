@@ -6,13 +6,14 @@ import type { HtmlLeftOut } from '../draw/htmlPicture';
 import type { ScreenPictures } from '../draw/standIns';
 import type { Diagram, Page } from '../model';
 import type { WorkflowRules } from '../workflow/workflow';
-import type { Commands, Stamp } from './commands';
+import type { Commands } from './commands';
 import type { MenuAsked } from './doubleClick';
 import type { Editor } from './editor';
 import type { Lead } from './links';
 import type { PinOptions } from './pins';
 import type { Screens } from './screens';
 import type { Prompts } from './slotMarks';
+import type { Stamp } from './softening';
 import type { Typing } from './typing';
 
 export type StageOptions = {

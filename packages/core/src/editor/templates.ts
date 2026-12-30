@@ -5,9 +5,9 @@ import { newShape } from '../file/fresh';
 import { richOf, type Shape, type Thing } from '../model';
 import { INHERIT } from '../shapes/tableEdges';
 import { CELL, ROW, TABLE } from '../shapes/tables';
-import type { Stamp } from './commands';
 import { newRow } from './dataRows';
 import { freshShape, isScreen, NAMED_SCREEN, ROW_STACK, SECTION, sizeOf } from './newShapes';
+import type { Stamp } from './softening';
 
 export const UML_CLASS = 'umlClass';
 export const TITLED_TABLE = 'titledTable';

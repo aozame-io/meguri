@@ -7,13 +7,13 @@ import { familyOf, type Family } from '../shapes/place';
 import { isTable, spotOf } from '../shapes/tables';
 import { stepOf } from '../workflow/workflow';
 import type { AddingOptions } from './adding';
-import type { Stamp } from './commands';
 import { BEFORE_STEP, continuing, fresh, type ContinuingOptions } from './continuing';
 import { emptyScreen, isDraft } from './drafts';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
 import { AWAY } from './sideArrows';
 import { WAYS } from './sideWays';
+import type { Stamp } from './softening';
 
 /** Between two that hang on the same one. */
 export const APART = 20;

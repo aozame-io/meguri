@@ -39,3 +39,5 @@ export function wasOpen(): string | undefined {
 export const CATALOGS = 'meguri.catalogs';
 /** The kinds that are open in the list of shapes. */
 export const OPEN_SHAPES = 'meguri.openShapes';
+/** Whether new drawings begin in black and white, once somebody has turned the soft colors off. */
+export const PLAIN = 'meguri.plain';

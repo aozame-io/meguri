@@ -63,7 +63,7 @@ import s from './diagram.module.css';
  */
 export function DiagramEditor(props: DiagramEditorProps) {
   const { label, diagram, defaultDiagram, name = 'diagram', readOnly = false } = props;
-  const { className, paper = 'theme', scenario } = props;
+  const { className, paper = 'theme', scenario, softColors = false } = props;
   const locale = useLocale(props.locale);
   const words = useWords(locale, props);
   const helpId = useId();
@@ -144,6 +144,7 @@ export function DiagramEditor(props: DiagramEditorProps) {
   useEffect(() => {
     stage?.editor.set({ fixed: readOnly, whitePaper: paper === 'white', scenario });
   }, [stage, readOnly, paper, scenario]);
+  useEffect(() => stage?.editor.set({ soft: softColors }), [stage, softColors]);
   useEffect(() => {
     const now = latestRef.current;
     // It runs for a new stage too, which has this drawing already

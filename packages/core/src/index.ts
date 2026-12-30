@@ -100,7 +100,8 @@ export type {
   TextStyle,
   WordStyle,
 } from './style';
-export type { Commands, Stamp } from './editor/commands';
+export type { Commands } from './editor/commands';
+export type { Stamp } from './editor/softening';
 export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
 export type { ScreenAsk, Screens } from './editor/screens';

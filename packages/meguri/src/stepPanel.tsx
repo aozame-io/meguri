@@ -99,7 +99,7 @@ export function StepPanel({
   workflow,
   ...props
 }: FormatPanelProps & { workflow: WorkflowOptions }) {
-  const { editor, commands, words, math } = props;
+  const { editor, commands, words, math, onSoft } = props;
   const [, setVersion] = useState(0);
   const chosen = commands.chosenStep();
   if (chosen !== undefined)
@@ -130,7 +130,9 @@ export function StepPanel({
   return (
     <>
       <Problems {...props} />
-      {all.length === 0 ? <PagePart editor={editor} words={words} math={math} /> : null}
+      {all.length === 0 ? (
+        <PagePart editor={editor} commands={commands} words={words} math={math} onSoft={onSoft} />
+      ) : null}
       <ArrangePart commands={commands} words={words} />
       <LayoutPart editor={editor} commands={commands} words={words} />
     </>

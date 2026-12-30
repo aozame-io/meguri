@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Stage } from '@meguri-dev/core';
+import type { Stage, Stamp } from '@meguri-dev/core';
 import {
   FILMS,
   isComposing,
@@ -54,16 +54,18 @@ export type PaletteProps = OfferProps & {
 
 function OfferedShape({ shape, stage, words, onAdded }: OfferProps & { shape: string }) {
   const name = words.shapeNames[shape] ?? shape;
+  const made = (): Stamp => {
+    const what = stampOf(shape, name);
+    return stage()?.commands.colored(what) ?? what;
+  };
   return (
     <Tool
       className={s['shape']}
       title={name}
       aria-label={name}
-      onPointerDown={(event: PressEvent) =>
-        dragIn(event, { stage, what: stampOf(shape, name), onAdded })
-      }
+      onPointerDown={(event: PressEvent) => dragIn(event, { stage, what: made(), onAdded })}
       onClick={(event: ClickEvent) => {
-        const what = stampOf(shape, name);
+        const what = made();
         if (event.altKey && stage()?.commands.addJoined(what) === true) {
           onAdded(event);
           return;

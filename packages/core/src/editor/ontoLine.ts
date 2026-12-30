@@ -8,11 +8,11 @@ import { pointAlong } from '../lines/route';
 import { endAt, type Line, type Page, type Thing } from '../model';
 import { isLocked } from '../shapes/place';
 import type { AddingOptions } from './adding';
-import type { Stamp } from './commands';
 import { containerAt } from './containers';
 import type { Editor } from './editor';
 import { moved } from './edits';
 import { withRoomAt, type Axis } from './makingRoom';
+import type { Stamp } from './softening';
 
 /** As near as this, in pixels on the screen, it is meant for the line. */
 const NEAR = 10;

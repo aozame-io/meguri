@@ -129,6 +129,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Finer Letters': '文字の細かい設定',
     'Fonts Of The Drawing': '図のフォント',
     'Font With Some Letters': '一部の字だけのフォント',
+    'Soft Colors': '薄い色',
     'Lines And Corners': '線と角',
     Effects: '効果',
     Crossings: '線の交差',
