@@ -1140,7 +1140,8 @@ it, unless something in it is set.
   earlier and have no visible start.
 
 A line between shapes has “Drawn with”, “Width along the line”, “Wavering” and “Paints over the line” too, under “More about the
-line”. The paints go over its arrows as well. A line that is a form of its own, such as a pipe or a wide arrow, has none of them.
+line”. The paints go over its arrows as well. “Pull it on the drawing” works there too, for the widths
+and for gradients. A line that is a form of its own, such as a pipe or a wide arrow, has none of them.
 
 They are drawn in images and in the CSS of a shape as well, where CSS has a word for them. In a `.drawio` file they are kept under
 names of this editor, and diagrams.net shows a usual line. Shapes that look hand-drawn have the usual line only.

@@ -165,7 +165,7 @@ describe('pulling it on the drawing', () => {
     });
     editor.set({ view: { x: 0, y: 0, scale: 1 } });
     editor.select(thingIds('a'));
-    commands.blend(0);
+    commands.blend({ of: 'fill', paint: 0 });
     const now = (): Paint | undefined => paintsIn(editor.page())?.[0];
     /** Takes hold of a handle a little beside its middle, as a hand does, and lets go of it elsewhere. */
     const pull = (name: string, by: readonly [number, number], shift = false): void => {
@@ -236,17 +236,17 @@ describe('pulling it on the drawing', () => {
   test('Escape is done with it, and so is choosing nothing', () => {
     const { editor, commands } = open(paint({ as: 'linear' }));
     expect(blendingKey(editor, new KeyboardEvent('keydown', { key: 'a' }))).toBe(false);
-    expect(commands.blended()?.index).toBe(0);
+    expect(commands.blended()).toMatchObject({ of: 'fill', index: 0 });
     expect(blendingKey(editor, new KeyboardEvent('keydown', { key: 'Escape' }))).toBe(true);
     expect(commands.blended()).toBeUndefined();
-    commands.blend(0);
+    commands.blend({ of: 'fill', paint: 0 });
     editor.select([]);
     expect(commands.blended()).toBeUndefined();
   });
   test('a pattern, a paint that is gone, and a drawing to look at have none', () => {
     const { editor, commands } = open(paint({ as: 'dots' }));
     expect(commands.blended()).toBeUndefined();
-    commands.blend(4);
+    commands.blend({ of: 'fill', paint: 4 });
     expect(commands.blended()).toBeUndefined();
     const other = open(paint({ as: 'linear' }));
     other.editor.set({ fixed: true });

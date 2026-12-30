@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Line } from '@meguri-dev/core';
+import type { Commands, Line } from '@meguri-dev/core';
 import {
   ARROW_KEYS,
   arrowOf,
@@ -91,7 +91,13 @@ const isFine = ({ start, end, apart, flow, jump, follows, look }: Line): boolean
   [start, end].some(({ head, size }) => head !== 'none' && size !== NO_ARROW.size);
 
 /** The way of lines, and what stands at their ends. */
-export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line }) {
+export function LinePart({
+  editor,
+  commands,
+  words,
+  ids,
+  line,
+}: SomeProps & { commands: Commands; line: Line }) {
   const set = (change: Partial<Line>, group?: string): void => {
     editor.edit((page) => withLine(page, ids, change), group === undefined ? {} : { group });
   };
@@ -284,7 +290,7 @@ export function LinePart({ editor, words, ids, line }: SomeProps & { line: Line 
             onChange={(size) => set({ jump: line.jump && { ...line.jump, size } }, 'jump')}
           />
         )}
-        <LineLookRows {...{ editor, words, ids, line }} />
+        <LineLookRows {...{ editor, commands, words, ids, line }} />
       </Fold>
     </section>
   );
