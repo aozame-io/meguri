@@ -2,6 +2,7 @@
  * Goes through a drawing along its lines: one shape in sight with what is joined with it, and a press on another one
  * goes on to that. The drawing itself stays as it is.
  */
+import { NO_THING, type ThingId } from '../brands';
 import type { Formulas } from '../draw/formulas';
 import { sceneOf } from '../draw/scene';
 import { measuring } from '../draw/text';
@@ -26,10 +27,10 @@ export type ExplorerOptions = {
 };
 export type Explorer = {
   /** The shape that all is seen from; `undefined` when no line of the page joins two shapes. */
-  readonly now: () => { readonly id: string; readonly name: string } | undefined;
+  readonly now: () => { readonly id: ThingId; readonly name: string } | undefined;
   /** How many shapes one line leads to from there, and how many lead there. */
   readonly counts: () => { readonly in: number; readonly out: number };
-  readonly go: (id: string) => void;
+  readonly go: (id: ThingId) => void;
   readonly canGoBack: () => boolean;
   readonly back: () => void;
   /** How many lines away from it shapes are shown: 1 at first. */
@@ -59,17 +60,17 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
   const { page, more = (count) => `+${String(count)}`, onChange } = options;
   const scene = sceneOf(page, { measure: measuring(host.ownerDocument), live: false });
   const joins = joinsOf(scene);
-  const isJoined = (id: string | undefined): id is string =>
+  const isJoined = (id: ThingId | undefined): id is ThingId =>
     id !== undefined && joins.beside(id, 'both').length > 0;
-  const chosen = scene.family.byId.get(options.start ?? '');
+  const chosen = scene.family.byId.get(options.start ?? NO_THING);
   const wanted = joins.whole(chosen?.kind === 'line' ? chosen.from.thing : chosen?.id);
   const first = isJoined(wanted) ? wanted : busiest(joins);
   let way: Way = 'both';
   let levels = 1;
-  let past: readonly string[] = first === undefined ? [] : [first];
+  let past: readonly ThingId[] = first === undefined ? [] : [first];
   let opened: ReadonlySet<string> = new Set();
-  const at = (): string | undefined => past.at(-1);
-  const reached = () => reachedFrom(joins, { start: at() ?? '', levels, way, opened });
+  const at = (): ThingId | undefined => past.at(-1);
+  const reached = () => reachedFrom(joins, { start: at() ?? NO_THING, levels, way, opened });
   let seen = reached();
   const drawn = (): Diagram => ({
     pages: [first === undefined ? { ...page, things: [] } : nearbyPage(scene, joins, seen, more)],
@@ -118,7 +119,7 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
     mark();
     onChange?.();
   }
-  function go(id: string): void {
+  function go(id: ThingId): void {
     const whole = joins.whole(id);
     if (!isJoined(whole) || whole === at()) return;
     past = [...past, whole];
@@ -140,7 +141,7 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
 
   return {
     now() {
-      const placed = scene.placed.get(at() ?? '');
+      const placed = scene.placed.get(at() ?? NO_THING);
       if (placed === undefined) return undefined;
       const { shape, said } = placed;
       return {
@@ -151,8 +152,8 @@ export function createExplorer(host: HTMLElement, options: ExplorerOptions): Exp
       };
     },
     counts: () => ({
-      in: joins.beside(at() ?? '', 'in').length,
-      out: joins.beside(at() ?? '', 'out').length,
+      in: joins.beside(at() ?? NO_THING, 'in').length,
+      out: joins.beside(at() ?? NO_THING, 'out').length,
     }),
     go,
     canGoBack: () => past.length > 1,

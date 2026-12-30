@@ -1,6 +1,7 @@
 /** The line around a shape and its corners, where they are not the usual ones. */
 import { describe, expect, test } from 'bun:test';
 
+import { NO_THING } from '../src/brands';
 import { drawSvg } from '../src/draw/svg';
 import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
@@ -8,15 +9,21 @@ import { newDiagram, newPage, type Diagram, type Shape } from '../src/model';
 import type { Paint } from '../src/paint';
 import { radiiOf, radiusRule, withRadii, withRadius } from '../src/shapes/corners';
 import { CORNER_RADII, CORNER_SMOOTH } from '../src/shapes/form';
+import { thingId } from './ids';
 
 const holding = (change: Partial<Shape>): Diagram => {
   const page = newPage('One');
   const box = { x: 0, y: 0, width: 200, height: 100 };
-  const made = newShape('rectangle', page.things[0]?.id ?? '', box);
-  const shape = { ...made, id: 'a', ...change, look: { ...made.look, ...change.look } };
+  const made = newShape('rectangle', thingId(page.things[0]?.id ?? ''), box);
+  const shape = {
+    ...made,
+    id: thingId('a'),
+    ...change,
+    look: { ...made.look, ...change.look },
+  };
   return { ...newDiagram(), pages: [{ ...page, things: [...page.things, shape] }] };
 };
-const LOOK = newShape('rectangle', '', { x: 0, y: 0, width: 1, height: 1 }).look;
+const LOOK = newShape('rectangle', NO_THING, { x: 0, y: 0, width: 1, height: 1 }).look;
 const shapeIn = ({ pages: [page] }: Diagram): Shape => {
   const found = page?.things.find((thing) => thing.kind === 'shape');
   if (found === undefined) throw new Error('no shape');

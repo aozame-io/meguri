@@ -10,6 +10,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Shape } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const read = (style: string, size = 'width="200" height="60"'): Promise<Diagram> =>
@@ -30,9 +31,9 @@ function open(diagram: Diagram) {
     newText: () => 'Text',
     visit: () => undefined,
   });
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   const placed = () => {
-    const found = editor.scene().placed.get('a');
+    const found = editor.scene().placed.get(thingId('a'));
     if (found === undefined) throw new Error('not drawn');
     return found;
   };

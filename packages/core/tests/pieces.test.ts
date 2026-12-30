@@ -13,12 +13,19 @@ import type { Shape } from '../src/model';
 import { apartOf, dividedForms } from '../src/shapes/dividing';
 import type { Way } from '../src/shapes/knots';
 import { closed, ellipse } from '../src/shapes/path';
+import { thingId, thingIds } from './ids';
 import { drawing, made } from './stackSamples';
 
 const at = (x: number, y: number, width = 100, height = 100) => ({ x, y, width, height });
 const boxes = (): Shape[] => {
-  const red = made('red', [100, 100], { parent: 'layer', box: at(0, 0) });
-  const blue = made('blue', [100, 100], { parent: 'layer', box: at(50, 50) });
+  const red = made(thingId('red'), [100, 100], {
+    parent: thingId('layer'),
+    box: at(0, 0),
+  });
+  const blue = made(thingId('blue'), [100, 100], {
+    parent: thingId('layer'),
+    box: at(50, 50),
+  });
   return [
     { ...red, text: [{ text: 'Red' }], look: { ...red.look, fill: '#ff0000' } },
     { ...blue, look: { ...blue.look, fill: '#0000ff' } },
@@ -105,7 +112,10 @@ describe('a shape that was made of others', () => {
   test('taken apart, each stands where it stood, in the same order', () => {
     const { commands, all, boxOf, editor } = opened([
       ...boxes(),
-      made('green', [20, 20], { parent: 'layer', box: at(140, 140, 20, 20) }),
+      made(thingId('green'), [20, 20], {
+        parent: thingId('layer'),
+        box: at(140, 140, 20, 20),
+      }),
     ]);
     commands.combine('unite');
     commands.takeApart();
@@ -133,16 +143,19 @@ describe('a shape that was made of others', () => {
   test('one that is made of others can be in another, and comes back as it was', () => {
     const { commands, editor, one, all } = opened([
       ...boxes(),
-      made('green', [20, 20], { parent: 'layer', box: at(10, 10, 20, 20) }),
+      made(thingId('green'), [20, 20], {
+        parent: thingId('layer'),
+        box: at(10, 10, 20, 20),
+      }),
     ]);
-    editor.select(['red', 'blue']);
+    editor.select(thingIds('red', 'blue'));
     commands.combine('unite');
-    editor.select(['red', 'green']);
+    editor.select(thingIds('red', 'green'));
     commands.combine('subtract');
     expect(one().way?.starts).toHaveLength(1);
     commands.takeApart();
     expect(all()).toHaveLength(2);
-    editor.select(['red']);
+    editor.select(thingIds('red'));
     expect(commands.madeBy()).toBe('unite');
   });
   test('a moved point makes it an outline as any other', () => {
@@ -199,7 +212,10 @@ describe('cut into pieces', () => {
     expect(all()).toHaveLength(2);
   });
   test('a bar over a box leaves two parts of the box', () => {
-    const bar = made('bar', [200, 20], { parent: 'layer', box: at(-50, 40, 200, 20) });
+    const bar = made(thingId('bar'), [200, 20], {
+      parent: thingId('layer'),
+      box: at(-50, 40, 200, 20),
+    });
     const [box] = boxes();
     if (box === undefined) throw new Error('no box');
     const { commands, all } = opened([box, bar]);
@@ -207,7 +223,10 @@ describe('cut into pieces', () => {
     expect(all()).toHaveLength(5);
   });
   test('one that lies all behind another is gone', () => {
-    const small = made('small', [20, 20], { parent: 'layer', box: at(60, 60, 20, 20) });
+    const small = made(thingId('small'), [20, 20], {
+      parent: thingId('layer'),
+      box: at(60, 60, 20, 20),
+    });
     const cells = dividedForms([
       closed([60, 60], [80, 60], [80, 80], [60, 80]),
       closed([0, 0], [100, 0], [100, 100], [0, 100]),

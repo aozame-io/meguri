@@ -14,6 +14,7 @@ import {
 
 import { partThings } from '../../core/src/iconSet';
 import { drawnBy } from '../../core/src/templates/drawnAlone';
+import { thingId } from '../../core/tests/ids';
 import { areSetsFirst, partsFor, shapesFor } from '../../meguri/src/offered';
 import { wordsOf } from '../../meguri/src/words';
 import source from '../icons/aws-icons-mermaid.json' with { type: 'json' };
@@ -128,11 +129,11 @@ test('every group has its picture, but for those that AWS draws without one', ()
 });
 
 test.each(plans.map((plan) => [plan.name, plan] as const))('“%s” is whole', (_, plan) => {
-  const things = partThings(plan, parts, { layer: 'layer', route: 'around' });
+  const things = partThings(plan, parts, { layer: thingId('layer'), route: 'around' });
   expect(things).toHaveLength(plan.things.length + plan.lines.length);
   const byId = new Map(things.map((thing) => [thing.id, thing]));
   things.forEach((thing) => {
-    const home = byId.get(thing.parent ?? '');
+    const home = byId.get(thingId(thing.parent ?? ''));
     if (thing.kind !== 'shape' || home?.kind !== 'shape') return;
     // Below the title of its frame, and within its edges
     const { x, y, width, height } = thing.box;

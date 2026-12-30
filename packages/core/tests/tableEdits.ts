@@ -6,6 +6,7 @@ import { inserted, patched, removed, withLine, withLook, withText } from '../src
 import { newLine } from '../src/file/fresh';
 import { arrowOf } from '../src/looks';
 import { endAt, NO_ARROW, richOf, type Line, type Shape } from '../src/model';
+import { thingId } from './ids';
 import { told, type Told } from './toldEditor';
 
 export const ENTITIES = [
@@ -66,7 +67,12 @@ function edited({ editor, commands, things }: Told, kind: number, pick: Pick): v
     () => editor.edit((page) => removed(page, row === undefined ? [] : [row.id])),
     () => {
       if (row === undefined) return;
-      const next = { ...row, id: `new${String((made += 1))}`, told: undefined, text: label };
+      const next = {
+        ...row,
+        id: thingId(`new${String((made += 1))}`),
+        told: undefined,
+        text: label,
+      };
       editor.edit((page) => inserted(page, [{ ...next, box: { ...row.box, y: row.box.y + 1 } }]));
     },
     () =>

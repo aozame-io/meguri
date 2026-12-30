@@ -15,6 +15,7 @@ import {
   type Page,
   type Sketch,
 } from '../../core/src/model';
+import { thingId, thingIds } from '../../core/tests/ids';
 import { BOX, cells, fileOf, vertex } from '../../core/tests/samples';
 import { canvas, clear, click, open, press, shape, thing, thingsOf } from './editorStage';
 
@@ -75,14 +76,14 @@ describe('a shape drawn by hand', () => {
   });
   test('is written as the style of diagrams.net, and taken back', async () => {
     const on = changed(await box('fillColor=#ffcc99;'), (page) =>
-      withTableLook(page, ['a'], { sketch: { fill: 'zigzag', gap: 6 } }),
+      withTableLook(page, thingIds('a'), { sketch: { fill: 'zigzag', gap: 6 } }),
     );
     const file = writeDrawio(on);
     expect(file).toContain('sketch=1;fillStyle=zigzag;hachureGap=6;');
     const again = await readDrawio(file);
     expect(shape(again, 'a').look).toEqual(shape(on, 'a').look);
     const off = writeDrawio(
-      changed(again, (page) => withTableLook(page, ['a'], { sketch: undefined })),
+      changed(again, (page) => withTableLook(page, thingIds('a'), { sketch: undefined })),
     );
     expect(off).toContain('sketch=0;');
     expect(off).not.toContain('fillStyle');
@@ -93,7 +94,7 @@ describe('a shape drawn by hand', () => {
     );
     expect(first).toBe(again ?? '');
     const other = changed(await box('sketch=1;'), (page) =>
-      patched(page, ['a'], (it) => ({ ...it, id: 'other' })),
+      patched(page, ['a'], (it) => ({ ...it, id: thingId('other') })),
     );
     expect(drawSvg(other)).not.toBe(first ?? '');
   });

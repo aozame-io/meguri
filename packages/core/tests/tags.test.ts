@@ -7,6 +7,7 @@ import { createEditor } from '../src/editor/editor';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
 import { diagramFromText } from '../src/written/written';
+import { thingIds } from './ids';
 import { cells, fileOf } from './samples';
 
 function open(diagram: Diagram) {
@@ -31,16 +32,16 @@ const flow = () => open(diagramFromText('flowchart LR\n  a --> b\n  b --> c'));
 test('things get a tag, are chosen by it, and lose it', () => {
   const { editor, commands, ids } = flow();
   const [a = '', b = '', c = ''] = ids;
-  editor.select([a, b]);
+  editor.select(thingIds(a, b));
   commands.putTag('draft', true);
-  editor.select([b, c]);
+  editor.select(thingIds(b, c));
   commands.putTag('api', true);
   expect(commands.tags()).toEqual([
     { name: 'api', count: 2, hidden: false },
     { name: 'draft', count: 2, hidden: false },
   ]);
   commands.chooseTag('draft');
-  expect(editor.selection()).toEqual([a, b]);
+  expect(editor.selection()).toEqual(thingIds(a, b));
   commands.putTag('draft', false);
   expect(commands.tags().map(({ name }) => name)).toEqual(['api']);
 });
@@ -48,7 +49,7 @@ test('things get a tag, are chosen by it, and lose it', () => {
 test('all with a tag are hidden and shown, and the lines to them go along', () => {
   const { editor, commands, ids } = flow();
   const [a = '', b = '', c = '', ab = '', bc = ''] = ids;
-  editor.select([a, c]);
+  editor.select(thingIds(a, c));
   commands.putTag('draft', true);
   commands.hideTag('draft', true);
   expect(editor.selection()).toEqual([]);
@@ -70,9 +71,9 @@ test('files of both forms keep the tags', async () => {
   expect(editor.page().things.find(({ id }) => id === 'a')?.tags).toEqual(['api', 'draft']);
   // Not touched, it stays as it is written
   expect(writeDiagram(editor.diagram(), 'drawio')).toContain('tags="api  draft"');
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.putTag('new', true);
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.putTag('api', false);
   const saved = writeDiagram(editor.diagram(), 'drawio');
   expect(saved).toContain('tags="draft"');

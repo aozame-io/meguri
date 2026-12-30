@@ -1,4 +1,5 @@
 /** The tables of a page as the statements that make them. */
+import type { ThingId } from '../brands';
 import { DiagramError } from '../file/error';
 import type { Diagram } from '../model';
 import {
@@ -30,7 +31,7 @@ const actionOn = (when: string, what = ''): string => {
 export function groupsIn(
   columns: readonly Column[],
   kind: 'UK' | 'IX',
-): { readonly key: string; readonly ids: readonly string[] }[] {
+): { readonly key: string; readonly ids: readonly ThingId[] }[] {
   const all = columns.flatMap(({ id, keys }) =>
     keys
       .filter((key) => key.startsWith(kind))
@@ -65,7 +66,7 @@ export function wordsFor(dialect: Dialect, { tables, references }: Database) {
   const nameOf = ({ name }: DataTable): string => name.split('.').map(quoted).join('.');
   const byId = new Map(tables.map((table) => [table.id, table]));
   const columns = new Map(tables.flatMap((table) => table.columns.map((one) => [one.id, one])));
-  const listed = (ids: readonly string[]): string =>
+  const listed = (ids: readonly ThingId[]): string =>
     ids.map((id) => quoted(columns.get(id)?.name ?? '')).join(', ');
 
   const foreign = ({ to, columns: own, targets, onDelete, onUpdate }: Reference): string => {
@@ -135,7 +136,7 @@ export function wordsFor(dialect: Dialect, { tables, references }: Database) {
     ].map((text) => `COMMENT ON ${text};`);
 
   /** MySQL takes only the beginning of a long text into an index. */
-  const begun = (id: string): string => {
+  const begun = (id: ThingId): string => {
     const column = columns.get(id);
     const isLong =
       dialect === 'mysql' &&

@@ -6,6 +6,7 @@ import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { plain, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { clear, click, key, onScreen, open, press, thing, thingsOf } from './editorStage';
 
@@ -48,7 +49,7 @@ test('the buttons write at the ends, beside the line', async () => {
   expect(start?.placed?.y).toBe(12);
   // It has no size to pull
   expect(all('[data-handle], [data-side], [data-turn]')).toHaveLength(0);
-  expect(start?.parent).toBe('l');
+  expect(start?.parent).toBe(thingId('l'));
   const file = writeDrawio(now());
   const again = await readDrawio(file);
   expect(thingsOf(again).filter(({ parent }) => parent === 'l')).toHaveLength(2);

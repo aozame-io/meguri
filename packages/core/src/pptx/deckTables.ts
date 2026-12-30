@@ -1,4 +1,5 @@
 /** Tables of a PowerPoint file. Most of how a cell looks is said by the style of the table, for each part of it. */
+import { ThingId, sure } from '../brands';
 import { newShape } from '../file/fresh';
 import { el, type XmlElement } from '../file/xml';
 import type { Shape } from '../model';
@@ -176,7 +177,7 @@ const sum = (all: readonly number[]): number => all.reduce((one, other) => one +
 /** The table with its rows and cells, each in the one before. */
 export function tableFrom(
   table: XmlElement,
-  { id, parent, box, about }: { id: string; parent: string; box: Shape['box']; about: About },
+  { id, parent, box, about }: { id: ThingId; parent: ThingId; box: Shape['box']; about: About },
   by: Space['by'],
   work: DeckWork,
 ): Shape[] {
@@ -203,7 +204,7 @@ export function tableFrom(
     }),
   );
   const whole = newShape(TABLE, parent, { ...box, ...size });
-  const rowIdOf = (row: number): string => `${id}-${String(row + 1)}`;
+  const rowIdOf = (row: number): ThingId => sure(ThingId, `${id}-${String(row + 1)}`);
   const cellOf = (cell: XmlElement, row: number, column: number): Shape => {
     const height = heights[row] ?? 0;
     const rowId = rowIdOf(row);
@@ -252,7 +253,7 @@ export function tableFrom(
     };
     return {
       ...base,
-      id: `${rowId}-${String(column + 1)}`,
+      id: sure(ThingId, `${rowId}-${String(column + 1)}`),
       hidden: isCovered,
       box: isCovered ? { ...base.box, ...own } : base.box,
       ...(isMerged || isCovered ? { otherSize: own } : {}),

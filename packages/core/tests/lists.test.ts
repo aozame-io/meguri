@@ -26,6 +26,7 @@ import {
   TEXT_LOOK,
   type RichText,
 } from '../src/model';
+import { thingId } from './ids';
 
 /** Each line with the sign before it, and how far in it is. */
 const shown = (text: RichText): string[] => {
@@ -39,7 +40,7 @@ const shown = (text: RichText): string[] => {
 function holding(text: RichText): Diagram {
   const page = newPage('One');
   const box = { x: 0, y: 0, width: 120, height: 60 };
-  const shape = { ...newShape('rectangle', page.things[0]?.id ?? '', box), text };
+  const shape = { ...newShape('rectangle', thingId(page.things[0]?.id ?? ''), box), text };
   return { ...newDiagram(), pages: [{ ...page, things: [...page.things, shape] }] };
 }
 

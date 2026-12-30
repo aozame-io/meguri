@@ -3,6 +3,7 @@
  * without a place, and a line without an id. Both look as new ones do in the editor. Once the drawing is saved, all of it
  * is in the file.
  */
+import { NO_THING, ThingId, sure } from '../brands';
 import type { Size } from '../canvas/view';
 import { arrowOf } from '../looks';
 import { isRaw } from '../loose';
@@ -33,7 +34,10 @@ function usualOf(kind: 'line' | 'shape', shape: string): Entry {
   const key = `${kind} ${shape}`;
   const known = news.get(key);
   if (known !== undefined) return known;
-  const made = kind === 'line' ? newLine('', PLACE, PLACE, 'around') : newShape(shape, '', NOWHERE);
+  const made =
+    kind === 'line'
+      ? newLine(NO_THING, PLACE, PLACE, 'around')
+      : newShape(shape, NO_THING, NOWHERE);
   const usual = newOne(made);
   news.set(key, usual);
   return usual;
@@ -60,7 +64,7 @@ export function wholeThing(value: unknown): unknown {
       ...(start === undefined ? {} : { start: headIn(start) }),
       ...(end === undefined ? {} : { end: headIn(end) }),
     };
-    return 'id' in value ? said : over(usualOf('line', ''), { ...said, id: '' });
+    return 'id' in value ? said : over(usualOf('line', NO_THING), { ...said, id: '' });
   }
   const isPlaced = Array.isArray(value['box']) && value['box'].length === 4;
   if (kind !== 'shape' || (isPlaced && 'kind' in value)) return value;
@@ -98,8 +102,8 @@ export function withLineIds({ things, ...page }: Page, way: Direction | undefine
   const leans = way && (way === 'right' || way === 'left' ? 'across' : 'down');
   if (things.every(({ kind, id }) => kind !== 'line' || id !== '')) return { ...page, things };
   const ids = new Set(things.map(({ id }) => id));
-  const free = (name: string): string => {
-    const count = [name, ...things.map((_, i) => `${name}-${String(i + 2)}`)];
+  const free = (name: ThingId): ThingId => {
+    const count = [name, ...things.map((_, i) => sure(ThingId, `${name}-${String(i + 2)}`))];
     const id = count.find((one) => !ids.has(one)) ?? name;
     ids.add(id);
     return id;
@@ -110,7 +114,7 @@ export function withLineIds({ things, ...page }: Page, way: Direction | undefine
       thing.kind === 'line' && thing.id === ''
         ? {
             ...thing,
-            id: free(`${thing.from.thing ?? 'free'}-${thing.to.thing ?? 'free'}`),
+            id: free(sure(ThingId, `${thing.from.thing ?? 'free'}-${thing.to.thing ?? 'free'}`)),
             leans: thing.leans ?? leans,
           }
         : thing,

@@ -2,6 +2,7 @@
  * Writes a drawing as a `.drawio` file. A thing that came from a file is written as the cell it was, with only
  * those parts changed that now read differently: what we do not know of stays as it is.
  */
+import { ThingId, sure } from '../brands';
 import { sameBox, samePoint, type Point } from '../canvas/geometry';
 import { tidy } from '../canvas/marks';
 import type { Diagram, End, Line, Page, Shape, TextLook, Thing } from '../model';
@@ -220,7 +221,7 @@ function pageElement(page: Page, shared: Pick<Diagram, 'kits' | 'styles'>): XmlE
     top?.kind === 'layer' &&
     top.parent === undefined &&
     page.things.some((thing) => thing.parent === top.id && thing.kind === 'layer');
-  const base = known.has('0') ? newBase(known) : '0';
+  const base = known.has(sure(ThingId, '0')) ? newBase(known) : sure(ThingId, '0');
   const things = hasTop
     ? page.things
     : page.things.map((thing) =>

@@ -1,4 +1,5 @@
 /** The screens of a page, each with all that is seen on it lying in it, as the elements of a page do. */
+import type { ThingId } from '../brands';
 import { holdsBox, minus, type Box } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import { isFrame } from '../editor/frames';
@@ -9,14 +10,14 @@ import type { Variants } from './variants';
 
 export type Gathered = {
   /** The ids of the screens, in the order of the drawing. */
-  readonly screens: readonly string[];
+  readonly screens: readonly ThingId[];
   /** The one to begin with. */
   readonly first: string;
   readonly family: Family;
 };
 
 /** Frames, and what else moves lead to or from. A component beside the screens is none. */
-function screensOf(scene: Scene, prototype: Prototype, first: string): string[] {
+function screensOf(scene: Scene, prototype: Prototype, first: ThingId): ThingId[] {
   const found = new Set([first]);
   // A set that grows while it is gone through goes on with what was added
   found.forEach((id) => {
@@ -42,10 +43,10 @@ export function gathered(scene: Scene, prototype: Prototype): Gathered | undefin
   const first = prototype.start();
   if (first === undefined) return undefined;
   const screens = screensOf(scene, prototype, first);
-  const boxOf = (id: string): Box =>
+  const boxOf = (id: ThingId): Box =>
     scene.placed.get(id)?.box ?? { x: 0, y: 0, width: 0, height: 0 };
   /** The shape as it is drawn, at its place in something else. */
-  const put = (id: string, parent: string | undefined): Shape[] => {
+  const put = (id: ThingId, parent: ThingId | undefined): Shape[] => {
     const placed = scene.placed.get(id);
     if (placed === undefined) return [];
     const { shape, ruled, said, box } = placed;
@@ -57,7 +58,7 @@ export function gathered(scene: Scene, prototype: Prototype): Gathered | undefin
     // What only stands on it is held where it is, and is none of a stack
     return [{ ...seen, parent, box: at, placed: undefined, anchors: undefined, floats: true }];
   };
-  const homes = new Map<string, string>();
+  const homes = new Map<ThingId, ThingId>();
   screens.forEach((screen) => {
     prototype.inside(screen).forEach((id) => {
       homes.set(id, screen);

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { LOOK, plain, TEXT_LOOK, type Shape } from '../src/model';
 import { GROUND } from '../src/play/pairing';
+import { thingId } from './ids';
 import { laid, says, way } from './morphSamples';
 
 describe('the same things', () => {
@@ -10,14 +11,19 @@ describe('the same things', () => {
     const { pairs } = way([
       says('a', [20, 20], 'Tea', { name: 'title' }),
       says('b', [20, 60], 'Buy'),
-      says('c', [20, 100], 'Green', { copyOf: 'card' }),
+      says('c', [20, 100], 'Green', { copyOf: thingId('card') }),
       says('d', [20, 140], 'Only here'),
       says('A', [420, 20], 'Coffee', { name: 'title' }),
       says('B', [420, 60], 'Buy'),
-      says('C', [420, 100], 'Black', { copyOf: 'card' }),
+      says('C', [420, 100], 'Black', { copyOf: thingId('card') }),
       says('D', [420, 140], 'Only there'),
     ]);
-    expect(pairs).toEqual({ last: 'first', A: 'a', B: 'b', C: 'c' });
+    expect(pairs).toEqual({
+      last: thingId('first'),
+      A: thingId('a'),
+      B: thingId('b'),
+      C: thingId('c'),
+    });
   });
   test('of several, the first goes with the first', () => {
     const { pairs } = way([
@@ -27,7 +33,11 @@ describe('the same things', () => {
       says('B', [420, 60], 'Buy'),
       says('C', [420, 90], 'Buy'),
     ]);
-    expect(pairs).toEqual({ last: 'first', A: 'a', B: 'b' });
+    expect(pairs).toEqual({
+      last: thingId('first'),
+      A: thingId('a'),
+      B: thingId('b'),
+    });
   });
   test('without a name and a text, their form counts', () => {
     const { pairs } = way([
@@ -36,7 +46,7 @@ describe('the same things', () => {
       says('A', [420, 20], '', { shape: 'ellipse' }),
       says('B', [420, 60], 'Now with a text'),
     ]);
-    expect(pairs).toEqual({ last: 'first', A: 'b' });
+    expect(pairs).toEqual({ last: thingId('first'), A: thingId('b') });
   });
   test('a name goes before a text', () => {
     const { pairs } = way([
@@ -44,7 +54,7 @@ describe('the same things', () => {
       says('b', [20, 60], 'Milk', { name: 'drink' }),
       says('A', [420, 20], 'Tea', { name: 'drink' }),
     ]);
-    expect(pairs).toEqual({ last: 'first', A: 'b' });
+    expect(pairs).toEqual({ last: thingId('first'), A: thingId('b') });
   });
 });
 

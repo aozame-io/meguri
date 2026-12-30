@@ -1,4 +1,5 @@
 /** Makes the lines that were drawn between two tables say what refers to what, and lets them be lines again. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, holds, minus, type Point } from '../canvas/geometry';
 import { tableAt } from '../database/only';
 import { columnOf } from '../database/row';
@@ -57,7 +58,7 @@ export function sidesOf(
 const RATIO = /^(?<from>[1１nm*多])\s*(?:[:：対-]|to)\s*(?<to>[1１nm*多])$/iu;
 const isMany = (sign = ''): boolean => !/^[1１]$/u.test(sign);
 
-const tied = (id: string): End => ({ thing: id, at: undefined, point: undefined });
+const tied = (id: ThingId): End => ({ thing: id, at: undefined, point: undefined });
 const columnAt = (end: End, table: DataTable): Column | undefined =>
   table.columns.find((one) => one.id === end.thing && !has(one, 'PK'));
 const textOf = (of: Page, id: string): string =>
@@ -194,7 +195,7 @@ function columnBack(
 ): Page {
   const ids = new Set(shapes.map(({ id }) => id));
   const rows = page.things.filter(
-    (thing): thing is Shape => thing.kind === 'shape' && ids.has(thing.parent ?? ''),
+    (thing): thing is Shape => thing.kind === 'shape' && ids.has(thing.parent ?? NO_THING),
   );
   const same = rows.filter(({ text }) => isSaid(plain(text), is));
   const row = same.find(({ id }) => ends.has(id)) ?? same[0];

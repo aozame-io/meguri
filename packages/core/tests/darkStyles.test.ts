@@ -9,6 +9,7 @@ import { withLook } from '../src/editor/edits';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import type { Diagram } from '../src/model';
+import { thingIds } from './ids';
 import { BOX, cells, fileOf, vertex } from './samples';
 import { get } from './stackSamples';
 
@@ -27,7 +28,7 @@ async function styled(style = 'fillColor=#ff0000;') {
     newText: () => 'Text',
     visit: () => undefined,
   });
-  editor.select(['a']);
+  editor.select(thingIds('a'));
   commands.makeStyle('fill', 'Main');
   const id = commands.styles().colors[0]?.id ?? '';
   commands.changeColorStyle(id, { dark: '#0000ff' });

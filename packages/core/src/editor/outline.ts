@@ -1,4 +1,5 @@
 /** What a page holds, as a list with things inside of things, and what is moved to another place in that list. */
+import type { ThingId } from '../brands';
 import { richOf, type Page, type Thing } from '../model';
 import { familyOf, isLocked, isOnLine, isShown, withInner, type Family } from '../shapes/place';
 import { isTable, ROW, spotOf } from '../shapes/tables';
@@ -11,7 +12,7 @@ import { mainsOf } from './linking';
 
 /** One line of the list. */
 export type Entry = {
-  readonly id: string;
+  readonly id: ThingId;
   readonly thing: Thing;
   /** What lies in it, from the front to the back. Nothing for what cannot hold others. */
   readonly parts: readonly Entry[] | undefined;
@@ -21,7 +22,7 @@ export type Entry = {
   readonly isLocked: boolean;
 };
 /** Where something goes in the list: before or after another entry, or into it. */
-export type Spot = { readonly id: string; readonly where: 'before' | 'after' | 'inside' };
+export type Spot = { readonly id: ThingId; readonly where: 'before' | 'after' | 'inside' };
 
 /** Where the first one stands first on the sheet too: these are listed as they are read, and not from the front. */
 const isRead = (thing: Thing | undefined): boolean =>
@@ -79,7 +80,7 @@ const isBound = (family: Family, thing: Thing): boolean =>
   (thing.kind === 'shape' && (thing.placed !== undefined || thing.shape === ROW));
 
 /** In another thing, at the same place of the sheet. */
-function broughtInto(page: Page, id: string, home: Thing): Page {
+function broughtInto(page: Page, id: ThingId, home: Thing): Page {
   const { byId } = familyOf(page.things);
   const thing = byId.get(id);
   if (thing === undefined || !isHome(byId.get(thing.parent ?? ''))) return page;
@@ -90,7 +91,7 @@ function broughtInto(page: Page, id: string, home: Thing): Page {
 }
 
 /** The page with a thing at another place of the list. Where it cannot be, all stays as it is. */
-export function movedInList(page: Page, id: string, { id: target, where }: Spot): Page {
+export function movedInList(page: Page, id: ThingId, { id: target, where }: Spot): Page {
   const family = familyOf(page.things);
   const [thing, other] = [family.byId.get(id), family.byId.get(target)];
   if (thing === undefined || other === undefined || thing.kind === 'layer') return page;
@@ -128,7 +129,7 @@ export function outlineCommands(editor: Editor) {
       new Map(mainsOf(editor.diagram()).map((main) => [main.shape.id, nameOf(main) ?? ''])),
     contents: (): readonly Entry[] => contentsOf(editor.page()),
     /** Chooses an entry of the list, or with `adds` puts it to the others or takes it away again. */
-    chooseEntry(id: string, adds = false): void {
+    chooseEntry(id: ThingId, adds = false): void {
       const page = editor.page();
       const thing = familyOf(page.things).byId.get(id);
       if (thing?.kind === 'layer') editor.set({ layer: id });
@@ -165,15 +166,15 @@ export function outlineCommands(editor: Editor) {
         pages: diagram.pages.map((page) => ({ ...page, things: page.things.map(called) })),
       }));
     },
-    canMoveEntry: (id: string, to: Spot): boolean => {
+    canMoveEntry: (id: ThingId, to: Spot): boolean => {
       const page = editor.page();
       return !editor.state().fixed && movedInList(page, id, to) !== page;
     },
-    moveEntry(id: string, to: Spot): void {
+    moveEntry(id: ThingId, to: Spot): void {
       editor.edit((page) => movedInList(page, id, to));
     },
     /** One line up or down among those that lie in the same. */
-    stepEntry(id: string, by: 1 | -1): void {
+    stepEntry(id: ThingId, by: 1 | -1): void {
       const { byId } = familyOf(editor.page().things);
       const beside = (entries: readonly Entry[]): readonly Entry[] | undefined =>
         entries.some((one) => one.id === id)

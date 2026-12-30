@@ -2,6 +2,7 @@
  * Looks a drawing over for whoever cannot see it, as an AI that writes the file: what is wrong in it, and what will not
  * look right. Each finding says which thing it is about, by the id that is in the file.
  */
+import { NO_THING } from '../brands';
 import { grow, holdsBox, overlaps, type Box, type Point } from '../canvas/geometry';
 import { problemsIn } from '../database/checks';
 import { databaseOf } from '../database/tables';
@@ -123,7 +124,8 @@ function checkPlaces(scene: Scene, say: Say): void {
     ({ shape, box }) =>
       shape.placed === undefined && !OF_TABLES.has(shape.shape) && box.width > 0 && box.height > 0,
   );
-  const outerOf = ({ shape }: Placed): Placed | undefined => scene.placed.get(shape.parent ?? '');
+  const outerOf = ({ shape }: Placed): Placed | undefined =>
+    scene.placed.get(shape.parent ?? NO_THING);
   seen.forEach((one, i) => {
     seen.slice(i + 1).forEach((other) => {
       if (one.shape.parent !== other.shape.parent && outerOf(one) !== outerOf(other)) return;

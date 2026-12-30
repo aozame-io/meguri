@@ -1,4 +1,5 @@
 /** The look of one thing for others, chosen by what they are, and shapes the other way around. */
+import type { ThingId } from '../brands';
 import { styleChanges, styleTextOf, withStyleChanges } from '../file/styleText';
 import type { Line, Page, Shape, Thing } from '../model';
 import { sameCorners } from '../shapes/corners';
@@ -12,7 +13,7 @@ import { lookSeen, withTableLook, withTableText } from './tableLooks';
 type Drawn = Shape | Line;
 
 /** The page with the look of `from` on the things: what has no meaning for one of them is left out. */
-function dressed(page: Page, ids: readonly string[], from: Drawn): Page {
+function dressed(page: Page, ids: readonly ThingId[], from: Drawn): Page {
   const { textLook } = from;
   const isLine = from.kind === 'line';
   const {

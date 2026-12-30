@@ -7,15 +7,21 @@ import { newSlide } from '../src/editor/slides';
 import { readDiagram } from '../src/file/open';
 import { endAt, endOn, newDiagram, type Line, type Shape, type Thing } from '../src/model';
 import { SLIDE_SIZES } from '../src/slide';
+import { thingId } from './ids';
 import { box, deck, line, wayOf } from './pptxDeck';
 import { called, every, expectSound, linesIn, only, opened, slideOf } from './pptxFile';
 import { cells, fileOf, vertex } from './samples';
 
 describe('lines', () => {
   const pair = (layer: string, more: Partial<Line>, second: Partial<Shape> = {}): Thing[] => [
-    line('l', layer, { from: endAt('a'), to: endAt('b'), route: 'straight', ...more }),
-    box('a', layer, { box: { x: 0, y: 0, width: 100, height: 50 } }),
-    box('b', layer, { box: { x: 300, y: 0, width: 100, height: 50 }, ...second }),
+    line(thingId('l'), layer, {
+      from: endAt(thingId('a')),
+      to: endAt(thingId('b')),
+      route: 'straight',
+      ...more,
+    }),
+    box(thingId('a'), layer, { box: { x: 0, y: 0, width: 100, height: 50 } }),
+    box(thingId('b'), layer, { box: { x: 300, y: 0, width: 100, height: 50 }, ...second }),
   ];
   test('are tied to their shapes, and move with them', async () => {
     const slide = await slideOf(deck((layer) => pair(layer, {})));
@@ -55,7 +61,12 @@ describe('lines', () => {
         const via = form === 'bentConnector2' ? [corner] : corners;
         const slide = await slideOf(
           deck((layer) => [
-            line('l', layer, { from: endOn(from), to: endOn(to), route: 'straight', via }),
+            line(thingId('l'), layer, {
+              from: endOn(from),
+              to: endOn(to),
+              route: 'straight',
+              via,
+            }),
           ]),
         );
         const own = called(slide, 'l');
@@ -144,10 +155,10 @@ describe('links', () => {
     const layer = first.things[0]?.id ?? '';
     const things = [
       ...first.things,
-      box('out', layer, { link: 'https://example.com/a?b=1&c=2' }),
-      box('on', layer, { link: `data:page/id,${second.id}` }),
-      box('bad', layer, { link: ['javascript', 'alert(1)'].join(':') }),
-      box('gone', layer, { link: 'data:page/id,nowhere' }),
+      box(thingId('out'), layer, { link: 'https://example.com/a?b=1&c=2' }),
+      box(thingId('on'), layer, { link: `data:page/id,${second.id}` }),
+      box(thingId('bad'), layer, { link: ['javascript', 'alert(1)'].join(':') }),
+      box(thingId('gone'), layer, { link: 'data:page/id,nowhere' }),
     ];
     const file = await opened({ ...newDiagram(), pages: [{ ...first, things }, second] });
     await expectSound(file);

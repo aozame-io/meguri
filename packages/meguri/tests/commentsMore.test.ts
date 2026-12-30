@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import type { Comment, Diagram } from '../../core/src';
 import { PageId, sure } from '../../core/src/brands';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { clear, click, open, thing, type Opened } from './editorStage';
 
@@ -16,7 +17,7 @@ const said = (id: string, by: string, text: string, change: Partial<Comment> = {
   by,
   at: '2026-12-24T09:30:00.000Z',
   text,
-  on: 'a',
+  on: thingId('a'),
   place: { x: 1, y: 0 },
   replies: [],
   ...change,
@@ -29,7 +30,10 @@ const COMMENTS: readonly Comment[] = [
   said('3', 'Ken', 'Old news', { done: true }),
 ];
 const at = (id: string, x: number) =>
-  made(id, [100, 40], { parent: 'layer', box: { x, y: 0, width: 100, height: 40 } });
+  made(thingId(id), [100, 40], {
+    parent: thingId('layer'),
+    box: { x, y: 0, width: 100, height: 40 },
+  });
 const drawn = (first = COMMENTS, second: readonly Comment[] = []): Diagram => {
   const { pages, ...diagram } = drawing([at('a', 0), at('b', 200)]);
   const [page] = pages;

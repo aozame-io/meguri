@@ -7,6 +7,7 @@ import { newShape } from '../src/file/fresh';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import { isTold, withTold, writeTold } from '../src/file/told';
 import { plain, richOf, type Diagram, type Page, type Shape } from '../src/model';
+import { thingId } from './ids';
 
 const SQL = `-- the shop
 CREATE TABLE users (
@@ -81,7 +82,7 @@ describe('a text that somebody else changed', () => {
           : thing,
       );
       const layer = next.things[0]?.id ?? '';
-      const note = newShape('note', layer, { x: 900, y: 0, width: 80, height: 60 });
+      const note = newShape('note', thingId(layer), { x: 900, y: 0, width: 80, height: 60 });
       return inserted({ ...next, things }, [{ ...note, text: richOf('Ask Bob') }]);
     });
     const kept = await readDiagram(writeDiagram(own));

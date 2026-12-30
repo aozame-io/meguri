@@ -1,4 +1,5 @@
 /** Where a real screen lies over the drawing, and what is seen of it. */
+import type { ThingId } from '../brands';
 import type { Size, View } from '../canvas/view';
 import { cutBox, framesOf } from '../draw/cutting';
 import { insetOf } from '../draw/inset';
@@ -16,7 +17,7 @@ export function spotOf({ box, rotation }: Placed, { x, y, scale }: View): string
   return `translate(${String(left)}px, ${String(top)}px) scale(${String(scale)})${turn}`;
 }
 /** What the frames that it lies in leave of it, by their sides. One that is turned is left whole. */
-export function cutOf(scene: Scene, id: string, { box, rotation }: Placed): string {
+export function cutOf(scene: Scene, id: ThingId, { box, rotation }: Placed): string {
   const left = rotation === 0 ? cutBox(scene, id, box) : box;
   if (left === undefined) return 'inset(50%)';
   return rotation === 0 ? insetOf(box, left, framesOf(scene, id)) : '';

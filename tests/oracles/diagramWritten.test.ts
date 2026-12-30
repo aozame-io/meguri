@@ -11,6 +11,7 @@ import { expect } from 'bun:test';
 
 import { array, integer, record } from 'fast-check';
 
+import type { ThingId } from '../../packages/core/src/brands';
 import { plain, type Shape, type Thing } from '../../packages/core/src/model';
 import { diagramFromText } from '../../packages/core/src/written/written';
 import { oracle } from './oracle';
@@ -113,7 +114,7 @@ oracle<Chart>({
       new Set([...known.shapes.keys().map((i) => `n${String(i)}`), 'g1', 'g2', 'g3']),
     );
     expect(all).toHaveLength(byName.size);
-    const idOf = (name: string): string | undefined => byName.get(name)?.id;
+    const idOf = (name: string): ThingId | undefined => byName.get(name)?.id;
     const homes = [things[0]?.id, idOf('g1'), idOf('g2'), idOf('g3')];
     known.shapes.forEach(({ group, words }, i) => {
       const shape = byName.get(`n${String(i)}`);

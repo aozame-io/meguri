@@ -1,6 +1,7 @@
 /** Shapes in a row, in a group and out of it again. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import type { Box } from '../src/canvas/geometry';
 import { boundsOf, sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
@@ -9,6 +10,7 @@ import { aligned, sameSize, spreadOut, type AlignTo } from '../src/editor/lineUp
 import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import type { Page } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { cells, PAIR, vertex } from './samples';
 
 const read = async (inside: string): Promise<Page> => {
@@ -18,7 +20,7 @@ const read = async (inside: string): Promise<Page> => {
   return page;
 };
 /** Where everything is seen on the sheet, by its id. */
-function seen(page: Page): Map<string, Box> {
+function seen(page: Page): Map<ThingId, Box> {
   const scene = sceneOf(page, { measure: guessed, live: false });
   const round = (value: number): number => Math.round(value * 1000) / 1000 + 0;
   return new Map(
@@ -63,7 +65,7 @@ describe('lining up', () => {
     const again = await read(
       box('a', 0, 0, 10, 10) + box('b', 0, 70, 10, 10) + box('c', 0, 90, 10, 10),
     );
-    expect(seen(spreadOut(again, seen(again), 'y')).get('b')?.y).toBe(45);
+    expect(seen(spreadOut(again, seen(again), 'y')).get(thingId('b'))?.y).toBe(45);
   });
   test('all as wide or as high as the largest', async () => {
     const page = await read(THREE);
@@ -98,7 +100,7 @@ describe('lining up', () => {
     );
     const boxes = new Map([...seen(page)].filter(([id]) => id !== 'g'));
     const next = seen(aligned(page, boxes, 'left'));
-    expect(next.get('i')?.x).toBe(next.get('j')?.x);
+    expect(next.get(thingId('i'))?.x).toBe(next.get(thingId('j'))?.x);
   });
 });
 
@@ -108,18 +110,23 @@ describe('groups', () => {
     [...seen(page)].filter(([id]) => id !== group);
   test('nothing moves when things become a group, nor when they are taken apart', async () => {
     const page = await read(PAIR);
-    const made = grouped(page, ['a', 'b', 'l'], '1');
+    const made = grouped(page, thingIds('a', 'b', 'l'), thingId('1'));
     const [id = ''] = made?.ids ?? [];
     if (made === undefined) throw new Error('no group');
     expect(rest(made.page, id)).toEqual([...seen(page)]);
-    expect(seen(made.page).get(id)).toEqual({ x: 40, y: 40, width: 360, height: 60 });
-    const back = ungrouped(made.page, [id]);
-    expect(back?.ids).toEqual(['a', 'b', 'l']);
+    expect(seen(made.page).get(thingId(id))).toEqual({
+      x: 40,
+      y: 40,
+      width: 360,
+      height: 60,
+    });
+    const back = ungrouped(made.page, thingIds(id));
+    expect(back?.ids).toEqual(thingIds('a', 'b', 'l'));
     expect([...seen(back?.page ?? page)]).toEqual([...seen(page)]);
     expect(back?.page.things).toHaveLength(page.things.length);
   });
   test('a group is written as other programs read one', async () => {
-    const made = grouped(await read(PAIR), ['a', 'b'], '1');
+    const made = grouped(await read(PAIR), thingIds('a', 'b'), thingId('1'));
     const [id = ''] = made?.ids ?? [];
     const text = writeDrawio({ pages: made === undefined ? [] : [made.page], kept: undefined });
     expect(text).toMatch(new RegExp(`style="group;[^"]*"[^>]*id="${id}"`, 'u'));
@@ -138,12 +145,12 @@ describe('groups', () => {
         box('o', 0, 0, 10, 10)
       }<mxCell id="l" edge="1" parent="1" source="o" target="g"><mxGeometry relative="1" as="geometry"/></mxCell>`,
     );
-    const back = ungrouped(page, ['g', 'o']);
-    expect(back?.ids).toEqual(['i', 'r', 'o']);
+    const back = ungrouped(page, thingIds('g', 'o'));
+    expect(back?.ids).toEqual(thingIds('i', 'r', 'o'));
     const after = back?.page ?? page;
     const [was, now] = [seen(page), seen(after)];
     ['i', 'r', 'o'].forEach((id) => {
-      expect(now.get(id)).toEqual(was.get(id));
+      expect(now.get(thingId(id))).toEqual(was.get(thingId(id)));
     });
     expect(after.things.find(({ id }) => id === 'l')).toMatchObject({
       to: { thing: undefined, point: { x: 150, y: 130 } },
@@ -159,12 +166,12 @@ describe('groups', () => {
         within('h', line) +
         box('o', 0, 0, 10, 10),
     );
-    const made = grouped(page, ['i', 'l', 'o'], '1');
+    const made = grouped(page, thingIds('i', 'l', 'o'), thingId('1'));
     expect(new Map(rest(made?.page ?? page, made?.ids[0] ?? ''))).toEqual(seen(page));
   });
   test('one thing makes no group, and what is no group is not taken apart', async () => {
     const page = await read(PAIR);
-    expect(grouped(page, ['a'], '1')).toBeUndefined();
-    expect(ungrouped(page, ['a', 'nobody'])).toBeUndefined();
+    expect(grouped(page, thingIds('a'), thingId('1'))).toBeUndefined();
+    expect(ungrouped(page, thingIds('a', 'nobody'))).toBeUndefined();
   });
 });

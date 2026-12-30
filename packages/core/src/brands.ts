@@ -40,6 +40,9 @@ export type Color = InferOutput<typeof Color>;
  */
 export const sure = <S extends GenericSchema>(_: S, value: InferInput<S>): InferOutput<S> => value;
 
+/** For looking up what is not said: nothing has this id. */
+export const NO_THING = sure(ThingId, '');
+
 /** A place on the sheet, along one of its sides. */
 export const Coordinate = pipe(numberUpTo(MOST.far), brand('Coordinate'));
 export type Coordinate = InferOutput<typeof Coordinate>;

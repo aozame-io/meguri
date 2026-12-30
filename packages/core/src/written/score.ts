@@ -1,3 +1,4 @@
+import { NO_THING } from '../brands';
 import type { Box } from '../canvas/geometry';
 /** Reads a sequence diagram on a page: who takes part, and all that happens, with the height that each of it has. */
 import { colorOf } from '../file/color';
@@ -136,7 +137,7 @@ export function scoreOf(
     cues.push({ key: markOf(shape), y: box.y + shift, step });
   };
   const barOf = (shape: Shape): void => {
-    const stand = standOf.get(shape.parent ?? '');
+    const stand = standOf.get(shape.parent ?? NO_THING);
     if (stand === undefined) return;
     const top = (boxes.get(stand.id)?.y ?? stand.box.y + shift) + shape.box.y;
     const key = markOf(shape);
@@ -192,7 +193,7 @@ export function scoreOf(
       frameOf(thing);
     else if (
       isMarked(thing, 'bar') ||
-      (thing.shape === 'rectangle' && standOf.has(thing.parent ?? ''))
+      (thing.shape === 'rectangle' && standOf.has(thing.parent ?? NO_THING))
     )
       barOf(thing);
     else if (isMarked(thing, 'company')) {

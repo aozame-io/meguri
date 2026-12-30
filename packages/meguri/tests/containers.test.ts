@@ -7,6 +7,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import type { Diagram, Line } from '../../core/src/model';
 import { familyOf, placeOf } from '../../core/src/shapes/place';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import {
   canvas,
@@ -85,12 +86,12 @@ describe('in and out with the mouse', () => {
     pointer('pointerup', canvas(), onScreen(360, 260));
     await flush();
     expect(targets()).toBe(0);
-    expect(shape(editor.now(), 'out').parent).toBe('lane');
+    expect(shape(editor.now(), 'out').parent).toBe(thingId('lane'));
     expect(spot(editor.now(), 'out')).toEqual([320, 240, 80, 40]);
     // The line to it came along: both of its ends are in there now
-    expect(lineOf(editor.now(), 'outer').parent).toBe('lane');
+    expect(lineOf(editor.now(), 'outer').parent).toBe(thingId('lane'));
     await key('z', { ctrlKey: true });
-    expect(shape(editor.now(), 'out').parent).toBe('1');
+    expect(shape(editor.now(), 'out').parent).toBe(thingId('1'));
   });
   test('let go beside its container it lies on the layer again', async () => {
     const editor = await open({ diagram: shop });
@@ -99,9 +100,9 @@ describe('in and out with the mouse', () => {
       [100, 200],
       [80, 380],
     ]);
-    expect(shape(editor.now(), 'in').parent).toBe('1');
+    expect(shape(editor.now(), 'in').parent).toBe(thingId('1'));
     expect(spot(editor.now(), 'in')).toEqual([60, 360, 80, 40]);
-    expect(lineOf(editor.now(), 'inner').parent).toBe('1');
+    expect(lineOf(editor.now(), 'inner').parent).toBe(thingId('1'));
   });
   test('a container takes along what lies in it, and does not go into itself', async () => {
     const editor = await open({ diagram: shop });
@@ -110,7 +111,7 @@ describe('in and out with the mouse', () => {
       [310, 150],
       [340, 210],
     ]);
-    expect(shape(editor.now(), 'lane').parent).toBe('1');
+    expect(shape(editor.now(), 'lane').parent).toBe(thingId('1'));
     expect(spot(editor.now(), 'in')).toEqual([260, 260, 80, 40]);
     expect(shape(editor.now(), 'in')).toBe(shape(shop, 'in'));
   });
@@ -127,7 +128,7 @@ describe('in and out with the mouse', () => {
     );
     expect(shape(editor.now(), 'out')).toBe(shape(shop, 'out'));
     const copy = thingsOf(editor.now()).at(-1);
-    expect(copy?.parent).toBe('lane');
+    expect(copy?.parent).toBe(thingId('lane'));
     expect(copy?.kind === 'shape' && spot(editor.now(), copy.id)).toEqual([320, 240, 80, 40]);
   });
   test('one that is locked or folded takes nothing in', async () => {
@@ -142,7 +143,7 @@ describe('in and out with the mouse', () => {
       [200, 200],
       [360, 260],
     ]);
-    expect(shape(editor.now(), 'out').parent).toBe('1');
+    expect(shape(editor.now(), 'out').parent).toBe(thingId('1'));
   });
   test('a shape of a group stays in its group', async () => {
     const group =
@@ -156,7 +157,7 @@ describe('in and out with the mouse', () => {
       [200, 200],
       [360, 260],
     ]);
-    expect(shape(editor.now(), 'm').parent).toBe('g');
+    expect(shape(editor.now(), 'm').parent).toBe(thingId('g'));
   });
 });
 
@@ -180,7 +181,7 @@ describe('new ones', () => {
     await key('d', { ctrlKey: true });
     const copy = thingsOf(editor.now()).at(-1);
     expect(copy?.kind === 'shape' && spot(editor.now(), copy.id)).toEqual([230, 170, 80, 40]);
-    expect(copy?.parent).toBe('lane');
+    expect(copy?.parent).toBe(thingId('lane'));
   });
   test('the list has a container with its title on the side', async () => {
     const editor = await open({ diagram: await readDrawio(fileOf(cells(''))) });
@@ -241,10 +242,10 @@ describe('the panel', () => {
     const editor = await open({ diagram: shop });
     await press(thing('out'), 60, 40);
     await choose('Lies in', 'lane');
-    expect(shape(editor.now(), 'out').parent).toBe('lane');
+    expect(shape(editor.now(), 'out').parent).toBe(thingId('lane'));
     expect(spot(editor.now(), 'out')).toEqual(spot(shop, 'out'));
     await choose('Lies in', '');
-    expect(shape(editor.now(), 'out').parent).toBe('1');
+    expect(shape(editor.now(), 'out').parent).toBe(thingId('1'));
   });
   test('makes a container of any shape', async () => {
     const editor = await open({ diagram: shop });

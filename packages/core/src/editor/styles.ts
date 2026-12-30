@@ -1,4 +1,5 @@
 /** Styles in the editor: made, changed, and given to what is chosen. */
+import type { ThingId } from '../brands';
 import { newId } from '../id';
 import { allStyles } from '../kit';
 import { plain, type Page } from '../model';
@@ -28,7 +29,7 @@ import { colorCommands } from './usedColors';
 /** The things going by a style, or by none and as they look. */
 function withStyle(
   page: Page,
-  ids: readonly string[],
+  ids: readonly ThingId[],
   part: StyledPart,
   style: string | undefined,
   styles: Styles = NO_STYLES,

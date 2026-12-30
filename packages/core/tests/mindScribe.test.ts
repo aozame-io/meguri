@@ -1,11 +1,13 @@
 /** Mind maps of Mermaid: the drawing that they make, and what is changed in it, as the text says it. */
 import { describe, expect, test } from 'bun:test';
 
+import { NO_THING } from '../src/brands';
 import { inserted, removed, withLine, withLook, withText } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { newLine, newShape } from '../src/file/fresh';
 import { endAt, plain, richOf, type Shape } from '../src/model';
 import { diagramFromText } from '../src/written/written';
+import { thingId } from './ids';
 import { ideasOn, MINDS, mindEdits, saidBy } from './mindEdits';
 import { open, told, type Told } from './toldEditor';
 
@@ -22,8 +24,11 @@ const write = (all: Told, from: string, to: string): void => {
 /** Another one that comes from `from`. */
 const grow = (all: Told, from: string, label: string, form = 'rectangle'): void => {
   const { id, parent = '', box } = all.shape(from);
-  const made = { ...newShape(form, parent, { ...box, x: box.x + 200 }), text: richOf(label) };
-  const line = newLine(parent, endAt(id), endAt(made.id), 'around');
+  const made = {
+    ...newShape(form, thingId(parent), { ...box, x: box.x + 200 }),
+    text: richOf(label),
+  };
+  const line = newLine(thingId(parent), endAt(id), endAt(made.id), 'around');
   all.editor.edit((page) => inserted(page, [made, line]));
 };
 
@@ -139,7 +144,7 @@ describe('what is changed on the page', () => {
     const far = newShape('note', all.editor.layer(), { x: 2000, y: 0, width: 80, height: 40 });
     all.editor.edit((page) => inserted(page, [{ ...far, text: richOf('far') }]));
     const second = newLine(
-      '',
+      NO_THING,
       endAt(all.shape('China').id),
       endAt(all.shape('Black').id),
       'around',
@@ -154,12 +159,12 @@ describe('what is changed on the page', () => {
 function largest(all: Told): number {
   const heads = new Map(ideasOn(all).map(({ id }) => [id, id]));
   const headOf = (id: string): string => {
-    const head = heads.get(id) ?? id;
+    const head = heads.get(thingId(id)) ?? id;
     return head === id ? id : headOf(head);
   };
   all.lines().forEach(({ from, to }) => {
-    if (heads.has(from.thing ?? '') && heads.has(to.thing ?? ''))
-      heads.set(headOf(from.thing ?? ''), headOf(to.thing ?? ''));
+    if (heads.has(thingId(from.thing ?? '')) && heads.has(thingId(to.thing ?? '')))
+      heads.set(thingId(headOf(from.thing ?? '')), thingId(headOf(to.thing ?? '')));
   });
   const counts = Map.groupBy(heads.keys(), headOf);
   return Math.max(...[...counts.values()].map((one) => one.length));

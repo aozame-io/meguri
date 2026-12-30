@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import { canvas, clear, key, open, press, shape, thingsOf } from './editorStage';
 
@@ -12,8 +13,8 @@ afterEach(clear);
 test('the name over a screen is pressed to choose it, and pressed twice for another name', async () => {
   const editor = await open({
     defaultDiagram: drawing([
-      made('home', [200, 200], {
-        parent: 'layer',
+      made(thingId('home'), [200, 200], {
+        parent: thingId('layer'),
         box: { x: 0, y: 40, width: 200, height: 200 },
         container: true,
         clips: true,

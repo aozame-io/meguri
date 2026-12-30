@@ -5,6 +5,7 @@ import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { readDrawio } from '../../core/src/file/read';
 import type { Diagram } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, PAIR } from '../../core/tests/samples';
 import { canvas, clear, key, open, press, thing, thingsOf, titleOf } from './editorStage';
 
@@ -135,7 +136,7 @@ describe('what it does', () => {
     await ask();
     await write('bring to front');
     await key('Enter');
-    expect(editor.now().pages[0]?.things.at(-1)?.id).toBe('a');
+    expect(editor.now().pages[0]?.things.at(-1)?.id).toBe(thingId('a'));
   });
   test('a check in the panel is turned', async () => {
     const editor = await open({ diagram: pair });

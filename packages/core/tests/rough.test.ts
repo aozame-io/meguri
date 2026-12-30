@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 
 import { checkFile, readDiagram, writeDiagram, type Diagram, type Shape } from '../src/index';
+import { thingIds } from './ids';
 
 type Written = Readonly<Record<string, unknown>>;
 const fileOf = (things: readonly Written[], page: Written = {}): string =>
@@ -22,10 +23,9 @@ test('it gets places in the direction that was asked for, and ids for its lines'
   const [across, below] = [right, down].map((one) => shapesOf(one));
   expect(across?.get('group')?.box.x).toBeGreaterThan(across?.get('a')?.box.width ?? 0);
   expect(below?.get('group')?.box.y).toBeGreaterThan(below?.get('a')?.box.height ?? 0);
-  expect(right.pages[0]?.things.filter(({ kind }) => kind === 'line').map(({ id }) => id)).toEqual([
-    'a-b',
-    'a-b-2',
-  ]);
+  expect(right.pages[0]?.things.filter(({ kind }) => kind === 'line').map(({ id }) => id)).toEqual(
+    thingIds('a-b', 'a-b-2'),
+  );
 });
 
 test('written out and read again it is the same, and each time it is read', async () => {

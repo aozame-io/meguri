@@ -11,6 +11,7 @@ import { readDrawio } from '../../core/src/file/read';
 import { writeDrawio } from '../../core/src/file/write';
 import { routeOf } from '../../core/src/lines/route';
 import { endAt, newDiagram, plain, type Shape, type Thing } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { cells, fileOf, vertex } from '../../core/tests/samples';
 import { OFFERED, shapesFor } from '../src/offered';
 import { wordsOf } from '../src/words';
@@ -164,15 +165,18 @@ describe('a lifeline', () => {
   const near = { near: 5, grid: 10, scale: 1 };
   test('takes a line at the height where it is let go, and on its head as a whole', async () => {
     const scene = await two();
-    expect(aimAt(scene, { x: 230, y: 118 }, near).end).toEqual(endAt('b', { x: 0.5, y: 0.4 }));
-    expect(aimAt(scene, { x: 220, y: 20 }, near).end).toEqual(endAt('b'));
+    expect(aimAt(scene, { x: 230, y: 118 }, near).end).toEqual(
+      endAt(thingId('b'), { x: 0.5, y: 0.4 }),
+    );
+    expect(aimAt(scene, { x: 220, y: 20 }, near).end).toEqual(endAt(thingId('b')));
   });
   test('a message goes straight from stem to stem, to the right and to the left', async () => {
     const scene = await two();
     const at = { x: 0.5, y: 0.4 };
     const way = (from: string, to: string, low = at) =>
-      routeOf(newLine('1', endAt(from, at), endAt(to, low), 'orthogonal'), (id) =>
-        scene.placed.get(id),
+      routeOf(
+        newLine(thingId('1'), endAt(thingId(from), at), endAt(thingId(to), low), 'orthogonal'),
+        (id) => scene.placed.get(id),
       );
     const [left, right] = [
       { x: 50, y: 120 },

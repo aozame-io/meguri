@@ -1,4 +1,5 @@
 /** Reading a drawing: how far things are from each other, how large they are, and how they look in CSS. */
+import { NO_THING } from '../brands';
 import { gapsBetween, type Gap } from '../canvas/gaps';
 import type { Box } from '../canvas/geometry';
 import type { Pressed } from '../canvas/gestures';
@@ -49,7 +50,7 @@ export const readCommands = (editor: Editor) => ({
         : undefined;
     const still = editor.drawn().things.find(({ id }) => id === first);
     const motion = still?.kind === 'shape' && css !== undefined ? motionRules(still) : '';
-    const [one, other] = [boundsOfAll(scene, [first]), boundsOfAll(scene, [second ?? ''])];
+    const [one, other] = [boundsOfAll(scene, [first]), boundsOfAll(scene, [second ?? NO_THING])];
     const isInside = scene.family.byId.get(placed?.shape.parent ?? '')?.kind === 'shape';
     return {
       box,

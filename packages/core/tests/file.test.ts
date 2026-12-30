@@ -10,6 +10,7 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { parseXml, writeXml } from '../src/file/xml';
 import { newDiagram, plain, type Diagram, type Line, type Page, type Shape } from '../src/model';
+import { thingId } from './ids';
 import { BOX, cells, fileOf, packed, PAIR, vertex } from './samples';
 
 const pageOf = (diagram: Diagram, at = 0): Page => {
@@ -141,7 +142,7 @@ describe('writing', () => {
     const page = pageOf(empty);
     const layer = page.things[0]?.id ?? '';
     const shape = {
-      ...newShape('cylinder', layer, { x: 10, y: 20, width: 60, height: 80 }),
+      ...newShape('cylinder', thingId(layer), { x: 10, y: 20, width: 60, height: 80 }),
       rotation: 45,
     };
     const file = writeDrawio({ ...empty, pages: [{ ...page, things: [...page.things, shape] }] });

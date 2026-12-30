@@ -14,6 +14,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { newDiagram, newPage, type Diagram, type Page, type Shape } from '../src/model';
 import { soundPaints, type Paint } from '../src/paint';
 import { covering, partAt, stopPlace, wayOf } from '../src/paintPlaces';
+import { thingId, thingIds } from './ids';
 
 setupDom();
 afterEach(() => {
@@ -28,8 +29,12 @@ const stops = [
 const paint = (more: Partial<Paint> & Pick<Paint, 'as'>): Paint => ({ stops, ...more });
 function holding(paints: readonly Paint[], more: Partial<Shape> = {}): Diagram {
   const page = newPage('One');
-  const made = newShape('rectangle', page.things[0]?.id ?? '', { x: 100, y: 50, ...SIZE });
-  const shape = { ...made, id: 'a', look: { ...made.look, paints }, ...more };
+  const made = newShape('rectangle', thingId(page.things[0]?.id ?? ''), {
+    x: 100,
+    y: 50,
+    ...SIZE,
+  });
+  const shape = { ...made, id: thingId('a'), look: { ...made.look, paints }, ...more };
   return { ...newDiagram(), pages: [{ ...page, things: [...page.things, shape] }] };
 }
 const paintsIn = (page: Page | undefined): readonly Paint[] | undefined => {
@@ -134,7 +139,7 @@ describe('what is made of it', () => {
         onChange: () => undefined,
         onDraw: () => undefined,
       });
-      editor.select(['a']);
+      editor.select(thingIds('a'));
       return readCommands(editor).read()?.css ?? '';
     };
     expect(css(paint({ as: 'radial' }))).toContain('radial-gradient(closest-side,');
@@ -159,7 +164,7 @@ describe('pulling it on the drawing', () => {
       visit: () => undefined,
     });
     editor.set({ view: { x: 0, y: 0, scale: 1 } });
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.blend(0);
     const now = (): Paint | undefined => paintsIn(editor.page())?.[0];
     /** Takes hold of a handle a little beside its middle, as a hand does, and lets go of it elsewhere. */

@@ -1,4 +1,5 @@
 /** What the page around it gives the drawing on the screen, and what it gets back. */
+import type { ThingId } from '../brands';
 import type { CommentPlace } from '../comment';
 import type { Only } from '../database/only';
 import type { HtmlLeftOut } from '../draw/htmlPicture';
@@ -37,7 +38,7 @@ export type StageOptions = {
   /** What a shape shows whose data has a `screen`: a page of an app or a component, by that name. */
   screens?: Screens;
   /** What the app draws in the place of each step of a workflow, by the id of the step. It is seen and not used: a press is for the step. One without a child leaves the step as it is drawn. */
-  stepContent?: (id: string) => HTMLElement;
+  stepContent?: (id: ThingId) => HTMLElement;
   /** Whether only steps come to the page: then a double click beside them begins no text. */
   onlySteps?: () => boolean;
   /** What alone can be put on the page. With `database`, a line from one table to another makes it refer to that. With `places` things are only moved, and lines bent. */
@@ -74,7 +75,7 @@ export type Stage = {
   /** Shows these signs of comments; none with `undefined`. */
   pinsOn: (options: PinOptions | undefined) => void;
   /** Lets the pointer and the keys into the real screen of that shape, or into none. `false` when it shows none. */
-  enter: (id: string | undefined) => boolean;
+  enter: (id: ThingId | undefined) => boolean;
   /** Pictures of the real screens that have been in sight on this page, for `drawSvg`. Those of other sites are not among them. */
   screenPictures: () => Promise<ScreenPictures>;
   /** Asks for the real screens again that there was nothing for, as when a catalog has been opened since. With the address of a catalog, for all that are from it too. */

@@ -3,6 +3,7 @@ import { guessed } from '../src/draw/text';
 import { readDiagram } from '../src/file/open';
 import { plain, type Diagram, type Page, type Shape, type Thing } from '../src/model';
 import { drawPptx } from '../src/pptx/drawPptx';
+import { thingId } from './ids';
 import { box, deck, painter } from './pptxDeck';
 
 export async function again(diagram: Diagram): Promise<Diagram> {
@@ -24,4 +25,4 @@ export const named = <K extends Thing['kind']>(page: Page, name: string, kind: K
 };
 /** A shape with a name that PowerPoint would not give. */
 export const called = (name: string, layer: string, more: Partial<Shape> = {}): Shape =>
-  box(name, layer, more);
+  box(thingId(name), layer, more);

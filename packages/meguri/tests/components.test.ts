@@ -3,7 +3,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
+import type { ThingId } from '../../core/src/brands';
 import { richOf, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import {
   canvas,
@@ -21,7 +23,10 @@ import {
 setupDom();
 afterEach(clear);
 
-const BUTTON: Shape = made('buy', [80, 40], { parent: 'layer', text: richOf('Buy') });
+const BUTTON: Shape = made(thingId('buy'), [80, 40], {
+  parent: thingId('layer'),
+  text: richOf('Buy'),
+});
 const copies = (things: readonly { id: string; copyOf?: string | undefined }[]): string[] =>
   things.flatMap(({ id, copyOf }) => (copyOf === undefined ? [] : [id]));
 
@@ -104,7 +109,7 @@ test('a variant is added below, and a copy is switched to it in the panel', asyn
   turns.value = 'buy';
   turns.dispatchEvent(new Event('change', { bubbles: true }));
   await flush();
-  expect(shape(editor.now(), variant).component?.press).toBe('buy');
+  expect(shape(editor.now(), variant).component?.press).toBe(thingId('buy'));
   await click('Try the screens');
   // The window draws the screens a moment after it is open
   await waitFor(() => all('.meguri-play button').length > 0);
@@ -152,28 +157,33 @@ test('a property is added to the variants, and a copy has a list for each', asyn
   size.value = 'Large';
   size.dispatchEvent(new Event('change', { bubbles: true }));
   await flush();
-  expect(shape(editor.now(), copy).copyOf).toBe(variant);
+  expect(shape(editor.now(), copy).copyOf).toBe(thingId(variant));
   await press(thing(variant), 5, 5);
   await click('Remove the property “State”');
   expect(shape(editor.now(), variant).component).toMatchObject({ kind: 'Large', kindName: 'Size' });
 });
 
 test('components have their names over them, in short where there is no room, and not to a reader', async () => {
-  const kind = (id: string, name: string): Shape => ({
+  const kind = (id: ThingId, name: string): Shape => ({
     ...BUTTON,
     id,
-    component: { name: 'Button', set: 's', kind: name },
+    component: { name: 'Button', set: thingId('s'), kind: name },
   });
-  const main: Shape = { ...BUTTON, id: 'card', component: { name: '' } };
-  const things = [main, kind('a', 'On'), kind('b', 'Pressed for a long time'), BUTTON];
+  const main: Shape = { ...BUTTON, id: thingId('card'), component: { name: '' } };
+  const things = [
+    main,
+    kind(thingId('a'), 'On'),
+    kind(thingId('b'), 'Pressed for a long time'),
+    BUTTON,
+  ];
   const names = (): string[] =>
     all('[data-part="component"]').map((sign) => sign.textContent.trim());
   await open({ defaultDiagram: drawing(things) });
   expect(names()).toEqual(['Buy', 'Button: On', 'Pressed for…']);
   clear();
   // In a frame the name would lie on what is above it
-  const frame: Shape = { ...BUTTON, id: 'frame', container: true };
-  await open({ defaultDiagram: drawing([frame, { ...main, parent: 'frame' }]) });
+  const frame: Shape = { ...BUTTON, id: thingId('frame'), container: true };
+  await open({ defaultDiagram: drawing([frame, { ...main, parent: thingId('frame') }]) });
   expect(names()).toEqual(['']);
   clear();
   await open({ defaultDiagram: drawing(things), readOnly: true });

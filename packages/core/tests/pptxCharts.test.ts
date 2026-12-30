@@ -1,22 +1,25 @@
 /** Charts in a PowerPoint file: charts there too, with a workbook to edit their numbers in. */
 import { describe, expect, test } from 'bun:test';
 
+import type { ThingId } from '../src/brands';
 import { SAMPLE_CHART, type Chart } from '../src/chart';
 import { freshShape } from '../src/editor/newShapes';
 import { elementsOf, parseXml, textIn, type XmlElement } from '../src/file/xml';
 import { newDiagram, newPage, richOf, type Diagram, type Shape } from '../src/model';
 import { columnName } from '../src/pptx/workbook';
 import { readZip } from '../src/visio/zip';
+import { thingId } from './ids';
 import { deck, forest, painter, px } from './pptxDeck';
 import { called, every, expectSound, linesIn, only, opened, slideOf } from './pptxFile';
 
-const put = (id: string, layer: string, more: Partial<Shape>): Shape => ({
-  ...freshShape('chart', layer, { x: 100, y: 50, width: 400, height: 300 }),
+const put = (id: ThingId, layer: string, more: Partial<Shape>): Shape => ({
+  ...freshShape('chart', thingId(layer), { x: 100, y: 50, width: 400, height: 300 }),
   id,
   name: id,
   ...more,
 });
-const withChart = (more: Partial<Shape> = {}): Diagram => deck((layer) => [put('c', layer, more)]);
+const withChart = (more: Partial<Shape> = {}): Diagram =>
+  deck((layer) => [put(thingId('c'), layer, more)]);
 const chartOf = async (more: Partial<Shape> = {}): Promise<XmlElement> => {
   const { xml } = await opened(withChart(more));
   return xml('ppt/charts/chart1.xml');
@@ -136,7 +139,9 @@ test('columns are named as in Excel', () => {
 });
 
 test('each chart has a file and a workbook of its own', async () => {
-  const file = await opened(deck((layer) => [put('a', layer, {}), put('b', layer, {})]));
+  const file = await opened(
+    deck((layer) => [put(thingId('a'), layer, {}), put(thingId('b'), layer, {})]),
+  );
   await expectSound(file);
   const relations = await file.relations('ppt/charts/chart2.xml');
   const targets = [...relations.values()];
@@ -170,7 +175,7 @@ test('the letters are as much larger as the chart on a page that is no slide', a
   const layer = page.things[0]?.id ?? '';
   const plain = {
     ...newDiagram(),
-    pages: [{ ...page, things: [...page.things, put('c', layer, {})] }],
+    pages: [{ ...page, things: [...page.things, put(thingId('c'), layer, {})] }],
   };
   expect(await size(plain)).toBeGreaterThan((await size(withChart())) * 1.5);
 });

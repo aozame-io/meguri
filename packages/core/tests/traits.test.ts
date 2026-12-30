@@ -7,6 +7,7 @@ import { createCommands } from '../src/editor/commands';
 import { createEditor } from '../src/editor/editor';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Diagram } from '../src/model';
+import { thingId, thingIds } from './ids';
 import { drawing, get, made } from './stackSamples';
 
 const open = (diagram: Diagram) => {
@@ -24,13 +25,13 @@ const open = (diagram: Diagram) => {
 };
 const component = (kind: string, size?: string, change: Partial<Component> = {}): Component => ({
   name: 'Button',
-  set: 'button',
+  set: thingId('button'),
   kind,
   ...(size === undefined ? {} : { kindName: 'State', also: [{ name: 'Size', value: size }] }),
   ...change,
 });
 const variant = (id: string, own: Component) =>
-  made(id, [80, 40], { parent: 'layer', component: own });
+  made(thingId(id), [80, 40], { parent: thingId('layer'), component: own });
 /** Two states in two sizes, though there is no small one that is off. */
 const buttons = () =>
   open(
@@ -38,27 +39,30 @@ const buttons = () =>
       variant('large', component('On', 'Large')),
       variant('small', component('On', 'Small')),
       variant('off', component('Off', 'Large')),
-      made('copy', [80, 40], { parent: 'layer', copyOf: 'large' }),
+      made(thingId('copy'), [80, 40], {
+        parent: thingId('layer'),
+        copyOf: thingId('large'),
+      }),
     ]),
   );
 
 test('a copy goes to the variant with the chosen value that is otherwise like it', () => {
   const { editor, commands } = buttons();
   const copyOf = () => get(editor.page(), 'copy').copyOf;
-  editor.select(['copy']);
+  editor.select(thingIds('copy'));
   expect(commands.variants()?.traits).toEqual([
     { at: 0, name: 'State', now: 'On', values: ['On', 'Off'] },
     { at: 1, name: 'Size', now: 'Large', values: ['Large', 'Small'] },
   ]);
   commands.switchTrait(1, 'Small');
-  expect(copyOf()).toBe('small');
+  expect(copyOf()).toBe(thingId('small'));
   // Off and small does not exist: the state that was asked for counts
   commands.switchTrait(0, 'Off');
-  expect(copyOf()).toBe('off');
+  expect(copyOf()).toBe(thingId('off'));
   commands.switchTrait(0, 'On');
-  expect(copyOf()).toBe('large');
+  expect(copyOf()).toBe(thingId('large'));
   commands.switchTrait(0, 'Unknown');
-  expect(copyOf()).toBe('large');
+  expect(copyOf()).toBe(thingId('large'));
 });
 
 test('a second way to differ goes to all variants, and can be named, filled in and taken away', () => {
@@ -66,7 +70,7 @@ test('a second way to differ goes to all variants, and can be named, filled in a
     drawing([variant('one', component('On')), variant('two', component('Off'))]),
   );
   const of = (id: string) => get(editor.page(), id).component;
-  editor.select(['two']);
+  editor.select(thingIds('two'));
   commands.removeTrait(0);
   expect(of('two')?.kind).toBe('Off');
   commands.addTrait('Size', 'Default');

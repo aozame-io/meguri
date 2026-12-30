@@ -5,6 +5,7 @@ import { drawSvg } from '../src/draw/svg';
 import { DiagramError } from '../src/file/error';
 import { formatOf, readDiagram, writeDiagram } from '../src/file/open';
 import { plain } from '../src/model';
+import { thingId, thingIds } from './ids';
 import {
   BOX,
   cell,
@@ -28,7 +29,7 @@ describe('groups', () => {
 
   test('hold their shapes, and have their own form behind and their text in front', async () => {
     const things = await thingsIn({ shapes: group(`${BOX}${text('Team')}`, inner) });
-    expect(things.map(({ id }) => id)).toEqual(['layer', 'v1', 'v1-form', 'v2', 'v1-text']);
+    expect(things.map(({ id }) => id)).toEqual(thingIds('layer', 'v1', 'v1-form', 'v2', 'v1-text'));
     expect(pick(things, 'v1').shape).toBe('group');
     expect(pick(things, 'v2')).toMatchObject({
       parent: 'v1',
@@ -65,7 +66,9 @@ describe('groups', () => {
     const whole = `<Shape ID='10' Master='1'>${at}</Shape>`;
     const part = `<Shape ID='20' Master='1'>${at}<Shapes><Shape ID='21' MasterShape='3'/><Shape Del='1' ID='9' MasterShape='2'/></Shapes></Shape>`;
     const things = await thingsIn({ masters: { 1: master }, shapes: `${whole}${part}` });
-    expect(things.map(({ id }) => id)).toEqual(['layer', 'v10', 'v10.2', 'v10.3', 'v20', 'v21']);
+    expect(things.map(({ id }) => id)).toEqual(
+      thingIds('layer', 'v10', 'v10.2', 'v10.3', 'v20', 'v21'),
+    );
   });
 });
 
@@ -195,10 +198,10 @@ test('a background lies behind each page that has it, and is no page itself', as
   );
   expect(diagram.pages.map(({ name }) => name)).toEqual(['First']);
   expect(diagram.pages[0]?.things.map(({ id, locked }) => [id, locked])).toEqual([
-    ['back-1', true],
-    ['back-1-1', false],
-    ['layer', false],
-    ['v1', false],
+    [thingId('back-1'), true],
+    [thingId('back-1-1'), false],
+    [thingId('layer'), false],
+    [thingId('v1'), false],
   ]);
 });
 

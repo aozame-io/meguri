@@ -1,4 +1,5 @@
 /** A form that was made of several: another way to make it, moving one of them, and all of them on their own again. */
+import type { ThingId } from '../brands';
 import { add, minus, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { pointOnGrid } from '../canvas/grid';
@@ -110,7 +111,7 @@ export function pieceCommands(editor: Editor) {
       const { placed } = found;
       const { id, look } = placed.shape;
       // Each comes right after the first one, so the one in front goes in first
-      const all = others.reduceRight<{ page: Page; ids: string[] }>(
+      const all = others.reduceRight<{ page: Page; ids: ThingId[] }>(
         ({ page, ids }, way) => {
           const next = withTwin(page, placed, { way, look });
           return { page: next.page, ids: [next.id, ...ids] };

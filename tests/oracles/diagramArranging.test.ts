@@ -11,15 +11,17 @@ import { expect } from 'bun:test';
 
 import { array, constantFrom, integer, record, uniqueArray } from 'fast-check';
 
+import type { ThingId } from '../../packages/core/src/brands';
 import { grouped, ungrouped } from '../../packages/core/src/editor/groups';
 import { aligned, spreadOut } from '../../packages/core/src/editor/lineUp';
 import { newShape } from '../../packages/core/src/file/fresh';
 import { newDiagram, type Page } from '../../packages/core/src/model';
 import { familyOf, placeOf } from '../../packages/core/src/shapes/place';
+import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 
 type Box = { x: number; y: number; width: number; height: number };
-type Drawn = { page: Page; ids: string[]; layer: string };
+type Drawn = { page: Page; ids: ThingId[]; layer: string };
 
 const place = integer({ min: -500, max: 500 });
 const size = integer({ min: 1, max: 300 });
@@ -47,8 +49,8 @@ function places(page: Page, ids: readonly string[]): Box[] {
     return placeOf(family, shape).box;
   });
 }
-const byId = (boxes: readonly Box[], ids: readonly string[]): Map<string, Box> =>
-  new Map(ids.flatMap((id, i) => (boxes[i] === undefined ? [] : [[id, boxes[i]]])));
+const byId = (boxes: readonly Box[], ids: readonly string[]): Map<ThingId, Box> =>
+  new Map(ids.flatMap((id, i) => (boxes[i] === undefined ? [] : [[thingId(id), boxes[i]]])));
 
 const EDGES = {
   left: (all: Box[]) => Math.min(...all.map(({ x }) => x)),
@@ -133,12 +135,12 @@ oracle<{ boxes: Box[]; first: number }>({
   edges: [{ boxes: [NONE, NONE, NONE], first: 2 }],
   async check({ boxes, first }) {
     const { page, ids, layer } = drawn(boxes);
-    const inner = grouped(page, ids.slice(0, first), layer);
+    const inner = grouped(page, ids.slice(0, first), thingId(layer));
     if (inner === undefined) throw new Error('two shapes make a group');
     expect(places(inner.page, ids)).toEqual(boxes);
     const rest = ids.slice(first);
     // A group alone makes no other group
-    const outer = grouped(inner.page, [...inner.ids, ...rest], layer) ?? inner;
+    const outer = grouped(inner.page, [...inner.ids, ...rest], thingId(layer)) ?? inner;
     expect(places(outer.page, ids)).toEqual(boxes);
     const once = ungrouped(outer.page, outer.ids);
     const twice = once === undefined ? undefined : (ungrouped(once.page, once.ids) ?? once);

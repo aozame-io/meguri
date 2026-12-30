@@ -1,4 +1,5 @@
 /** Pictures from files: they go into the drawing as `data:` addresses, so that it needs nothing beside it. */
+import { NO_THING } from '../brands';
 import type { Size } from '../canvas/view';
 import { newShape } from '../file/fresh';
 import { FILM_TYPES } from '../film';
@@ -42,7 +43,7 @@ async function filmShape(file: Blob, page: Document): Promise<Shape | undefined>
   try {
     const src = await addressOf(file);
     const { image, ...size } = await pictureFrom(src, page);
-    const shape = newShape('image', '', { x: 0, y: 0, ...sizeFor(size) });
+    const shape = newShape('image', NO_THING, { x: 0, y: 0, ...sizeFor(size) });
     return { ...shape, image, film: { src } };
   } catch {
     return undefined;
@@ -68,7 +69,7 @@ async function pictureOf(file: Blob, page: Document): Promise<Shape | undefined>
   if (isFilm(file)) return filmShape(file, page);
   const found = await pictureIn(file, page);
   if (found === undefined) return undefined;
-  const shape = newShape('image', '', { x: 0, y: 0, ...sizeFor(found) });
+  const shape = newShape('image', NO_THING, { x: 0, y: 0, ...sizeFor(found) });
   return { ...shape, image: found.image };
 }
 

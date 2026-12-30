@@ -1,4 +1,5 @@
 /** Further texts on a line, beside its own: what stands at its ends, such as `1` and `0..*`, or anywhere along it. */
+import type { ThingId } from '../brands';
 import { distance, type Point } from '../canvas/geometry';
 import type { Laid } from '../draw/scene';
 import { newLineText } from '../file/fresh';
@@ -34,7 +35,7 @@ function placeAt({ points }: Laid, spot: Exclude<LineSpot, 'middle'>): Point {
 export const firstWriting = (id: string): string => `first writing ${id}`;
 
 export function lineTextCommands(editor: Editor, show: () => void) {
-  const add = (line: string, placed: Point): void => {
+  const add = (line: ThingId, placed: Point): void => {
     const text: Shape = { ...newLineText(line), placed };
     editor.edit((page) => inserted(page, [text]), {
       select: [text.id],
@@ -45,7 +46,7 @@ export function lineTextCommands(editor: Editor, show: () => void) {
   };
   return {
     /** Writes at a place of the line: its own text in the middle, and a further one where there is one already. */
-    writeOnLine(id: string, spot: LineSpot): void {
+    writeOnLine(id: ThingId, spot: LineSpot): void {
       const laid = editor.scene().lines.get(id);
       if (laid === undefined || editor.state().fixed) return;
       if (spot !== 'middle') add(id, placeAt(laid, spot));
@@ -53,7 +54,7 @@ export function lineTextCommands(editor: Editor, show: () => void) {
       else add(id, { x: 0, y: BESIDE.down });
     },
     /** Another text at that point of the line. `false` when it has none yet, or that is where its own stands. */
-    writeOnLineAt(id: string, at: Point): boolean {
+    writeOnLineAt(id: ThingId, at: Point): boolean {
       const laid = editor.scene().lines.get(id);
       if (laid === undefined || laid.line.text.length === 0) return false;
       if (distance(textSpot(laid), at) < APART) return false;

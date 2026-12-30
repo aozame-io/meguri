@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { newDiagram, type Diagram, type Shape } from '../../core/src/model';
 import type { Way } from '../../core/src/shapes/knots';
+import { thingId } from '../../core/tests/ids';
 import { drawing, made } from '../../core/tests/stackSamples';
 import {
   canvas,
@@ -213,7 +214,7 @@ describe('the points', () => {
   });
   test('a rectangle gets points of its own, and stays where it is', async () => {
     const editor = await open({
-      defaultDiagram: drawing([made('box', [80, 40], { parent: 'layer' })]),
+      defaultDiagram: drawing([made(thingId('box'), [80, 40], { parent: thingId('layer') })]),
     });
     await press(thing('box'), 10, 10);
     await click('Edit points');

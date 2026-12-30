@@ -1,4 +1,5 @@
 /** Shapes that hold others: what lies in them moves along with them, and is not seen while they are folded. */
+import type { ThingId } from '../brands';
 import { boxFromCorner, middle, minus, turned, wholeTurn, type Point } from '../canvas/geometry';
 import { rowsOf } from '../database/tables';
 import type { Scene } from '../draw/scene';
@@ -116,11 +117,11 @@ const inFront = (page: Page, changed: ReadonlyMap<string, Thing>): Page => ({
  * Puts shapes into a container, or with none out of theirs onto its layer. They stay where they are on the sheet. What
  * is in a group stays in it, and a text on a line on its line. `ids` are none that lie in each other.
  */
-export function rehomed(page: Page, ids: readonly string[], home: string | undefined): Page {
+export function rehomed(page: Page, ids: readonly ThingId[], home: string | undefined): Page {
   const family = familyOf(page.things);
   const to = home === undefined ? undefined : family.byId.get(home);
   const own = to === undefined ? new Set<string>() : withInner(family, ids);
-  const going = new Map<string, Thing>();
+  const going = new Map<ThingId, Thing>();
   ids.forEach((id) => {
     const thing = family.byId.get(id);
     if (thing?.kind !== 'shape' || thing.placed !== undefined) return;
@@ -166,7 +167,7 @@ export function containing(editor: Editor) {
   const chosen = (): Shape[] => editor.chosen().filter(isContainer);
   return {
     /** Folds or opens the containers, or the chosen ones. */
-    fold(collapsed: boolean, ids: readonly string[] = chosen().map(({ id }) => id)): void {
+    fold(collapsed: boolean, ids: readonly ThingId[] = chosen().map(({ id }) => id)): void {
       if (ids.length === 0) return;
       editor.edit((page) => folded(page, ids, collapsed), { select: ids });
     },

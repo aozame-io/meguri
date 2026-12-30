@@ -4,6 +4,7 @@ import { array, assert, constantFrom, nat, property, tuple } from 'fast-check';
 import { inserted, removed, withLine, withText } from '../src/editor/edits';
 import { newLine, newShape } from '../src/file/fresh';
 import { endAt, plain, richOf, type Shape } from '../src/model';
+import { thingId } from './ids';
 import { told, type Told } from './toldEditor';
 
 export const MINDS = [
@@ -49,15 +50,28 @@ export function mindEdits(check: (all: { page: Told; text: string }) => void, nu
           () => {
             const box = { x: idea.box.x + 150, y: idea.box.y + 10, width: 90, height: 40 };
             const form = ['rectangle', 'cloud', 'hexagon', 'rhombus'][c % 4] ?? '';
-            const made = { ...newShape(form, idea.parent ?? '', box), text: richOf(label) };
-            const way = newLine(idea.parent ?? '', endAt(idea.id), endAt(made.id), 'around');
+            const made = {
+              ...newShape(form, thingId(idea.parent ?? ''), box),
+              text: richOf(label),
+            };
+            const way = newLine(
+              thingId(idea.parent ?? ''),
+              endAt(idea.id),
+              endAt(made.id),
+              'around',
+            );
             editor.edit((now) => inserted(now, [made, way]));
           },
           () => editor.edit((now) => (ideas.length < 3 ? now : removed(now, [idea.id]))),
           () => editor.edit((now) => withLine(now, [line?.id ?? ''], { from: endAt(idea.id) })),
           () => editor.edit((now) => withLine(now, [line?.id ?? ''], { to: endAt(idea.id) })),
           () => {
-            const way = newLine(idea.parent ?? '', endAt(idea.id), endAt(other.id), 'around');
+            const way = newLine(
+              thingId(idea.parent ?? ''),
+              endAt(idea.id),
+              endAt(other.id),
+              'around',
+            );
             editor.edit((now) => inserted(now, [way]));
           },
         ];

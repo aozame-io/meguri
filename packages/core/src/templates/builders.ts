@@ -1,4 +1,5 @@
 /** Drawings that no text tells: they are put together here, from shapes with places. */
+import { NO_THING, type ThingId } from '../brands';
 import type { Box } from '../canvas/geometry';
 import { tableOf } from '../editor/templates';
 import { newLine, newShape } from '../file/fresh';
@@ -26,7 +27,7 @@ const colorAt = (i: number): Color => COLORS[i % COLORS.length] ?? BLUE;
 
 type Style = { color?: Color | undefined; look?: Partial<Look>; text?: Partial<TextLook> };
 export function shapeIn(
-  parent: string,
+  parent: ThingId,
   form: string,
   box: Box,
   text: string,
@@ -78,7 +79,7 @@ export function lanesWith(
           { x: 0.5, y: 1 },
         ]
       : [];
-    return newLine(layer, endAt(steps[i]?.id ?? '', from), endAt(step.id, to), 'orthogonal');
+    return newLine(layer, endAt(steps[i]?.id ?? NO_THING, from), endAt(step.id, to), 'orthogonal');
   });
   return [...lanes, ...steps, ...lines];
 }

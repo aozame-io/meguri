@@ -1,4 +1,5 @@
 /** The shapes and lines of a sequence diagram. */
+import { NO_THING, type ThingId } from '../brands';
 import { add, type Box } from '../canvas/geometry';
 import { broken, guessed } from '../draw/text';
 import { heightOf } from '../draw/textLines';
@@ -37,7 +38,7 @@ const dressed = (shape: Shape, label: string, { text, ...rest }: Dress = {}): Sh
   textLook: { ...shape.textLook, ...text },
 });
 
-function figureOf({ figure }: Player, parent: string, width: number): Shape[] {
+function figureOf({ figure }: Player, parent: ThingId, width: number): Shape[] {
   if (figure === undefined) return [];
   const wide = figure === 'person' ? PERSON : FIGURE.width;
   const y = -FIGURE_ROOM;
@@ -47,7 +48,7 @@ function figureOf({ figure }: Player, parent: string, width: number): Shape[] {
 }
 
 /** A frame with its word and a line before each further part, and what is said of each of them. */
-function frameOf(frame: Frame, layer: string, back: string | undefined) {
+function frameOf(frame: Frame, layer: ThingId, back: string | undefined) {
   const { step, left, right, top, bottom, parts } = frame;
   const box = { x: left, y: top, width: right - left, height: bottom - top };
   if (step.fill !== undefined) {
@@ -176,7 +177,7 @@ export function playedThings(
     const down = y - (line?.box.y ?? 0);
     // To the head of one who comes with it, else to the line below
     const x = down < headHeight ? (isRight ? 1 : 0) : 0.5;
-    return endAt(line?.id ?? '', { x, y: down / (line?.box.height ?? 1) });
+    return endAt(line?.id ?? NO_THING, { x, y: down / (line?.box.height ?? 1) });
   };
   const messageOf = ({ message, y, endY, from, to }: (typeof sent)[number]): Line => {
     const line = newLine(layer, endOf(from, y), endOf(to, endY), 'straight');

@@ -6,12 +6,13 @@ import type { Props } from '../src/catalog/values';
 import { drawSvg } from '../src/draw/svg';
 import { readDiagram } from '../src/file/open';
 import { newDiagram, type Diagram, type Shape } from '../src/model';
+import { thingId } from './ids';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgo=';
 const part = (props: Props = {}): Shape => {
   const story = { id: 'button--primary', name: 'Primary' };
   const shape = partShape({ catalog: 'https://a.example/', name: 'Button', group: '', story });
-  return { ...withProps(shape, props), id: 'part' };
+  return { ...withProps(shape, props), id: thingId('part') };
 };
 function drawingOf(shape: Shape): Diagram {
   const fresh = newDiagram();

@@ -10,10 +10,14 @@ import { readDrawio } from '../src/file/read';
 import { writeDrawio } from '../src/file/write';
 import { endAt, richOf, type Diagram } from '../src/model';
 import { all, at, opened, parts } from './handingSamples';
+import { thingId, thingIds } from './ids';
 import { drawing } from './stackSamples';
 
 describe('what has changed', () => {
-  const line = { ...newLine('layer', endAt('a'), endAt('b'), 'orthogonal'), id: 'line' };
+  const line = {
+    ...newLine(thingId('layer'), endAt(thingId('a')), endAt(thingId('b')), 'orthogonal'),
+    id: thingId('line'),
+  };
   const things = [at('a', 0), at('b', 130), at('c', 300), line];
   test('a drawing that was saved and opened again has no changes', async () => {
     const was = drawing(things);
@@ -30,9 +34,9 @@ describe('what has changed', () => {
     hand.compareWith(editor.diagram());
     change('a', { box: { x: 10, y: 0, width: 120, height: 40 }, text: richOf('Hello') });
     change('b', { look: { ...shape('b').look, fill: '#ff0000' }, ready: true });
-    editor.edit((page) => removed(page, ['c']));
+    editor.edit((page) => removed(page, thingIds('c')));
     editor.edit((page) => ({ ...page, things: [...page.things, at('d', 500)] }));
-    editor.edit((page) => withLine(page, ['line'], { to: endAt('d') }));
+    editor.edit((page) => withLine(page, ['line'], { to: endAt(thingId('d')) }));
     const said = (hand.changes() ?? []).map(({ id, kind, what }) => [id, kind, what.join(' ')]);
     expect(said).toEqual([
       ['a', 'changed', 'place size text'],
@@ -49,15 +53,15 @@ describe('what has changed', () => {
   test('the CSS of a thing is told by its lines, in the colors chosen', () => {
     const { editor, hand, change, shape } = opened(things);
     hand.compareWith(editor.diagram());
-    expect(hand.cssChanges('a')).toEqual({ gone: [], come: [] });
+    expect(hand.cssChanges(thingId('a'))).toEqual({ gone: [], come: [] });
     change('a', { look: { ...shape('a').look, fill: '#ff0000' } });
-    expect(hand.cssChanges('a')).toEqual({
+    expect(hand.cssChanges(thingId('a'))).toEqual({
       gone: ['background: #ffffff;'],
       come: ['background: #ff0000;'],
     });
     hand.writeColors('hsl');
-    expect(hand.cssChanges('a')?.come).toEqual(['background: hsl(0 100% 50%);']);
-    expect(hand.cssChanges('nothing')).toBeUndefined();
+    expect(hand.cssChanges(thingId('a'))?.come).toEqual(['background: hsl(0 100% 50%);']);
+    expect(hand.cssChanges(thingId('nothing'))).toBeUndefined();
   });
   test('pages are found by their id, or else by their name', () => {
     const { editor, hand } = opened(things);

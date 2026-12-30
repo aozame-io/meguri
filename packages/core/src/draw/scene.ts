@@ -1,4 +1,5 @@
 /** A page as it is drawn: where everything is, the ways of the lines, and the marks. */
+import type { ThingId } from '../brands';
 import { add, sameBox, wholeTurn, type Point } from '../canvas/geometry';
 import type { Mark } from '../canvas/marks';
 import { answersAfter, changesIn, type Changes } from '../lines/changes';
@@ -55,14 +56,14 @@ export type Scene = {
   readonly family: Family;
   /** What is seen, from the back to the front. */
   readonly order: readonly Thing[];
-  readonly placed: ReadonlyMap<string, Placed>;
-  readonly lines: ReadonlyMap<string, Laid>;
+  readonly placed: ReadonlyMap<ThingId, Placed>;
+  readonly lines: ReadonlyMap<ThingId, Laid>;
   /** What a thing looks like by itself, though what it lies in cuts it off. */
-  readonly wholeOf: (id: string) => Mark | undefined;
+  readonly wholeOf: (id: ThingId) => Mark | undefined;
   /** The colors for the paper it is drawn on. */
   readonly colors?: Colors | undefined;
   /** What is seen of it. Made when it is asked for first: of a large page, most is out of sight. */
-  readonly markOf: (id: string) => Mark | undefined;
+  readonly markOf: (id: ThingId) => Mark | undefined;
   /** All of them, from the back to the front. */
   readonly marks: readonly Mark[];
 };
@@ -94,7 +95,7 @@ function withMarks(
   options: DrawOptions,
 ): Scene {
   const { order, placed, lines } = laid;
-  const wholeOf = (id: string): Mark | undefined => {
+  const wholeOf = (id: ThingId): Mark | undefined => {
     const now = placed.get(id) ?? lines.get(id);
     if (now === undefined) return undefined;
     const known = marked.get(now);
@@ -106,7 +107,7 @@ function withMarks(
     return drawn;
   };
   let cut: typeof wholeOf | undefined;
-  const markOf = (id: string): Mark | undefined => {
+  const markOf = (id: ThingId): Mark | undefined => {
     cut ??= seenIn({ ...laid, wholeOf, colors: options.colors });
     return cut(id);
   };
@@ -133,8 +134,8 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
   const order = step?.order ?? painted(family);
   const taken = step === undefined ? undefined : before;
   // Over those from before, or empty: what nothing happened to is not touched
-  const placed = new Overlaid<string, Placed>(taken?.placed ?? new Map());
-  const lines = new Overlaid<string, Laid>(taken?.lines ?? new Map());
+  const placed = new Overlaid<ThingId, Placed>(taken?.placed ?? new Map());
+  const lines = new Overlaid<ThingId, Laid>(taken?.lines ?? new Map());
   const place = (shape: Shape): void => {
     const at = placeOf(family, shape, (id, spot) => besideLine(lines.get(id)?.points ?? [], spot));
     const drawn = looking.byId.get(shape.id);
@@ -250,7 +251,7 @@ export function sceneOf(page: Page, options: DrawOptions, last?: Scene): Scene {
     lines.set(line.id, { line, points, from, to, origin, asked: asking?.asked, said, ruled });
   };
   /** Whether a line, to which nothing else happened, may be told something else now of what is in its way. */
-  const asksAgain = (id: string): boolean => {
+  const asksAgain = (id: ThingId): boolean => {
     const asked = step?.lines.has(id) === true ? undefined : before?.lines.get(id)?.asked;
     if (before === undefined || asked === undefined) return false;
     return answersAfter(changesSince(before), asked, ZERO) === undefined;

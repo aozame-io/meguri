@@ -11,6 +11,7 @@ import { nameFrom, type Alike } from '../src/editor/several';
 import { readDrawio } from '../src/file/read';
 import { plain } from '../src/model';
 import { SLIDE_SIZES } from '../src/slide';
+import { thingId, thingIds } from './ids';
 import { cells, fileOf, vertex } from './samples';
 
 const box = (id: string, place: readonly number[], style = '', text = id, parent = '1'): string => {
@@ -32,7 +33,7 @@ async function started(inside: string, slide = false) {
     newText: () => 'Text',
     visit: () => undefined,
   });
-  const boxOf = (id: string): Box | undefined => editor.scene().placed.get(id)?.box;
+  const boxOf = (id: string): Box | undefined => editor.scene().placed.get(thingId(id))?.box;
   const thing = (id: string) => {
     const found = editor.page().things.find((one) => one.id === id);
     if (found === undefined) throw new Error(`no ${id}`);
@@ -67,25 +68,25 @@ describe('choosing what is alike', () => {
     ['form', ['a', 'b', 'd', 'inside']],
   ])('by its %s', async (by, wanted) => {
     const { editor, commands } = await started(ALL);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.selectAlike(by);
     const found = editor.selection().filter((id) => id !== 'group');
-    expect(found.toSorted()).toEqual(wanted.toSorted());
+    expect<readonly string[]>(found.toSorted()).toEqual(wanted.toSorted());
   });
   test('lines are only like lines', async () => {
     const { editor, commands } = await started(ALL);
-    editor.select(['l']);
+    editor.select(thingIds('l'));
     commands.selectAlike('stroke');
-    expect(editor.selection()).toEqual(['l', 'm']);
-    editor.select(['l']);
+    expect(editor.selection()).toEqual(thingIds('l', 'm'));
+    editor.select(thingIds('l'));
     commands.selectAlike('form');
-    expect(editor.selection()).toEqual(['l']);
+    expect(editor.selection()).toEqual(thingIds('l'));
   });
   test('what is like any of several, and nothing while nothing is chosen', async () => {
     const { editor, commands } = await started(ALL);
-    editor.select(['b', 'c']);
+    editor.select(thingIds('b', 'c'));
     commands.selectAlike('form');
-    expect(editor.selection().toSorted()).toEqual(['a', 'b', 'c', 'd', 'inside']);
+    expect(editor.selection().toSorted()).toEqual(thingIds('a', 'b', 'c', 'd', 'inside'));
     editor.select([]);
     commands.selectAlike('look');
     expect(editor.selection()).toEqual([]);
@@ -101,7 +102,7 @@ describe('writing on all', () => {
         group +
         box('c', [0, 0], '', 'Three', 'g'),
     );
-    editor.select(['a', 'b', 'g']);
+    editor.select(thingIds('a', 'b', 'g'));
     expect(commands.textOfAll()).toBeUndefined();
     commands.writeAll('B');
     commands.writeAll('Both');
@@ -133,7 +134,7 @@ describe('naming', () => {
         box('b', [90, 0], 'meguriTitle=B;', '') +
         box('c', [180, 0]),
     );
-    editor.select(['b', 'a']);
+    editor.select(thingIds('b', 'a'));
     commands.nameAll('# *');
     const before = thing('b').name;
     expect(thing('a').name).toBe('1 First line');
@@ -147,10 +148,10 @@ describe('naming', () => {
   });
   test('a component gets the name that its list shows', async () => {
     const { editor, commands, thing } = await started(box('a', [0, 0]) + box('b', [90, 0]));
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.makeComponent();
     const [id = ''] = editor.selection();
-    editor.select([id, 'b']);
+    editor.select(thingIds(id, 'b'));
     commands.nameAll('Button #');
     expect(thing(id)).toMatchObject({ component: { name: 'Button 1' } });
     expect(thing('b').name).toBe('Button 2');
@@ -161,15 +162,15 @@ describe('gaps', () => {
   const ROW = box('b', [100, 5]) + box('a', [0, 0]) + box('c', [160, 9, 10, 20]);
   test('are told in the order of the places, only along the axis they stand along', async () => {
     const { editor, commands } = await started(ROW);
-    editor.select(['a', 'b', 'c']);
+    editor.select(thingIds('a', 'b', 'c'));
     expect(commands.gaps('x')).toEqual([60, 20]);
     expect(commands.gaps('y')).toBeUndefined();
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.gaps('x')).toBeUndefined();
   });
   test('one gap for all keeps the first where it is, and the other axis', async () => {
     const { editor, commands, boxOf } = await started(ROW);
-    editor.select(['a', 'b', 'c']);
+    editor.select(thingIds('a', 'b', 'c'));
     commands.space('x', 1);
     commands.space('x', 12);
     expect(['a', 'b', 'c'].map((id) => [boxOf(id)?.x, boxOf(id)?.y])).toEqual([
@@ -191,7 +192,7 @@ describe('gaps', () => {
         const { editor, commands } = await started(
           all.map(([y, height], i) => box(`s${String(i)}`, [0, y, 30, height])).join(''),
         );
-        editor.select(all.map((_, i) => `s${String(i)}`));
+        editor.select(all.map((_, i) => thingId(`s${String(i)}`)));
         commands.space('y', gap);
         expect(commands.gaps('y')).toEqual(all.slice(1).map(() => gap));
       }),
@@ -206,7 +207,7 @@ describe('lining one up with what it lies in', () => {
     const { editor, commands, boxOf } = await started(
       box('f', [100, 50, 200, 100], HOME) + box('a', [7, 9], '', 'a', 'f'),
     );
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     expect(commands.hasFrame()).toBe(true);
     commands.align('right');
     commands.align('middle');
@@ -217,7 +218,7 @@ describe('lining one up with what it lies in', () => {
   });
   test('on a slide it goes by the slide', async () => {
     const { editor, commands, boxOf } = await started(box('a', [7, 9]), true);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     commands.align('center');
     expect(boxOf('a')?.x).toBe(SLIDE_SIZES.wide.width / 2 - 20);
   });
@@ -230,7 +231,7 @@ describe('lining one up with what it lies in', () => {
     ],
   ])('there is nothing to go by %s', async (_, inside) => {
     const { editor, commands, boxOf } = await started(inside);
-    editor.select(['a']);
+    editor.select(thingIds('a'));
     const before = boxOf('a');
     expect(commands.hasFrame()).toBe(false);
     commands.align('right');
@@ -242,7 +243,7 @@ describe('lining one up with what it lies in', () => {
         box('a', [10, 9], '', 'a', 'f') +
         box('b', [90, 40], '', 'b', 'f'),
     );
-    editor.select(['a', 'b']);
+    editor.select(thingIds('a', 'b'));
     expect(commands.hasFrame()).toBe(false);
     commands.align('right');
     expect([boxOf('a')?.x, boxOf('b')?.x]).toEqual([90, 90]);

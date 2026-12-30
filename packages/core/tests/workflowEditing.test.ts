@@ -13,6 +13,7 @@ import {
 } from '../src/index';
 import { stepStamp } from '../src/internal';
 import { joinsIn } from '../src/workflow/joining';
+import { thingId, thingIds } from './ids';
 
 const APPROVAL: StepKind = { name: 'approval', title: 'Approval', data: { approver: 'lead' } };
 const steps: StepKind[] = [
@@ -28,7 +29,7 @@ function start(more: Partial<WorkflowRules> = {}) {
         { id: 'a', kind: 'request' },
         { id: 'b', kind: 'approval', data: { approver: 'lead', days: '3' } },
       ],
-      lines: [{ id: 'ab', from: 'a', to: 'b' }],
+      lines: [{ id: 'ab', from: thingId('a'), to: thingId('b') }],
     },
     { steps },
   );
@@ -44,8 +45,8 @@ function start(more: Partial<WorkflowRules> = {}) {
 
 test('after a start comes something to do, and after that the same again', () => {
   const { commands, now } = start();
-  commands.continue('s', 'a');
-  commands.continue('e', 'b');
+  commands.continue('s', thingId('a'));
+  commands.continue('e', thingId('b'));
   const [afterStart, afterApproval] = now().steps.slice(2);
   expect(afterStart).toMatchObject({ kind: 'approval', text: 'Approval' });
   // As the kind says, and not as the step before it was set
@@ -57,11 +58,11 @@ test('after a start comes something to do, and after that the same again', () =>
 test('one step or line that is chosen is told', () => {
   const { editor, commands } = start();
   expect(commands.chosenStep()).toBeUndefined();
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   expect(commands.chosenStep()).toMatchObject({ id: 'b', kind: 'approval' });
-  editor.select(['ab']);
+  editor.select(thingIds('ab'));
   expect(commands.chosenStep()).toMatchObject({ from: 'a', to: 'b' });
-  editor.select(['a', 'b']);
+  editor.select(thingIds('a', 'b'));
   expect(commands.chosenStep()).toBeUndefined();
 });
 
@@ -103,12 +104,12 @@ const JOINS: Partial<WorkflowRules> = {
 
 test('what comes next is something that the app lets come there', () => {
   const { commands, now } = start(JOINS);
-  commands.continue('e', 'b');
+  commands.continue('e', thingId('b'));
   expect(now().steps[2]?.kind).toBe(request?.name);
   expect(commands.goesOn('b')).toBe(true);
   if (condition === undefined) throw new Error('no condition');
   commands.addToMiddle(stepStamp(condition, guessed));
-  const last = now().steps.at(-1)?.id ?? '';
+  const last = thingId(now().steps.at(-1)?.id ?? '');
   expect(commands.goesOn(last)).toBe(false);
   commands.continue('e', last);
   expect(now().steps).toHaveLength(4);
@@ -133,10 +134,10 @@ test('what is wrong is asked again after an edit, and not before', () => {
   });
   expect(commands.problems()).toEqual([{ on: 'b', text: 'Nothing after b' }]);
   commands.problems();
-  editor.select(['b']);
+  editor.select(thingIds('b'));
   commands.problems();
   expect(times).toBe(1);
-  commands.continue('e', 'b');
+  commands.continue('e', thingId('b'));
   expect(commands.problems()).toHaveLength(1);
   expect(commands.problems()[0]?.on).not.toBe('b');
   expect(times).toBe(2);

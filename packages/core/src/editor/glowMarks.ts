@@ -1,4 +1,5 @@
 /** What a link makes stand out for a moment. */
+import { NO_THING, type ThingId } from '../brands';
 import { grow, type Point } from '../canvas/geometry';
 import { mark, type Mark } from '../canvas/marks';
 import { toScreen, type View } from '../canvas/view';
@@ -8,20 +9,22 @@ import type { Page, Thing } from '../model';
 import { cornersOn } from '../shapes/place';
 
 export type Glow = {
-  readonly ids: readonly string[];
+  readonly ids: readonly ThingId[];
   readonly color: string;
   readonly opacity: number;
 };
 /** How far it stands off, in pixels of the screen. */
 const OFF = 4;
 
-type Foreseen = { readonly ids: readonly string[]; readonly page: Page };
+type Foreseen = { readonly ids: readonly ThingId[]; readonly page: Page };
 /** Where a layout would put things: their edges, and the ways of the lines. */
 export function foreseenMarks({ ids, page }: Foreseen, view: View): Mark[] {
   const scene = sceneOf(page, { measure: guessed, live: true });
   const all = new Set(ids);
   const isBetween = (thing: Thing): boolean =>
-    thing.kind === 'line' && all.has(thing.from.thing ?? '') && all.has(thing.to.thing ?? '');
+    thing.kind === 'line' &&
+    all.has(thing.from.thing ?? NO_THING) &&
+    all.has(thing.to.thing ?? NO_THING);
   const lines = page.things.flatMap((thing) => (isBetween(thing) ? [thing.id] : []));
   const glow = { ids: [...ids, ...lines], color: 'var(--guide)', opacity: 1 };
   return [mark('g', { 'data-part': 'foreseen' }, glowMarks(scene, view, [glow], 0))];

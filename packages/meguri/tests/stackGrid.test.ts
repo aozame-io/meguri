@@ -3,16 +3,18 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { flush, setupDom } from '../../../tests/dom';
 import { all } from '../../../tests/stage';
+import type { ThingId } from '../../core/src/brands';
 import { STACK } from '../../core/src/editor/newShapes';
 import { newShape } from '../../core/src/file/fresh';
 import { newDiagram, type Diagram, type Shape } from '../../core/src/model';
+import { thingId } from '../../core/tests/ids';
 import { clear, click, drag, open, press, shape, thing } from './editorStage';
 
 setupDom();
 afterEach(clear);
 
-const made = (id: string, change: Partial<Shape> = {}): Shape => ({
-  ...newShape('rectangle', '1', { x: 0, y: 0, width: 80, height: 40 }),
+const made = (id: ThingId, change: Partial<Shape> = {}): Shape => ({
+  ...newShape('rectangle', thingId('1'), { x: 0, y: 0, width: 80, height: 40 }),
   id,
   ...change,
 });
@@ -20,16 +22,18 @@ function drawing(...things: readonly Shape[]): Diagram {
   const diagram = newDiagram('One');
   const [first] = diagram.pages;
   if (first === undefined) throw new Error('a new drawing has a page');
-  const layers = first.things.map((layer) => ({ ...layer, id: '1' }));
+  const layers = first.things.map((layer) => ({ ...layer, id: thingId('1') }));
   return { ...diagram, pages: [{ ...first, things: [...layers, ...things] }] };
 }
 const FRAMED = drawing(
-  made('frame', {
+  made(thingId('frame'), {
     box: { x: 0, y: 0, width: 332, height: 200 },
     container: true,
     stack: { ...STACK, along: 'start', align: 'start' },
   }),
-  ...['a', 'b', 'c', 'd'].map((id) => made(id, { parent: 'frame', sizing: { width: 'fill' } })),
+  ...['a', 'b', 'c', 'd'].map((id) =>
+    made(thingId(id), { parent: thingId('frame'), sizing: { width: 'fill' } }),
+  ),
 );
 const field = (label: string): HTMLInputElement | HTMLSelectElement | undefined =>
   all('aside label')
@@ -94,7 +98,7 @@ test('one that is placed freely stays where it is dropped', async () => {
     [110, 90],
   ]);
   const { box, parent } = shape(editor.now(), 'a');
-  expect(parent).toBe('frame');
+  expect(parent).toBe(thingId('frame'));
   expect(Math.abs(box.x - x - 80)).toBeLessThan(10);
   expect(Math.abs(box.y - y - 60)).toBeLessThan(10);
   await tick('Place freely');

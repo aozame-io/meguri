@@ -1,4 +1,5 @@
 /** What is done with stacks: made out of what stands on the page, given another order, and their sides another length. */
+import { NO_THING, type ThingId } from '../brands';
 import { boxAround, grow, middle, minus, turned, type Box, type Point } from '../canvas/geometry';
 import { soundSpan } from '../columns';
 import type { Scene } from '../draw/scene';
@@ -25,7 +26,7 @@ import {
 import { fittedToText } from './textSizes';
 
 type Way = Stack['way'];
-type Row = readonly (readonly [id: string, box: Box])[];
+type Row = readonly (readonly [id: ThingId, box: Box])[];
 const AXES = { row: ['x', 'width'], column: ['y', 'height'] } as const;
 
 const along = (row: Row, way: Way): Row => {
@@ -121,7 +122,7 @@ export function behindInStack(page: Page, ids: readonly string[], copies: readon
 }
 
 /** One step for the arrow keys: along the way it changes the order. Nothing when they lie in no stack together. */
-export function steppedInStack(page: Page, ids: readonly string[], by: Point): Page | undefined {
+export function steppedInStack(page: Page, ids: readonly ThingId[], by: Point): Page | undefined {
   const family = familyOf(page.things);
   const homes = new Set(
     ids.map((id) => {
@@ -255,7 +256,7 @@ const isHome = (family: Family, id: string | undefined): boolean => {
 };
 export function stacking(editor: Editor) {
   /** The chosen shapes that can lie in another one than they do. */
-  const loose = (): string[] => {
+  const loose = (): ThingId[] => {
     const { family, placed } = editor.scene();
     return topmost(editor.page(), editor.selection()).filter((id) => {
       const shape = placed.get(id)?.shape;
@@ -272,7 +273,7 @@ export function stacking(editor: Editor) {
     canStack: (): boolean => loose().length > 0,
     /** Puts a stack around the chosen shapes, where they stand. */
     stack(): void {
-      const row: Row = loose().flatMap((id): [string, Box][] => {
+      const row: Row = loose().flatMap((id): [ThingId, Box][] => {
         const box = editor.bounds([id]);
         return box === undefined ? [] : [[id, box]];
       });
@@ -283,8 +284,7 @@ export function stacking(editor: Editor) {
       const page = editor.page();
       const { byId } = familyOf(page.things);
       const parents = new Set(row.map(([id]) => byId.get(id)?.parent));
-      const [parent] = parents;
-      const home = byId.get(parent ?? '');
+      const home = byId.get([...parents][0] ?? NO_THING);
       const way = wayOf(row);
       const fresh = freshShape(FRAME, editor.layer(), grow(all, STACK.padding.top));
       const frame: Shape = { ...fresh, stack: stackFor(row, way) };
@@ -292,7 +292,7 @@ export function stacking(editor: Editor) {
       let next = inserted(page, [frame]);
       // Into the same container first, at the place of the first one: what lies in the frame then comes along
       if (parents.size === 1 && home?.kind === 'shape') next = rehomed(next, [frame.id], home.id);
-      next = slotted(next, [frame.id], '', ids[0]);
+      next = slotted(next, [frame.id], NO_THING, ids[0]);
       next = rehomed(next, ids, frame.id);
       editor.edit(() => next, { select: [frame.id] });
     },

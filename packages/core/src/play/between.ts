@@ -1,4 +1,5 @@
 /** What is seen on the way from one screen to another whose things move to their new places. */
+import { NO_THING, ThingId, sure } from '../brands';
 import { minus, type Point } from '../canvas/geometry';
 import type { Scene } from '../draw/scene';
 import { newLayer, type End, type Line, type Page, type Shape, type Thing } from '../model';
@@ -17,8 +18,8 @@ import {
 } from './blends';
 import { drawnOn, GROUND, type Drawn } from './pairing';
 
-const cornerOf = (scene: Scene, id: string | undefined): Point | undefined =>
-  scene.placed.get(id ?? '')?.box;
+const cornerOf = (scene: Scene, id: ThingId | undefined): Point | undefined =>
+  scene.placed.get(id ?? NO_THING)?.box;
 
 const lineAt = (was: Line, now: Line, at: number): Line => ({
   ...now,
@@ -32,23 +33,26 @@ const lineAt = (was: Line, now: Line, at: number): Line => ({
   darks: { ...was.darks, ...now.darks },
 });
 
-type Two = { readonly scene: Scene; readonly pairs: ReadonlyMap<string, string> };
+type Two = { readonly scene: Scene; readonly pairs: ReadonlyMap<ThingId, ThingId> };
 
 /** The page at a part of the way: 0 is the first screen, and 1 the second. With a spring it is more than 1 for a while. */
 export function between(from: Scene, { scene: to, pairs }: Two): (at: number) => Page {
   const next = new Map([...pairs].map(([id, was]) => [was, id]));
   /** Ids of the first screen that the second one may have too. */
-  const old = (id: string): string => (id === GROUND ? id : (next.get(id) ?? `was ${id}`));
+  const old = (id: ThingId): ThingId =>
+    id === GROUND ? id : (next.get(id) ?? sure(ThingId, `was ${id}`));
   const oldEnd = (end: End): End =>
     end.thing === undefined ? end : { ...end, thing: old(end.thing) };
-  const cornerAt = (id: string | undefined, at: number): Point => {
+  const cornerAt = (id: ThingId | undefined, at: number): Point => {
     const now = cornerOf(to, id) ?? { x: 0, y: 0 };
-    return point(cornerOf(from, pairs.get(id ?? '')) ?? now, now, at);
+    return point(cornerOf(from, pairs.get(id ?? NO_THING)) ?? now, now, at);
   };
   /** Its place in what it lies in then, which moves itself. */
   const placeAt = (was: Shape, now: Shape, at: number): Pick<Shape, 'box' | 'placed'> => {
     const isWithin =
-      now.parent === GROUND ? was.parent === GROUND : pairs.get(now.parent ?? '') === was.parent;
+      now.parent === GROUND
+        ? was.parent === GROUND
+        : pairs.get(now.parent ?? NO_THING) === was.parent;
     const box = boxAt(was.box, now.box, at);
     if (isWithin && (was.placed === undefined) === (now.placed === undefined))
       return {
@@ -97,7 +101,7 @@ export function between(from: Scene, { scene: to, pairs }: Two): (at: number) =>
       const isAlike = bodyOf(was) === bodyOf(now) && wordsOf(was) === wordsOf(now);
       return isAlike && isOneWay(was, now)
         ? [lineAt(was, now, at)]
-        : [{ ...going(was, at), id: `was ${was.id}` }, faint(now, at)];
+        : [{ ...going(was, at), id: sure(ThingId, `was ${was.id}`) }, faint(now, at)];
     }
     const moved = shapeAt(was, now, at);
     const { box, rotation, placed, parent } = moved;
@@ -106,7 +110,7 @@ export function between(from: Scene, { scene: to, pairs }: Two): (at: number) =>
     if (bodyOf(was) !== bodyOf(now)) {
       const all: Shape = {
         ...before,
-        id: `was ${was.id}`,
+        id: sure(ThingId, `was ${was.id}`),
         container: false,
         clips: undefined,
         masks: undefined,
@@ -119,8 +123,11 @@ export function between(from: Scene, { scene: to, pairs }: Two): (at: number) =>
       ? [moved]
       : [
           wordless(moved),
-          faint(letters(before, `was ${was.id}`), 1 - at),
-          faint(letters({ ...now, box, rotation, placed, parent }, `says ${now.id}`), at),
+          faint(letters(before, sure(ThingId, `was ${was.id}`)), 1 - at),
+          faint(
+            letters({ ...now, box, rotation, placed, parent }, sure(ThingId, `says ${now.id}`)),
+            at,
+          ),
         ];
   };
   /** What is only on the first screen, after the last thing below it that is on both. */

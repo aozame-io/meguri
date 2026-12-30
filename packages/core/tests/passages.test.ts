@@ -5,6 +5,7 @@ import { flush, setupDom } from '../../../tests/dom';
 import { readDiagram, writeDiagram } from '../src/file/open';
 import type { Thing } from '../src/model';
 import { createPlayer, type Player } from '../src/play/player';
+import { thingId } from './ids';
 import { all, line, of, one, pageOf, part, shape } from './playSamples';
 
 setupDom();
@@ -17,11 +18,11 @@ describe('the ways from screen to screen', () => {
   });
   const over = { as: 'over', side: 'bottom', time: 20 } as const;
   const ORDER: readonly Thing[] = [
-    shape('order', 0),
+    shape(thingId('order'), 0),
     part('cancel', 20, 300),
-    shape('ask', 400, { box: { x: 400, y: 0, width: 200, height: 100 } }),
+    shape(thingId('ask'), 400, { box: { x: 400, y: 0, width: 200, height: 100 } }),
     part('no', 420, 20),
-    shape('list', 800),
+    shape(thingId('list'), 800),
     line('cancel', 'ask', { passage: over }),
     line('no', 'order', { passage: { as: 'fade', time: 20 } }),
     line('ask', 'list', { passage: { as: 'push', time: 20 } }),
@@ -30,7 +31,7 @@ describe('the ways from screen to screen', () => {
     const host = document.createElement('div');
     Object.defineProperties(host, { clientWidth: { value: 300 }, clientHeight: { value: 400 } });
     document.body.append(host);
-    player = createPlayer(host, { page: pageOf(...ORDER), start: 'order' });
+    player = createPlayer(host, { page: pageOf(...ORDER), start: thingId('order') });
     return player;
   };
   const still = (): Promise<void> => flush(60);
@@ -87,7 +88,7 @@ describe('the ways from screen to screen', () => {
       passage,
       start: { head: 'classic', size: 6, filled: true },
     });
-    const page = pageOf(shape('order', 0), shape('list', 400), both);
+    const page = pageOf(shape(thingId('order'), 0), shape(thingId('list'), 400), both);
     await Promise.all(
       (['json', 'drawio'] as const).map(async (form) => {
         const read = await readDiagram(writeDiagram({ pages: [page], kept: undefined }, form));
@@ -97,7 +98,7 @@ describe('the ways from screen to screen', () => {
       }),
     );
     const { from } = of(...page.things.slice(1));
-    expect(from('order')[0]?.passage).toEqual(passage);
-    expect(from('list')[0]?.passage).toEqual({ ...passage, side: 'bottom' });
+    expect(from(thingId('order'))[0]?.passage).toEqual(passage);
+    expect(from(thingId('list'))[0]?.passage).toEqual({ ...passage, side: 'bottom' });
   });
 });

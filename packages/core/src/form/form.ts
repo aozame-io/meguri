@@ -1,3 +1,4 @@
+import { NO_THING, ThingId, sure } from '../brands';
 import { soundSpan } from '../columns';
 /**
  * A form as a drawing, and a drawing as a form. A field is a step (workflow.ts) that lies on the paper of the form, whose
@@ -43,7 +44,7 @@ const [WIDTH, PADDING, GAP, LEAST] = [600, 24, 16, 160];
 const SIDES = { top: PADDING, right: PADDING, bottom: PADDING, left: PADDING };
 
 /** The paper for the fields, as high as they are, with room for the first one. */
-function newPaper(layer: string, columns: number, width: number): Shape {
+function newPaper(layer: ThingId, columns: number, width: number): Shape {
   const shape = freshShape(FRAME, layer, { x: 0, y: 0, width, height: LEAST });
   return asForm({
     ...shape,
@@ -60,11 +61,15 @@ export function diagramFromForm(
 ): Diagram {
   checked({ steps: fields, lines: [] });
   const page = newPage(name);
-  const paper = newPaper(page.things[0]?.id ?? '', soundSpan(columns), width);
+  const paper = newPaper(page.things[0]?.id ?? NO_THING, soundSpan(columns), width);
   const shapes = fields.map(({ id, kind: called, text, data, span }): Shape => {
     const kind = kinds.find((one) => one.name === called) ?? { name: called, title: called };
     const made = newStep(kind, paper.id, roomFor(kind, text ?? kind.title, measure));
-    const shape = { ...made, id, text: text === undefined ? made.text : richOf(text) };
+    const shape = {
+      ...made,
+      id: sure(ThingId, id),
+      text: text === undefined ? made.text : richOf(text),
+    };
     const filled = data === undefined ? shape : withData(shape, data);
     return span === undefined ? filled : { ...filled, span: soundSpan(span) };
   });

@@ -1,4 +1,5 @@
 /** A drawing that says what the colors of the rules mean. The rules themselves leave it as it is. */
+import type { ThingId } from '../brands';
 import { broken, type Measure } from '../draw/text';
 import { newShape } from '../file/fresh';
 import { richOf, type Shape, type Thing } from '../model';
@@ -30,7 +31,7 @@ function saidOf(rule: Rule, { ruleSigns }: LegendWords): string {
 const [ROW, GAP, SWATCH, TITLE] = [24, 8, 40, 30];
 /** Those that change the letters: the swatch then has some. */
 const OF_TEXT = ['fontColor', 'fontStyle', 'fontSize', 'labelBackgroundColor'];
-const plainBox = (parent: string, x: number, y: number, width: number): Shape => ({
+const plainBox = (parent: ThingId, x: number, y: number, width: number): Shape => ({
   ...newShape('rectangle', parent, { x, y, width, height: ROW }),
   unruled: true,
 });
@@ -41,7 +42,7 @@ const filled = (box: Shape, fill: string): Shape => ({
 });
 const widened = (text: Shape, width: number): Shape => ({ ...text, box: { ...text.box, width } });
 
-function swatches(rule: Rule, parent: string, y: number): Thing[] {
+function swatches(rule: Rule, parent: ThingId, y: number): Thing[] {
   if (rule.op !== 'scale') {
     const box = plainBox(parent, GAP, y, SWATCH);
     const hasText = OF_TEXT.some((name) => name in rule.style);
@@ -57,7 +58,7 @@ function swatches(rule: Rule, parent: string, y: number): Thing[] {
 export function legendOf(
   rules: readonly Rule[],
   words: LegendWords,
-  { layer, measure }: { layer: string; measure: Measure },
+  { layer, measure }: { layer: ThingId; measure: Measure },
 ): Thing[] {
   const shown = rules.slice(0, MOST_RULES).filter(({ property }) => property !== '');
   const height = TITLE + GAP + shown.length * (ROW + GAP);
