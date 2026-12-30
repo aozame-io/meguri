@@ -17,6 +17,7 @@ import { LinkDialog } from './linkDialog';
 import { platform } from './platform';
 import type { Session, State } from './sessionState';
 import type { Shelf } from './shelf';
+import { useCatalogCopies } from './useCatalogCopies';
 import { useFolder } from './useFolder';
 import { useOwnShapes } from './useOwnShapes';
 import type { Language, Words } from './words';
@@ -69,6 +70,7 @@ function statusOf(state: State, words: Words): string {
 export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
+  const ofComputer = useCatalogCopies();
   const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
   const [openShapes, setOpenShapes] = useState(() => kept(OPEN_SHAPES));
   const [ownShapes, setOwnShapes] = useOwnShapes();
@@ -258,6 +260,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                 setOpenShapes(names);
                 keep(OPEN_SHAPES, names);
               }}
+              {...ofComputer}
               ownShapes={ownShapes}
               onOwnShapesChange={setOwnShapes}
               catalogUrls={catalogUrls}

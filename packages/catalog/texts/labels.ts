@@ -151,6 +151,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Variant Properties': '種類の項目',
     Reactions: '部品の動き',
     Kits: '部品集',
+    Assets: 'アセット',
     'Catalog Components': 'カタログのコンポーネント',
     'Drawn With The Pen': 'ペンで描いた形',
     'Measures And Css': '寸法と CSS',

@@ -6,7 +6,7 @@ import {
   type Screens,
   type Stage,
 } from '@meguri-dev/core';
-import { catalogAddress } from '@meguri-dev/core/internal';
+import { catalogAddress, copyName } from '@meguri-dev/core/internal';
 
 import { useEffect, useRef, useState } from '#jsx';
 
@@ -25,10 +25,18 @@ export type Catalogs = {
   /** `false` when that is no address. */
   readonly open: (address: string) => boolean;
   readonly close: (address: string) => void;
+  /** Takes one from this computer. `undefined` when the app has no place for it. */
+  readonly take: DiagramEditorProps['onCatalogFiles'];
 };
 type Given = Pick<
   DiagramEditorProps,
-  'screens' | 'catalogs' | 'catalogUrls' | 'defaultCatalogUrls' | 'onCatalogUrlsChange'
+  | 'screens'
+  | 'catalogs'
+  | 'catalogUrls'
+  | 'defaultCatalogUrls'
+  | 'onCatalogUrlsChange'
+  | 'onCatalogFiles'
+  | 'onCatalogRemove'
 >;
 
 const NONE: readonly Catalog[] = [];
@@ -83,9 +91,18 @@ export function useCatalogs(stage: Stage | undefined, props: Given): Catalogs {
     return frame === undefined && catalog === '' ? props.screens?.(name, ask) : frame?.element;
   };
   const shown = all.map(({ address }) => address).join(' ');
+  const beforeRef = useRef<readonly Catalog[]>(NONE);
   useEffect(() => {
     stage?.renewScreens();
   }, [stage, shown]);
+  useEffect(() => {
+    // The same catalog again, as it is after another build
+    const before = beforeRef.current;
+    beforeRef.current = catalogs;
+    catalogs
+      .filter((one) => before.some((old) => old !== one && old.address === one.address))
+      .forEach(({ address }) => stage?.renewScreens(address));
+  }, [stage, catalogs]);
   const change = (next: readonly string[]): void => {
     setKept(next);
     onCatalogUrlsChange?.(next);
@@ -105,7 +122,12 @@ export function useCatalogs(stage: Stage | undefined, props: Given): Catalogs {
       else change([...addresses, address]);
       return true;
     },
+    take: props.onCatalogFiles,
     close(address) {
+      if (copyName(address) !== undefined) {
+        props.onCatalogRemove?.(address);
+        return;
+      }
       askedRef.current.delete(address);
       change(addresses.filter((one) => one !== address));
     },

@@ -1,6 +1,7 @@
 /** What an app gives the editor. */
 import type {
   Catalog,
+  CatalogFiles,
   Diagram,
   Formulas,
   IconSet,
@@ -13,6 +14,8 @@ import type { ScreenChoice } from './screenPart';
 import type { DiagramOwnWords } from './words';
 import type { WorkflowOptions } from './workflow';
 
+/** `noCatalog`: there is none in those files. `notKept`: it is open, but only until the app is closed. */
+export type CatalogCopyProblem = 'noCatalog' | 'notKept';
 export type DiagramEditorProps = {
   /** What the drawing is, in a few words: the name of the editor for screen readers. */
   label: string;
@@ -58,6 +61,10 @@ export type DiagramEditorProps = {
   defaultCatalogUrls?: readonly string[];
   /** The reader opened a catalog, or closed one. */
   onCatalogUrlsChange?: (urls: readonly string[]) => void;
+  /** The reader chose a folder or a ZIP archive with a catalog on this computer. The app opens it with `copyOf` and `openCopy`, keeps it, and passes it in `catalogs`. It gives back what went wrong. Left out, there are no buttons for that. */
+  onCatalogFiles?: (files: CatalogFiles) => Promise<CatalogCopyProblem | undefined>;
+  /** The reader no longer wants a catalog that came from this computer. */
+  onCatalogRemove?: (address: string) => void;
   /** The id of one of the `scenarios` of a flow, which stands out: what it does not pass is drawn faintly. The drawing stays as it is. Left out, all look the same. */
   scenario?: string;
   /** The name of who is here, for the comments that they write. With it, comments can be written, also with `readOnly`; left out, those in the file are only read. They come with the diagram in `onChange`. */
