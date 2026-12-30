@@ -32,11 +32,13 @@ export const px = (length: number): string => `${String(length)}px`;
 export const listed = (from: number, to: number): number[] =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
-/** Letters of Chinese and Japanese are twice as wide. */
+/** Letters of Chinese and Japanese are twice as wide. Capitals and digits are wider than the small letters: a number such as WBS-009 has to be read to its end. */
 export function roomOf(text: string): number {
   const seen = text.slice(0, 60);
   const wide = seen.match(/[^\0-\u02FF]/gu)?.length ?? 0;
-  return 18 + 13 * wide + 7.3 * (seen.length - wide);
+  const broad = seen.match(/[MW@%]/gu)?.length ?? 0;
+  const tall = seen.match(/[A-LN-VX-Z\d]/gu)?.length ?? 0;
+  return 18 + 13 * wide + 12.5 * broad + 8.6 * tall + 7.3 * (seen.length - wide - broad - tall);
 }
 /** As wide as what is in the first rows; nothing for an empty column. */
 export function widthsFor(cells: Cells): readonly (number | undefined)[] {

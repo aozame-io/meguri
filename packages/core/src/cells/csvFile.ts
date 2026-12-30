@@ -1,10 +1,10 @@
+/** Reads and writes a file with a table. It is loaded when there is one (`later.ts`). */
 import { sure, PageId } from '../brands';
 import { DiagramError } from '../file/error';
 import { newPage, type Diagram } from '../model';
 import { isFormula, textAt, widthOf, type Cells, type Row } from './cells';
 import { MARK, rowsIn, separatorIn, type CsvForm, type Line } from './csv';
 import { partsOf } from './functions';
-/** Reads and writes a file with a table. It is loaded when there is one (`later.ts`). */
 import { trimmed } from './rows';
 
 const NEW_FORM: CsvForm = {
@@ -19,7 +19,7 @@ const NEW_FORM: CsvForm = {
 const lines = new WeakMap<Row, Line>();
 
 /** The names of the columns are words. */
-const isHeadless = (rows: readonly Row[]): boolean =>
+export const isHeadless = (rows: readonly Row[]): boolean =>
   (rows[0] ?? []).some((text) => /^[-+¥$€£]?\d[\d,.]*%?$/u.test(text.trim()));
 
 export function readCells(text: string, name?: string): { cells: Cells; form: CsvForm } {

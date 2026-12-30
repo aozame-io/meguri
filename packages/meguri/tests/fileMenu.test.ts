@@ -155,7 +155,7 @@ test('opens a file, and says so when it is none', async () => {
   await choose('{"type":"meguri","version":99}');
   expect(one('[role="alert"]').textContent).toStartWith('This file was made by a later version');
   await choose(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]));
-  expect(one('[role="alert"]').textContent).toContain('.vsdx in Visio or as .pptx');
+  expect(one('[role="alert"]').textContent).toContain('.vsdx, .pptx or .xlsx');
   await choose(fileOf(cells('')));
   expect(all('[role="alert"]')).toEqual([]);
   expect(thingsOf(editor.now())).toEqual([]);

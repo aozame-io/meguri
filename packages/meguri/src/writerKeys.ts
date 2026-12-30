@@ -175,11 +175,17 @@ export function keysOn(around: Around): (event: KeyboardEvent) => void {
   };
   return (event) => {
     if (!isField(event.target)) return;
+    const held = (event.ctrlKey || event.metaKey) && !event.altKey;
+    const letter = event.key.toLowerCase();
+    // “Open” and “Save as” are for the app around it. What is typed is not lost with them
+    if (held && !isComposing(event) && (letter === 'o' || (letter === 's' && event.shiftKey))) {
+      end(true);
+      return;
+    }
     // The editor behind has keys of its own
     event.stopPropagation();
     if (isComposing(event)) return;
-    const held = (event.ctrlKey || event.metaKey) && !event.altKey;
-    if (held && event.key.toLowerCase() === 's' && !event.shiftKey) {
+    if (held && letter === 's' && !event.shiftKey) {
       event.preventDefault();
       save();
       return;
