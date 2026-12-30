@@ -2149,7 +2149,7 @@ does not connect to a database: you run the script yourself. MongoDB then refuse
 
 The other way, a `.metadata.json` of `mongodump` becomes a design when it is opened or inserted. So does what this prints in `mongosh`:
 
-```js
+```js nocheck
 EJSON.stringify(
   db
     .getCollectionInfos({ type: 'collection' })

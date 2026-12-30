@@ -1530,7 +1530,7 @@ collection orders
 
 反过来，打开 `mongodump` 的 `.metadata.json` 会得到设计。在 `mongosh` 中运行下面的代码，其结果也可以打开：
 
-```js
+```js nocheck
 EJSON.stringify(
   db
     .getCollectionInfos({ type: 'collection' })

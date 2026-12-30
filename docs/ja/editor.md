@@ -1531,7 +1531,7 @@ collection orders
 
 逆に、`mongodump` の `.metadata.json` を開くと、設計になります。`mongosh` で次を実行した結果も開けます。
 
-```js
+```js nocheck
 EJSON.stringify(
   db
     .getCollectionInfos({ type: 'collection' })
