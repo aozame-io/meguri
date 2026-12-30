@@ -23,6 +23,7 @@ import { textFlowIn } from './flows';
 import { jumpIn } from './jumps';
 import { effectsIn } from './mixing';
 import { TURNS } from './names';
+import { numberIn } from './numbers';
 import { paintsIn } from './paints';
 import { leadingIn } from './passages';
 import { portsAs } from './ports';
@@ -104,6 +105,7 @@ const ownEntries = (thing: Shape | Line): Entries => ({
   ...asksIn(thing.asks),
   ...styledIn(thing.styled),
   ...entersIn(thing.enters),
+  ...numberIn(thing.number),
   ...(thing.unruled === true ? { styleRules: '0' } : {}),
   ...(thing.kind === 'shape'
     ? {

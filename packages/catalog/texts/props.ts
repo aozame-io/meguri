@@ -37,8 +37,6 @@ export const PROPS_JA: Words = {
     '利用者がカタログを開いたか、閉じたときに呼ばれます。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     'アプリのワークフロー（承認の流れなど）。図形の一覧にはアプリの手順だけが並び、パネルには、選んだ手順についてアプリが知りたいことの欄が出ます。図は `workflowOf` でデータとして読めます。',
-  'What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays.':
-    'ページに置けるものを絞ります。`database` では、テーブルとその参照だけを置けます。テーブルを追加するボタン（ダブルクリックでも追加できます）、選んだテーブルの列を直すパネル、メニューの SQL など、ER 図に要るものだけが出ます。テーブルの幅は文字に合わせて変わります。テーブルから別のテーブルへ線を引くと、引いた先のテーブルが元のテーブルを参照します。図にもともとあるものは残ります。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '文字の中の数式を描くもの。`meguri/math` の `mathjax` を渡します。数式のあるページを最初に開いたときに読み込みます。省くと、数式は書いたままの文字で出ます。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':
@@ -97,18 +95,8 @@ export const PROPS_ZH: Words = {
   'Addresses of the catalogs to begin with, when the editor keeps them itself: `[]` for none yet.':
     '使用者打开的目录网址的初始值，由编辑器自己保存时使用。一开始不打开任何目录时传入 `[]`。',
   'The reader opened a catalog, or closed one.': '使用者打开或关闭目录时调用。',
-  'Templates of the app, before ours in the window that the File menu opens. `drawing` is the text of a `.drawio` file.':
-    '应用自己的模板，在“文件”菜单打开的窗口中排在自带模板之前。`drawing` 是 `.drawio` 文件的文本。',
-  "The colors to choose from first, such as those of your brand, in place of ours: `{ value: '#1f5fbf', name: 'Sea' }`. Any other color can still be chosen.":
-    "颜色栏中最先列出的颜色，例如品牌颜色，用来代替内置的颜色：`{ value: '#1f5fbf', name: 'Sea' }`。仍可选择其他任何颜色。",
-  'The names of the fonts to choose from, in place of ours. The page has to load them, as with `@font-face`.':
-    '可选字体的名称，用来代替内置的字体。需要由页面加载，例如用 `@font-face`。',
-  'More items for the menu of the drawing, below ours. It is asked each time that the menu is drawn, with what is chosen. An item has a `title`, and `onClick`, or `edit`, which returns the drawing as it is to be.':
-    '添加到右键菜单中内置项目下方的项目。每次绘制菜单时都会带着所选内容调用。项目包含 `title`，以及 `onClick` 或返回修改后的图的 `edit`。',
   'Workflows of the app, such as an approval: the list has only its steps in place of the shapes, and the panel what the app asks of the chosen one. `workflowOf` reads the drawing as data.':
     '应用自己的工作流，例如审批流程。图形列表中只显示应用的步骤，面板中显示应用需要了解的所选步骤的信息。用 `workflowOf` 可以把图读取为数据。',
-  'What alone can be put on the page: `database` for tables and what refers from one to another. The editor then has only what such a drawing needs: a button for a new table, which a double click adds too, the columns of the chosen one in the panel, and SQL in the menu. A line drawn from a table to another makes that one refer to it. A table is as wide as its texts. What is in the drawing already stays.':
-    '限定页面上可以放置的内容。`database` 表示只能放置表以及表之间的引用。编辑器只保留 ER 图所需的功能：添加表的按钮（双击也可以添加）、修改所选表的列的面板，以及菜单中的 SQL。表的宽度随文字变化。从一个表向另一个表画线后，线指向的表会引用起点的表。图中原有的内容会保留。',
   'What draws the formulas in the texts: `mathjax` from `meguri/math`. It is loaded with the first page that has formulas. Left out, they stay as they are written.':
     '绘制文字中公式的函数：传入 `meguri/math` 的 `mathjax`。首次打开含有公式的页面时加载。省略时公式按原文显示。',
   'Real screens in the drawing: makes what a shape shows whose data has a `screen`, such as an `<iframe>` of that page. A double click or Enter lets the reader use it, and a press beside it ends that. The name comes from the file: look it up in a list of your own.':

@@ -63,3 +63,19 @@ export function AlignIcon({ name }: { name: AlignIconName }) {
     </svg>
   );
 }
+
+/** Two shapes, and the ways between their places. */
+export function SwapIcon() {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x={1.5} y={1.5} width={5} height={5} rx={0.5} />
+      <rect x={9.5} y={9.5} width={5} height={5} rx={0.5} />
+      <path
+        d="M9 4h3v3M10.5 5.7 12 7.2l1.5-1.5M7 12H4V9M2.5 10.3 4 8.8l1.5 1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.2}
+      />
+    </svg>
+  );
+}

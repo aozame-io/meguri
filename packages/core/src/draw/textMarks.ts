@@ -244,6 +244,8 @@ const backMark = ({ x, y, width, height }: Box, fill: string): Mark =>
   mark('rect', { x, y, width, height, fill });
 
 /** The text of a line, around a point on it. */
+export const widthOf = (text: RichText, look: TextLook, measure: Measure): number =>
+  Math.max(0, ...broken(text, look, measure).map((line) => line.width));
 export function lineText(text: RichText, look: TextLook, at: Point, measure: Measure): Mark[] {
   if (text.length === 0 || look.unseen === true) return [];
   const lines = broken(text, look, measure);
