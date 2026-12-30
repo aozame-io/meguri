@@ -239,6 +239,11 @@ description = "入れる前に試せるページ（packages/demo）を、1 つ�
 depends = ["setup"]
 run = "bun packages/demo/build.ts dist/demo"
 
+[tasks.page]
+description = "図のファイルを、Claude や Codex のアプリで見られる 1 つの HTML にする: mise run page <図のファイル> <書き出す先.html>"
+depends = ["setup"]
+run = "bun packages/page/build.ts"
+
 [tasks."build:native"]
 description = "アプリを、自分の窓で開くプログラムにして dist/native に書き出す（いまの OS 向け。Linux で開くには libwebkit2gtk-4.1-0 が要る）"
 depends = ["setup"]

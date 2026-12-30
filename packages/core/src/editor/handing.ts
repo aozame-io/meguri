@@ -116,8 +116,10 @@ export function handCommands(editor: Editor) {
       if (!noted) return ready;
       const cssOf = (id: string): string =>
         cssIn(scene, id, { styles: editor.diagram().styles, way }) ?? '';
+      // The same id can be on another page too
+      const here = (changes() ?? []).filter(({ page }) => page === editor.page().id);
       return [
-        ...changeGlows(scene, view, changes() ?? []),
+        ...changeGlows(scene, view, here),
         ...ready,
         ...measureMarks(scene, view),
         ...noteMarks(scene, view, { seen, cssOf }),
