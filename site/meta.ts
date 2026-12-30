@@ -16,6 +16,12 @@ export const APP_DIR = 'app';
 /** 試せるもののフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
+/** 開いている PR のカタログ。`<SITE>preview/<PR の番号>/` で開く */
+export const PREVIEW_DIR = 'preview';
+
+/** 開発レポート（sodatsu.config.ts） */
+export const DEV_REPORT_DIR = 'dev-report';
+
 /** AI が使う道具（packages/cli）のフォルダ。中の `meguri.mjs` 1 つで動く */
 export const CLI_DIR = 'cli';
 

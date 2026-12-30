@@ -18,4 +18,4 @@
 
 ## エディターの全部の機能
 
-[カタログ](https://aozame-io.github.io/meguri/demo/catalog/)には、図の種類や道具ごとのストーリーが並び、エディターの props も変えられます。[Soroe](https://aozame-io.github.io/soroe/) で作っています。ソースは [`packages/catalog`](https://github.com/aozame-io/meguri/tree/main/packages/catalog) にあります。
+[カタログ](https://aozame-io.github.io/meguri/demo/catalog/)には、図の種類や道具ごとのストーリーが並び、エディターの props も変えられます。「部品」には、入力欄、アイコン、コメント、パネルなど、エディターを作っている部品が 1 つずつ並びます。[Soroe](https://aozame-io.github.io/soroe/) で作っています。ソースは [`packages/catalog`](https://github.com/aozame-io/meguri/tree/main/packages/catalog) にあります。

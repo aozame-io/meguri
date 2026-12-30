@@ -21,5 +21,6 @@ Small React apps with the editor in them. What you change is kept in this browse
 ## Every part of the editor
 
 [The catalog](https://aozame-io.github.io/meguri/demo/catalog/) has a story for each kind of drawing and each tool, with the props of the editor to change.
+Under “Parts” are the pieces that the editor is made of, each by itself: fields, icons, comments and panels.
 It is made with [Soroe](https://aozame-io.github.io/soroe/). Its source is in
 [`packages/catalog`](https://github.com/aozame-io/meguri/tree/main/packages/catalog).
