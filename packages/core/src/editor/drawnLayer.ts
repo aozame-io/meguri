@@ -5,6 +5,7 @@
  */
 import type { Mark } from '../canvas/marks';
 import type { Size, View } from '../canvas/view';
+import { onFonts } from '../draw/webFonts';
 import type { Brush } from '../painter/brush';
 import { cardOf } from '../painter/card';
 
@@ -105,6 +106,13 @@ export function createDrawnLayer(host: HTMLElement, before: Node, again: () => v
     },
     { signal },
   );
+  // The letters that it has kept are those of another font
+  const endFonts = onFonts(() => {
+    if (brush === undefined) return;
+    giveUp();
+    refused = undefined;
+    void start();
+  });
   // Whatever makes the theme another one, this begins a transition on the canvas (`stage.css`)
   canvas.addEventListener('transitionrun', again, { signal });
   window?.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again, { signal });
@@ -147,6 +155,7 @@ export function createDrawnLayer(host: HTMLElement, before: Node, again: () => v
     hide,
     destroy() {
       stop.abort();
+      endFonts();
       clearTimeout(rest);
       window?.cancelAnimationFrame(frame);
       giveUp();

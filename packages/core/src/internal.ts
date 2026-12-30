@@ -182,6 +182,8 @@ export { hasJoins } from './explore/explorer';
 export { WAYS } from './explore/joins';
 export { tagsIn } from './about';
 export { isDataName } from './file/about';
+export { fontHostsFrom, fontsOf, loadFonts, onFonts, type WantedFont } from './draw/webFonts';
+export { soundSource } from './textFlow';
 export { HARDEST, sketchingFrom, WIDEST, type Sketching } from './editor/sketching';
 export { stepsOf, toToggle, withSteps, type Step } from './file/actions';
 export { targetOf, toPage } from './file/address';

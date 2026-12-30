@@ -1113,6 +1113,11 @@ Under “Text” in the format panel, make the text of the chosen things bold, i
 its font, size and color. A drawing keeps only the name of a font. On a computer that does not have it, another font takes its
 place, and the lines of a text may break elsewhere. “Serif” and “Monospaced” leave it to each computer which font that is.
 
+“Another font…” takes a font by its name: one of your device, one of Google Fonts, or one whose CSS or font file is at a web
+address. The drawing keeps the address, so the font is the same for others, and a PNG or an SVG has its letters in it. To load a
+font, the browser connects to that site. The editor therefore names the site and asks first when a drawing that you open has
+such a font, and remembers your answer on this device. In a `.drawio` file, it is the `fontSource` of the style, as in diagrams.net.
+
 “Line height” is how far it is from one line to the next, in text sizes: 1.2 is the usual, 1.6 or so reads well in longer
 texts. “Room at the sides” and “Room above and below” keep a text away from the edges of its shape, as in a field or a cell. “Letter spacing” adds room between the letters, or takes some away when it is less than 0. Line height and letter spacing are part of a text
 style. diagrams.net has neither of these two: it keeps them in the file, and draws the text as usual.

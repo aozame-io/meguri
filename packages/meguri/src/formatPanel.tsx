@@ -57,6 +57,7 @@ import { TextPart } from './textPart';
 import { TiePart } from './tiePart';
 import type { useForms } from './useForms';
 import { WayPart } from './wayPart';
+import { WebFontsPart } from './webFontsPart';
 
 export type FormatPanelProps = PanelProps & {
   commands: Commands;
@@ -96,6 +97,7 @@ export function FormatPanel({
         <DataProblems editor={editor} commands={commands} words={words} />
         <PagePart editor={editor} words={words} math={math} />
         <FaintPart editor={editor} commands={commands} words={words} />
+        <WebFontsPart editor={editor} words={words} />
         <SheetPart editor={editor} words={words} />
         <OpeningPart editor={editor} commands={commands} words={words} />
         <GuidesPart editor={editor} commands={commands} words={words} />
