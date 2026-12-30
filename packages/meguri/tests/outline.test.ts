@@ -49,6 +49,17 @@ test('things are chosen in the list, and what is chosen on the drawing is opened
   expect(lineOf('in').getAttribute('aria-selected')).toBe('true');
 });
 
+test('a line has its name also where the id of the thing has a space in it', async () => {
+  const spaced = drawing([
+    made('at the back', [80, 40], { parent: 'layer', text: richOf('Back') }),
+  ]);
+  await open({ defaultDiagram: spaced });
+  await contents();
+  const by = lineOf('at the back').getAttribute('aria-labelledby') ?? '';
+  // A space parts the ids there
+  expect(by.split(' ').map((id) => one(`[id="${id}"]`).textContent)).toEqual(['Back']);
+});
+
 test('a line is hidden and locked, and can then not be chosen', async () => {
   const editor = await open({ defaultDiagram: page() });
   await contents();
