@@ -1,30 +1,31 @@
 /** What the elements of a page are called, what a press on them does, and which lines lie on the screens. */
 import type { Scene } from '../draw/scene';
-import type { Doing } from '../play/doings';
-import type { View } from '../play/views';
+import type { Prototype } from '../play/moves';
 import { around } from '../shapes/place';
+import type { Happening, Happenings } from './events';
 import type { Gathered } from './gathering';
 import { nameOfShape, naming, slugOf } from './names';
 import type { Wired } from './script';
 
-/** Whether it does something here. What only sets a value has nothing to set. */
-const isDone = ({ does }: Doing): boolean => does.some((act) => !('set' in act));
 /** Neither with a key nor by itself. */
-export const isForPointer = ({ trigger }: Doing): boolean =>
+export const isForPointer = ({ trigger }: Happening): boolean =>
   trigger?.on !== 'key' && trigger?.on !== 'wait';
 /** An address outside, and nothing else. */
-export const linkOf = (doings: readonly Doing[]): string | undefined => {
-  const [only, ...others] = doings.flatMap(({ does }) => does);
-  return others.length === 0 && only !== undefined && 'visit' in only ? only.visit : undefined;
+export const linkOf = (doings: readonly Happening[]): string | undefined => {
+  const [only, ...others] = doings.flatMap(({ steps, ways }) => [...steps, ...ways]);
+  if (only === undefined || others.length > 0) return undefined;
+  return 'visit' in only.does ? only.does.visit : undefined;
 };
 
 /** The shapes that a press on them is for, or something else that a pointer does. */
-export const pressedIn = (view: View, screens: readonly string[]): ReadonlySet<string> =>
+export const pressedIn = (
+  happenings: Happenings,
+  screens: readonly string[],
+): ReadonlySet<string> =>
   new Set(
     screens.flatMap((screen) =>
-      view
-        .doings(screen)
-        .filter((doing) => isDone(doing) && isForPointer(doing) && doing.at !== screen)
+      happenings(screen)
+        .filter((one) => isForPointer(one) && one.at !== screen)
         .map(({ at }) => at),
     ),
   );
@@ -32,12 +33,19 @@ export const pressedIn = (view: View, screens: readonly string[]): ReadonlySet<s
 export type Wiring = {
   /** What the script speaks of, by the ids in the drawing. */
   readonly names: ReadonlyMap<string, string>;
-  readonly doingsAt: ReadonlyMap<string, readonly Doing[]>;
+  readonly doingsAt: ReadonlyMap<string, readonly Happening[]>;
   readonly wired: readonly Wired[];
   /** The lines that are drawn, by what they lie in. */
   readonly linesIn: ReadonlyMap<string, readonly string[]>;
 };
-export function wiringOf(scene: Scene, view: View, { screens, family }: Gathered): Wiring {
+type Known = {
+  readonly scene: Scene;
+  readonly prototype: Prototype;
+  readonly happenings: Happenings;
+  readonly found: Gathered;
+};
+export function wiringOf({ scene, prototype, happenings, found }: Known): Wiring {
+  const { screens, family } = found;
   // What the script speaks of has a name in the page, the screens first
   const nameFor = naming();
   nameFor('app');
@@ -54,15 +62,15 @@ export function wiringOf(scene: Scene, view: View, { screens, family }: Gathered
     const name = nameOfShape(shape);
     names.set(id, nameFor(name === 'box' ? 'screen' : name, 'screen'));
   });
-  const doingsAt = new Map<string, readonly Doing[]>();
+  const doingsAt = new Map<string, readonly Happening[]>();
   const wired: Wired[] = [];
   const moving = new Set<string>();
   screens.forEach((screen) => {
-    view.prototype.from(screen).forEach(({ line, to }) => {
+    prototype.from(screen).forEach(({ line, to }) => {
       moving.add(line);
       giveName(to);
     });
-    const all = view.doings(screen).filter(isDone);
+    const all = happenings(screen);
     all.forEach((doing) => {
       doingsAt.set(doing.at, [...(doingsAt.get(doing.at) ?? []), doing]);
     });
@@ -80,7 +88,7 @@ export function wiringOf(scene: Scene, view: View, { screens, family }: Gathered
     if (moving.has(line.id)) return;
     const home =
       around(scene.family, line).find(({ id }) => family.byId.has(id))?.id ??
-      screens.find((screen) => view.prototype.inside(screen).includes(line.id));
+      screens.find((screen) => prototype.inside(screen).includes(line.id));
     if (home !== undefined) linesIn.set(home, [...(linesIn.get(home) ?? []), line.id]);
   });
   return { names, doingsAt, wired, linesIn };

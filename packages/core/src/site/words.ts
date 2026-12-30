@@ -7,6 +7,7 @@ import { writeHtml } from '../file/htmlWrite';
 import { plain, type Shape } from '../model';
 import { textBox } from '../shapes/place';
 import { linesOf } from './look';
+import { textIdOf } from './memory';
 
 /** Lines that fill the room up to this part would break in a browser that has the letters a little wider. */
 const TIGHT = 0.96;
@@ -58,7 +59,7 @@ export function apart(
   const { inset } = textLook;
   const words: Shape = {
     ...shape,
-    id: `${shape.id} text`,
+    id: textIdOf(shape),
     name: undefined,
     component: undefined,
     parent: shape.id,

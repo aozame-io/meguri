@@ -186,8 +186,10 @@ function whileOver(id, act) {
   byId(id).addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
     const place = byId(id);
+    const before = way.at(-1);
     act();
     const step = way.at(-1);
+    if (step === before) return;
     const follow = (moved) => {
       if (way.at(-1) === step && (holds(place, moved) || holds(byId(step.id), moved))) return;
       document.removeEventListener('pointermove', follow);
@@ -203,8 +205,10 @@ function whileOver(id, act) {
 const WHILE_PRESSED = `
 function whilePressed(id, act) {
   byId(id).addEventListener('pointerdown', () => {
+    const before = way.at(-1);
     act();
     const step = way.at(-1);
+    if (step === before) return;
     const end = () => {
       document.removeEventListener('pointerup', end);
       document.removeEventListener('pointercancel', end);
@@ -246,6 +250,34 @@ function bringIntoSight(id) {
 }
 `;
 
+const SET = `
+/** Gives what is remembered other values, and shows them. */
+function set(values) {
+  Object.assign(state, values);
+  document.querySelectorAll('[data-words]').forEach((element) => {
+    if (element.dataset.words in values) element.textContent = values[element.dataset.words];
+  });
+  document.querySelectorAll('[data-shown]').forEach((element) => {
+    if (element.dataset.shown in values) element.hidden = !values[element.dataset.shown];
+  });
+  // Colors and lengths are variables of the style sheet
+  const { style } = document.documentElement;
+  Object.entries(values).forEach(([name, value]) => {
+    if (typeof value !== 'boolean') style.setProperty(\`--\${name}\`, typeof value === 'number' ? \`\${value}px\` : value);
+  });
+}
+`;
+const CHANGE_MODE = `
+/** What was set in a mode is there again when it comes back. */
+function changeMode(name) {
+  Object.keys(modes[mode]).forEach((key) => {
+    modes[mode][key] = state[key];
+  });
+  mode = name;
+  set({ ...modes[name] });
+}
+`;
+
 /** In the order that they are written in. */
 export const PARTS = {
   onPress: ON_PRESS,
@@ -256,6 +288,8 @@ export const PARTS = {
   onKey: ON_KEY,
   onWait: ON_WAIT,
   bringIntoSight: SCROLL_TO,
+  set: SET,
+  changeMode: CHANGE_MODE,
   base: BASE,
 } as const;
 export type PartName = keyof typeof PARTS;

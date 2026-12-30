@@ -6,7 +6,7 @@ import type { Check, Setting, Trigger } from '../trigger';
 import { nameOf, type Move, type Prototype } from './moves';
 
 /** One of the things that happen, one after the other. */
-type Act =
+export type Act =
   | { readonly go: Move }
   | { readonly back: true }
   | { readonly visit: string }
@@ -21,10 +21,55 @@ export type Doing = {
   readonly trigger: Trigger | undefined;
   readonly does: readonly Act[];
 };
-type Group = Pick<Doing, 'at' | 'trigger'> & { readonly acts: Act[]; readonly moves: Move[] };
+type Deeds = { readonly act: Act; readonly when: Check | undefined };
+/** What the same thing begins at the same place happens together. */
+export type Group = Pick<Doing, 'at' | 'trigger'> & {
+  readonly acts: readonly Deeds[];
+  readonly moves: readonly Move[];
+  /** Where the link of the shape leads. A line that begins with a press goes before it. */
+  readonly visit: string | undefined;
+};
 
 /** Signs that every reader knows, for a button without a text. */
 const [BACK, OTHER] = ['←', '•'] as const;
+
+/** All that may happen on a screen, whether or not the checks hold. */
+export function groupsOn(scene: Scene, prototype: Prototype, screen: string): readonly Group[] {
+  type Open = Pick<Group, 'at' | 'trigger'> & {
+    acts: Deeds[];
+    moves: Move[];
+    visit: string | undefined;
+  };
+  const groups = new Map<string, Open>();
+  const groupOf = (at: string, trigger: Trigger | undefined): Open => {
+    const key = `${at} ${JSON.stringify(trigger ?? null)}`;
+    const found = groups.get(key) ?? { at, trigger, acts: [], moves: [], visit: undefined };
+    groups.set(key, found);
+    return found;
+  };
+  const inside = [screen, ...prototype.inside(screen)];
+  inside.forEach((at) => {
+    scene.placed.get(at)?.shape.deeds?.forEach((deed) => {
+      const act = deed.does === 'back' ? ({ back: true } as const) : { set: deed };
+      groupOf(at, deed.trigger).acts.push({ act, when: deed.when });
+    });
+  });
+  prototype.from(screen).forEach((move) => {
+    groupOf(move.at, move.trigger).moves.push(move);
+  });
+  inside.forEach((at) => {
+    const address = addressOf(scene.placed.get(at)?.shape.link);
+    if (address !== undefined) groupOf(at, undefined).visit = address;
+  });
+  return [...groups.values()];
+}
+
+/** What a place is called at which something happens that leads nowhere. */
+export function labelAt(scene: Scene, at: string, acts: readonly Act[]): string {
+  const shape = scene.placed.get(at)?.shape;
+  const said = plain(shape?.text ?? []).trim() || shape?.name;
+  return said ?? (acts.some((act) => 'back' in act) ? BACK : OTHER);
+}
 
 export function doingsOf(
   scene: Scene,
@@ -32,31 +77,13 @@ export function doingsOf(
   screen: string,
   isMet: (check: Check | undefined) => boolean,
 ): readonly Doing[] {
-  /** What the same thing begins at the same place happens together. */
-  const groups = new Map<string, Group>();
-  const groupOf = (at: string, trigger: Trigger | undefined): Group => {
-    const key = `${at} ${JSON.stringify(trigger ?? null)}`;
-    const found = groups.get(key) ?? { at, trigger, acts: [], moves: [] };
-    groups.set(key, found);
-    return found;
-  };
-  [screen, ...prototype.inside(screen)].forEach((at) => {
-    scene.placed.get(at)?.shape.deeds?.forEach((deed) => {
-      if (!isMet(deed.when)) return;
-      groupOf(at, deed.trigger).acts.push(deed.does === 'back' ? { back: true } : { set: deed });
-    });
-  });
-  prototype.from(screen).forEach((move) => {
-    if (isMet(move.when)) groupOf(move.at, move.trigger).moves.push(move);
-  });
-  [screen, ...prototype.inside(screen)].forEach((at) => {
-    const address = addressOf(scene.placed.get(at)?.shape.link);
-    if (address === undefined) return;
-    const { moves, acts } = groupOf(at, undefined);
-    // A line that begins with a press goes before the link
-    if (moves.length === 0) acts.push({ visit: address });
-  });
-  return [...groups].flatMap(([key, { at, trigger, acts, moves }]): Doing[] => {
+  return groupsOn(scene, prototype, screen).flatMap((group): Doing[] => {
+    const { at, trigger, visit } = group;
+    const moves = group.moves.filter(({ when }) => isMet(when));
+    const acts = [
+      ...group.acts.flatMap(({ act, when }) => (isMet(when) ? [act] : [])),
+      ...(visit === undefined || moves.length > 0 ? [] : [{ visit }]),
+    ];
     // The first whose check holds, before those without one: “if the cart is empty, there, else here”
     const checked = moves.find(({ when }) => when !== undefined);
     const ways = checked === undefined ? moves : [checked];
@@ -68,11 +95,9 @@ export function doingsOf(
         trigger,
         does: [...acts, { go: move }],
       }));
-    const shape = scene.placed.get(at)?.shape;
-    const said = plain(shape?.text ?? []).trim() || shape?.name;
-    const sign = acts.some((act) => 'back' in act) ? BACK : OTHER;
+    const key = `deed ${at} ${JSON.stringify(trigger ?? null)}`;
     return acts.length === 0
       ? []
-      : [{ key: `deed ${key}`, label: said ?? sign, at, trigger, does: acts }];
+      : [{ key, label: labelAt(scene, at, acts), at, trigger, does: acts }];
   });
 }
