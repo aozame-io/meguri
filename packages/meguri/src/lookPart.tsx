@@ -1,13 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { Look, Shape } from '@meguri-dev/core';
+import type { Commands, Look, Shape } from '@meguri-dev/core';
 import { canRound, DASHES, dashName, SKETCH_FILLS, withTableLook } from '@meguri-dev/core/internal';
 
 import { Choice, Heading, Muted } from '#najimu-ui';
 
+import { colorNameNow } from './colorNames';
 import { EdgeRows } from './edgeRows';
 import { ChooseRow, ColorRow, NumberRow } from './fields';
 import type { SomeProps } from './formatParts';
+import { NamedColors } from './namedColors';
 
 import s from './panel.module.css';
 
@@ -19,9 +21,14 @@ export function LookPart({
   look,
   shape,
   byRule,
-}: SomeProps & { look: Look; shape: Shape | undefined; byRule: boolean }) {
+  commands,
+}: SomeProps & { commands: Commands; look: Look; shape: Shape | undefined; byRule: boolean }) {
   const set = (change: Partial<Look>, group?: string): void => {
     editor.edit((page) => withTableLook(page, ids, change), group === undefined ? {} : { group });
+  };
+  const named = (part: 'fill' | 'stroke') => {
+    const of = { editor, commands, part };
+    return { called: colorNameNow(of), more: <NamedColors {...of} words={words} /> };
   };
   return (
     <section className={s['part']} aria-label={words.look}>
@@ -35,6 +42,7 @@ export function LookPart({
           label={words.fill}
           value={look.fill}
           standard="#ffffff"
+          {...named('fill')}
           onChange={(fill) => set({ fill, gradient: undefined }, 'fill')}
         />
       )}
@@ -43,6 +51,7 @@ export function LookPart({
         label={words.stroke}
         value={look.stroke}
         standard="#000000"
+        {...named('stroke')}
         onChange={(stroke) => set({ stroke }, 'stroke')}
       />
       <NumberRow

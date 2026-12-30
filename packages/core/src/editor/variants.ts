@@ -3,11 +3,13 @@
  * its own, and a copy goes from one to another without losing what was changed in it.
  */
 import type { ThingId } from '../brands';
+import { holdsBox } from '../canvas/geometry';
 import type { Component } from '../component';
 import { newId } from '../id';
-import type { Diagram, Shape } from '../model';
+import type { Diagram, Page, Shape } from '../model';
 import { around, familyOf, type Family } from '../shapes/place';
 import { nameOf } from './componentNames';
+import { rehomed } from './containers';
 import { loose } from './copies';
 import type { Editor } from './editor';
 import { inserted, moved, patched, renamed } from './edits';
@@ -55,6 +57,29 @@ const componentsIn = (mains: readonly Main[]): { id: string; component: Componen
 
 /** Between one variant and the next, on the sheet. */
 const APART = 40;
+
+/** A variant of what stands in a frame stands in that too, where there is room, and else on the right of it: over the frame it would look as if it were in it. */
+function withinScreen(
+  editor: Editor,
+  page: Page,
+  { from, id }: { from: ThingId; id: ThingId },
+): Page {
+  const scene = editor.scene();
+  const { family } = scene;
+  const thing = family.byId.get(from);
+  const outer = thing === undefined ? [] : around(family, thing);
+  const home = outer[0];
+  const screen = outer.findLast((one) => one.kind === 'shape' && one.section !== true);
+  const [box, room, whole] = [
+    editor.boundsIn(page, [id]),
+    home?.kind === 'shape' ? scene.placed.get(home.id)?.box : undefined,
+    screen === undefined ? undefined : scene.placed.get(screen.id)?.box,
+  ];
+  if (box === undefined || home?.kind !== 'shape' || room === undefined || whole === undefined)
+    return page;
+  if (home.stack === undefined && holdsBox(room, box)) return rehomed(page, [id], home.id);
+  return moved(page, [id], { x: whole.x + whole.width + APART - box.x, y: 0 });
+}
 
 export function variantCommands(editor: Editor, show: () => void) {
   type Found = { main: Main; copy: Shape | undefined };
@@ -181,7 +206,10 @@ export function variantCommands(editor: Editor, show: () => void) {
       );
       const box = editor.boundsIn(next, [made.id]);
       const by = all === undefined || box === undefined ? 0 : all.y + all.height + APART - box.y;
-      editor.edit(() => moved(next, [made.id], { x: 0, y: by }), { select: [made.id] });
+      const below = moved(next, [made.id], { x: 0, y: by });
+      editor.edit(() => withinScreen(editor, below, { from: id, id: made.id }), {
+        select: [made.id],
+      });
       show();
     },
     /** Makes the chosen copy one of another variant. */
