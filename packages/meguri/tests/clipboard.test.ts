@@ -52,8 +52,10 @@ test('after a click on a button, the keys with Ctrl and the clipboard still go t
   expect(await clipboard('copy')).toStartWith('<mxfile');
   // Not the keys that a button has a use for itself
   expect(await key('Enter')).toBe(false);
-  expect(await key('Delete')).toBe(false);
   expect(thingsOf(editor.now())).toHaveLength(3);
+  one('button[aria-label="Show everything"]').focus();
+  expect(await key('Delete')).toBe(true);
+  expect(thingsOf(editor.now())).toHaveLength(0);
 });
 test('a field in a panel keeps its keys, and so does what is outside of the editor', async () => {
   await open({ diagram: pair });

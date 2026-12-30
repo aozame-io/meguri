@@ -6,7 +6,7 @@ import { readLibrary } from '../src/file/library';
 import { readDiagram } from '../src/file/open';
 import { readDrawio } from '../src/file/read';
 import { plain, type Diagram, type Page, type Thing } from '../src/model';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { CORNERS, geometry, shapeAt, visioOf } from './visioSamples';
 
 const called = (thing: Thing): string => (thing.kind === 'layer' ? '' : plain(thing.text));

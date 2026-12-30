@@ -12,7 +12,7 @@ import { expect } from 'bun:test';
 import { array, constantFrom, integer, record, string } from 'fast-check';
 
 import { plain, type Shape } from '../../packages/core/src/model';
-import { diagramFromText } from '../../packages/core/src/written/written';
+import { diagramFromText } from '../../packages/core/src/written/fromText';
 import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 

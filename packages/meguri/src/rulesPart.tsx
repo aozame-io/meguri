@@ -1,7 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Commands, Rule, Thing } from '@meguri-dev/core';
-import { isFor, legendOf, MOST_RULES } from '@meguri-dev/core/internal';
+import { isFor, MOST_RULES } from '@meguri-dev/core/internal';
+import { legendOf } from '@meguri-dev/core/later';
 
 import { useId, useRef } from '#jsx';
 import { Button, Dialog, DialogActions, Heading, Muted } from '#najimu-ui';

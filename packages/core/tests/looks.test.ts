@@ -11,7 +11,7 @@ import { readDiagram, writeDiagram } from '../src/file/open';
 import { writeDrawio } from '../src/file/write';
 import type { Diagram, Thing } from '../src/model';
 import { withRadius } from '../src/shapes/corners';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId, thingIds } from './ids';
 
 function open(diagram: Diagram) {

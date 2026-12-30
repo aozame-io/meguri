@@ -23,7 +23,7 @@ export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { drawPptx, type PptxOptions } from './pptx/pptx';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
-export { diagramFromText, type FromTextOptions } from './written/written';
+export { diagramFromText, type FromTextOptions } from './written/fromText';
 export { formNames } from './shapes/forms';
 export { checkFile, findingsIn, type Checked, type Finding } from './checking/check';
 export { type Change, changesFrom } from './comparing';

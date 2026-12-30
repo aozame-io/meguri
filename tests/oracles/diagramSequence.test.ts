@@ -13,7 +13,7 @@ import { array, integer, record } from 'fast-check';
 
 import type { Box, Point } from '../../packages/core/src/canvas/geometry';
 import { plain, type End, type Shape, type Thing } from '../../packages/core/src/model';
-import { diagramFromText } from '../../packages/core/src/written/written';
+import { diagramFromText } from '../../packages/core/src/written/fromText';
 import { thingId } from '../../packages/core/tests/ids';
 import { oracle } from './oracle';
 

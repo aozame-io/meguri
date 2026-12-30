@@ -21,7 +21,7 @@ import { ExploreButton } from './exploreWindow';
 import { HandItems } from './handTools';
 import { percentOf } from './percent';
 import { PlayButton } from './playWindow';
-import { PresentButton } from './presentWindow';
+import { PresentButton } from './presentButton';
 
 import s from './diagram.module.css';
 

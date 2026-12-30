@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { Styles, Worth } from '@meguri-dev/core';
-import { termShown, termTyped, valuedIn, workedOut, worthOf } from '@meguri-dev/core/internal';
+import { termShown, termTyped, valuedIn, workedOut, worthOf } from '@meguri-dev/core/later';
 
 import { useState } from '#jsx';
 import { Muted } from '#najimu-ui';

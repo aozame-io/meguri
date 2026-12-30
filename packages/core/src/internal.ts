@@ -4,7 +4,6 @@
  */
 export { lettersMissing } from './cutting/letters';
 export { fontRights } from './fontFile';
-export { askFonts, canAskFonts, hasLocalFont, localFontFiles, localFonts } from './localFonts';
 export { mark, svgText, tidy } from './canvas/marks';
 export { catalogAddress } from './catalog/catalog';
 export { copyName, filesInZip } from './catalog/copy';
@@ -73,8 +72,6 @@ export {
   NAMED_EASES,
   type NamedEase,
 } from './ease';
-export { termOfCheck, termShown, termTyped, workedOut } from './term';
-export { watchPads } from './play/pads';
 export { AWAY } from './textFlow';
 export { MOST_COLUMNS, MOST_GAP } from './columns';
 export { hasExports } from './draw/exports';
@@ -101,8 +98,6 @@ export { canHold } from './editor/containers';
 export { canRepeat, withRepeat, withTilt } from './editor/repeating';
 export { FARTHEST_TILT, FLAT, type Tilt } from './tilt';
 export { FARTHEST_REPEAT, MOST_REPEATS, type Repeat } from './repeat';
-export { withColumns, withSquares } from './editor/frameColumns';
-export { filmsFrom, leadsTo, leadTo, screensFrom } from './editor/leading';
 export { isFrame } from './editor/frames';
 export { framesOn, hasFrames } from './editor/frameSheets';
 export { GUIDE_AXES, NO_GUIDES, withGuide, type GuideAxis } from './pageGuides';
@@ -120,7 +115,6 @@ export { isForm } from './editor/kinds';
 export { type LayoutName, layoutsHere, type LayoutSpace } from './editor/layouts';
 export { laneOf, TIE } from './lines/ties';
 export { type OrderName, ORDERS, type Ordering } from './ordering';
-export { legendOf } from './editor/legend';
 export { type AlignTo, type Axis } from './editor/lineUp';
 export {
   FRAME,
@@ -260,7 +254,6 @@ export { closed, mapped, open, type Path, pathText, rounded } from './shapes/pat
 export { around, familyOf, isOnLine } from './shapes/place';
 export { isOneScreen, isOnScreen, isWholeScreen, startsOn } from './play/moves';
 export { isPlayable } from './play/playable';
-export { valuedIn, worthOf } from './play/values';
 export { isFor } from './shapes/ruling';
 export { CELL, isTable, TABLE } from './shapes/tables';
 export { type Language, type Template, type TemplateKind } from './templates/template';

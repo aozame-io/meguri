@@ -4,7 +4,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { flush, setupDom } from '../../../tests/dom';
 import { all, one } from '../../../tests/stage';
 import { newDiagram } from '../../core/src/model';
-import { diagramFromText } from '../../core/src/written/written';
+import { diagramFromText } from '../../core/src/written/fromText';
 import { clear, click, open, textsOf } from './editorStage';
 
 setupDom();

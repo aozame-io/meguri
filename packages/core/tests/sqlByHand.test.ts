@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { patched } from '../src/editor/edits';
 import { DiagramError } from '../src/file/error';
 import { withInner, familyOf } from '../src/shapes/place';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId, thingIds } from './ids';
 import { open } from './toldEditor';
 

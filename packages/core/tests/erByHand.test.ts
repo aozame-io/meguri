@@ -7,7 +7,7 @@ import { newShape } from '../src/file/fresh';
 import { blockText, writeMermaid } from '../src/file/mermaid';
 import { richOf } from '../src/model';
 import { familyOf, withInner } from '../src/shapes/place';
-import { diagramFromText } from '../src/written/written';
+import { diagramFromText } from '../src/written/fromText';
 import { thingId, thingIds } from './ids';
 import { open } from './toldEditor';
 

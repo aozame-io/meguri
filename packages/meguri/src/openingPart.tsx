@@ -9,7 +9,7 @@ import { ActionRows } from './actionRows';
 import { Fold } from './fold';
 import type { PanelProps } from './formatParts';
 import type { Presented } from './presented';
-import { PresentWindow } from './presentWindow';
+import { PresentLater } from './presentLater';
 
 import s from './panel.module.css';
 
@@ -58,7 +58,7 @@ export function OpeningPart({ toPresent, ...props }: OpeningPartProps) {
         )}
       </Fold>
       {began === undefined ? null : (
-        <PresentWindow began={began} words={words} onClose={() => setBegan(undefined)} />
+        <PresentLater began={began} words={words} onClose={() => setBegan(undefined)} />
       )}
     </section>
   );
