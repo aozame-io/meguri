@@ -56,26 +56,27 @@ export const lettersOf = (look: TextLook): Mark['attrs'] => ({
 function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
   let x = left;
   return pieces.flatMap((piece) => {
-    const { run, text, width, size, formula } = piece;
+    const { run, text, width, size, formula, drop = 0 } = piece;
+    const y = base + drop;
     const at = x;
     x += width;
     if (text.trim() === '' && decoration(run, look) === undefined) return [];
     if (piece.isUpright === true) {
-      const { transform, ...spot } = uprightAt(piece, at, base);
+      const { transform, ...spot } = uprightAt(piece, at, y);
       const letter = pieceMark(run, text, { ...look, underline: false, strike: false });
       return mark('g', { transform }, [
         mark('text', { ...spot, 'text-anchor': 'middle', ...lettersOf(look) }, [letter]),
       ]);
     }
     if (formula === undefined)
-      return mark('text', { x: at, y: base, ...lettersOf(look) }, [
+      return mark('text', { x: at, y, ...lettersOf(look) }, [
         pieceMark(run, text, look, dropOf(run, look)),
       ]);
     const color = run.color ?? look.color;
     return mark(
       'g',
       {
-        transform: `translate(${String(tidy(at))} ${String(tidy(base))}) scale(${String(size / 1000)})`,
+        transform: `translate(${String(tidy(at))} ${String(tidy(y))}) scale(${String(size / 1000)})`,
         fill: color,
         stroke: color,
         'stroke-width': 0,
@@ -90,13 +91,13 @@ function piecesMarks({ pieces }: TextLine, look: TextLook, left: number, base: n
 /** What stands behind some of the letters of a line. */
 function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
   let x = left;
-  return pieces.flatMap(({ run, width, size }) => {
+  return pieces.flatMap(({ run, width, size, drop = 0 }) => {
     const at = x;
     x += width;
     if (run.back === undefined) return [];
     const box = {
       x: tidy(at),
-      y: tidy(base + dropOf(run, look) - size * 0.95),
+      y: tidy(base + drop + dropOf(run, look) - size * 0.95),
       width: tidy(width),
     };
     return [backMark({ ...box, height: tidy(size * 1.2) }, run.back)];
@@ -105,11 +106,11 @@ function backsOf({ pieces }: TextLine, look: TextLook, left: number, base: numbe
 function undersOf({ pieces }: TextLine, look: TextLook, left: number, base: number): Mark[] {
   if (!isOwnUnderline(look)) return [];
   let x = left;
-  return pieces.flatMap(({ run, width, size, formula }) => {
+  return pieces.flatMap(({ run, width, size, formula, drop = 0 }) => {
     const at = x;
     x += width;
     if (formula !== undefined || width === 0 || !isUnder(run, look)) return [];
-    const below = { x: at, base: base + dropOf(run, look), width };
+    const below = { x: at, base: base + drop + dropOf(run, look), width };
     return [underline(look, below, size, run.color ?? look.color)];
   });
 }
@@ -153,7 +154,9 @@ function linesMarks(
   { top, room }: { top: number; room: { x: number; width: number } },
 ): Mark[] {
   let y = top;
-  return lines.flatMap((line) => {
+  // Behind all letters, as a cell can reach over several lines
+  const grids: Mark[] = [];
+  const letters = lines.flatMap((line) => {
     const [from, base] = [y, y + line.base];
     y += line.height;
     if (line.isRule) {
@@ -167,8 +170,8 @@ function linesMarks(
     const x = room.x + { left: 0, center: room.width / 2, right: room.width }[align];
     const before = { left: 0, center: line.width / 2, right: line.width }[align];
     const left = x - before + line.indent;
+    grids.push(...gridMarks(line, left - line.indent, from));
     const backs = [
-      ...gridMarks(line, left - line.indent, from),
       ...backsOf(line, look, left, base),
       ...undersOf(line, look, left, base),
       ...signMarks(line, look, left, base),
@@ -182,6 +185,7 @@ function linesMarks(
     if (isApart) return [...backs, ...piecesMarks(line, look, left, base)];
     return [...backs, lettersMark(line, look, { x: x + line.indent * FROM[align], base, align })];
   });
+  return [...grids, ...letters];
 }
 
 type TextArea = {

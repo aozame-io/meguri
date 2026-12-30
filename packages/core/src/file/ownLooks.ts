@@ -57,6 +57,7 @@ const run: Read<Run> = (value, at) => {
     cell: get('cell', color, undefined),
     cellBack: get('cellBack', color, undefined),
     merged: get('merged', flag, undefined),
+    upward: get('upward', flag, undefined),
   };
 };
 /** A text of one look is written as it is, and else as a list of its pieces. */
