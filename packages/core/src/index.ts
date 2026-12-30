@@ -17,6 +17,7 @@ export { buildSite } from './site/build';
 export type { Site, SiteOptions } from './site/site';
 export { siteFiles, siteInOne } from './site/files';
 export { drawGif, type GifPictureOptions } from './draw/moving';
+export { drawVideo, videoKinds, type VideoKind, type VideoOptions } from './draw/video';
 export { drawPicture, type PictureOptions } from './draw/picture';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { drawPptx, type PptxOptions } from './pptx/pptx';

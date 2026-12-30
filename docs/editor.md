@@ -508,6 +508,8 @@ it is chosen too.
 
 Besides PNG and SVG there are JPEG and WebP, with a quality to say how large the file may get; Safari cannot make WebP. Where
 [lines flow](#lines-on-which-something-moves) or [shapes move](#shapes-that-move-by-themselves), a GIF shows that where no SVG can be shown, such as in a chat.
+There is a video too, as MP4 or WebM: it is smoother than a GIF, has all colors, and goes on a slide or into a post. The list has the kinds
+that your browser can make. A video lasts up to 20 seconds, and what goes round and round is shown for four seconds at least.
 
 The kind “HTML” makes one file with all pages that opens in any browser, with links from page to page and those of the
 shapes. It has no script, follows the light or dark theme of the reader, and can be opened here and edited again. The HTML that
@@ -1042,7 +1044,7 @@ shape show its keys: what its place, size, turn or opacity is at which time. In 
 
 In “Try the screens” and when you [present the pages](#presenting-the-pages), the motions begin when their screen or page
 comes. For a person whose system asks for less motion, everything stands where its motion ends. A
-[GIF](#pictures-printing-and-pdf) shows the motions too, up to 20 seconds of them. Other pictures and paper show the shapes
+[GIF](#pictures-printing-and-pdf) or a video shows the motions too, up to 20 seconds of them. Other pictures and paper show the shapes
 where they are drawn. “Copy CSS” writes the motion as `animation` with its `@keyframes`. Lines do not move by themselves, but
 the ends that are on a shape go along with it.
 
@@ -2325,7 +2327,7 @@ With `time`, `drawSvg` and `drawPng` draw the page as it is that many millisecon
 that several such pictures have the same frame.
 
 `drawPicture(diagram, 'jpeg')` and `drawPicture(diagram, 'webp')` give the other kinds of pictures, with a `quality` from 0
-to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. These three take a browser. `drawHtml(diagram, { title, lang })`
+to 1, and `drawGif(diagram)` one in which the lines flow and the shapes move. `drawVideo(diagram, 'mp4')` makes a video of the same, as does `'webm'`, where `await videoKinds()` has that kind. These take a browser. `drawHtml(diagram, { title, lang })`
 gives all pages as the text of an HTML file, anywhere. With `grid: true`, all of them draw the grid of the page as well.
 
 `await buildSite(diagram, { page, title, lang })` gives the screens of a page as `html`, `css`, `js` and `pictures`, or

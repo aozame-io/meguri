@@ -4,10 +4,12 @@ import {
   buildSite,
   drawSvg,
   siteInOne,
+  videoKinds,
   type Diagram,
   type Formulas,
   type ScreenPictures,
   type ThingId,
+  type VideoKind,
 } from '@meguri-dev/core';
 import { isPlayable } from '@meguri-dev/core/internal';
 
@@ -39,7 +41,7 @@ type PictureWindowProps = {
   onDownload: (...wanted: Wanted) => void;
 };
 
-type Kind = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif' | 'site' | 'html';
+type Kind = 'png' | 'jpeg' | 'webp' | 'svg' | 'gif' | VideoKind | 'site' | 'html';
 /** What a file of this kind can hold. A JPEG is never seen through, and in a GIF what moved away would stay. */
 const CAN: Readonly<Record<Kind, { clear?: true; embed?: true; quality?: true }>> = {
   png: { clear: true, embed: true },
@@ -47,6 +49,8 @@ const CAN: Readonly<Record<Kind, { clear?: true; embed?: true; quality?: true }>
   webp: { clear: true, quality: true },
   svg: { clear: true, embed: true },
   gif: {},
+  mp4: {},
+  webm: {},
   site: {},
   html: {},
 };
@@ -69,6 +73,17 @@ function SitePreview({ of, title }: { of: Pictured; title: string }) {
   }, [diagram, page, formulas, screens]);
   // oxlint-disable-next-line jsx-safety/no-html-string -- its script has to run to try it, and `sandbox` keeps that away from the app
   return <iframe title={title} sandbox="allow-scripts" srcDoc={html} />;
+}
+
+const VIDEO_NAMES = { mp4: 'MP4', webm: 'WebM' } as const;
+/** The kinds of videos that this browser can make, once it has said so. */
+function useVideos(isWorthOne: boolean): readonly VideoKind[] {
+  const [kinds, setKinds] = useState<readonly VideoKind[]>([]);
+  useEffect(() => {
+    const ask = async (): Promise<void> => setKinds(await videoKinds());
+    if (isWorthOne) void ask();
+  }, [isWorthOne]);
+  return isWorthOne ? kinds : [];
 }
 
 type FormProps = Omit<PictureWindowProps, 'of'> & { of: Pictured };
@@ -98,6 +113,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
       (thing.kind === 'line' && thing.flow !== undefined) ||
       (thing.kind === 'shape' && thing.motion !== undefined),
   );
+  const videos = useVideos(flows === true);
   const shown = diagram.pages[page];
   const hasScreens = shown !== undefined && isPlayable(diagram, shown);
   const isPages = kind === 'html' || kind === 'site';
@@ -130,6 +146,7 @@ function PictureForm({ id, of, words, onDownload }: FormProps) {
               ['svg', 'SVG'],
               // Only what moves is worth one
               ...(flows === true ? [['gif', 'GIF'] as const] : []),
+              ...videos.map((one) => [one, VIDEO_NAMES[one]] as const),
               ...(hasScreens ? [['site', 'HTML/CSS/JS'] as const] : []),
               ['html', 'HTML'],
             ]}

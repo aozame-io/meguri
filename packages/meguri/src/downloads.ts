@@ -14,11 +14,13 @@ import {
   drawPng,
   drawPptx,
   drawSvg,
+  drawVideo,
   OPENED_FILES,
   type PictureOptions,
   readDiagram,
   siteFiles,
   type Stage,
+  type VideoKind,
   writeDiagram,
   writeMermaid,
 } from '@meguri-dev/core';
@@ -36,6 +38,7 @@ type DownloadKind =
   | 'jpeg'
   | 'webp'
   | 'gif'
+  | VideoKind
   | 'html'
   | 'site'
   | 'drawio.svg'
@@ -98,7 +101,16 @@ export async function copyPicture(stage: Stage): Promise<Failure | undefined> {
 }
 
 const ENDS: Partial<Readonly<Record<DownloadKind, string>>> = { jpeg: 'jpg' };
-function pictureOf(kind: DownloadKind, diagram: Diagram, look: PictureOptions): Promise<Blob> {
+type Told = {
+  /** Is told how much of a video is done, from 0 to 1. */
+  readonly onStep?: ((done: number) => void) | undefined;
+};
+function pictureOf(
+  kind: DownloadKind,
+  diagram: Diagram,
+  look: PictureOptions & Told,
+): Promise<Blob> {
+  if (kind === 'mp4' || kind === 'webm') return drawVideo(diagram, kind, look);
   if (kind === 'gif') return drawGif(diagram, look);
   if (kind === 'jpeg' || kind === 'webp') return drawPicture(diagram, kind, look);
   return drawPng(diagram, { ...look, embed: kind === 'drawio.png' });
@@ -115,14 +127,14 @@ const DRAWINGS: ReadonlySet<DownloadKind> = new Set([
 /** Those that others see with the fonts in them. What can be opened again keeps all of its fonts. */
 const GIVEN: ReadonlySet<DownloadKind> = new Set(['svg', 'html', 'site', 'exports']);
 /** What the file is called, and the words for what is written in it. */
-type Titled = {
+type Titled = Told & {
   readonly name: string;
   readonly words: Pick<SlideWords, 'slideLayouts' | 'slidePrompts'>;
 };
 /** Hands the drawing, or the picture of a page, to the reader. Says what went wrong, or nothing. */
 export async function download(
   stage: Stage,
-  { name, words }: Titled,
+  { name, words, onStep }: Titled,
   ...[kind, chosen = false, look]: Wanted
 ): Promise<Failure | undefined> {
   const { editor } = stage;
@@ -183,7 +195,10 @@ export async function download(
     await saveText(drawSvg(diagram, { ...shown, embed }), `${name}.${kind}`, 'image/svg+xml');
   else {
     try {
-      await saveFile(await pictureOf(kind, diagram, shown), `${name}.${ENDS[kind] ?? kind}`);
+      await saveFile(
+        await pictureOf(kind, diagram, { ...shown, onStep }),
+        `${name}.${ENDS[kind] ?? kind}`,
+      );
     } catch {
       return 'notMade';
     }
