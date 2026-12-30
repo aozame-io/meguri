@@ -145,6 +145,30 @@ describe('an earlier file', () => {
     expect(signs('glow')).toHaveLength(0);
     expect(editor.edits()).toBe(0);
   });
+  test('one change at a time goes back, and the button is only at the one that is chosen', async () => {
+    const editor = await open({ defaultDiagram: pair });
+    await click('Measures and CSS');
+    await compareWith(was);
+    await waitFor(() => part('What has changed').textContent.includes('3 changes'));
+    const pick = async (text: string): Promise<void> => {
+      const found = [...part('What has changed').querySelectorAll('li button')];
+      const item = found.find((each) => each.textContent.startsWith(text));
+      if (!(item instanceof HTMLElement)) throw new Error(`no ${text}`);
+      item.click();
+      await flush();
+    };
+    expect(part('What has changed').textContent).not.toContain('Put this back');
+    await pick('Bye');
+    await pick('Put this back');
+    expect(shape(editor.now(), 'c').text).toEqual(richOf('Bye'));
+    expect(part('What has changed').textContent).toContain('2 changes');
+    await pick('Send');
+    await pick('Put this back');
+    await pick('Rectangle');
+    await pick('Put this back');
+    expect(part('What has changed').textContent).toContain('Nothing has changed.');
+    expect(editor.edits()).toBe(3);
+  });
   test('the same drawing has no changes, and what is no drawing says so', async () => {
     await open({ defaultDiagram: pair });
     await click('Measures and CSS');

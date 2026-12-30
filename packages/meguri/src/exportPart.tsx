@@ -4,7 +4,7 @@ import type { Exported, Shape } from '@meguri-dev/core';
 import { MOST_EXPORTS, patched, soundExports } from '@meguri-dev/core/internal';
 
 import { PlusIcon, TrashIcon } from '#icons';
-import { Button, ToolButton } from '#najimu-ui';
+import { Button, Heading, ToolButton } from '#najimu-ui';
 
 import { ChooseRow } from './fields';
 import type { SomeProps } from './formatParts';
@@ -37,7 +37,9 @@ export function ExportPart({ editor, words, ids, shape, onDownload }: ExportPart
   return (
     <section className={s['part']} aria-label={words.exports}>
       <div className={s['head']}>
-        <h3 className={s['title']}>{words.exports}</h3>
+        <Heading level={3} className={s['title']}>
+          {words.exports}
+        </Heading>
         {free === undefined || exports.length >= MOST_EXPORTS ? null : (
           <ToolButton
             icon={<PlusIcon />}

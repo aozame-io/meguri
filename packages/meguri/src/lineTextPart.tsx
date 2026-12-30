@@ -3,7 +3,7 @@
 import type { Commands, Line, Shape } from '@meguri-dev/core';
 import { patched, withLine } from '@meguri-dev/core/internal';
 
-import { Button } from '#najimu-ui';
+import { Button, Heading } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { PanelProps } from './formatParts';
@@ -73,7 +73,9 @@ export function OnLinePart({ editor, words, shape }: PanelProps & { shape: Shape
   if (placed === undefined) return null;
   return (
     <section className={s['part']} aria-label={words.lineText}>
-      <h3 className={s['title']}>{words.lineText}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.lineText}
+      </Heading>
       <SpotRows
         words={words}
         at={placed}

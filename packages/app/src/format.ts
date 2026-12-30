@@ -10,6 +10,7 @@ import {
 } from 'meguri/preact';
 
 const { json, drawio, flow, md } = DIAGRAM_FILES;
+const mdx = { extension: '.mdx', type: 'text/mdx' };
 /** Texts that a drawing is made of. They say what there is, and the app keeps where it is and how it looks. */
 const TOLD = {
   mmd: { extension: '.mmd', type: 'text/vnd.mermaid' },
@@ -28,7 +29,7 @@ export function formOf(name: string): Form | undefined {
   const lower = name.toLowerCase();
   if (lower.endsWith(json.extension)) return 'json';
   if (lower.endsWith(flow.extension)) return 'flow';
-  if (/\.(?:md|markdown)$/u.test(lower)) return 'md';
+  if (/\.(?:mdx?|markdown)$/u.test(lower)) return 'md';
   if (/\.(?:mmd|mermaid)$/u.test(lower)) return 'mmd';
   if (lower.endsWith('.sql')) return 'sql';
   return lower.endsWith(drawio.extension) || lower.endsWith('.xml') ? 'drawio' : undefined;
@@ -78,7 +79,7 @@ export function kindsFor(
     json: [json, drawio],
     drawio: [drawio, json],
     flow: [flow, json, drawio],
-    md: [md, json, drawio],
+    md: [/x$/iu.test(name) ? mdx : md, json, drawio],
     mmd: [TOLD.mmd, json, drawio],
     sql: [TOLD.sql, json, drawio],
   } as const;

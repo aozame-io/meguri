@@ -12,6 +12,9 @@ import { patched } from './edits';
 /** What is as wide as a part of its window would else get smaller each time. */
 const MOST_TIMES = 4;
 
+/** After so long without another size, in milliseconds, the last one is that of the story. */
+const QUIET = 200;
+
 /** A bar to scroll with takes less than this. */
 const BAR = 20;
 /** What fills its window says less than that while a bar is there, which goes as soon as the box is high enough. */
@@ -29,6 +32,7 @@ const textOf = ({ width, height }: Size): string => `${String(width)} ${String(h
 
 export function createFitting(editor: Editor, onDraw: () => void) {
   const waiting = new Map<string, Size>();
+  const settling = new Map<string, ReturnType<typeof setTimeout>>();
   const fitted = new Map<string, Fitted>();
 
   /** Whether it came to the page since the drawing was opened. */
@@ -71,9 +75,20 @@ export function createFitting(editor: Editor, onDraw: () => void) {
   };
 
   return {
-    heard: (id: string, size: Size): void => {
-      waiting.set(id, size);
-      onDraw();
+    /** `isRestless`: others may follow at once. Storybook also tells what its page has before the story is there. */
+    heard: (id: string, size: Size, isRestless = false): void => {
+      clearTimeout(settling.get(id));
+      const take = (): void => {
+        waiting.set(id, size);
+        onDraw();
+      };
+      if (isRestless) settling.set(id, setTimeout(take, QUIET));
+      else take();
+    },
+    stop: (): void => {
+      settling.forEach((timer) => {
+        clearTimeout(timer);
+      });
     },
     /** Asked for each time that the drawing is drawn: what is dragged now, or not on the page yet, waits. */
     follow: (): void => {

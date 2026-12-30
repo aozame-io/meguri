@@ -9,6 +9,9 @@ export type LayoutWords = {
   layoutGap: string;
   /** Up instead of down, and to the left instead of to the right. */
   layoutTurned: string;
+  /** What a container does by itself with what lies in it. */
+  orderInside: string;
+  noOrder: string;
 };
 
 export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
@@ -24,11 +27,14 @@ export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
       radial: 'Rings around the first one',
       circle: 'One circle',
       organic: 'Groups by their lines',
+      neat: 'Tidy up where they stand',
       apart: 'Move apart what overlaps',
       lines: 'Only find new ways for the lines',
     },
     layoutGap: 'Space between',
     layoutTurned: 'The other way round',
+    orderInside: 'Arrange what is in it',
+    noOrder: 'By hand',
   },
   ja: {
     layout: '線のつながりで並べる',
@@ -42,11 +48,14 @@ export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
       radial: '最初の図形を囲む輪に並べる',
       circle: '1 つの円に並べる',
       organic: 'つながりの近いものを集める',
+      neat: '今の並びのまま整える',
       apart: '重なっている図形を離す',
       lines: '線だけ引き直す',
     },
     layoutGap: '図形の間隔',
     layoutTurned: '逆向きに並べる',
+    orderInside: '中身の並べ方',
+    noOrder: '手で置く',
   },
   zh: {
     layout: '按连线排列',
@@ -60,10 +69,13 @@ export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
       radial: '围绕起点排成环形',
       circle: '排成一个圆',
       organic: '按连线聚集',
+      neat: '保持现有布局并整理',
       apart: '分开重叠的图形',
       lines: '只重新走线',
     },
     layoutGap: '图形间距',
     layoutTurned: '反方向排列',
+    orderInside: '内部排列',
+    noOrder: '手动放置',
   },
 };

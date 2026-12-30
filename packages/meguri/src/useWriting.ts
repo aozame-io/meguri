@@ -4,7 +4,7 @@ import { rewrittenMarkdown } from '@meguri-dev/core/internal';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from '#jsx';
 
-import { lexer } from './lexer';
+import { lexer, mdxLexer } from './lexer';
 import {
   added,
   blocksOf,
@@ -83,7 +83,7 @@ function putInto(field: HTMLTextAreaElement, { text, start, end }: Field): void 
 
 export function useWriting(stage: Stage, diagram: Diagram): Writing {
   const { editor } = stage;
-  const read = useLater(lexer);
+  const read = useLater(diagram.markdown?.isMdx ? mdxLexer : lexer);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState<Open | undefined>(undefined);
   const openRef = useRef<Open | undefined>(undefined);

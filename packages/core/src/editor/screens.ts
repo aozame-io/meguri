@@ -67,8 +67,8 @@ export type ScreenLayer = {
   /** Lets the pointer and the keys into the screen of that shape; with `undefined` into none. `false` when it shows none. */
   enter: (id: string | undefined) => boolean;
   used: () => string | undefined;
-  /** Asks again for those that the app had nothing for. */
-  renew: () => void;
+  /** Asks again for those that the app had nothing for, and for all that are from this catalog. */
+  renew: (catalog?: string) => void;
   /** Pictures of those that are frames whose page can be read, by the ids of their shapes. */
   pictures: () => Promise<ScreenPictures>;
   /** Whether an event is for the screen in use, and not for the drawing. */
@@ -196,7 +196,7 @@ export function createScreens(
         [...shown].find(
           ([, { place }]) => place?.querySelector('iframe')?.contentWindow === source,
         ) ?? [];
-      if (id !== undefined) fitting.heard(id, size);
+      if (id !== undefined) fitting.heard(id, size, typeof data === 'string');
     },
     { signal: stop.signal },
   );
@@ -204,11 +204,14 @@ export function createScreens(
   return {
     enter,
     used: () => used,
-    renew() {
+    renew(from) {
       [...shown]
-        .filter(([, { place }]) => place === undefined)
+        .filter(
+          ([, { place, catalog }]) =>
+            place === undefined || (from !== undefined && catalog === from),
+        )
         .forEach(([id]) => {
-          shown.delete(id);
+          drop(id);
         });
     },
     async pictures() {
@@ -284,6 +287,7 @@ export function createScreens(
     },
     destroy() {
       stop.abort();
+      fitting.stop();
       heights?.stop();
       layer.remove();
     },

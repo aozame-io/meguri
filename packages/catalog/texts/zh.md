@@ -200,6 +200,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 传入 `catalogs` 后，设计系统中的真实组件会与图形一起列出。它们在图表中与应用中完全一致，可以在面板中设置 props，也可以复制代码。
 
+## diagrams-design--assets
+
+在“资源”中可以打开用 Soroe 或 Storybook 生成的其他目录：可以输入网址，也可以选择电脑上的文件夹或 ZIP。传入 `onCatalogFiles` 后，由应用接收并保存这些文件。在这个示例中，无论选择什么都找不到目录。
+
 ## diagrams-diagrameditor--drawn-with-the-pen
 
 用工具栏中的“钢笔”绘制的形状。双击形状会显示它的点，可以移动、添加，或变为平滑。
@@ -264,6 +268,10 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 
 查看 AI 更改了数据库的哪些地方。每个表是一项，下面列出新增的列、删除的列，以及修改过的列以前和现在的样子。
 
+## diagrams-reading--putting-one-change-back
+
+只有在列表中选中的更改才会显示恢复按钮，其他更改保持不变。
+
 ## diagrams-reading--notes-to-build
 
 供开发者使用的图。角上的标记表示该画面可以开发；注释和图形之间的距离会保留在图上。
@@ -279,6 +287,14 @@ Mermaid 或 SQL 的文本会变成可以编辑的图形和线，用“文件”�
 ## diagrams-design--column-guides
 
 带有 12 列参考线的框架。移动其中的图形或拖动它的边时，会与列对齐。导出的图片和打印结果中没有参考线。
+
+## diagrams-design--hard-to-read
+
+难以看清的文字会列出来。其中一个的颜色加深到能看清为止。
+
+## diagrams-design--only-the-drawing
+
+隐藏面板，只显示图。
 
 ## diagrams-design--rulers-and-guides
 
@@ -432,6 +448,10 @@ Markdown 文件以阅读的形式显示。按一下段落，就可以在原处�
 
 Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
+## diagrams-files--from-mdx
+
+MDX 文件可以像 Markdown 一样书写。组件标签等代码按原文显示，不会运行。
+
 ## diagrams-files--whole-document
 
 “文件”菜单中的“编辑整个文档”并排显示 Markdown 文件的编写视图和阅读视图。新写入的 `mermaid` 代码块会成为新的页面。
@@ -535,6 +555,10 @@ Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上�
 ## diagrams-shapes--ways-to-write
 
 竖排的文字。汉字和假名直立，拉丁字母和括号横躺。行通常从右开始，也可以从左开始。阿拉伯语等可以从右到左书写。
+
+## diagrams-shapes--arranging-container
+
+根据连线自动安排内部图形位置的容器，大小也随内容调整。
 
 ## diagrams-shapes--numbers-on-shapes
 

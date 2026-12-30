@@ -75,7 +75,7 @@ function pageOf(text: string, name: string): Page | undefined {
     throw error;
   }
 }
-export function readMarkdown(source: string): Diagram {
+export function readMarkdown(source: string, isMdx = false): Diagram {
   const blocks: MarkdownBlock[] = [];
   const parts: string[] = [];
   const names = new Map<string, number>();
@@ -98,7 +98,7 @@ export function readMarkdown(source: string): Diagram {
     pages: pages.length === 0 ? [newPage('Page-1')] : pages,
     kept: undefined,
     format: 'md',
-    markdown: { parts, blocks },
+    markdown: { parts, blocks, ...(isMdx && { isMdx }) },
   };
 }
 
@@ -153,7 +153,7 @@ export function rewrittenMarkdown(diagram: Diagram, typed: string): Diagram {
   return {
     ...diagram,
     pages: pages.length === 0 ? next.pages : pages,
-    markdown: { parts, blocks: known },
+    markdown: { ...diagram.markdown, parts, blocks: known },
   };
 }
 /** The pages by what stands in their code blocks. */

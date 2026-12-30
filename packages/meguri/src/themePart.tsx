@@ -3,6 +3,8 @@
 import { THEMES, type Commands, type SlideTheme, type ThemeFonts } from '@meguri-dev/core';
 import { THEME_NAMES } from '@meguri-dev/core/internal';
 
+import { Heading } from '#najimu-ui';
+
 import { ChooseRow } from './fields';
 import { fontsIn } from './fonts';
 import type { DiagramWords } from './words';
@@ -24,7 +26,9 @@ export function ThemePart({ commands, words }: { commands: Commands; words: Diag
   };
   return (
     <section className={p['part']} aria-label={words.theme}>
-      <h3 className={p['title']}>{words.theme}</h3>
+      <Heading level={3} className={p['title']}>
+        {words.theme}
+      </Heading>
       <div className={s['themes']} role="group" aria-label={words.themes}>
         {THEME_NAMES.map((name) => {
           const theme: SlideTheme = THEMES[name];

@@ -3,7 +3,7 @@
 import type { Commands } from '@meguri-dev/core';
 
 import { useState } from '#jsx';
-import { Button, Muted } from '#najimu-ui';
+import { Button, Heading, Muted } from '#najimu-ui';
 
 import { NumberRow } from './fields';
 import type { DiagramWords } from './words';
@@ -16,7 +16,9 @@ export function ScalePart({ commands, words }: { commands: Commands; words: Diag
   if (!commands.isScaling()) return null;
   return (
     <section className={s['part']} aria-label={words.scalePart}>
-      <h3 className={s['title']}>{words.scalePart}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.scalePart}
+      </Heading>
       <Muted>{words.scaleHint}</Muted>
       <NumberRow
         label={words.scalePercent}

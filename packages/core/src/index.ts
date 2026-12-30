@@ -3,6 +3,7 @@
  * from a text, and the drawing on the screen.
  */
 export { PageId, sure } from './brands';
+export { MOST } from './outside';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
@@ -86,7 +87,7 @@ export type { Editor } from './editor/editor';
 export type { Pin, PinOptions } from './editor/pins';
 export type { ScreenAsk, Screens } from './editor/screens';
 export { openCatalog } from './catalog/catalog';
-export { type CatalogCopy, copyOf, filesInZip, openCopy } from './catalog/copy';
+export { type CatalogCopy, copyOf, openCopy } from './catalog/copy';
 export type { CatalogFiles } from './catalog/copyFiles';
 export {
   type Catalog,

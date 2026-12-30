@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { aws } from '@meguri-dev/aws-icons';
-import { Button, InlineEdit, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
+import { Button, Heading, InlineEdit, Notice, UiProvider, ja, zhHans } from '@najimu/ui/preact';
 import type { Pwa } from '@okeru/pwa';
 import { mathjax } from 'meguri/math';
 import { DiagramEditor, type Diagram } from 'meguri/preact';
@@ -9,6 +9,7 @@ import { DiagramEditor, type Diagram } from 'meguri/preact';
 import { useEffect, useState } from '#jsx';
 
 import { Asking } from './asking';
+import { FileOf, fittingOf } from './checked';
 import { DrawingList } from './drawingList';
 import { formOf, isToldFile } from './format';
 import { HistoryView } from './historyView';
@@ -17,6 +18,7 @@ import { LinkDialog } from './linkDialog';
 import { platform } from './platform';
 import type { Session, State } from './sessionState';
 import type { Shelf } from './shelf';
+import { useCatalogCopies } from './useCatalogCopies';
 import { useFolder } from './useFolder';
 import { useOwnShapes } from './useOwnShapes';
 import type { Language, Words } from './words';
@@ -69,6 +71,7 @@ function statusOf(state: State, words: Words): string {
 export function App({ language, words, session, shelf, pwa }: AppProps) {
   const [state, setState] = useState(session.state());
   const [explained, setExplained] = useState(false);
+  const ofComputer = useCatalogCopies();
   const [catalogUrls, setCatalogUrls] = useState(() => kept(CATALOGS) ?? []);
   const [openShapes, setOpenShapes] = useState(() => kept(OPEN_SHAPES));
   const [ownShapes, setOwnShapes] = useOwnShapes();
@@ -110,8 +113,8 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
     };
     addEventListener('keydown', keys);
     addEventListener('beforeunload', leave);
-    platform().launchQueue?.setConsumer(({ files = [] }) => {
-      const [first] = files;
+    platform().launchQueue?.setConsumer(({ files }) => {
+      const [first] = fittingOf(FileOf, files) ?? [];
       if (first !== undefined) session.launch(first);
     });
     return () => {
@@ -127,7 +130,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
         {/* The drawing stays as it is below the history, with all that can be undone */}
         <div className={s['under']} inert={over === 'history'}>
           <header className={s['head']}>
-            <h1 className={s['name']}>
+            <Heading level={1} className={s['name']}>
               {atList || inFile ? (
                 title
               ) : (
@@ -139,10 +142,15 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                   onSave={(next) => session.rename(next)}
                 />
               )}
-            </h1>
+            </Heading>
             <span className={s['edited']} role="status">
               {statusOf(state, words)}
             </span>
+            {state.before === undefined ? null : (
+              <Button size="s" onClick={() => session.review(!state.reviews)}>
+                {state.reviews ? words.reviewed : words.review}
+              </Button>
+            )}
             {atList || shelf === undefined ? null : (
               <Button size="s" emphasis="quiet" onClick={() => session.list()}>
                 {words.list}
@@ -247,6 +255,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              earlier={state.reviews ? state.before : undefined}
               follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
@@ -258,6 +267,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
                 setOpenShapes(names);
                 keep(OPEN_SHAPES, names);
               }}
+              {...ofComputer}
               ownShapes={ownShapes}
               onOwnShapesChange={setOwnShapes}
               catalogUrls={catalogUrls}

@@ -3,7 +3,7 @@
 import type { Commands, Editor, Shape } from '@meguri-dev/core';
 import { FILM_WAYS, NO_CROP, TONE_WAYS } from '@meguri-dev/core/internal';
 
-import { Button, Choice } from '#najimu-ui';
+import { Button, Choice, Heading } from '#najimu-ui';
 
 import { ChooseRow, NumberRow } from './fields';
 import { Fold } from './fold';
@@ -27,7 +27,9 @@ export function FilmPart({
   if (film === undefined) return null;
   return (
     <section className={s['part']} aria-label={words.inFilm}>
-      <h3 className={s['title']}>{words.inFilm}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.inFilm}
+      </Heading>
       {FILM_WAYS.map((way) => (
         <Choice
           key={way}
@@ -64,7 +66,9 @@ export function PicturePart({
   const isSvg = commands.canUnpack();
   return (
     <section className={s['part']} aria-label={words.inShape}>
-      <h3 className={s['title']}>{words.inShape}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.inShape}
+      </Heading>
       <EditHtml commands={commands} words={words} image={shape.image} />
       <ChooseRow
         label={words.pictureFit}

@@ -3,7 +3,7 @@
 import type { Shape } from '@meguri-dev/core';
 import { patched, screenOf, withScreen } from '@meguri-dev/core/internal';
 
-import { ComboBox, Muted } from '#najimu-ui';
+import { ComboBox, Heading, Muted } from '#najimu-ui';
 
 import type { PanelProps } from './formatParts';
 
@@ -37,7 +37,9 @@ export function ScreenPart({
   const known = items.find(({ id }) => id === name);
   return (
     <section className={s['part']} aria-label={words.screen}>
-      <h3 className={s['title']}>{words.screen}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.screen}
+      </Heading>
       <ComboBox
         key={shape.id}
         aria-label={words.screen}

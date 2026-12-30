@@ -8,6 +8,7 @@ import type { Blending } from './blending';
 import type { ColorWay } from './colorWays';
 import type { Glow } from './glowMarks';
 import type { Moment } from './moments';
+import type { Nudges } from './nudges';
 import type { Piecing } from './pieces';
 import type { Shaping } from './shaping';
 import type { Standard } from './standard';
@@ -44,6 +45,8 @@ export type EditorState = {
   readonly veils: Veils;
   /** What a link makes stand out for a moment. */
   readonly glows: readonly Glow[];
+  /** Where a layout would put things, as long as only its button is pointed at. */
+  readonly foreseen: { readonly ids: readonly string[]; readonly page: Page } | undefined;
   /** What comes up on a slide right now. */
   readonly arriving: Arriving | undefined;
   /** How long the motions of the page have gone on, in milliseconds. Left out, everything is as it is drawn. */
@@ -56,6 +59,10 @@ export type EditorState = {
   readonly whitePaper: boolean;
   /** Whether the rulers and the guide lines are seen; left out, they are where the page has such lines. */
   readonly rulers: boolean | undefined;
+  /** Whether only the drawing is on the screen, without the bar and the panels. */
+  readonly bare: boolean;
+  /** How far the arrow keys move something. */
+  readonly nudges: Nudges;
   /** The id of a scenario that stands out from what it does not pass. */
   readonly scenario: string | undefined;
   /** Whether what flows along the lines stands still. */
@@ -88,12 +95,15 @@ export const beginning = (moment: Moment): EditorState => ({
   fixed: false,
   veils: NO_VEILS,
   glows: [],
+  foreseen: undefined,
   arriving: undefined,
   time: undefined,
   records: false,
   runs: false,
   whitePaper: false,
   rulers: undefined,
+  bare: false,
+  nudges: {},
   scenario: undefined,
   still: false,
   noted: false,

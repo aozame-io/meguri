@@ -26,7 +26,8 @@ export class ToldError extends Error {
 
 const formOf = (name: string): DiagramFormat | undefined => {
   const ends = Object.entries(DIAGRAM_FILES).map(([form, { extension }]) => ({ form, extension }));
-  const found = ends.find(({ extension }) => name.toLowerCase().endsWith(extension));
+  const plain = name.toLowerCase().replace(/\.mdx$/u, '.md');
+  const found = ends.find(({ extension }) => plain.endsWith(extension));
   return (['json', 'drawio', 'flow', 'md'] as const).find((form) => form === found?.form);
 };
 

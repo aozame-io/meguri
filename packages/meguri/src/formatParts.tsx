@@ -3,11 +3,12 @@
 import type { Editor, Page, Shape } from '@meguri-dev/core';
 import { isFrame, placedAt, turnedTo } from '@meguri-dev/core/internal';
 
-import { Choice } from '#najimu-ui';
+import { Choice, Heading } from '#najimu-ui';
 
 import { ColorRow, NumberRow } from './fields';
 import { Fold } from './fold';
 import { FrameRows } from './frameRows';
+import { NudgeRows } from './nudgeRows';
 import type { DiagramWords } from './words';
 
 import s from './panel.module.css';
@@ -70,7 +71,9 @@ export function PlacePart({ editor, words, shape, narrow }: PlaceProps) {
         </Fold>
       ) : (
         <>
-          <h3 className={s['title']}>{words.place}</h3>
+          <Heading level={3} className={s['title']}>
+            {words.place}
+          </Heading>
           {rows}
         </>
       )}
@@ -86,7 +89,9 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
   };
   return (
     <section className={s['part']} aria-label={words.page}>
-      <h3 className={s['title']}>{words.page}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.page}
+      </Heading>
       <Choice type="checkbox" checked={page.grid} onChange={(grid: boolean) => set({ grid })}>
         {words.grid}
       </Choice>
@@ -115,6 +120,7 @@ export function PagePart({ editor, words, math }: PanelProps & { math: boolean }
         max={200}
         onChange={(gridSize) => set({ gridSize }, 'grid')}
       />
+      <NudgeRows editor={editor} words={words} />
       <ColorRow
         label={words.background}
         value={page.background}

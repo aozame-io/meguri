@@ -9,7 +9,7 @@ import { turnSheets } from './diagramSheets';
 import { plays } from './plays';
 import { bakery } from './sampleGliffy';
 import { grouped } from './sampleGroups';
-import { markdown } from './sampleMarkdown';
+import { markdown, mdx } from './sampleMarkdown';
 import { plant } from './samplePlant';
 import { samples } from './samples';
 import { onSheets } from './sampleSheets';
@@ -70,6 +70,11 @@ export const FromMarkdown: Story = {
 export const DiagramInMarkdown: Story = {
   args: { label: 'How we ship', defaultDiagram: markdown },
   play: inEnglish(drawBlock),
+};
+
+/** A file of MDX is written in like one of Markdown. The code in it, such as the tags of components, is shown as it is written and never run. */
+export const FromMdx: Story = {
+  args: { label: 'Refunds', defaultDiagram: mdx },
 };
 
 /** “Edit the whole document” in the File menu shows the text of a Markdown file as it is written and as it is read. A `mermaid` code block written there becomes a page. */

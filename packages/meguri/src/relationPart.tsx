@@ -4,7 +4,7 @@ import type { Commands, DataTable, Editor, Line } from '@meguri-dev/core';
 import { arrowOf, databaseIn, keyOfArrow, withLine } from '@meguri-dev/core/internal';
 
 import { TrashIcon } from '#icons';
-import { Button, Choice, Muted } from '#najimu-ui';
+import { Button, Choice, Heading, Muted } from '#najimu-ui';
 
 import { cx } from './cx';
 import { OnDeleteRow } from './dataTablePart';
@@ -60,7 +60,9 @@ export function RelationPart({ editor, commands, words, line }: RelationProps) {
     (isMain && child?.columns.filter(({ keys }) => keys.includes('PK')).length === 1);
   return (
     <section className={cx(s['part'], s['relation'])} aria-label={words.dataRelation}>
-      <h3 className={s['title']}>{words.dataRelation}</h3>
+      <Heading level={3} className={s['title']}>
+        {words.dataRelation}
+      </Heading>
       {child === undefined || parent === undefined || relation === undefined ? null : (
         <>
           <ChooseRow
