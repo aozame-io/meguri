@@ -60,6 +60,11 @@ export function View({ language, words, told, look, earlier, onSeen, watch }: Vi
     <UiProvider locale={language} theme="system" tokens={TOKENS} words={WORDS}>
       <div className={s['view']}>
         <header className={s['head']}>
+          {told.home === undefined ? null : (
+            <Link href={told.home} rel="up" aria-label={words.home}>
+              ←
+            </Link>
+          )}
           <h1 className={s['name']}>{told.name}</h1>
           <Button size="s" emphasis="quiet" onClick={() => viewer.fit()}>
             {words.fit}

@@ -78,6 +78,7 @@ When `look` says that lines or texts lie on each other: give the line `leans` or
   - Claude: publish it as an Artifact. After each change publish the same Artifact again, never a new one: the page that a person has open shows the new drawing by itself. It begins private; leave it to the person whom to show it.
   - Codex: write the file and say its path, so that it opens in the preview of the app.
   - Keep the name of the file and the ids, or everything looks as if it were new.
+- `meguri folder docs -o site` makes small pages of all drawings in a folder, for those who only look and for CI to publish. Publish it only where the person said, since others can open it.
 - `meguri link plan.megu` prints a link that opens a copy in the app. The whole drawing is in the link. Nothing is sent to a server.
 - A person who changed that copy gives back a link: `meguri take '<link>' -o plan.megu`, then `meguri changes plan.megu` says what they did.
 - People can write on the drawing: `meguri comments plan.megu` lists what is open, and `meguri answer plan.megu <comment> "what you did" --done --by Claude` settles it. Put your own name there.

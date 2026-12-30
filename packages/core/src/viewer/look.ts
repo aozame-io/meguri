@@ -21,6 +21,7 @@ export const VIEWER_STYLE = [
   'body{margin:0;font:14px/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText}',
   'header,nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;padding:.5rem 1rem}',
   'h1{flex:1;min-width:6em;margin:0;overflow:hidden;font-size:1rem;text-overflow:ellipsis;white-space:nowrap}',
+  'header>a{padding:0 .5rem;font-size:1.25rem;line-height:2rem;color:inherit;text-decoration:none}',
   '.tools{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}',
   '.tools :is(button,input){box-sizing:border-box;min-width:2rem;height:2rem;padding:0 .5rem;font:inherit;color:inherit;background:none;border:1px solid light-dark(#d0d0d8,#4a4a55);border-radius:6px}',
   '.tools button:hover,nav a:hover{background:light-dark(#f0f0f4,#33333c)}',
