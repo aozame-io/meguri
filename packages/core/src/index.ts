@@ -2,6 +2,7 @@
  * The part of meguri that knows no framework and no design system: drawings and their files, pictures of them, drawings
  * from a text, and the drawing on the screen.
  */
+export { PageId, sure } from './brands';
 export type { ScreenPictures } from './draw/standIns';
 export { drawSvg, type SvgOptions } from './draw/svg';
 export type { Formula, FormulaKind, Formulas } from './draw/formulas';
@@ -20,6 +21,7 @@ export { diagramFromText, type FromTextOptions } from './written/written';
 export { formNames } from './shapes/forms';
 export { checkFile, findingsIn, type Checked, type Finding } from './checking/check';
 export { type Change, changesFrom } from './comparing';
+export { mergedWith, type Merged } from './merging';
 export { DiagramError } from './file/error';
 export { DIAGRAM_FILES, formatOf, OPENED_FILES, readDiagram, writeDiagram } from './file/open';
 export { writeMermaid, type MermaidOptions } from './file/mermaid';

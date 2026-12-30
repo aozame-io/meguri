@@ -64,34 +64,34 @@ test('the words of each language are in a file of their own, none of them there 
   const byLanguage = await wordFiles();
   const own = [...byLanguage.values()];
   expect(new Set(own).size).toBe(3);
-  expect(own.filter((file) => file === '' || needed.includes(file))).toEqual([]);
+  expect(own.filter((file) => file === '' || needed.has(file))).toEqual([]);
 });
 
 test('the app starts with little to load', async () => {
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
   // All of them: code that moves from one file into another one that is loaded at once makes nothing smaller
-  const needed = await neededBy(out, main);
+  const needed = [...(await neededBy(out, main))];
   const byLanguage = await wordFiles();
   const sizes = [...byLanguage.values()].map((file) => Bun.file(join(out, file)).size);
-  const styles = files.filter((file) => file.endsWith('.css'));
+  const styles = files.filter((file) => /^main-.*\.css$/u.test(file));
   expect(styles).toHaveLength(1);
   const size = [...needed, ...styles].reduce(
     (sum, file) => sum + Bun.file(join(out, file)).size,
     Math.max(...sizes),
   );
   expect(needed.length).toBeGreaterThan(1);
-  // It was 1,775,000 when the styles were first counted here: 1,598,000 of code and 177,000 of styles. 100,000 more take about
+  // It was 1,804,000 when the styles were first counted here: 1,624,000 of code and 180,000 of styles. 100,000 more take about
   // 0.04 s on a slow phone. An `import()` helps only for what shares little with the rest: with the writer of PowerPoint files
   // behind one, which takes most of `core`, the sum was 35,000 larger. Behind one, what plays the screens saves only 5,000. Of the
   // words of the editor only one language is loaded (the condition in build.ts), the longest counts here.
   // The parts of Najimu bring their own styles: `@najimu/ui/styles.css` would bring 160,000 a second time
-  expect(size).toBeLessThan(1_850_000);
+  expect(size).toBeLessThan(1_830_000);
 });
 
 test('the page asks at once for all that the start needs, and for nothing else', async () => {
   const page = await Bun.file(join(out, 'index.html')).text();
   const main = files.find((file) => /^main-.*\.js$/u.test(file)) ?? '';
-  const needed = await neededBy(out, main);
+  const needed = [...(await neededBy(out, main))];
   const asked = Array.from(
     page.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/gu),
     ([, file]) => file ?? '',
@@ -120,7 +120,7 @@ test('the logos of AWS are not loaded at the start, and their license is there',
   const codes = await Promise.all(scripts.map((file) => Bun.file(join(out, file)).text()));
   const withLogos = scripts.filter((_, i) => codes[i]?.includes('simple-storage-service') === true);
   expect(withLogos.length).toBeGreaterThan(0);
-  expect(withLogos.filter((file) => needed.includes(file))).toEqual([]);
+  expect(withLogos.filter((file) => needed.has(file))).toEqual([]);
   const licenses = await Bun.file(join(out, 'licenses.txt')).text();
   expect(licenses).toContain('Attribution-NoDerivs 2.0');
 });

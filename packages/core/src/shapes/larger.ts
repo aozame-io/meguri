@@ -38,7 +38,7 @@ const lookBy = (look: Look, by: number): Look => ({
   })),
   ...change('shade', look.shade, (shade) => times(shade, by, 'x', 'y', 'blur')),
   ...change('effects', look.effects, (all) =>
-    all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread')),
+    all.map((effect) => times(effect, by, 'x', 'y', 'blur', 'spread', 'until', 'depth')),
   ),
   ...change('paints', look.paints, (all) => paintsBy(all, by)),
   ...change('sketch', look.sketch, (sketch) => times(sketch, by, 'gap', 'weight')),

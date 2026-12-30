@@ -84,7 +84,11 @@ const SCROLL = `.scroll {
   overflow: auto;
 }
 `;
-const PARTS = { cut: CUT, scroll: SCROLL } as const;
+const GROUP = `.group {
+  display: contents;
+}
+`;
+const PARTS = { cut: CUT, scroll: SCROLL, group: GROUP } as const;
 
 /** What nobody has to say, as the page says it already. */
 const USUAL: ReadonlyMap<string, string> = new Map([
@@ -157,7 +161,7 @@ type Known = {
 };
 export function looks({ family, styles, font, nameOf }: Known) {
   const nameFor = naming();
-  ['screen', 'shade', 'cut', 'scroll'].forEach((name) => {
+  ['screen', 'shade', 'cut', 'scroll', 'group'].forEach((name) => {
     nameFor(name);
   });
   const classes = new Map<string, string>();

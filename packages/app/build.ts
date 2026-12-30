@@ -13,6 +13,24 @@ import { LANGUAGES } from '../meguri/src/languages';
 import { wordFiles } from '../meguri/wordFiles';
 import { manifest } from './manifest';
 
+/** このファイルと、これを動かす前に要るファイル。`import()` で後から読むものは入らない */
+export async function neededBy(
+  dir: string,
+  file: string,
+  known: ReadonlySet<string> = new Set(),
+): Promise<ReadonlySet<string>> {
+  if (known.has(file)) return known;
+  const code = await Bun.file(join(dir, file)).text();
+  const next = Array.from(
+    code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/(?<path>part-[^"]+\.js)"/gu),
+    ({ groups }) => groups?.['path'] ?? '',
+  );
+  return next.reduce<Promise<ReadonlySet<string>>>(
+    async (before, one) => neededBy(dir, one, await before),
+    Promise.resolve(new Set([...known, file])),
+  );
+}
+
 const SRC = join(import.meta.dir, 'src');
 
 async function bundle(config: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
@@ -47,23 +65,6 @@ async function licenses(): Promise<string> {
     `meguri-painter\n\n${painter}`,
     `aws-icons-for-plantuml (https://github.com/awslabs/aws-icons-for-plantuml)\n\n${credit}\n\n${icons}`,
   ].join('\n\n');
-}
-
-/** そのファイルと、動き出す前に要るファイル全部。ほかのファイルから先で要るものも入る。 */
-export async function neededBy(
-  outdir: string,
-  file: string,
-  known: readonly string[] = [],
-): Promise<readonly string[]> {
-  if (known.includes(file)) return known;
-  const code = await Bun.file(join(outdir, file)).text();
-  return Array.from(
-    code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/gu),
-    ([, next]) => next ?? '',
-  ).reduce<Promise<readonly string[]>>(
-    async (before, next) => neededBy(outdir, next, await before),
-    Promise.resolve([...known, file]),
-  );
 }
 
 /** 使う人の言語の言葉を、本体と一緒に読み始める小さなプログラム。本体が動き出してからだと、往復 1 回分遅い。
@@ -108,9 +109,11 @@ export async function buildApp(outdir: string): Promise<void> {
     if (found === undefined) throw new Error(`no ${ending} was built`);
     return `./${found}`;
   };
-  // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復の分だけ早く出る
-  const needed = await neededBy(outdir, named('.js').slice(2));
-  const parts = needed.slice(1).map((file) => `<link rel="modulepreload" href="./${file}" />`);
+  // 本体を読み終える前に、最初に要るほかのファイルも読み始める。遅い回線では、往復 1 回分早く出る
+  const main = named('.js').slice(2);
+  const parts = [...(await neededBy(outdir, main))]
+    .filter((file) => file !== main)
+    .map((file) => `<link rel="modulepreload" href="./${file}" />`);
   const words = await wordsAsked(
     outdir,
     built.filter((file) => /^part-.*\.js$/u.test(file)),

@@ -2,12 +2,12 @@
 import type { Kept, Page } from '../model';
 import { DiagramError } from './error';
 import { keptOf } from './kept';
-import { string, wrong, type Read } from './values';
+import { longString, wrong, type Read } from './values';
 import { elementsOf, parseXml, type XmlElement } from './xml';
 
 export const xml: Read<XmlElement> = (value, at) => {
   try {
-    return parseXml(string(value, at));
+    return parseXml(longString(value, at));
   } catch (error) {
     throw error instanceof DiagramError ? error : wrong(at, 'XML');
   }

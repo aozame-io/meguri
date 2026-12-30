@@ -2,11 +2,12 @@
  * What an edit can have changed of how a page is laid out. Most edits, and every step of a drag, change a few things
  * among many: then the others are taken over as they were, without being looked at one by one.
  */
-import type { Line, Page, Thing } from '../model';
+import type { Line, Page, Shape, Thing } from '../model';
 import { withInner, type Family } from '../shapes/place';
 import { spotOf } from '../shapes/tables';
 import { changedBetween, placesIn, withChanged } from '../shapes/things';
 import { cuts } from './cutting';
+import { frosts } from './frosting';
 import type { Laid, Scene } from './scene';
 
 export type Step = {
@@ -36,6 +37,8 @@ type Ties = {
   /** Whether a line hops over others, and whether a frame cuts something off. */
   readonly hops: boolean;
   readonly cuts: boolean;
+  /** Whether something is blurred that lies behind a shape. */
+  readonly frosts: boolean;
   /** Stands for the scene, without holding it: each one would hold the one before, and so all of a drag. */
   readonly token: object;
   /** What is another than in the scene before this one. */
@@ -89,13 +92,14 @@ function tiesOf({ family, placed, lines }: Laying): Ties {
     onLines: on.size === 0 ? [] : [...placed.keys()].filter((id) => on.has(id)),
     hops: lines.values().some(jumps),
     cuts: placed.values().some(({ shape }) => cuts(shape)),
+    frosts: placed.values().some(({ shape }) => frosts(shape)),
     token: {},
   };
   known.set(lines, now);
   return now;
 }
 /** Whether any line of the scene hops, or any frame cuts. */
-export const signsOf = (laying: Laying): Pick<Ties, 'hops' | 'cuts'> => tiesOf(laying);
+export const signsOf = (laying: Laying): Pick<Ties, 'hops' | 'cuts' | 'frosts'> => tiesOf(laying);
 
 /** The same set while no other line asks: there may be as many as there are lines. */
 function askingWith(before: ReadonlySet<string>, laid: readonly Laid[]): ReadonlySet<string> {
@@ -112,16 +116,17 @@ export function keepTies(
 ): void {
   const ties = tiesOf(before);
   const laid = again.flatMap(({ id }) => now.lines.get(id) ?? []);
+  const isNear = (does: (shape: Shape) => boolean): boolean =>
+    near.values().some((id) => {
+      const shape = now.placed.get(id)?.shape;
+      return shape !== undefined && does(shape);
+    });
   known.set(now.lines, {
     ...ties,
     asking: askingWith(ties.asking, laid),
     hops: ties.hops || laid.some(jumps),
-    cuts:
-      ties.cuts ||
-      near.values().some((id) => {
-        const shape = now.placed.get(id)?.shape;
-        return shape !== undefined && cuts(shape);
-      }),
+    cuts: ties.cuts || isNear(cuts),
+    frosts: ties.frosts || isNear(frosts),
     token: {},
     since: {
       token: ties.token,
@@ -135,9 +140,10 @@ export function keepTies(
 }
 /** What is another in the scene that was laid out right after that one; nothing when it was not, or as a whole. */
 export function changedSince(before: Scene, now: Scene): readonly string[] | undefined {
-  const { token, since, hops } = tiesOf(now);
-  // Where a line hops goes by all the others
-  if (hops || since === undefined) return token === tiesOf(before).token ? [] : undefined;
+  const { token, since, hops, frosts: isFrosted } = tiesOf(now);
+  // Where a line hops goes by all the others, and so does what is seen through a shape
+  if (hops || isFrosted || since === undefined)
+    return token === tiesOf(before).token ? [] : undefined;
   return since.token === tiesOf(before).token ? since.ids : undefined;
 }
 

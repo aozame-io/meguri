@@ -426,7 +426,11 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 
 ## diagrams-files--from-markdown
 
-打开 Markdown 文件时，其中每个 Mermaid 图成为一个页面，页面名称取自上方最近的标题。保存时只更改图的文本。
+Markdown 文件以阅读的形式显示。按一下段落，就可以在原处书写。没有改动的部分在文件中一个字符也不会变。
+
+## diagrams-files--diagram-in-markdown
+
+Markdown 文件中的每个 Mermaid 图是一个页面，页面名称取自上方最近的标题。在页面上修改图，图的文本也会随之改变。
 
 ## diagrams-files--whole-document
 
@@ -447,6 +451,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-lines--by-finger
 
 在手机和平板上，按住列表中的图形片刻即可拿起，再拖到想放的位置。列表盖住图时，拖动期间会让开。
+
+## diagrams-lines--drawn-by-hand
+
+矩形、椭圆和文字工具会从一角拖到另一角，按拖出的大小绘制。没有选中内容时，也可以用 R、O、T 键选择工具。按住 Shift 时长宽相等；只点按一次，则放置通常大小的图形。
 
 ## diagrams-lines--freehand
 
@@ -555,6 +563,10 @@ Mermaid 流程图可以从图和文本两边修改：修改文本，图会随之
 ## diagrams-design--pictures-as-paints
 
 叠加在图形上的图片：填满、显示全部、拉伸、转向、平铺，以及垫在渐变下面。
+
+## diagrams-design--seen-through
+
+模糊背后内容的卡片、模糊逐渐增强的卡片、玻璃透镜、粗糙的边缘和三种颜色的颗粒。最后一张卡片变成玻璃。
 
 ## diagrams-design--finer-letters
 

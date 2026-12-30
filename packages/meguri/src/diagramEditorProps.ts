@@ -18,6 +18,8 @@ export type DiagramEditorProps = {
   label: string;
   /** The drawing, as `readDiagram` or `newDiagram` gives it. Another one than the editor passed to `onChange` last is opened anew, without a way back to the one before. */
   diagram?: Diagram;
+  /** The `diagram` of now is the one before, changed by somebody else, such as an AI that wrote the file. The page, the zoom and what is chosen stay, and undo takes the change back. */
+  follows?: boolean;
   /** The drawing to begin with, when the editor keeps it itself. */
   defaultDiagram?: Diagram;
   /** An edit was made: once for each step that can be undone, not while something is dragged. */

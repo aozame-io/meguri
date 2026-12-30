@@ -47,6 +47,7 @@ export type Failure =
   | 'notOpened'
   | 'tooNew'
   | 'tooOld'
+  | 'tooLarge'
   | 'noPicture'
   | 'filmTooLarge'
   | 'notMade'
@@ -61,6 +62,7 @@ export async function openedFile(file: Blob): Promise<Diagram | Failure> {
     return await readDiagram(file);
   } catch (error) {
     if (!(error instanceof DiagramError)) return 'notOpened';
+    if (error.isTooLarge) return 'tooLarge';
     return error.isNewer ? 'tooNew' : error.isTooOld ? 'tooOld' : 'notOpened';
   }
 }

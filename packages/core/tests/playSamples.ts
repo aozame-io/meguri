@@ -1,4 +1,5 @@
 /** Small drawings of screens for the tests of playing them. */
+import { PageId, sure } from '../src/brands';
 import { sceneOf } from '../src/draw/scene';
 import { guessed } from '../src/draw/text';
 import { newLine, newShape } from '../src/file/fresh';
@@ -53,7 +54,7 @@ export const line = (from: string, to: string, more: Partial<Line> = {}): Line =
   ...more,
 });
 export const pageOf = (...things: Thing[]): Page => ({
-  id: 'p',
+  id: sure(PageId, 'p'),
   name: 'Page',
   things: [layer, ...things],
   grid: true,

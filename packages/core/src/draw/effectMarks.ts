@@ -1,40 +1,20 @@
 /** The shadows and the blur of a shape, besides its usual shadow. */
+import type { Point } from '../canvas/geometry';
 import { mark, tidy, type Mark } from '../canvas/marks';
 import type { Size } from '../canvas/view';
-import { blurOf, castReach, type Effect } from '../effects';
+import { castReach, effectOf, strongest, type Effect } from '../effects';
+import { lightsOf } from '../glass';
 import { shownOf } from '../layered';
-import type { Look } from '../model';
+import type { Look, Shape } from '../model';
 import { closed, mapped, pathText, type Path } from '../shapes/path';
 import { cutTo } from './pictureMarks';
+import { blurred, softened } from './softening';
 
 /** For a text that is longer than its shape. */
 const AROUND = 200;
 
-const nameOf = (name: string, ...parts: (string | number)[]): string =>
-  `meguri-${name}-${parts.join('-').replaceAll(/[^\w-]/gu, '_')}`;
-
-/** Blurred, with so much room around the shape for what is in them. */
-function blurred(marks: Mark[], blur: number, { width, height }: Size, room: number): Mark[] {
-  if (blur === 0) return marks;
-  const [wide, high, around] = [width, height, room].map(Math.ceil);
-  const box = { wide: wide ?? 0, high: high ?? 0, around: around ?? 0 };
-  // The same in every drawing with such a shape
-  const id = nameOf('soft', tidy(blur), box.wide, box.high, box.around);
-  const place = {
-    x: -box.around,
-    y: -box.around,
-    width: box.wide + 2 * box.around,
-    height: box.high + 2 * box.around,
-  };
-  return [
-    mark('filter', { id, filterUnits: 'userSpaceOnUse', ...place }, [
-      mark('feGaussianBlur', { stdDeviation: tidy(blur / 2) }),
-    ]),
-    mark('g', { filter: `url(#${id})` }, marks),
-  ];
-}
 /** The form moved, and so much smaller on each side. */
-function placed(form: Path, { width, height }: Size, { x, y }: Effect, by: number): string {
+export function placed(form: Path, { width, height }: Size, { x, y }: Point, by: number): string {
   const part = (long: number): number => (long <= 0 ? 1 : Math.max(0, (long - 2 * by) / long));
   const [across, down] = [part(width), part(height)];
   return pathText(
@@ -96,14 +76,22 @@ export function withEffects({ marks, form, size, casts }: Drawn, look: Look): Ma
   const all = [
     ...own('shadow').map((effect) => castMarks(form, size, effect, look.rounded)),
     ...marks,
+    ...own('glass').flatMap((effect) =>
+      lightsOf(effect).map((light) => innerMark(form, size, light)),
+    ),
     ...own('inner').map((effect) => innerMark(form, size, effect)),
   ];
   return all;
 }
 /** All of a shape, with its text. */
-export function blurredWhole(marks: Mark[], look: Look, size: Size): Mark[] {
-  const blur = blurOf(look);
+export function blurredWhole(
+  marks: Mark[],
+  { look, id }: Pick<Shape, 'look' | 'id'>,
+  size: Size,
+): Mark[] {
+  const effect = effectOf(look, 'blur');
+  if (effect === undefined) return marks;
   // Its lines and what stands beside it are there too
-  const room = castReach(look) + look.strokeWidth * 2 + blur * 2 + AROUND;
-  return blur === 0 ? marks : blurred(marks, blur, size, room);
+  const room = castReach(look) + look.strokeWidth * 2 + strongest(effect) * 2 + AROUND;
+  return softened(marks, effect, { size, room, id });
 }

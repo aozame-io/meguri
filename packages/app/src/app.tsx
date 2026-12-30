@@ -15,7 +15,7 @@ import { HistoryView } from './historyView';
 import { CATALOGS, keep, keepOpen, kept, OPEN_SHAPES } from './kept';
 import { LinkDialog } from './linkDialog';
 import { platform } from './platform';
-import type { Session } from './sessionState';
+import type { Session, State } from './sessionState';
 import type { Shelf } from './shelf';
 import { useFolder } from './useFolder';
 import { useOwnShapes } from './useOwnShapes';
@@ -55,6 +55,14 @@ function onKey(session: Session, event: KeyboardEvent): void {
   else if (key === 'o' && !event.shiftKey) session.open();
   else return;
   event.preventDefault();
+}
+
+/** Beside the name: what became of the drawing. */
+function statusOf(state: State, words: Words): string {
+  const { edited, inFile, outside } = state;
+  if (edited && (inFile || state.kept === false)) return words.edited;
+  if (outside !== undefined) return words.taken;
+  return !inFile && state.kept === true ? words.kept : '';
 }
 
 /** The app: the name of the file and what is done with it, above the editor. */
@@ -133,7 +141,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               )}
             </h1>
             <span className={s['edited']} role="status">
-              {isWaiting ? words.edited : !inFile && state.kept === true ? words.kept : ''}
+              {statusOf(state, words)}
             </span>
             {atList || shelf === undefined ? null : (
               <Button size="s" emphasis="quiet" onClick={() => session.list()}>
@@ -209,16 +217,19 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               {words[failed]}
             </Notice>
           )}
+          {state.outside === 'both' && opened !== noted ? (
+            <Notice onClose={() => setNoted(opened)}>{words.both}</Notice>
+          ) : null}
           {isLinked && opened !== noted ? (
             <Notice onClose={() => setNoted(opened)}>{words.fromLink}</Notice>
           ) : null}
           {isToldFile(name) && inFile && opened !== noted ? (
             <Notice onClose={() => setNoted(opened)}>{words.told}</Notice>
           ) : null}
-          {opened.markdown === undefined || opened === noted || formOf(title) !== 'md' ? null : (
-            <Notice onClose={() => setNoted(opened)}>
-              {opened.markdown.blocks.length === 0 ? words.bareMarkdown : words.markdown}
-            </Notice>
+          {opened === noted ||
+          (opened.markdown?.blocks.length ?? 0) === 0 ||
+          formOf(title) !== 'md' ? null : (
+            <Notice onClose={() => setNoted(opened)}>{words.markdown}</Notice>
           )}
           {atList && shelf !== undefined ? (
             <DrawingList
@@ -236,6 +247,7 @@ export function App({ language, words, session, shelf, pwa }: AppProps) {
               file={formOf(title) === undefined ? undefined : title}
               author={words.person}
               diagram={opened}
+              follows={state.outside !== undefined}
               onChange={(diagram) => session.edit(diagram)}
               onOpen={() => session.open()}
               onSave={() => void session.save()}
