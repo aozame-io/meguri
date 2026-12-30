@@ -8,7 +8,7 @@ import type { Editor } from './editor';
 import { colorOf } from './restyling';
 
 const PARTS = ['fill', 'stroke', 'color'] as const;
-export type ColorPart = (typeof PARTS)[number];
+type ColorPart = (typeof PARTS)[number];
 /** So far apart two colors still look like one that was meant, in OKLab. */
 const NEAR = 0.04;
 /** In more things, nobody would go through the list. */

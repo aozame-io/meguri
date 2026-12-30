@@ -244,8 +244,14 @@
   white-space: normal;
 }
 
-/* The colors that are compared, side by side */
-.problem .swatch {
+/* Two colors, side by side */
+.compared {
+  display: flex;
+  gap: var(--najimu-space-2xs);
+  align-items: center;
+}
+
+.compared .swatch {
   flex: none;
   width: var(--najimu-icon-s);
   height: var(--najimu-icon-s);

@@ -23,9 +23,11 @@ export function StrayPart({ commands, words }: { commands: Commands; words: Diag
         {all.slice(0, SHOWN).map((stray) => (
           <li key={`${stray.color} ${stray.style.id}`}>
             <Tool className={s['problem']} onClick={() => commands.styleStrays([stray])}>
-              <span className={s['swatch']} style={{ background: stray.color }} />
-              <span className={s['swatch']} style={{ background: stray.style.color }} />
-              {words.strayColor(stray.color, stray.style.name, stray.at.length)}
+              <span className={s['compared']}>
+                <span className={s['swatch']} style={{ background: stray.color }} />
+                <span className={s['swatch']} style={{ background: stray.style.color }} />
+                {words.strayColor(stray.color, stray.style.name, stray.at.length)}
+              </span>
             </Tool>
           </li>
         ))}
