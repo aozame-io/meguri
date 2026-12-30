@@ -11,10 +11,11 @@ import { chart, treeDown, treeRight } from '../layout/trees';
 import { endAt, plain, type End, type Line, type Shape, type Thing } from '../model';
 import { filled, finder, listOf, shapesOf, sizesOf, withHtml } from './csvShapes';
 import type { Connection, Csv } from './csvText';
+import { placing } from './placing';
 import { portsOf } from './ports';
 import type { Size } from './sizes';
 import type { Direction, SketchEdge, SketchGroup, SketchNode } from './sketch';
-import { placing, type Home } from './things';
+import type { Home } from './things';
 
 type Tree = 'tree' | 'treeRight' | 'chart';
 type Flow = Extract<Direction, 'down' | 'right'>;

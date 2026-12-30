@@ -3,7 +3,7 @@ import type { Line } from '../model';
 import { quoted } from '../written/saying';
 import { directionOf, drafting, type SketchEdge } from '../written/sketch';
 import { classes, labelOf } from '../written/words';
-import { graphOn } from './graph';
+import { graphOn, wearersIn } from './graph';
 import type { Kind, Range, Statement, Values } from './kind';
 import { foundIn, linesOf } from './lines';
 import { labelIn } from './side';
@@ -166,16 +166,7 @@ export const REQUIREMENT: Kind = {
         const own = WORN.exec(line.said)?.groups;
         if (own === undefined) {
           if (!worn.read(line.said)) throw wrong(line);
-          const about = foundIn(
-            line,
-            /^(?:class|style)\s+(?<names>[^\s,]+(?:\s*,\s*[^\s,]+)*)\s/diu,
-          );
-          const [start = 0] = about?.at('names') ?? [];
-          const refs = [...(about?.words['names'] ?? '').matchAll(/[^\s,]+/gu)].map(
-            ({ 0: name, index }) =>
-              ({ name, at: [start + index, start + index + name.length] }) as const,
-          );
-          says.push({ at: line.at, refs, least: Math.min(1, refs.length) });
+          says.push({ at: line.at, ...wearersIn(line) });
           return;
         }
         worn.wear(labelOf(own['name'] ?? ''), own['worn'] ?? '');

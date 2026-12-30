@@ -34,6 +34,24 @@ const ASIDE =
 /** A comment behind something else, but not in quotes. */
 const COMMENT = /(?<=^(?:[^"\n]|"[^"\n]*")*)[^\S\n]%%(?!\{)[^\n]*/gmu;
 
+/** Where a block ends that begins at `from`, with those that are in it. */
+function closeOf(
+  text: string,
+  from: number,
+  [open, close]: readonly [string, string],
+): number | undefined {
+  const [first = '', last] = [open.at(-1), close];
+  let depth = 0;
+  const signs = /"(?:[^"\\\n]|\\.)*"|[{}]/gu;
+  // oxlint-disable-next-line no-restricted-syntax -- stops at the first end that closes all
+  for (const { 0: sign, index } of text.slice(from).matchAll(signs)) {
+    if (sign === first) depth += 1;
+    if (sign === last) depth -= 1;
+    if (sign === last && depth <= 0) return from + index + 1;
+  }
+  return undefined;
+}
+
 type Reading = {
   /** What begins with the first goes on until the second, also over several lines. */
   readonly block?: readonly [open: string, close: string];
@@ -58,9 +76,18 @@ export function linesOf(text: string, header: RegExp, { block }: Reading = {}): 
       const first = at + whole.length - whole.trimStart().length;
       end = first + said.length;
       const open = block === undefined ? -1 : said.indexOf(block[0]);
-      if (block !== undefined && open !== -1 && !said.includes(block[1], open)) {
-        const close = clean.indexOf(block[1], first + open);
-        if (close !== -1) end = close + block[1].length;
+      // A text of Markdown can go on over several lines
+      const marked = block === undefined ? -1 : said.lastIndexOf('"`');
+      const shut = marked === -1 ? -1 : clean.indexOf('`"', first + marked + 2);
+      if (shut >= end) {
+        const rest = clean.indexOf('\n', shut);
+        end = shut + clean.slice(shut, rest === -1 ? undefined : rest).trimEnd().length;
+      }
+      const close =
+        block === undefined || open === -1 ? undefined : closeOf(clean, first + open, block);
+      if (close !== undefined && close > end) {
+        const rest = clean.indexOf('\n', close);
+        end = close + clean.slice(close, rest === -1 ? undefined : rest).trimEnd().length;
       }
       const all = clean.slice(first, end);
       lines.push({ said: all, at: [first, end], indent: i === 0 ? undefined : first - at });

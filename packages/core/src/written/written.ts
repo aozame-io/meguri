@@ -14,6 +14,7 @@ import { csvThings } from './csv';
 import { isCsv, readCsv } from './csvText';
 import { readEntities } from './entities';
 import { readFlow } from './flow';
+import { FLOW_HEADER } from './flowText';
 import { bare } from './lines';
 import { readIdeas } from './mindmap';
 import { ideaThings } from './mindThings';
@@ -33,7 +34,7 @@ const sketched =
   (text, home) =>
     thingsOf(read(text), home);
 const MERMAID: readonly (readonly [RegExp, Drawing])[] = [
-  [/^(?:flowchart(?:-elk)?|graph)\b/u, sketched(readFlow)],
+  [FLOW_HEADER, sketched(readFlow)],
   [/^stateDiagram(?:-v2)?\b/u, sketched(readStates)],
   [/^classDiagram(?:-v2)?\b/u, sketched(readClasses)],
   [/^erDiagram\b/u, sketched(readEntities)],

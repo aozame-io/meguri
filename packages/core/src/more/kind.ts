@@ -73,6 +73,8 @@ export type Kind = {
   readonly fits?: ((thing: Shape, home: Shape) => boolean) | undefined;
   /** The statement for a new shape. Nothing for one that only stands there. */
   readonly anew?: ((one: New) => string | undefined) | undefined;
+  /** How a new frame ends, behind all that is in it. */
+  readonly closing?: string | undefined;
   /** Whether a new one goes on in the line of the one before it. */
   readonly isInline?: ((parent: Thing | undefined) => boolean) | undefined;
   /** What one belongs to, where no frame shows it. */
@@ -91,6 +93,8 @@ export type Kind = {
   readonly isNamed?: ((thing: Shape) => boolean) | undefined;
   /** The same text with more statements that say less each, for a change that has no place in the ones before. */
   readonly plainer?: ((text: string) => string | undefined) | undefined;
+  /** The text with a statement of their own for these, which only a line or a list named so far. */
+  readonly apart?: ((text: string, names: ReadonlySet<string>) => string) | undefined;
   readonly isName?: ((text: string) => boolean) | undefined;
   readonly rows?: ((was: Side, now: Side) => readonly Row[]) | undefined;
   readonly isPlotted?: boolean | undefined;

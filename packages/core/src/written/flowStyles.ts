@@ -1,6 +1,6 @@
+import type { Item } from './flowItems';
 /** The statements of a flowchart of Mermaid about looks and links: `style`, `class`, `linkStyle` and `click`. */
 import type { Plan } from './flowPlan';
-import type { Item } from './flowText';
 import { THICK } from './flowWords';
 import { restyledText, styleChanges, type SaidLook } from './saying';
 
