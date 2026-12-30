@@ -13,6 +13,32 @@ Change only the lines of what you were asked to change. Keep the ids, and the pl
 
 To begin from a text you know already: write Mermaid, PlantUML or `CREATE TABLE`, and `meguri tidy plan.mmd -o plan.megu`. A `.mmd` or `.sql` file alone also opens in the app, when nobody cares about places and colors. Tables of a database are best begun from SQL. When that text changes, run the same command again: colors, comments and what somebody moved by hand stay; as long as nobody moved anything, tables may be laid out anew. So change the text, and not the tables in the drawing.
 
+A design for DynamoDB is a text too, `shop.dynamo`. It begins with what is to be read, and `tidy` says which key answers each pattern: `look` tells of a `Scan` (nothing answers it), a filter, or a key that takes all requests. Put the keys right in the text, and run it again.
+
+```text
+dynamodb
+
+reads Access patterns
+  Orders of a customer: Order by customerId sorted orderedAt desc
+  Customer with orders: Customer + Order by customerId
+
+table Shop
+  key: PK, SK
+  GSI1: status, orderedAt (KEYS_ONLY)
+
+item Customer
+  PK = CUSTOMER#{customerId}
+  SK = #PROFILE
+
+item Order
+  PK = CUSTOMER#{customerId}
+  SK = ORDER#{orderedAt}
+  status: S
+  orderedAt: S
+```
+
+`by a, b..` is what is known, `..` a range. `local LSI1: PK, at` is a local index. The JSON of CloudFormation or of `describe-table` opens as well, without patterns and items.
+
 ## The file
 
 ```json

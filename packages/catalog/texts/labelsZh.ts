@@ -95,6 +95,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Relation Of Tables': '表之间的关系',
   'Tables And Sql': '表与 SQL',
   'Sql Of Drawn Tables': '手绘表的 SQL',
+  'Design For Dynamo DB': 'DynamoDB 设计',
   'Meaning Of A Drawing': '为自由绘制的图赋予含义',
   'ER Diagram Of A Sketch': '从草图到 ER 图文本',
   'Begin With A Text': '从文本开始',

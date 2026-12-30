@@ -1,6 +1,15 @@
 /** A diagram made from a text at once, by who has all of the readers with it. */
 import { NO_THING } from '../brands';
 import type { Measure } from '../draw/text';
+import {
+  designIn,
+  designThings,
+  dynamoProblemsIn,
+  scribedDesign,
+  toldByJsonText,
+  withAnswers,
+} from '../dynamo/all';
+import { answered, asDesign, keepDynamo } from '../dynamo/later';
 import { newPage, type Diagram } from '../model';
 import { keepPlant } from '../plant/later';
 import { plantThings } from '../plant/plant';
@@ -18,11 +27,20 @@ export type FromTextOptions = {
  */
 export function diagramFromText(text: string, options: FromTextOptions = {}): Diagram {
   keepPlant(plantThings);
+  keepDynamo({
+    designIn,
+    designThings,
+    dynamoProblemsIn,
+    scribedDesign,
+    toldByJsonText,
+    withAnswers,
+  });
   const page = newPage(options.name ?? 'Page-1');
-  const things = writtenThings(text, {
+  const things = writtenThings(asDesign(text), {
     layer: page.things[0]?.id ?? NO_THING,
     route: 'around',
     measure: options.measure,
   });
-  return { pages: [{ ...page, things: [...page.things, ...things] }], kept: undefined };
+  const whole = answered({ ...page, things: [...page.things, ...things] });
+  return { pages: [whole], kept: undefined };
 }

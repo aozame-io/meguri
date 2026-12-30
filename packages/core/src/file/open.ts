@@ -1,3 +1,5 @@
+import { hasDynamo, isDynamoFile } from '../dynamo/known';
+import { answered, asDesign, loadDynamo } from '../dynamo/later';
 import { isGliffy, isLucid } from '../foreign/known';
 /** Opens and saves a drawing in any of the forms. */
 import type { Diagram, DiagramFormat, Thing } from '../model';
@@ -5,7 +7,7 @@ import { MOST } from '../outside';
 import { loadPlant } from '../plant/later';
 import { isPlant } from '../plant/text';
 import { isZip } from '../visio/zip';
-import { isMermaid, tellsTables } from '../written/written';
+import { isMermaid, tellsDesign, tellsTables } from '../written/written';
 import { DiagramError, refuseTooLarge, tooLarge } from './error';
 import { readFlow, isFlow } from './flowRead';
 import { writeFlow } from './flowWrite';
@@ -55,6 +57,7 @@ export const OPENED_FILES = {
   'text/mdx': ['.mdx'],
   'text/x-plantuml': ['.puml', '.plantuml', '.pu'],
   'application/sql': ['.sql'],
+  'text/x-dynamodb-design': ['.dynamo'],
 } as const;
 
 /** The name of the text in a PNG file that holds the drawing, in the way of `encodeURIComponent`. */
@@ -97,7 +100,9 @@ export async function readDiagram(
     throw tooLarge('too many things in the drawing');
   // It can be asked for the text of a group as soon as it is there
   if (diagram.pages.some(({ things }) => things.some(hasPlant))) await loadPlant();
-  return diagram;
+  if (!diagram.pages.some(hasDynamo)) return diagram;
+  await loadDynamo();
+  return { ...diagram, pages: diagram.pages.map(answered) };
 }
 const hasPlant = (thing: Thing): boolean =>
   thing.kind === 'shape' && thing.told?.text !== undefined && isPlant(thing.told.text);
@@ -129,6 +134,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
     await loadPlant();
     return readPlant(text);
   }
+  if (tellsDesign(text)) {
+    await loadDynamo();
+    return readMermaid(text);
+  }
   if (isMermaid(text)) return readMermaid(text);
   if (!isOwn(text)) {
     if (isMarkdown(text)) return readMarkdown(text);
@@ -138,6 +147,10 @@ async function readAny(source: string | Blob, name: string): Promise<Diagram> {
       : withMeanings(await readDrawio(text));
   }
   const file = parseJson(text);
+  if (isDynamoFile(file)) {
+    await loadDynamo();
+    return readMermaid(asDesign(text));
+  }
   if (isGliffy(file)) {
     const { readGliffy } = await import('../foreign/gliffy');
     return readGliffy(file);

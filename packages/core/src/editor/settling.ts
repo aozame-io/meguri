@@ -1,5 +1,6 @@
 /** Puts a page in order after an edit: tables, stacks, laid out containers, forms, and what is held to the sides of its container. */
 import type { Measure } from '../draw/text';
+import { answered } from '../dynamo/later';
 import { filled } from '../form/paper';
 import type { Page } from '../model';
 import { anchored } from './anchors';
@@ -18,7 +19,7 @@ export function settled(before: Page, after: Page, measure: Measure, base = befo
     before,
     stacked(
       before,
-      filled(tidied(before, tiesSized(before, plansKept(before, after, measure)))),
+      filled(tidied(before, tiesSized(before, plansKept(before, answered(after), measure)))),
       measure,
     ),
   );

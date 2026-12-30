@@ -1,4 +1,6 @@
 /** A text that tells a diagram, made into one that can be edited. */
+import { isDesign, mayBeDynamoFile } from '../dynamo/known';
+import { dynamoHere, dynamoNow } from '../dynamo/later';
 import { DiagramError } from '../file/error';
 import type { Thing } from '../model';
 import { plantThings } from '../plant/later';
@@ -53,6 +55,7 @@ export const isMermaid = (text: string): boolean => readerOf(unfenced(text)) !==
 export function toldBy(text: string, home: Home): Thing[] {
   if (isPlant(text)) return plantThings(text, home);
   const clean = unfenced(text);
+  if (isDesign(clean)) return dynamoNow().designThings(clean, home);
   const reader = readerOf(clean);
   if (reader !== undefined) return reader(clean, home);
   if (isSql(clean)) return thingsOf(readSql(clean), home);
@@ -63,9 +66,14 @@ export function toldBy(text: string, home: Home): Thing[] {
   );
 }
 
+/** Whether a text is a design for DynamoDB. */
+export const tellsDesign = (text: string): boolean => isDesign(unfenced(text));
 /** Whether a text is read as the tables of a database. */
 export const tellsTables = (text: string): boolean =>
-  !isPlant(text) && readerOf(unfenced(text)) === undefined && isSql(unfenced(text));
+  !isPlant(text) &&
+  !tellsDesign(text) &&
+  readerOf(unfenced(text)) === undefined &&
+  isSql(unfenced(text));
 /**
  * The line at which SQL breaks off in the middle of something, for a text that is typed where `old` was. Nothing for any
  * other kind, and where `old` had something in it already that cannot be told from that.
@@ -82,6 +90,7 @@ export function halfTypedLine(text: string, old: string): number | undefined {
  * other text, and for one that cannot be read.
  */
 export function leftOutOf(text: string): readonly (readonly [string, number])[] {
+  if (mayBeDynamoFile(text)) return [...(dynamoHere()?.toldByJsonText(text)?.left ?? [])];
   if (!tellsTables(text)) return [];
   try {
     return [...leftOutOfSql(unfenced(text))];

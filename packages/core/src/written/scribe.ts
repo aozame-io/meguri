@@ -1,5 +1,7 @@
 /** The Mermaid text of things on a page: the one that they were made of, with all that was changed in the drawing. */
 import { NO_THING, type ThingId } from '../brands';
+import { isDesign } from '../dynamo/known';
+import { dynamoHere } from '../dynamo/later';
 import type { Thing } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { CLASS_GRAMMAR, CLASS_TONGUE } from './classScribe';
@@ -70,6 +72,7 @@ const OWN: readonly (readonly [RegExp, typeof scribedScore])[] = [
   [GANTT, planned],
 ];
 const ownScribe = (text: string): typeof scribedScore | undefined => {
+  if (isDesign(text)) return dynamoHere()?.scribedDesign;
   const start = bare(text).trimStart();
   return (
     OWN.find(([header]) => header.test(start))?.[1] ??

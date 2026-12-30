@@ -64,7 +64,7 @@ In Chrome and Edge, “Open a folder” in the list of drawings shows the `.megu
 computer, those in the folders within it, and the [files of Markdown and MDX](./editor.md#files-of-markdown).
 Each has a small picture, or the first lines of its text. Press one to open it: “Save” writes to that file, as always.
 
-Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML. PlantUML is only read: what you make of it
+Files of [Mermaid and SQL](#files-of-sql-and-mermaid) are shown too, and those of PlantUML and of [designs for DynamoDB](./editor.md#designs-for-dynamodb) (`.dynamo`). PlantUML is only read: what you make of it
 is a drawing of its own, saved as `.megu`.
 
 - The app remembers the folder. After a new start, press “Show the drawings”, and the browser asks once more.
@@ -76,7 +76,7 @@ is a drawing of its own, saved as `.megu`.
 A `.sql` file with a `CREATE TABLE`, or a [file of Mermaid](./editor.md#files-of-mermaid) (`.mmd`), opens as a drawing. “Save” writes your changes back
 into it.
 
-- Only what you changed is written. Comments, indents and all other statements stay as they are.
+- Only what you changed is written. A `.dynamo` file is the exception: it is written anew, with the same rows. Comments, indents and all other statements stay as they are.
 - Places, colors and notes beside the drawing are not in the file. The app remembers them in this browser. To give them to somebody,
   share a link or save the drawing as `.megu`.
 - When another program or an AI changed the file, open it again: new tables and boxes are there, and all others keep their place and color.
