@@ -79,7 +79,10 @@ export async function giveEntities(steps: Steps): Promise<void> {
   await expect(text).toHaveTextContent('erDiagram');
   await userEvent.type(text, '\ncoupons {{\n  bigint id PK\n}');
   const drawing = await canvas.findByRole('application', { name: 'Drawing' });
-  await waitFor(() => expect(drawing).toHaveTextContent('coupons'));
+  // The note says “coupons” from the beginning
+  const ofCoupons = (): Element[] =>
+    [...drawing.querySelectorAll('[data-thing]')].filter((one) => one.textContent === 'coupons');
+  await waitFor(() => expect(ofCoupons()).not.toHaveLength(0));
 }
 
 /** Begins a page with a text, and types half of another table. */
