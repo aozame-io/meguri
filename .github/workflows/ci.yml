@@ -94,7 +94,8 @@ jobs:
     name: カタログ（描画・操作・アクセシビリティ・見た目の比較）
     if: ${{ github.event.action != 'closed' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 239 件のストーリーを Preact と React で動かし、base と 2 回撮り比べて、混んだ機械で 14〜15 分かかる
+    timeout-minutes: 25
     permissions:
       contents: read
       # 見た目の変更を認めるラベルを読む

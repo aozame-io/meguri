@@ -184,7 +184,7 @@ MDX 文件（`.mdx`）也可以用同样的方式打开和保存。`import` 和 
 - 输入文字后，按 Enter 向下，按 Tab 向右。方向键在单元格之间移动，按住 Ctrl（Mac 上为 ⌘）移到有内容的尽头，按住 Shift 选择多个。按 F2 或双击可修改内容，按 Escape 放弃。
 - 用 Ctrl+C 和 Ctrl+V 可以与 Excel、Google 表格互相复制单元格。Ctrl+D 把所选区域的第一行向下复制。
 - 向下或向右拖动所选区域角上的小方块，可以继续填充。数字、日期、星期以及 `WBS-009` 这样的编号会依次递增，公式中的名称随之移动，其他文字会重复。只有一个数字时填入相同的数，需要递增时请选择两个。双击小方块会填充到与相邻列相同的位置。
-- 以 `=` 开头的是公式，例如 `=B2*C2`、`=SUM(B2:B9)`。编写时按一下单元格，就会填入它的名称。复制时名称随之移动，加上 `$` 的列或行保持不变。可用的函数有 `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE` 和 `LEN`。常用的可以用上方的“添加计算”填入。
+- 以 `=` 开头的是公式，例如 `=B2*C2`、`=SUM(B2:B9)`。编写时按一下单元格，就会填入它的名称。复制时名称随之移动，加上 `$` 的列或行保持不变。可用的函数有 `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE` 和 `LEN`。条件中的 `*` 代表任意多个字符，`?` 代表一个字符（`=COUNTIF(A2:A9, "茶*")`）。常用的可以用上方的“添加计算”填入。
 - 上方的按钮还能插入和删除行列、按当前列排序以及筛选。第一行的标题和最下方的合计不会移动。筛选时也可以写 `>10` 或 `=完成`。
 - “数字格式”可以把数字显示为金额、百分比或千位分隔，并设定小数位数。对计算结果也有效，数字本身不变。旁边的“单元格颜色和边框”可以设置颜色和边框。
 - “制作图表”会把所选部分或整个表格的[图表](#图表)放在旁边的页面上。修改表格后，图表也会变化。
@@ -1279,7 +1279,7 @@ export default function WithKits() {
 - **通过网址**：在输入框中输入目录的网址，然后点按“+”。目录中任何页面的网址都可以。
 - **从电脑**：点按“文件夹”，选择构建生成的文件夹，也可以选择打包好的 ZIP。应用会保存一份副本，因此没有网络也能使用。重新构建后请再选择一次，图表中的组件也会换成新的。
 
-点按“试用示例”会打开一个已发布的小目录。打开之后：
+点按“试用示例”会打开一个已发布的目录。打开之后：
 
 - 点按组件，或将其拖到页面上。搜索时也能找到单个故事，例如“Button: Danger”。
 - 选中组件后，可以在面板中更改故事和 props，支持文字、数字、选项和开关。接受函数、列表或元素的 props 无法在此更改。
@@ -1291,7 +1291,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;

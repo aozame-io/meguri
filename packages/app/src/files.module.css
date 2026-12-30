@@ -69,18 +69,6 @@
   border-radius: 0;
 }
 
-.text {
-  flex: 1;
-  min-height: 0;
-  padding: var(--najimu-space-m);
-  margin: 0;
-  overflow: auto;
-  font-family: var(--najimu-font-mono);
-  font-size: var(--najimu-text-s);
-  line-height: 1.6;
-  tab-size: 2;
-}
-
 .edit,
 .edit :has(> textarea) {
   display: flex;
@@ -89,19 +77,106 @@
   min-height: 0;
 }
 
-.edit textarea {
-  flex: 1;
+.bare {
+  display: contents;
+}
+
+.edit textarea,
+.sheet :is(textarea, pre) {
+  box-sizing: border-box;
   width: 100%;
   max-width: none;
-  min-height: 0;
   padding: var(--najimu-space-m);
+  margin: 0;
+  font-family: var(--najimu-font-mono);
   font-size: var(--najimu-text-s);
   line-height: 1.6;
+  letter-spacing: normal;
   tab-size: 2;
   white-space: pre;
   resize: none;
   border: 0;
   border-radius: 0;
+}
+
+.edit textarea {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Scrolled as a whole: the letters of the field and their copy never come apart */
+.code {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding: var(--najimu-space-l);
+}
+
+.code:has(textarea:focus-visible) {
+  outline: 2px solid var(--najimu-accent-text);
+  outline-offset: -2px;
+}
+
+.sheet {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.sheet > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.sheet :has(> textarea) {
+  display: grid;
+  max-width: none;
+}
+
+.sheet textarea {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--najimu-text);
+  outline: none;
+}
+
+.sheet textarea::selection {
+  color: transparent;
+  background: var(--najimu-accent-soft);
+}
+
+/* Over the field, so that what is selected is behind the letters */
+.sheet pre {
+  align-self: start;
+  color: var(--najimu-text);
+  pointer-events: none;
+}
+
+.sheet pre::highlight(code-keyword) {
+  color: var(--najimu-code-keyword);
+}
+
+.sheet pre::highlight(code-string) {
+  color: var(--najimu-code-string);
+}
+
+.sheet pre::highlight(code-number) {
+  color: var(--najimu-code-number);
+}
+
+.sheet pre::highlight(code-comment) {
+  color: var(--najimu-code-comment);
+}
+
+.sheet pre::highlight(code-tag) {
+  color: var(--najimu-code-tag);
+}
+
+.sheet pre::highlight(code-attr) {
+  color: var(--najimu-code-attr);
 }
 
 .picture {

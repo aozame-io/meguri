@@ -18,11 +18,17 @@ export function sideOf(family: Family, things: readonly Thing[]): Side {
       .toReversed()
       .flatMap((thing) => (thing.kind === 'shape' ? [[thing.told?.key, thing] as const] : [])),
   );
+  /** Asked for again and again: every shape asks which of the others it stands on. */
+  const boxes = new Map<Shape, Box>();
   return {
     family,
     things,
     named: (key) => shapes.get(key),
-    boxOf: (shape) => placeOf(family, shape).box,
+    boxOf(shape) {
+      const box = boxes.get(shape) ?? placeOf(family, shape).box;
+      boxes.set(shape, box);
+      return box;
+    },
   };
 }
 

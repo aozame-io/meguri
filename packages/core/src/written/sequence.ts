@@ -92,7 +92,7 @@ export function cast() {
 }
 
 /** The numbers before the messages, from `autonumber` on. */
-export function counter() {
+function counter() {
   let [now, by] = [1, 1];
   let isOn = false;
   return {

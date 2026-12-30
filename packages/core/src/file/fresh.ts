@@ -47,8 +47,16 @@ export const BLANK_PAGE: NonNullable<Page['kept']> = {
   root: undefined,
 };
 
+/** What the forms begin as. A text makes hundreds of the same ones, again after every change. */
+const begun = new Map<string, Thing>();
+function begunAs(shape: string): Thing {
+  const thing = begun.get(shape) ?? readCell(blank({ kind: 'shape', shape }));
+  // There are not many forms, but a file can name any
+  if (begun.size < 500) begun.set(shape, thing);
+  return thing;
+}
 export function newShape(shape: string, parent: ThingId, box: Box): Shape {
-  const thing = readCell(blank({ kind: 'shape', shape }));
+  const thing = begunAs(shape);
   if (thing.kind !== 'shape') throw new TypeError('not a shape');
   return { ...thing, id: newId(), parent, shape, box, kept: undefined };
 }
@@ -71,8 +79,10 @@ export function newLineText(line: ThingId): Shape {
 export const routeFor = ({ format }: Diagram): Line['route'] =>
   format === 'drawio' ? 'orthogonal' : 'around';
 
+let begunLine: Thing | undefined;
 export function newLine(parent: ThingId, from: End, to: End, route: Line['route']): Line {
-  const thing = readCell(blank({ kind: 'line' }));
+  begunLine ??= readCell(blank({ kind: 'line' }));
+  const thing = begunLine;
   if (thing.kind !== 'line') throw new TypeError('not a line');
   return { ...thing, id: newId(), parent, from, to, route, kept: undefined };
 }

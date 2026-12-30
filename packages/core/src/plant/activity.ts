@@ -3,27 +3,9 @@ import { readLines } from '../written/lines';
 import { drafting, type Sketch, type SketchNode } from '../written/sketch';
 import { BLACK } from '../written/states';
 import { labelOf } from '../written/words';
-import { inOne, STEP, STEPS } from './steps';
+import { BAR, type Block, DOT, inOne, STEP, STEPS, type Tip } from './steps';
 import { colorIn, lookIn, PASSED, saidIn } from './text';
 
-/** Where the next step goes on from, with what the line there says. */
-type Tip = { readonly from: string; readonly label: string };
-type Block = {
-  readonly kind: 'if' | 'while' | 'repeat' | 'fork' | 'switch';
-  /** The question or the bar that it is about. A `repeat` begins with whatever comes first. */
-  at: string | undefined;
-  /** What goes on after it: the ends of the ways that are told, and those that break out of a loop. */
-  done: Tip[];
-  hasElse: boolean;
-  back?: string;
-};
-
-const DOT = { width: 24, height: 24 };
-const BAR: Partial<SketchNode> = {
-  shape: 'rectangle',
-  size: { width: 120, height: 8 },
-  look: BLACK,
-};
 const wayFrom = (from: string | undefined, label = ''): Tip[] =>
   from === undefined ? [] : [{ from, label: saidIn(label) }];
 
@@ -35,6 +17,10 @@ export function readActivity(text: string): Sketch {
   let pending: string | undefined;
   let last: string | undefined;
   let lane: string | undefined;
+  /** `label` stands before the step that a `goto` leads to. */
+  const marks = new Map<string, string>();
+  const jumps: (Tip & { readonly to: string })[] = [];
+  let marked: string[] = [];
 
   /** A name that stays the same when other steps come or go. */
   const nameFor = (said: string): string => {
@@ -54,6 +40,10 @@ export function readActivity(text: string): Sketch {
       join(tip, id);
     });
     pending = undefined;
+    marked.forEach((name) => {
+      marks.set(name, id);
+    });
+    marked = [];
     blocks.forEach((block) => {
       if (block.kind === 'repeat') block.at ??= id;
     });
@@ -246,12 +236,7 @@ export function readActivity(text: string): Sketch {
         return true;
       },
     ],
-    [
-      /^-(?:\[[^\]]*\])?-?>? ?(?<said>.*)$/u,
-      ({ said = '' }) => {
-        pending = saidIn(said);
-      },
-    ],
+    [/^-(?:\[[^\]]*\])?-?>? ?(?<said>.*)$/u, ({ said = '' }) => void (pending = saidIn(said))],
     [
       /^\((?<letter>[^)*]{1,2})\)$/u,
       ({ letter = '' }) => place(letter, { shape: 'circle', size: { width: 30, height: 30 } }),
@@ -267,8 +252,8 @@ export function readActivity(text: string): Sketch {
       },
     ],
     [
-      /^(?:partition|group|package|rectangle|card) (?<name>"[^"]*"|[^{#]+?) ?(?<color>#\S+)?(?: ?\{)?$/iu,
-      ({ name = '', color }) => {
+      /^(?:partition|group|package|rectangle|card) (?:(?<first>#\S+) )?(?<name>"[^"]*"|[^{#]+?) ?(?<color>#\S+)?(?: ?\{)?$/iu,
+      ({ name = '', first, color = first }) => {
         draft.openGroup(nameFor(labelOf(name)), saidIn(name), { look: lookIn(color) });
       },
     ],
@@ -284,8 +269,21 @@ export function readActivity(text: string): Sketch {
         draft.edges.push({ from: last, to: id, label: '', start: 'none', end: 'none', look });
       },
     ],
+    [/^label (?<name>\S+)$/iu, ({ name = '' }) => marked.push(name)],
+    [
+      /^goto (?<to>\S+)$/iu,
+      ({ to = '' }) => {
+        jumps.push(...tips.map(({ from, label }) => ({ from, label: pending ?? label, to })));
+        tips = [];
+        pending = undefined;
+      },
+    ],
     [PASSED, () => undefined],
   ]);
+  jumps.forEach(({ to: name, ...tip }) => {
+    const to = marks.get(name);
+    if (to !== undefined) draft.edges.push({ ...tip, to, start: 'none', end: 'classic' });
+  });
   const sketch = draft.finish();
   const lanes = new Set(
     sketch.groups.filter(({ group }) => group === undefined).map(({ id }) => id),

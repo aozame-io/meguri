@@ -184,7 +184,7 @@ MDX のファイル（`.mdx`）も、同じように開いて保存できます�
 - 文字を打って Enter で下へ、Tab で右へ進みます。矢印キーでセルを移り、Ctrl（Mac では ⌘）を押しながらだと入力のある端まで、Shift を押しながらだと複数を選べます。F2 かダブルクリックで中身を直し、Escape でやめます。
 - Ctrl+C と Ctrl+V で、Excel や Google スプレッドシートとセルをやり取りできます。Ctrl+D は、選んだ所の 1 行目を下までコピーします。
 - 選んだ所の角にある小さい四角を、下か右へ引くと、続きが入ります。数、日付、曜日、`WBS-009` のような番号は 1 つずつ進み、計算の中の名前もずれます。ほかの文字は繰り返します。数字 1 つだけのときは同じ数が入るので、増やしたいときは 2 つ選んでください。四角をダブルクリックすると、隣の列と同じ所まで入ります。
-- `=` で始めると計算になります。`=B2*C2` や `=SUM(B2:B9)` のように書きます。書いている間にセルを押すと、その名前が入ります。コピーすると名前もずれ、`$` を付けた列や行は動きません。使える関数は `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE`、`LEN` です。よく使うものは、上の「計算を入れる」で入ります。
+- `=` で始めると計算になります。`=B2*C2` や `=SUM(B2:B9)` のように書きます。書いている間にセルを押すと、その名前が入ります。コピーすると名前もずれ、`$` を付けた列や行は動きません。使える関数は `SUM`、`AVERAGE`、`MIN`、`MAX`、`COUNT`、`COUNTA`、`MEDIAN`、`PRODUCT`、`SUMIF`、`COUNTIF`、`AVERAGEIF`、`ROUND`、`ROUNDUP`、`ROUNDDOWN`、`INT`、`ABS`、`MOD`、`IF`、`IFERROR`、`AND`、`OR`、`NOT`、`CONCATENATE`、`LEN` です。条件の中の `*` は何文字でも、`?` は 1 文字に当てはまります（`=COUNTIF(A2:A9, "お茶*")`）。よく使うものは、上の「計算を入れる」で入ります。
 - 上のボタンで、行と列を足す・消す、今いる列で並べ替える、絞り込むこともできます。1 行目の見出しと、いちばん下の合計は動きません。絞り込みには `>10` や `=済み` とも書けます。
 - 「数字の書式」で、数字を金額、パーセント、3 桁区切りで表示し、小数の桁も決められます。計算の結果にも効き、元の数は変わりません。隣の「セルの色と罫線」で、色と線も付けられます。
 - 「グラフにする」で、選んだ所か表全体の[グラフ](#グラフ)が隣のページにできます。表を直すとグラフも変わります。
@@ -1280,7 +1280,7 @@ export default function WithKits() {
 - **URL から**: 欄にカタログの URL を入れて「+」を押す。カタログのどのページの URL でもかまいません。
 - **パソコンから**: ビルドで書き出したフォルダーを「フォルダー」で選ぶ。ZIP にまとめたものも選べます。アプリが写しを持つので、ネットが無くても使えます。ビルドし直したら、もう一度選んでください。図に置いたものも含めて、新しいものに替わります。
 
-「見本を試す」を押すと、公開されている小さなカタログが開きます。開いたあとは、次のように使います。
+「見本を試す」を押すと、公開されているカタログが開きます。開いたあとは、次のように使います。
 
 - コンポーネントを押すか、ページにドラッグする。検索では「Button: Danger」のように、ストーリーも 1 つずつ見つかります。
 - 置いたものを選ぶと、パネルでストーリーと props を変えられる。文字、数、選択肢、オンとオフに対応しています。関数、リスト、要素を受け取る props は、ここでは変えられません。
@@ -1292,7 +1292,7 @@ export default function WithKits() {
 ```tsx file=WithCatalog.tsx
 import { DiagramEditor, openCatalog } from 'meguri/preact';
 
-const parts = await openCatalog('https://aozame-io.github.io/soroe/alpha/demo/showcase/');
+const parts = await openCatalog('https://aozame-io.github.io/soroe/demo/showcase/');
 
 export default function WithCatalog() {
   return <DiagramEditor label="Checkout" catalogs={[parts]} defaultCatalogUrls={[]} />;

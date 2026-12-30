@@ -31,10 +31,14 @@ type Flow = {
 /** How many steps each one is away from where it begins. Those that nothing comes out of stand at the end. */
 function columnsOf(names: readonly string[], flows: readonly Flow[]): Map<string, number> {
   const columns = new Map(names.map((name) => [name, 0]));
-  names.forEach(() => {
-    flows.forEach(({ from, to }) => {
-      columns.set(to, Math.max(columns.get(to) ?? 0, (columns.get(from) ?? 0) + 1));
+  // Again until none goes further, which is after as many times as there are names at the latest
+  names.some(() => {
+    const further = flows.filter(({ from, to }) => {
+      const [now, next] = [columns.get(to) ?? 0, (columns.get(from) ?? 0) + 1];
+      if (next > now) columns.set(to, next);
+      return next > now;
     });
+    return further.length === 0;
   });
   const last = Math.max(...columns.values());
   const starts = new Set(flows.map(({ from }) => from));
@@ -43,16 +47,20 @@ function columnsOf(names: readonly string[], flows: readonly Flow[]): Map<string
   });
   return columns;
 }
-/** Whether one can come back to where it started. */
-function hasCircle(names: readonly string[], flows: readonly Flow[]): boolean {
-  const left = new Set(names);
-  names.forEach(() => {
-    const ends = new Set(flows.filter(({ from }) => left.has(from)).map(({ to }) => to));
-    left.forEach((name) => {
-      if (!ends.has(name)) left.delete(name);
+/** Takes the flows one after the other, and says of each whether one could come back to where it started with it. */
+function circles(): (from: string, to: string) => boolean {
+  const next = new Map<string, Set<string>>();
+  return (from, to) => {
+    // Grows while it is gone through: all that can be come to from the end of this one
+    const reached = new Set([to]);
+    reached.forEach((name) => {
+      next.get(name)?.forEach((one) => {
+        reached.add(one);
+      });
     });
-  });
-  return left.size > 0;
+    next.set(from, (next.get(from) ?? new Set<string>()).add(to));
+    return reached.has(from);
+  };
 }
 
 /** Points on a soft bend, so many that a wide flow has no corners. */
@@ -70,6 +78,7 @@ export const SANKEY: Kind = {
     const { draw, join, things, measure } = sheetFor(home);
     const says: Statement[] = [{ at: head.at }];
     const flows: Flow[] = [];
+    const isCircle = circles();
     lines.forEach((line) => {
       const row = foundIn(line, ROW);
       if (row === undefined) throw wrong(line);
@@ -78,8 +87,7 @@ export const SANKEY: Kind = {
       const value = Number.parseFloat(fieldIn(words['label']));
       flows.push({ at: says.length, from, to, value: value > 0 && value < Infinity ? value : 0 });
       says.push({ at: line.at, words: { from: at('from'), to: at('to'), label: at('label') } });
-      const names = [...new Set(flows.flatMap((flow) => [flow.from, flow.to]))];
-      if (hasCircle(names, flows)) throw wrong(line);
+      if (isCircle(from, to)) throw wrong(line);
     });
     const names = [...new Set(flows.flatMap(({ from, to }) => [from, to]))];
     if (names.length === 0) return { things, says };

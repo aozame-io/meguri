@@ -60,6 +60,16 @@ export function readOldActivity(text: string): Sketch {
     return true;
   };
 
+  const ask = (said: string, label = ''): true | null => {
+    count += 1;
+    const id = `if ${String(count)}`;
+    draft.node(id, { label: saidIn(said), shape: 'rhombus' });
+    asked.push(id);
+    if (last !== undefined) return join(last, id, label);
+    last = id;
+    return true;
+  };
+
   readLines(inOne(text), [
     [
       JOIN,
@@ -71,16 +81,11 @@ export function readOldActivity(text: string): Sketch {
       },
     ],
     [
-      /^if ?"?(?<said>[^"]*?)"? ?then$/iu,
-      ({ said = '' }) => {
-        count += 1;
-        const id = `if ${String(count)}`;
-        draft.node(id, { label: saidIn(said), shape: 'rhombus' });
-        asked.push(id);
-        if (last !== undefined) return join(last, id);
-        last = id;
-        return true;
-      },
+      new RegExp(
+        String.raw`^(?:${ARROW} ?(?:\[(?<label>[^\]]*)\])? ?)?if ?"?(?<said>[^"]*?)"? ?then$`,
+        'iu',
+      ),
+      ({ said = '', label }) => ask(said, label),
     ],
     [
       /^else$/iu,

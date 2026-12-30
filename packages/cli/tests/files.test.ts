@@ -10,7 +10,7 @@ import { checked, opened } from '../src/files';
 
 const folder = await mkdtemp(join(tmpdir(), 'meguri-cli-'));
 afterAll(() => rm(folder, { recursive: true }));
-const put = async (name: string, text: string): Promise<string> => {
+const put = async (name: string, text: string | Uint8Array): Promise<string> => {
   const file = join(folder, name);
   await writeFile(file, text);
   return file;
@@ -79,4 +79,14 @@ test('a logo is as large and as colored as it comes, but for what is said beside
     look: { ...usual?.look, opacity: 0.5 },
     textLook: { ...usual?.textLook, bold: true },
   });
+});
+test('reads what programs of Windows saved: with a sign at the start, and in UTF-16', async () => {
+  const thing = { id: 'a', kind: 'shape', icon: 'aws:lambda', box: [0, 0] };
+  const pages = [{ id: 'p', name: 'P', things: [thing] }];
+  const marked = await put('marked.megu', `\uFEFF${JSON.stringify({ ...HEAD, pages })}`);
+  const { findings } = await checked(marked);
+  expect(findings.filter(({ level }) => level === 'error')).toEqual([]);
+  const sql = Buffer.from('\uFEFFCREATE TABLE stock (id int);', 'utf16le');
+  const { pages: read } = await opened(await put('stock.sql', sql));
+  expect(JSON.stringify(read)).toContain('"stock"');
 });

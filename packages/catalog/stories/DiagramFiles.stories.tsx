@@ -199,3 +199,13 @@ export const OneBar: Story = {
   },
   play: inEnglish(plays.openFileMenu),
 };
+
+/** A catalog that Soroe has built, the one of Najimu, opened by its address. Its components stand under “Assets”: a press puts the real one onto the page, and the panel sets its props. It needs a network, so the tests leave it out. */
+export const ComponentsOfSoroe: Story = {
+  tags: ['!test'],
+  args: {
+    label: 'New app',
+    defaultDiagram: samples.empty,
+    defaultCatalogUrls: ['https://aozame-io.github.io/najimu/catalog/'],
+  },
+};
