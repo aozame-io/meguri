@@ -89,6 +89,9 @@ export function EditingItems(props: ItemsProps) {
           onClick={() => commands.showRulers(!commands.hasRulers())}
         />
         <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+        {props.onComment === undefined ? null : (
+          <MenuItem title={words.addComment} onClick={props.onComment} />
+        )}
         <MenuItem title={words.fit} {...keysOf('fit')} onClick={() => commands.fit()} />
         <MenuItem title={words.findAction} {...keysOf('findAction')} onClick={props.actions.find} />
       </>
@@ -121,6 +124,9 @@ export function EditingItems(props: ItemsProps) {
       />
       <MenuItem title={words.copy} {...keysOf('copy')} onClick={() => void copy()} />
       <MenuItem title={words.pointOut} {...keysOf('pointOut')} onClick={props.onPoint} />
+      {props.onComment === undefined ? null : (
+        <MenuItem title={words.addComment} onClick={props.onComment} />
+      )}
       <PictureItem {...props} />
       {pasteItem}
       <MenuItem

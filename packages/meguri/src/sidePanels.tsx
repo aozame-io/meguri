@@ -90,6 +90,7 @@ export function SidePanels(given: SidePanelsProps) {
             locale={locale}
             author={props.author}
             commenting={commenting}
+            file={props.file}
           />
         </aside>
       ) : null}
