@@ -83,7 +83,7 @@
     },
     "packages/core": {
       "name": "@meguri-dev/core",
-      "version": "0.0.0",
+      "version": "0.1.0-alpha.0",
       "dependencies": {
         "marked": "^18.4.4",
         "valibot": "^1.6.0",
@@ -105,7 +105,7 @@
     },
     "packages/meguri": {
       "name": "meguri",
-      "version": "0.0.0",
+      "version": "0.1.0-alpha.0",
       "dependencies": {
         "@meguri-dev/core": "workspace:*",
         "marked": "^18.4.4",
@@ -134,7 +134,7 @@
     },
     "packages/soroe-addon": {
       "name": "@meguri-dev/soroe-addon",
-      "version": "0.0.0",
+      "version": "0.1.0-alpha.0",
       "dependencies": {
         "@meguri-dev/core": "workspace:*",
         "meguri": "workspace:*",

@@ -24,6 +24,7 @@ async function typesFor(framework: Framework, ...entries: string[]): Promise<Map
     external: [
       ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
       'react-dom',
+      'marked',
       '@meguri-dev/core',
       '@meguri-dev/core/*',
       '@najimu/ui',
@@ -108,7 +109,7 @@ export async function packDiagram(outdir: string): Promise<void> {
       './package.json': './package.json',
     },
     // The two are released together, and `@meguri-dev/core/internal` fits only its own version
-    dependencies: { '@meguri-dev/core': version },
+    dependencies: { '@meguri-dev/core': version, marked: own.dependencies.marked },
     // The tokens and the provider are those of Najimu: from the version the editor is tested with
     peerDependencies: {
       '@najimu/ui': fitting(own.devDependencies['@najimu/ui']),

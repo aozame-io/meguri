@@ -9,7 +9,7 @@ What an app can tell the editor, and what it gets back.
 > `meguri` is not on npm yet. Until its first version it is in this repository, in `packages/meguri`.
 
 ```sh
-bun add meguri@alpha @najimu/ui
+bun add meguri@alpha @najimu/ui@0.2.1-alpha.8
 ```
 
 ```tsx file=src/Plan.tsx

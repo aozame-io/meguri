@@ -1,6 +1,6 @@
 {
   "name": "meguri",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "private": true,
   "description": "An editor for diagrams for Preact and React, in the look of Najimu: shapes joined by lines, on several pages, opened from and saved to .drawio files",
   "keywords": [
