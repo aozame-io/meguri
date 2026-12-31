@@ -21,12 +21,15 @@ export const catchFiles = (): void => {
     void keep(this.download, urls.get(this.getAttribute('href') ?? ''));
   };
 };
+const isPng = ({ textContent }: HTMLElement): boolean => textContent === 'PNG';
 export const menu = async (name: string, item: string): Promise<void> => {
   await click(name);
   const found = all('button, [role="menuitem"]').find((el) => titleOf(el) === item);
   if (found === undefined) throw new Error(`no item ${item}`);
   found.click();
-  await (item.startsWith('Export') ? waitFor(() => all('dialog img').length > 0) : flush());
+  // The window to print has the picture too, and may be there first
+  const isThere = (): boolean => all('dialog:has(img) option').some(isPng);
+  await (item.startsWith('Export') ? waitFor(isThere) : flush());
 };
 /** Gives a list of the window the choice with that title. */
 export const pick = async (title: string): Promise<void> => {

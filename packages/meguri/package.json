@@ -56,8 +56,8 @@
     "marked": "^18.4.4"
   },
   "devDependencies": {
-    "@najimu/icons": "0.2.1-alpha.8",
-    "@najimu/ui": "0.2.1-alpha.8",
+    "@najimu/icons": "0.2.1-alpha.11",
+    "@najimu/ui": "0.2.1-alpha.11",
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
