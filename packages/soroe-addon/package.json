@@ -1,6 +1,6 @@
 {
   "name": "@meguri-dev/soroe-addon",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "private": true,
   "description": "Screen flows in a Soroe catalog: real stories on a map, to edit, try out and comment on",
   "keywords": [

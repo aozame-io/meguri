@@ -7,13 +7,14 @@ import { rm } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import editor from '../meguri/package.json' with { type: 'json' };
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
 const TEXTS = ['README.md', 'LICENSE'];
 
 /** What the script asks for by name: soroe has to be the one of the catalog. */
-const external = ['@soroe/soroe', '@meguri-dev/core', 'preact'].flatMap((name) => [
+const external = ['@soroe/soroe', '@meguri-dev/core', 'marked', 'preact'].flatMap((name) => [
   name,
   `${name}/*`,
 ]);
@@ -93,7 +94,11 @@ async function packAddon(outdir: string): Promise<void> {
     files: ['src', ...TEXTS],
     exports: { ...exports, './package.json': './package.json' },
     // The three are released together. The editor and the parts of Najimu are in the script
-    dependencies: { '@meguri-dev/core': version, preact: dependencies.preact },
+    dependencies: {
+      '@meguri-dev/core': version,
+      marked: editor.dependencies.marked,
+      preact: dependencies.preact,
+    },
     peerDependencies,
   };
   await Bun.write(join(outdir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);

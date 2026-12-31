@@ -149,6 +149,7 @@ export async function buildDiagram(outdir: string): Promise<void> {
       external: [
         ...FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
         'react-dom',
+        'marked',
         '@najimu/ui',
         '@najimu/ui/*',
       ],

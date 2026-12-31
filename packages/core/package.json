@@ -1,6 +1,6 @@
 {
   "name": "@meguri-dev/core",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "private": true,
   "description": "Diagrams without a framework: read and write .megu and .drawio files, draw them as SVG or PNG, make them from a text, and show or edit them on a page",
   "keywords": [

@@ -2,6 +2,7 @@
 #
 # これだけでは公開されない。人が npm で中身を見て、2 段階認証で承認したものだけが公開される。
 # 鍵は使わない。npm の「trusted publisher」にこのファイルの名前を登録しておく（手順は RELEASING.md）。
+# 最初の公開だけは登録がまだできないので、承認待ちに置くことしかできない鍵を NPM_STAGE_TOKEN に入れ、済んだら消す。
 name: 公開の準備
 
 on:
@@ -35,3 +36,5 @@ jobs:
           version: 2026.12.13
           cache: false
       - run: mise run release:stage
+        env:
+          NPM_STAGE_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
