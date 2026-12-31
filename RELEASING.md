@@ -44,7 +44,7 @@
 1. `mise run release:version 0.1.0-alpha.1` で 3 つの版を書き換え、PR で main に入れる
 2. GitHub の Actions で「公開の準備」を main で動かす。`mise run release:stage` と同じことをする
 3. npm の画面で中身を見て、`@meguri-dev/core` から順に承認する
-4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @najimu/ui@0.2.1-alpha.8 react`
+4. 入れて動くか確かめる: 空のフォルダで `bun add meguri@alpha @najimu/ui@0.2.1-alpha.11 react`
 
 版の書き方で、npm での印が決まります。`0.1.0-alpha.1` は `alpha`、`0.1.0` は `latest` です。ただし、最初に出した版には `latest` も付きます。
 
