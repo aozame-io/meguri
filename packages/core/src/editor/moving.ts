@@ -1,17 +1,20 @@
 /** Dragging what is chosen to another place: on the grid, or in line with what stands around it. */
 import type { ThingId } from '../brands';
-import { add, minus, type Box, type Point } from '../canvas/geometry';
+import { add, middle, minus, type Box, type Point } from '../canvas/geometry';
 import type { Drag, Pressed } from '../canvas/gestures';
 import { moveOnGrid } from '../canvas/grid';
 import { snapped, type Snapped } from '../canvas/snapping';
 import { evenGaps, evenly } from '../canvas/spacing';
 import { withTables } from '../database/only';
+import type { Scene } from '../draw/scene';
 import type { Page } from '../model';
-import { withInner, type Placed } from '../shapes/place';
+import { isOn, withInner, type Placed } from '../shapes/place';
 import { containerAt, rehomed } from './containers';
 import { copyOf, noteCopies, topmost } from './copies';
 import { gridOf, sheetAt, SNAP, type DragTools } from './drags';
-import { moved } from './edits';
+import { moved, patched } from './edits';
+import { hungOn } from './minding';
+import { branchOf, isLeftOf, mindOf, withBranches } from './minds';
 import { beneath } from './nearby';
 import { chosenBy, meant } from './picking';
 import { slotAt, slotted } from './stacks';
@@ -56,6 +59,38 @@ function putInRow(box: Box, others: readonly Box[], onto: Snapped, to: Point, re
   };
 }
 
+/** A branch of a mind map at the pointer: it goes with all that comes from it, and can hang on another shape there. */
+function branchHeld(still: Scene, [id, ...others]: readonly ThingId[]) {
+  const mind = others.length === 0 ? mindOf(still.page, id) : undefined;
+  if (mind === undefined || id === undefined || mind.root.id === id) return undefined;
+  const { root, all, into } = mind;
+  const own = new Set(branchOf(mind, id));
+  const isFirst = into.get(id)?.from === root;
+  return {
+    /** The others stay where they are until it is let go. */
+    all: all.map((shape) => shape.id),
+    over: (point: Point): Placed | undefined =>
+      all
+        .flatMap((shape) => (own.has(shape.id) || shape.hidden ? [] : [still.placed.get(shape.id)]))
+        .find((placed) => placed !== undefined && isOn(placed, point)),
+    /** On the other side of the middle, what comes from it is on its other side too. */
+    moved(by: Point): Page {
+      const page = moved(still.page, [...own], by);
+      const held = all.find((shape) => shape.id === id);
+      if (!isFirst || held === undefined) return page;
+      const center = middle(held.box).x + by.x;
+      if (isLeftOf(root, held) === center < middle(root.box).x) return page;
+      return patched(page, [...own], (thing) => {
+        if (thing.kind !== 'shape') return thing;
+        const { box } = thing;
+        return { ...thing, box: { ...box, x: 2 * center - box.x - box.width } };
+      });
+    },
+    hungOn: (page: Page, to: Placed | undefined): Page =>
+      (to && hungOn(page, id, to.shape.id)) ?? page,
+  };
+}
+
 /**
  * Moves what is chosen; with Alt, a copy of it. A press that does not move chooses the thing itself, and with Alt what
  * lies under the chosen one.
@@ -68,7 +103,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: ThingId)
   const ids = editor.selection();
   const start = sheetAt(editor, from);
   // Of a chosen cell or column it is the table that goes
-  const top = topmost(page, withTables(editor.scene().family, ids));
+  const top = withBranches(page, topmost(page, withTables(editor.scene().family, ids)));
   const box = editor.bounds(top);
   const around = standing(editor.scene(), top);
   const places = guidesSeen(editor);
@@ -76,6 +111,8 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: ThingId)
   const still = editor.scene();
   const own = withInner(still.family, top);
   const doesFloat = top.every((one) => still.placed.get(one)?.shape.floats === true);
+  const branch = branchHeld(still, ids);
+  let trunk: Placed | undefined;
   let last: { page: Page; ids: readonly ThingId[] } = { page, ids };
   return {
     move(at) {
@@ -89,6 +126,15 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: ThingId)
       const onto =
         near && putInRow(near, others, snapped(near, others, { reach, places, axes }), to, reach);
       const going = at.alt ? undefined : own;
+      if (branch !== undefined && !at.alt) {
+        // It goes nowhere but to another place in its map, which finds that itself
+        trunk = branch.over(sheetAt(editor, at));
+        guide({ home: trunk });
+        last = { page: branch.moved(to), ids };
+        editor.draft(last.page, branch.all);
+        return;
+      }
+      trunk = undefined;
       const home = containerAt(still, sheetAt(editor, at), going);
       // The squares of a frame begin in its corner, wherever that is
       const corner = home?.shape.squares === undefined ? { x: 0, y: 0 } : home.box;
@@ -110,7 +156,7 @@ export function moving({ editor, guide }: DragTools, from: Pressed, id: ThingId)
     end(at, hasMoved) {
       guide({});
       if (hasMoved) {
-        editor.edit(() => last.page, { select: last.ids });
+        editor.edit(() => branch?.hungOn(last.page, trunk) ?? last.page, { select: last.ids });
         if (at.alt) noteCopies(editor, top, last.ids);
       } else if (at.alt && !at.shift) {
         const reach = SNAP / editor.state().view.scale;

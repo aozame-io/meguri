@@ -5,24 +5,18 @@ import { guessed } from '../draw/text';
 import { treeEnds } from '../editor/treeEnds';
 import { GAP } from '../layout/graph';
 import { chart, mindMap } from '../layout/trees';
+import { BRANCHES, MIDDLE } from '../mindColors';
 import { endAt, type Thing } from '../model';
 import { PLAIN, type Idea } from './mindmap';
 import { sizeOf } from './sizes';
 import type { SketchLook, SketchNode } from './sketch';
 import { linesOf, shapesOf, type Home } from './things';
 
-const MIDDLE: SketchLook = { fill: '#fbf3c0', stroke: '#8a6d00' };
-/** For what comes from the middle, one after the other. */
-const COLORS: readonly SketchLook[] = [
-  { fill: '#d6e8fb', stroke: '#1f5fbf' },
-  { fill: '#d8f0dc', stroke: '#1e7a3c' },
-  { fill: '#fdeccf', stroke: '#b45f06' },
-  { fill: '#e6defa', stroke: '#6b3fc4' },
-  { fill: '#fadcdf', stroke: '#c0303d' },
-];
-
 const curved = (thing: Thing): Thing =>
   thing.kind === 'line' ? { ...thing, curved: true } : thing;
+
+const asMind = (thing: Thing): Thing =>
+  thing.kind === 'shape' && thing.placed === undefined ? { ...thing, mind: true } : thing;
 
 export type IdeaShape = Pick<Idea, 'key' | 'label' | 'shape' | 'parent'> & {
   readonly look?: SketchLook | undefined;
@@ -63,7 +57,7 @@ export function ideaThings(
   const looks: SketchLook[] = [];
   let branches = 0;
   ideas.forEach(({ parent }) => {
-    const color = COLORS[branches % COLORS.length] ?? MIDDLE;
+    const color = BRANCHES[branches % BRANCHES.length] ?? MIDDLE;
     const isFirst = parent !== undefined && ideas[parent]?.parent === undefined;
     if (isFirst) branches += 1;
     if (parent === undefined || isFirst)
@@ -73,7 +67,9 @@ export function ideaThings(
   const shapes = boxes.map((box, i) => {
     const { key = '', label = '', shape = PLAIN, look } = ideas[i] ?? {};
     const node = { id: key, label, shape, group: undefined, look: { ...looks[i], ...look } };
-    return shapesOf(node, layer, box);
+    const made = shapesOf(node, layer, box);
+    // From then on it keeps itself in order, as one that is drawn by hand
+    return layout === 'mind' && ideas[i]?.parent === undefined ? made.map(asMind) : made;
   });
   const idOf = (i: number): ThingId => shapes[i]?.[0]?.id ?? NO_THING;
   ideas.forEach(({ key }, i) => {

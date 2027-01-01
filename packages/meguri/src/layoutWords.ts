@@ -1,7 +1,9 @@
 /** The names of the layouts, in each language. */
 import type { LayoutName } from '@meguri-dev/core/internal';
 
-export type LayoutWords = {
+import type { MindWords } from './mindWords';
+
+type ArrangeWords = {
   /** The title over the buttons. */
   layout: string;
   layouts: Readonly<Record<LayoutName, string>>;
@@ -13,8 +15,10 @@ export type LayoutWords = {
   orderInside: string;
   noOrder: string;
 };
+/** A mind map is the layout that goes on by itself. */
+export type LayoutWords = ArrangeWords & MindWords;
 
-export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', LayoutWords>> = {
+export const LAYOUT_WORDS: Readonly<Record<'en' | 'ja' | 'zh', ArrangeWords>> = {
   en: {
     layout: 'Arrange by the lines',
     layouts: {

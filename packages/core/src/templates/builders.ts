@@ -128,7 +128,7 @@ export function mindMap(
     });
     return [branch, joined(middle, branch, isLeft, color[1]), ...inner];
   });
-  return [middle, ...parts];
+  return [{ ...middle, mind: true }, ...parts];
 }
 
 /** Columns with a title, and cards in them. */

@@ -89,6 +89,12 @@ function treeIn(
     largest[0];
   if (first === undefined) return undefined;
   const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  /** In a map that keeps itself in order, the text goes by what is seen: down on the right, and then on the left. */
+  const isLeft = ({ box }: Shape): boolean =>
+    box.x + box.width / 2 < first.box.x + first.box.width / 2;
+  const bySight = (a: Shape, b: Shape, isFirst: boolean): number =>
+    (isFirst ? Number(isLeft(a)) - Number(isLeft(b)) : 0) ||
+    a.box.y + a.box.height / 2 - b.box.y - b.box.height / 2;
   const nodeOf = (shape: Shape, parent?: Node, line?: Line): Node => {
     const node: Node = {
       id: shape.id,
@@ -106,6 +112,7 @@ function treeIn(
     node.children.push(
       ...others
         .toSorted((a, b) => {
+          if (first.mind === true) return bySight(a.next, b.next, shape === first);
           const [x, y] = [placeOf(a.next), placeOf(b.next)];
           return x === y ? 0 : x - y;
         })

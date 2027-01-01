@@ -31,6 +31,7 @@ export const ZH: Readonly<Record<string, string>> = {
   'Kinds Of Lines': '线的种类',
   'Organization Chart': '组织结构图',
   'Tree By Keyboard': '用键盘扩展树形图',
+  'Mind Map': '思维导图',
   'As Xml': '以 XML 编辑',
   'First Flow': '第一张流程图',
   'On Paper': '打印到纸上',

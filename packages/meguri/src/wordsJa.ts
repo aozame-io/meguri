@@ -26,6 +26,7 @@ import { KIT_WORDS } from './kitWords';
 import { LAYOUT_WORDS } from './layoutWords';
 import { LINE_WORDS } from './lineWords';
 import { MENU_WORDS } from './menuWords';
+import { MIND_WORDS } from './mindWords';
 import { OUTLINE_WORDS } from './outlineWords';
 import { PAINT_WORDS } from './paintWords';
 import { PICTURE_LOOK_WORDS } from './pictureLookWords';
@@ -85,6 +86,7 @@ export const ja: DiagramWords = {
   ...FIND_WORDS.ja,
   ...KIND_WORDS.ja,
   ...MENU_WORDS.ja,
+  ...MIND_WORDS.ja,
   ...PRESENT_WORDS.ja,
   ...ABOUT_WORDS.ja,
   ...BPMN_WORDS.ja,

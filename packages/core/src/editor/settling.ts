@@ -6,6 +6,7 @@ import type { Page } from '../model';
 import { anchored } from './anchors';
 import { tiesSized } from './bundling';
 import { draftsNamed } from './drafts';
+import { mindsKept } from './minds';
 import { ordered } from './ordering';
 import { plansKept } from './planning';
 import { stacked } from './stacking';
@@ -21,7 +22,12 @@ export function settled(before: Page, edited: Page, measure: Measure, base = bef
     before,
     stacked(
       before,
-      filled(tidied(before, tiesSized(before, plansKept(before, after, measure)))),
+      filled(
+        tidied(
+          before,
+          tiesSized(before, mindsKept(before, plansKept(before, after, measure), measure)),
+        ),
+      ),
       measure,
     ),
   );

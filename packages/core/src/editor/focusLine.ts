@@ -4,7 +4,21 @@
  */
 import { hasKeys } from './waiting';
 
-export function watchFocus(host: HTMLElement, onFocus: () => void, signal: AbortSignal): void {
+export function watchFocus(
+  host: HTMLElement,
+  /** Whether a press there must not take the focus from the field that is open. */
+  isBesideField: (at: EventTarget | null) => boolean,
+  onFocus: () => void,
+  signal: AbortSignal,
+): void {
+  // After a tap the browser says so once more as a mouse, and by then the tap may have opened a field
+  host.addEventListener(
+    'mousedown',
+    (event) => {
+      if (isBesideField(event.target)) event.preventDefault();
+    },
+    { signal },
+  );
   const page = host.ownerDocument;
   let isByTab = false;
   page.addEventListener(

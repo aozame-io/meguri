@@ -1,10 +1,11 @@
 /** A text that is a letter or two too long for a new box: rather than leave them alone in a line, the box gets wider. */
 import type { ThingId } from '../brands';
 import { broken, measureOn, type Measure } from '../draw/text';
-import type { Page } from '../model';
+import type { Page, RichText, Thing } from '../model';
+import { settledLetters } from '../runs';
 import { canFitText, widthInside } from '../shapes/fitting';
 import { withRoom } from './diamonds';
-import { patched } from './edits';
+import { patched, withText, withTextLook } from './edits';
 import { sizeOf } from './newShapes';
 
 /** The width goes by this, so that the middle and the edges stay on the grid. */
@@ -40,3 +41,16 @@ const withoutStray = (page: Page, id: ThingId, measure: Measure): Page =>
 /** The page after somebody wrote in a shape: with room for it in a new box and in a diamond. */
 export const roomFor = (page: Page, id: ThingId, measure: Measure): Page =>
   withRoom(withoutStray(page, id, measure), [id], measure);
+
+/** The page with what was written in the field. */
+export function written(
+  page: Page,
+  { id, ...thing }: Thing,
+  text: RichText,
+  measure: Measure,
+): Page {
+  if (thing.kind === 'layer') return page;
+  const settled = settledLetters(text, thing.textLook);
+  const next = withTextLook(withText(page, id, settled.text), [id], settled.look);
+  return roomFor(next, id, measure);
+}

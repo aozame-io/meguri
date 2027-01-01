@@ -2,20 +2,19 @@
 import type { ThingId } from '../brands';
 import { toScreen } from '../canvas/view';
 import { roomIn, shrunk } from '../draw/textRoom';
-import { quoted } from '../fontFile';
 import { plain, type RichText, type TextLook, type Thing } from '../model';
-import { settledLetters, type Letters, type LetterSign } from '../runs';
+import type { Letters, LetterSign } from '../runs';
 import { familyOf, isOnLine } from '../shapes/place';
-import { axesRule, formsRule, isVertical } from '../textFlow';
 import { isComposing } from './composing';
 import { endsTyping } from './drafts';
 import type { Editor } from './editor';
-import { removed, withText, withTextLook } from './edits';
-import { alignRule, caseRule } from './flowRules';
+import { removed, withText } from './edits';
 import { createLetterField } from './letterField';
 import type { LetterField } from './letterFieldTypes';
 import { firstWriting } from './lineTexts';
-import { roomFor } from './strayLetters';
+import { mindOf } from './minds';
+import { written } from './strayLetters';
+import { lettersAs } from './typingLook';
 import { placeOf, putBeside, topOf } from './typingPlace';
 import { hasKeys, isByHand, WAITING } from './waiting';
 
@@ -47,6 +46,10 @@ export type TypingOptions = {
   label: () => string;
   /** The field is gone: the keyboard goes back to the drawing. */
   done: () => void;
+  /** What is chosen got larger while it was written. */
+  grown?: (() => void) | undefined;
+  /** Takes the thing away when it is nothing without a text. `true` when it did. */
+  drop?: ((id: ThingId) => boolean) | undefined;
   /** Tab was pressed: where the typing goes on, when there is such a place. */
   next?: ((id: string, by: 1 | -1) => void) | undefined;
   /** Whether all letters look the same. */
@@ -89,20 +92,9 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     const corner = toScreen(view, box);
     const size = Math.max(10, look.size * view.scale);
     const grown = isByHand(host) ? Math.max(1, UNZOOMED / size) : 1;
-    Object.assign(element.style, {
+    Object.assign(element.style, lettersAs(look, view.scale * grown), {
       width: `${String(box.width * view.scale * grown)}px`,
       fontSize: `${String(size * grown)}px`,
-      fontFamily: quoted(look.family),
-      fontWeight: look.bold ? 'bold' : String(look.weight ?? 'normal'),
-      fontStyle: look.italic ? 'italic' : 'normal',
-      textAlign: isVertical(look) ? look.align : alignRule(look),
-      textTransform: caseRule(look.letterCase) ?? 'none',
-      lineHeight: String(look.lineHeight),
-      letterSpacing: `${String(look.letterSpacing * view.scale * grown)}px`,
-      textIndent: `${String((look.firstIndent ?? 0) / look.size)}em`,
-      textWrap: look.evened === true ? 'balance' : '',
-      fontFeatureSettings: formsRule(look) ?? '',
-      fontVariationSettings: axesRule(look) ?? '',
       height: '0px',
       transformOrigin: '0 0',
       transform: grown === 1 ? '' : `scale(${String(1 / grown)})`,
@@ -125,6 +117,14 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
     last.field.destroy();
     if (open?.isWaiting !== true) reachAgain();
   };
+  /** A branch of a mind map gets as large as what is written in it, and the others make room at once. */
+  const typed = (): void => {
+    if (open !== undefined && !open.isWaiting && mindOf(editor.page(), open.id) !== undefined) {
+      editor.draft(withText(editor.page(), open.id, open.field.text()));
+      options.grown?.();
+    }
+    place();
+  };
   const close = (): void => {
     if (open?.isWaiting !== false) return;
     const { id, field, before } = open;
@@ -141,14 +141,13 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       thing.slot === undefined &&
       (thing.shape === 'text' || isOnLine(familyOf(editor.page().things), thing));
     const step = before.length === 0 ? { group: firstWriting(id) } : {};
+    const isEmpty = plain(text).trim() === '' && before.length === 0;
     if (isGone) editor.edit((page) => removed(page, [id]), step);
-    else if (thing !== undefined && JSON.stringify(text) !== JSON.stringify(before))
-      editor.edit((page) => {
-        if (thing.kind === 'layer') return page;
-        const settled = settledLetters(text, thing.textLook);
-        const next = withTextLook(withText(page, id, settled.text), [id], settled.look);
-        return roomFor(next, id, editor.measure);
-      }, step);
+    else if (isEmpty && options.drop?.(id) === true) {
+      // Nothing was written in a new branch
+    } else if (thing !== undefined && JSON.stringify(text) !== JSON.stringify(before))
+      editor.edit((page) => written(page, thing, text, editor.measure), step);
+    else if (editor.state().draft !== undefined) editor.draft(undefined);
     if (hadFocus) options.done();
   };
   /** The field that waited is seen from now on. It stays the same one: an input method may be at work in it already. */
@@ -217,7 +216,7 @@ export function createTyping(host: HTMLElement, editor: Editor, options: TypingO
       page: sheet,
       text: before,
       look,
-      onInput: place,
+      onInput: typed,
       onChoose: choose,
       isWaiting: () => own.isWaiting,
       onFirst: () => editor.set({ typing: id }),

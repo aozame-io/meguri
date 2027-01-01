@@ -1,16 +1,18 @@
 /** A tree that grows by the keyboard: one more shape under the chosen one, or beside it. */
 import type { ThingId } from '../brands';
-import { middle, overlaps, type Box } from '../canvas/geometry';
+import { middle, overlaps, type Box, type Point } from '../canvas/geometry';
 import { newId } from '../id';
 import type { Line, Page, Shape } from '../model';
 import { familyOf, type Family } from '../shapes/place';
 import { isTable, spotOf } from '../shapes/tables';
 import { stepOf } from '../workflow/workflow';
 import type { AddingOptions } from './adding';
+import { branchesOf, type Branch } from './branches';
 import { BEFORE_STEP, continuing, fresh, type ContinuingOptions } from './continuing';
 import { emptyScreen, isDraft } from './drafts';
 import type { Editor } from './editor';
 import { inserted, type Side } from './edits';
+import { mindCommands } from './minding';
 import { AWAY } from './sideArrows';
 import { WAYS } from './sideWays';
 import type { Stamp } from './softening';
@@ -18,22 +20,6 @@ import type { Stamp } from './softening';
 /** Between two that hang on the same one. */
 export const APART = 20;
 const SIDES = ['s', 'e', 'n', 'w'] as const satisfies readonly Side[];
-
-type Branch = { readonly line: Line; readonly from: Shape; readonly to: Shape };
-/** Lines from one shape to another that lies in the same thing: only those are in one row. */
-function branchesOf(page: Page, family: Family): Branch[] {
-  return page.things.flatMap((line) => {
-    if (line.kind !== 'line') return [];
-    const from = family.byId.get(line.from.thing ?? '');
-    const to = family.byId.get(line.to.thing ?? '');
-    return from?.kind === 'shape' &&
-      to?.kind === 'shape' &&
-      from !== to &&
-      from.parent === to.parent
-      ? [{ line, from, to }]
-      : [];
-  });
-}
 
 /** On which side of a shape these are: where all of them are past its edge, and least to the side. */
 function sideOf(from: Box, others: readonly Box[]): Side | undefined {
@@ -122,9 +108,10 @@ function withTwin(
 /** The next shape on a side, as the arrows beside a shape put it there, and those that go by the tree. */
 export function growing(
   editor: Editor,
-  options: ContinuingOptions & Pick<AddingOptions, 'withNew'>,
+  options: ContinuingOptions & Pick<AddingOptions, 'withNew'> & { center: () => Point },
 ) {
   const { show, workflow } = options;
+  const minds = mindCommands(editor, options);
   const arrows = continuing(editor, options);
   const next = (side: Side, id: ThingId): void => {
     arrows.continue(side, id);
@@ -155,7 +142,12 @@ export function growing(
   /** Whether what comes under the end of this looks like it: after a question or a start comes something else. */
   const goesOn = (trunk: Branch): boolean => !isOwn(trunk) && !BEFORE_STEP.has(trunk.to.shape);
   return {
+    ...minds,
     ...arrows,
+    continue(side: Side, id = editor.selection()[0], other?: Shape): void {
+      if (other === undefined && id !== undefined && minds.branchTo(side, id)) return;
+      arrows.continue(side, id, other);
+    },
     /** Whether the chosen shape hangs on another one. */
     hasTrunk(): boolean {
       const at = now();
@@ -181,7 +173,7 @@ export function growing(
     /** One more under the chosen shape: after the others there, or else on the side the tree grows to. */
     addChild(): void {
       const at = now();
-      if (at === undefined) return;
+      if (at === undefined || minds.branchOut('child')) return;
       const { shape, branches } = at;
       const own = branches.filter(({ from }) => from === shape);
       const trunk = branches.find(({ to }) => to === shape);
@@ -202,6 +194,7 @@ export function growing(
     },
     /** One more beside the chosen shape, that hangs on the same one. */
     addSibling(): void {
+      if (minds.branchOut('sibling')) return;
       const at = now();
       const trunk = at?.branches.find(({ to }) => to === at.shape);
       if (at === undefined || trunk === undefined) return;

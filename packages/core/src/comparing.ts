@@ -50,6 +50,7 @@ const KINDS: Readonly<Record<string, Difference | undefined>> = {
   darks: 'look',
   stack: 'look',
   ordering: 'look',
+  mind: 'look',
   start: 'look',
   end: 'look',
   body: 'look',

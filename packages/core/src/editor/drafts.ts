@@ -7,6 +7,8 @@ import type { Page, Shape, TextLook, Thing } from '../model';
 import type { Family } from '../shapes/place';
 import type { Commands } from './commands';
 import type { Editor } from './editor';
+import { mindOf } from './minds';
+import { AWAY } from './sideArrows';
 
 /** Large enough to be read where the whole page is seen, on a phone screen as on a small box. */
 export const nameSize = (width: number): number =>
@@ -71,17 +73,26 @@ export function endsTyping(
 ): boolean {
   if (key !== 'Enter') return key === 'Escape';
   if (ctrlKey || metaKey) return true;
-  if (shiftKey || !isOnlyName(editor.scene().family, id)) return false;
+  if (shiftKey) return false;
+  // One after the other, without a hand on the mouse
+  if (mindOf(editor.page(), id) !== undefined) return true;
+  if (!isOnlyName(editor.scene().family, id)) return false;
   named.set(editor, id);
   return true;
 }
-/** Where Tab goes on from a text: from the name of a screen to the next screen. */
-export const nextAfter =
-  (editor: Editor, commands: Commands) =>
-  (id: string, by: 1 | -1): void => {
-    if (by === 1 && isOnlyName(editor.scene().family, id)) commands.addChild();
+/** What the field does with the page around it. */
+export const aroundTyping = (editor: Editor, commands: Commands) => ({
+  grown: (): void => commands.show(2 * AWAY),
+  drop: (id: ThingId): boolean => commands.dropEmpty(id),
+  /** Where Tab goes on from a text: from the name of a screen to the next screen, and in a mind map to a new branch. */
+  next(id: string, by: 1 | -1): void {
+    if (mindOf(editor.page(), id) !== undefined) {
+      if (by === 1) commands.branchOut('child', editor.selection()[0]);
+      else commands.chooseTrunk();
+    } else if (by === 1 && isOnlyName(editor.scene().family, id)) commands.addChild();
     else commands.typeNext(id, by);
-  };
+  },
+});
 
 /** What has something in it. */
 const filled = (page: Page): Set<string | undefined> =>

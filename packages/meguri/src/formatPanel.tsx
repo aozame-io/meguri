@@ -44,6 +44,7 @@ import { OnLinePart } from './lineTextPart';
 import { LookPart } from './lookPart';
 import { LoosePart } from './loosePart';
 import { MeaningPart } from './meaningPart';
+import { MindPart } from './mindPart';
 import { MotionPart } from './motionPart';
 import { NewFramePart } from './newFramePart';
 import { OpeningPart } from './openingPart';
@@ -154,6 +155,7 @@ export function FormatPanel({
         <SketchPart editor={editor} words={words} />
       ) : null}
       <NewFramePart editor={editor} commands={commands} words={words} />
+      <MindPart commands={commands} words={words} />
       {single === undefined || screens === undefined || !isScreen ? null : (
         <ScreenPart editor={editor} words={words} shape={single} screens={screens} />
       )}

@@ -24,6 +24,8 @@ export type Arranged = Handed & {
   readonly stack?: Stack | undefined;
   /** How it finds places by itself for what lies in it. A stack has a way of its own. */
   readonly ordering?: Ordering | undefined;
+  /** Whether it is the middle of a mind map: all that comes from it by lines stays in order on both sides of it. */
+  readonly mind?: boolean | undefined;
   readonly sizing?: Sizing | undefined;
   /** In a stack with columns: over how many of them it goes. */
   readonly span?: number | undefined;

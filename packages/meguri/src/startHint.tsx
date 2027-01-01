@@ -39,7 +39,12 @@ export function StartHint({ stage, words, templates, onWrite, onTable }: StartHi
         <div className={s['start-others']}>
           {/* Those files have no words for it */}
           {format === 'md' || format === 'flow' ? null : (
-            <Button onClick={onTable}>{words.newTable}</Button>
+            <>
+              <Button onClick={() => stage.commands.beginMind(words.mindTopic)}>
+                {words.newMind}
+              </Button>
+              <Button onClick={onTable}>{words.newTable}</Button>
+            </>
           )}
           {/* One that belongs to a file stays what it is */}
           {pages.length > 1 || format !== undefined ? null : (

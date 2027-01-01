@@ -88,6 +88,7 @@ export const fresh = (shape: Shape, change: Partial<Shape>): Shape => ({
   role: undefined,
   told: undefined,
   means: undefined,
+  mind: undefined,
   exports: undefined,
   ready: undefined,
   note: undefined,
@@ -151,7 +152,7 @@ function continuedTo(
 
 export type ContinuingOptions = {
   /** Moves the sheet as far as is needed to see what is chosen, with that much around it. */
-  show: (gap: number) => void;
+  show: (gap?: number) => void;
   /** What steps the workflows of the app have, when it has some. */
   workflow: (() => WorkflowRules | undefined) | undefined;
   /** What stands on a side instead of a copy. `true` when it was put there. */

@@ -28,7 +28,8 @@ const write = (all: Told, from: string, to: string): void => {
 const grow = (all: Told, from: string, label: string, form = 'rectangle'): void => {
   const { id, parent = '', box } = all.shape(from);
   const made = {
-    ...newShape(form, thingId(parent), { ...box, x: box.x + 200 }),
+    // A map goes by what is seen: lower than all of them, it is the last one
+    ...newShape(form, thingId(parent), { ...box, x: box.x + 200, y: box.y + 500 }),
     text: richOf(label),
   };
   const line = newLine(thingId(parent), endAt(id), endAt(made.id), 'around');
@@ -133,7 +134,8 @@ describe('what is changed on the page', () => {
       all.editor.edit((page) => withLine(page, [id], { from }));
     });
     expect(text).toBe(
-      TEXT.replace('\n      Green', '').replace('fa-leaf)', 'fa-leaf)\n      Green'),
+      // It stood higher than the other one that is there
+      TEXT.replace('\n      Green', '').replace('Origins', 'Origins\n      Green'),
     );
   });
   test('is another form', () => {

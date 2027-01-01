@@ -75,7 +75,7 @@ Colors stay in the drawing for the kinds from `c4-beta` on. Beginnings with `-be
 
 - **ER and class diagrams**: rows of a table and members of a class come into the text too, with their keys and types.
 - **Sequence diagrams**: the higher message comes first in the text. A message that you draw in a frame is told in that frame.
-- **Mind maps**: join a shape to another one with a line, and it comes from that one.
+- **Mind maps**: join a shape to another one with a line, and it comes from that one. They come into the text in the order that you see, from the top. [Mind maps](arrange.md#mind-maps) has the keys.
 - **Gantt charts**: drag a bar or its ends to change its dates. Tasks that wait for it (`after`) go with it. Drag it up or down to put it in another row or section. The arrow keys move it by a day or a row. A copy of a bar is a new task.
 - **C4 diagrams**: a box says its name, then what it is and what it is made with (`[Container: Go]`), then what it does. Boxes and boundaries can be dragged to another boundary.
 
