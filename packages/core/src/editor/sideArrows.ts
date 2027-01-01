@@ -7,6 +7,7 @@ import type { Scene } from '../draw/scene';
 import { awayFromWay } from '../lines/bends';
 import type { Side } from './edits';
 import { grip, reachOf } from './grips';
+import { isLeftOf, mindOf } from './minds';
 import { stackAround } from './stackParts';
 
 /** The frame of the chosen things, on the screen: turned with the shape when it is only one. */
@@ -21,9 +22,17 @@ const SIDES: readonly { side: Side; handle: Handle; by: ScreenPoint; turn: numbe
 /** How far beside the frame the arrows stand that begin a line. */
 export const AWAY = 24;
 
-/** In an auto layout the ones before and behind stand where these arrows would be, and a press is meant for them. */
+/**
+ * In an auto layout the ones before and behind stand where these arrows would be, and a press is meant for them. Beside
+ * a folded branch stands how many are in it.
+ */
 function sidesFree(scene: Scene, id: string | undefined): typeof SIDES {
   const thing = scene.family.byId.get(id ?? '');
+  if (thing?.kind === 'shape' && thing.collapsed) {
+    const root = mindOf(scene.page, id)?.root;
+    const folded = root && (isLeftOf(root, thing) ? 'w' : 'e');
+    return SIDES.filter(({ side }) => side !== folded);
+  }
   const way = thing?.kind === 'shape' ? stackAround(scene.family, thing)?.stack?.way : undefined;
   if (way === undefined) return SIDES;
   return SIDES.filter(({ by }) => (way === 'row' ? by.x : by.y) === 0);

@@ -69,6 +69,7 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'Kinds Of Lines': '線の種類',
     'Organization Chart': '組織図',
     'Tree By Keyboard': 'キーボードで木を伸ばす',
+    'Mind Map': 'マインドマップ',
     'As Xml': 'XML で編集',
     'First Flow': '最初の流れ図',
     'On Paper': '紙に印刷する',

@@ -9,6 +9,7 @@ import { AroundItems } from './aroundItems';
 import { copyPicture } from './downloads';
 import type { ItemsProps } from './drawingMenu';
 import { keysOf } from './keyNames';
+import { MindItems } from './mindPart';
 import type { DiagramWords } from './words';
 
 export function PictureItem({ stage, words, onFailed }: ItemsProps) {
@@ -128,7 +129,8 @@ export function MoreOfThings(props: ItemsProps) {
           onClick={() => commands.chooseHome()}
         />
       ) : null}
-      {commands.hasTrunk() ? (
+      <MindItems commands={commands} words={words} />
+      {commands.hasTrunk() && commands.mind() === undefined ? (
         <>
           <MenuItem
             title={words.addChild}

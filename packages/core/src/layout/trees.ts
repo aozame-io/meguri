@@ -156,6 +156,29 @@ function halfOf(rooms: readonly number[]): number {
   return best;
 }
 
+/** What comes from the root on the right of it, and then what is on its left. The root stands at the beginning of both axes. */
+export function onBothSides(
+  nodes: readonly Size[],
+  { root, next }: Pick<Tree, 'root' | 'next'>,
+  sides: readonly [right: readonly number[], left: readonly number[]],
+  gap: number,
+): Places {
+  const all: Places = nodes.map(() => ({ x: 0, y: 0 }));
+  sides.forEach((own, side) => {
+    const branches = next.with(root, own);
+    const { order } = walkFrom([root], branches);
+    const places = placed(
+      { root, next: branches, order },
+      { nodes: lying(nodes), gap, isHung: false },
+    );
+    order.forEach((node) => {
+      const { x, y } = places[node] ?? { x: 0, y: 0 };
+      all[node] = { x: side === 0 ? y : 0 - y, y: x };
+    });
+  });
+  return all;
+}
+
 /** The first one in the middle, and what comes from it on both sides. */
 export const mindMap = (graph: Graph): Places =>
   inParts(graph, (part) => {
@@ -170,19 +193,5 @@ export const mindMap = (graph: Graph): Places =>
     });
     const first = next[root] ?? [];
     const half = halfOf(first.map((node) => rooms.get(node) ?? 0));
-    const nodes = lying(part.nodes);
-    const sides = [first.slice(0, half), first.slice(half)].map((own) => {
-      const branches = next.with(root, own);
-      const { order: seen } = walkFrom([root], branches);
-      const places = placed({ root, next: branches, order: seen }, { nodes, gap, isHung: false });
-      return { seen, places: swapped(places) };
-    });
-    const all: Places = part.nodes.map(() => ({ x: 0, y: 0 }));
-    sides.forEach(({ seen, places }, side) => {
-      seen.forEach((node) => {
-        const { x, y } = places[node] ?? { x: 0, y: 0 };
-        all[node] = { x: side === 0 ? x : 0 - x, y };
-      });
-    });
-    return all;
+    return onBothSides(part.nodes, tree, [first.slice(0, half), first.slice(half)], gap);
   });

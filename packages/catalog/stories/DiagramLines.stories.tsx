@@ -107,3 +107,9 @@ export const TreeByKeyboard: Story = {
   args: { label: 'A release', defaultDiagram: tree },
   play: inEnglish(plays.growTree),
 };
+
+/** A mind map from an empty page: Tab adds a branch to the chosen shape, Enter one beside it. Everything finds its place and its color by itself, and Ctrl+. folds a branch away. */
+export const MindMap: Story = {
+  args: { label: 'New drawing', defaultDiagram: samples.empty },
+  play: inEnglish(plays.growMind),
+};

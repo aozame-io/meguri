@@ -42,6 +42,8 @@ function onHandle(tools: DragTools, commands: Commands, at: Pressed): Drag | und
   if (grip === null) return undefined;
   const { handle, side, turn, lean, end, bend, text, fold } = grip.dataset;
   if (fold !== undefined) {
+    if (grip.dataset['branch'] !== undefined)
+      return onClick(() => void commands.foldBranch(sure(ThingId, fold)));
     const isOpen = grip.dataset['open'] !== undefined;
     return onClick(() => commands.fold(isOpen, [sure(ThingId, fold)]));
   }

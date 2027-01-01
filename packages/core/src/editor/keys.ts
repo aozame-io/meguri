@@ -38,6 +38,8 @@ export type KeyOptions = {
   isLimited?: (() => boolean) | undefined;
   /** Whether only the tables of a database are drawn. */
   isOfTables: () => boolean;
+  /** Whether Tab only goes through the drawing to what follows it. */
+  isPassing?: (() => boolean) | undefined;
 };
 
 /** What is left there: nothing gives a table another size or look, and no letter begins to type. */
@@ -227,6 +229,19 @@ export function takeTool(
   return true;
 }
 
+/** In a mind map the keys are for its branches: Tab and Enter let it grow, and the arrows go through it. */
+function mindKey({ editor, commands, isPassing }: KeyOptions, event: KeyboardEvent): boolean {
+  const { key, shiftKey } = event;
+  if (event.altKey || editor.state().fixed || commands.mind() === undefined) return false;
+  if (event.ctrlKey || event.metaKey) return key === '.' && commands.foldBranch();
+  if (key === 'Tab' && isPassing?.() === true) return false;
+  if (key === 'Tab') return shiftKey ? commands.chooseTrunk() : commands.branchOut('child');
+  if (shiftKey) return false;
+  if (key === 'Enter') return commands.branchOut('sibling');
+  const way = ARROWS[key];
+  return way !== undefined && commands.stepInMind(way);
+}
+
 /** With Alt, Enter lets a tree grow: one more under the chosen shape, or with Shift beside it. */
 function branch({ editor, commands }: KeyOptions, { key, shiftKey }: KeyboardEvent): boolean {
   if (key !== 'Enter' || editor.state().fixed || editor.selection().length === 0) return false;
@@ -247,7 +262,7 @@ export function pressKey(options: KeyOptions, event: KeyboardEvent): boolean {
   if (piecingKey(editor, commands, event)) return true;
   if (blendingKey(editor, event)) return true;
   if (croppingKey(editor, commands, event)) return true;
-  if (arrow(options, event)) return true;
+  if (mindKey(options, event) || arrow(options, event)) return true;
   if (event.ctrlKey || event.metaKey) return withCtrl(options, event);
   if (event.altKey) return branch(options, event) || lineUp(options, event);
   if (event.shiftKey && (event.code === 'Digit1' || event.code === 'Digit2')) {

@@ -43,6 +43,7 @@ import { spotOfComment } from './pins';
 /** What the buttons and the keys do. */
 import { nudged } from './planning';
 import { portCommands } from './portEdits';
+import { removeChosen } from './removing';
 import { replaceCommands } from './replacing';
 import { rulerCommands } from './ruling';
 import { scaleCommands } from './scaling';
@@ -58,7 +59,7 @@ import { slotAt, slotted, steppedInStack } from './stacks';
 import { likeStandard, standardCommands } from './standard';
 import { styleCommands } from './styles';
 import { tableCommands } from './tableCommands';
-import { cellsAmong, cleared, wholeTables } from './tableEdits';
+import { wholeTables } from './tableEdits';
 import { tagCommands } from './tags';
 import { tellingCommands } from './telling';
 import { themeCommands } from './theming';
@@ -201,6 +202,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     ...growing(editor, {
       show,
       withNew,
+      center,
       workflow: options.workflow,
       onSide: (side, id) => options.only?.() !== undefined && dataTables.referOnSide(id, side),
     }),
@@ -251,9 +253,7 @@ export function createCommands(editor: Editor, options: CommandOptions) {
     },
     remove(): void {
       if (dataTables.endRelation()) return;
-      editor.edit((page) => cleared(page, editor.selection()), {
-        select: cellsAmong(editor.scene().family, editor.selection()),
-      });
+      removeChosen(editor);
     },
     selectAll(): void {
       editor.select(order());

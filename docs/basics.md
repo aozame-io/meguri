@@ -105,6 +105,20 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 | Ctrl+Alt+A              | Selects the same part of the other frames and variants too                  |
 | Shift+F10, the menu key | The menu of what is chosen                                                  |
 
+### Keys in a mind map
+
+In a [mind map](arrange.md#mind-maps) these keys do something else while a shape is chosen. To leave the drawing with Tab, press Esc first. Who comes to the drawing with Tab goes on through it with Tab until another key is pressed.
+
+| Key               | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| Tab               | Adds a branch to the chosen shape                       |
+| Enter             | Ends the writing; then adds one beside the chosen shape |
+| Shift+Enter       | A new line while you write                              |
+| Shift+Tab         | Chooses what the shape comes from                       |
+| Arrow keys        | Go through the map                                      |
+| Ctrl+.            | Folds the branch, or opens it                           |
+| Delete, Backspace | Deletes the shape with all that comes from it           |
+
 ### Keys to add and arrange shapes
 
 | Key                        | What it does                                                                                   |

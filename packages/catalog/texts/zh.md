@@ -676,6 +676,10 @@ CSV 文件会成为可以编辑的表格，按键与电子表格软件相同，�
 
 不用鼠标也能扩展树形图：按 Alt+Enter 在所选图形的下级添加图形，按 Alt+Shift+Enter 在同级添加，连线与其他的一致。按 Alt+方向键可以移到附近的图形。
 
+## diagrams-lines--mind-map
+
+从空白页面制作思维导图。按 Tab 从所选图形添加分支，按 Enter 添加同级分支。位置和颜色会自动确定，按 Ctrl+. 可折叠分支。
+
 ## diagrams-shapes
 
 `DiagramEditor` 图形列表中的图形。

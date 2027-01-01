@@ -29,6 +29,7 @@ const MASKS = 'meguriMask';
 const STAYS = 'meguriStays';
 const STARTS = 'meguriStarts';
 const SECTION = 'meguriSection';
+const MIND = 'meguriMind';
 const FLOATS = 'meguriFloats';
 const SPAN = 'meguriSpan';
 const MODE = 'meguriMode';
@@ -51,6 +52,7 @@ export const readArranged: Read<Arranged> = (value, at) => {
     ...readHanded(value, at),
     stack: get('stack', readStack, undefined),
     ordering: get('ordering', readOrdering, undefined),
+    mind: get('mind', flag, undefined),
     sizing: get('sizing', readSizing, undefined),
     span: get('span', (count, on) => soundSpan(number(count, on)), undefined),
     floats: get('floats', flag, undefined),
@@ -111,6 +113,7 @@ export function clipsOf(
     | 'clips'
     | 'floats'
     | 'masks'
+    | 'mind'
     | 'mode'
     | 'motion'
     | 'repeats'
@@ -133,6 +136,7 @@ export function clipsOf(
     ...(find(CLIPS) === '1' ? { clips: true } : {}),
     ...(find(MASKS) === '1' ? { masks: true } : {}),
     ...(scrolls === undefined ? {} : { scrolls }),
+    ...(find(MIND) === '1' ? { mind: true } : {}),
     ...(find(STAYS) === '1' ? { stays: true } : {}),
     ...(find(SECTION) === '1' ? { section: true } : {}),
     ...(find(STARTS) === '1' ? { starts: true } : {}),
@@ -145,6 +149,7 @@ export function clipsOf(
 export const clipsIn = ({
   clips,
   masks,
+  mind,
   scrolls,
   stays,
   section,
@@ -164,6 +169,7 @@ export const clipsIn = ({
   ...tiltIn(tilt),
   [CLIPS]: clips === true ? '1' : undefined,
   [MASKS]: masks === true ? '1' : undefined,
+  [MIND]: mind === true ? '1' : undefined,
   [SCROLLS]: scrolls,
   [STAYS]: stays === true ? '1' : undefined,
   [SECTION]: section === true ? '1' : undefined,

@@ -12,7 +12,7 @@ import { holdBringing } from './bringing';
 import { createCommands } from './commands';
 import { croppedIn } from './cropping';
 import { holdClicks } from './doubleClick';
-import { nextAfter } from './drafts';
+import { aroundTyping } from './drafts';
 import type { DragTools } from './drags';
 import { createEditor } from './editor';
 import { watchFocus } from './focusLine';
@@ -147,7 +147,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
         byKeys: byKeys(),
       }),
     done: () => host.focus({ preventScroll: true }),
-    next: nextAfter(editor, commands),
+    ...aroundTyping(editor, commands),
     isPlain: isOfTables,
   });
   const tools: DragTools = {
@@ -229,7 +229,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage {
     signal,
   });
   drawn.hold(pointOf, signal);
-  watchFocus(host, onDraw, signal);
+  watchFocus(host, (at) => editor.state().typing !== undefined && !isOwn(at), onDraw, signal);
   const { whole = null, search } = options;
   holdKeys(host, {
     editor,

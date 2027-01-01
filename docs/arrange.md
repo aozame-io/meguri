@@ -69,6 +69,22 @@ The editor can find places for scattered shapes by the lines between them. Choos
 
 A container can always arrange what is in it. Choose it, and pick a way under “Arrange what is in it” in the part “Container” of the format panel. Whenever you put something in or join it, everything finds its place again. “By hand” ends it.
 
+## Mind maps
+
+A mind map begins with one word in the middle, and grows while you think. Everything in it finds its own place.
+
+- **Begin one**: press “Make a mind map” on an empty page. Or choose any shape, and “Make it a mind map” under “More” in its menu.
+- **Add a branch**: press Tab, write, and press Enter to finish. Enter once more adds the next one beside it.
+- **Add one with the pointer**: press an arrow at the side of the chosen shape.
+- **Hang a branch somewhere else**: drag it onto another shape. What comes from it goes along.
+- **Change the order, or the side**: drag it above or below another one, or over the middle.
+- **Fold a branch**: press Ctrl+. (a period). A number shows how many are hidden, and a press on it opens them.
+- **Delete a branch**: what comes from it goes too.
+
+Each branch from the middle gets a color of its own. All the keys are in [the basics](basics.md#keys-in-a-mind-map).
+
+To place the shapes by hand, take the mark from “Arrange by itself” in the format panel.
+
 ## Containers
 
 A container holds shapes under a title: a lane of a process, for example, or the parts of a system.
