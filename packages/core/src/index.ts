@@ -23,6 +23,7 @@ export { drawVideo, videoKinds, type VideoKind, type VideoOptions } from './draw
 export { drawPicture, type PictureOptions } from './draw/picture';
 export { drawPng, type Painter, type PngOptions } from './draw/png';
 export { drawPptx, type PptxOptions } from './pptx/pptx';
+export { drawXlsx, type SheetCell, type SheetTable } from './xlsx/xlsx';
 export { archiveOf, drawExports, type ExportedFile, type ExportOptions } from './draw/exports';
 export type { Exported } from './exported';
 export { diagramFromText, type FromTextOptions } from './written/fromText';

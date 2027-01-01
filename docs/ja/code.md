@@ -123,6 +123,7 @@ if (site !== undefined)
 - **`drawExports`**: 図形に付けた書き出しの設定どおりに画像を作り、`name` と `file`（`Blob`）の組を返します。`only` に id を渡すと、その図形の分だけを作ります。
 - **`archiveOf(files)`**: `drawExports` や `siteFiles` が返したものを、1 つの ZIP にまとめます。
 - **`drawPptx`**: すべてのページを `.pptx` ファイル（`Blob`）にします。`names` で、レイアウトの名前と、空の枠の案内の文字を渡せます。
+- **`drawXlsx`**: 文字の表を `.xlsx` ファイル（`Blob`）にします。列の名前は、スクロールしても見えたままです。文字が計算式として扱われることはありません。
 
 ### 画像に数式を入れる
 

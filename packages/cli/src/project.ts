@@ -2,11 +2,13 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
-import { MOST } from '@meguri-dev/core';
+import { drawXlsx, MOST } from '@meguri-dev/core';
 import {
   decoded,
   findingsOf,
   isRead,
+  matrixOf,
+  matrixText,
   newProject,
   PROJECT_FILE,
   projectWords,
@@ -20,6 +22,7 @@ import {
   type ProjectFile,
 } from '@meguri-dev/project';
 
+import { languageIn } from './documents';
 import { put, ToldError } from './files';
 
 const FILES = 2000;
@@ -121,14 +124,40 @@ async function projectSchedule(folder: string): Promise<string> {
   return chart;
 }
 
-/** `new <folder> <name>`, `schedule <folder>`, or only the folder. */
-export async function onProject(names: readonly string[], out: string | undefined): Promise<Told> {
+/** The table from the requirements to the tests: a workbook, or Markdown. */
+async function projectMatrix(
+  folder: string,
+  out: string | undefined,
+  lang: string | undefined,
+): Promise<string> {
+  if (out !== undefined && !/\.(?:xlsx|md)$/iu.test(out))
+    throw new ToldError(`${out}: the table is saved as .xlsx or .md`);
+  // The documents are in Japanese
+  const own = projectWords[languageIn(lang) ?? 'ja'];
+  const matrix = matrixOf(readProject(await filesOf(folder), today()), own);
+  if (matrix.rows.length === 0) throw new ToldError('there are no requirements yet');
+  if (out === undefined) return matrixText(matrix);
+  const file = await drawXlsx({ name: own.matrix, ...matrix, kept: 2 });
+  await put(
+    out,
+    /\.md$/iu.test(out) ? matrixText(matrix) : new Uint8Array(await file.arrayBuffer()),
+  );
+  return out;
+}
+
+/** `new <folder> <name>`, `rtm <folder>`, `schedule <folder>`, or only the folder. */
+export async function onProject(
+  names: readonly string[],
+  out: string | undefined,
+  lang?: string,
+): Promise<Told> {
   const [first, folder, ...title] = names;
   if (first === undefined) throw new ToldError('name the folder of the project');
   if (folder === undefined) return tellProject(first);
   if (first === 'new') return { text: await beginProject(folder, title.join(' ')), isSound: true };
+  if (first === 'rtm') return { text: await projectMatrix(folder, out, lang), isSound: true };
   if (first !== 'schedule')
-    throw new ToldError(`project ${first}: it is new, schedule or a folder`);
+    throw new ToldError(`project ${first}: it is new, rtm, schedule or a folder`);
   const chart = await projectSchedule(folder);
   if (out === undefined) return { text: chart, isSound: true };
   await put(out, chart);

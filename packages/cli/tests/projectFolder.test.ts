@@ -4,6 +4,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { readDiagram } from '@meguri-dev/core';
+
 import { onProject } from '../src/project';
 
 let folder = '';
@@ -52,9 +54,24 @@ test('the days of the tasks are a chart, also in a file', async () => {
   expect(text).toBe(out);
   expect(await Bun.file(out).text()).toContain('作る :');
 });
+test('the table from the requirements to the tests is a workbook, or Markdown', async () => {
+  await onProject(['new', folder, '在庫'], undefined);
+  const out = join(folder, 'rtm.xlsx');
+  await expect(onProject(['rtm', folder], out)).rejects.toThrow('no requirements yet');
+  await Bun.write(join(folder, '01_要件定義', '要件一覧.csv'), '番号,要件\nREQ-001,見る\n');
+  const made = await onProject(['rtm', folder], out);
+  expect(made.text).toBe(out);
+  const { pages } = await readDiagram(new File([await Bun.file(out).bytes()], 'rtm.xlsx'));
+  expect(pages[0]?.cells?.rows[1]?.slice(0, 2)).toEqual(['REQ-001', '見る']);
+  const { text } = await onProject(['rtm', folder], undefined, 'en');
+  expect(text).toContain('| Requirement ID | Requirement |');
+  await expect(onProject(['rtm', folder], join(folder, 'a.pdf'))).rejects.toThrow('.xlsx or .md');
+});
 test('a folder without one, or none at all, is refused', async () => {
   await expect(onProject([], undefined)).rejects.toThrow('name the folder');
   await expect(onProject([folder], undefined)).rejects.toThrow('has no プロジェクト.md');
   await expect(onProject([join(folder, 'gone')], undefined)).rejects.toThrow('no folder');
-  await expect(onProject(['make', folder], undefined)).rejects.toThrow('new, schedule or a folder');
+  await expect(onProject(['make', folder], undefined)).rejects.toThrow(
+    'new, rtm, schedule or a folder',
+  );
 });

@@ -20,7 +20,7 @@ import { tellDocument } from './telling';
 type Language = NonNullable<DocumentOptions['language']>;
 const LANGUAGES = ['en', 'ja', 'zh'] as const satisfies readonly Language[];
 /** What `--lang` says. */
-function languageIn(name: string | undefined): Language | undefined {
+export function languageIn(name: string | undefined): Language | undefined {
   const found = LANGUAGES.find((one) => one === name);
   if (name !== undefined && found === undefined)
     throw new ToldError(`--lang is one of ${LANGUAGES.join(', ')}`);

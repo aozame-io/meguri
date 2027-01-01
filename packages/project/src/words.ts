@@ -6,6 +6,19 @@ export type ProjectWords = {
   readonly kinds: Readonly<Record<Kind, string>>;
   /** With what it is about, such as numbers or a day. */
   readonly findings: Readonly<Record<FindingKind, (about: string) => string>>;
+  /** The table that leads from the requirements to the tests. */
+  readonly matrix: string;
+  readonly requirement: string;
+  readonly sort: string;
+  readonly priority: string;
+  /** What is still to be done for a requirement. */
+  readonly left: string;
+  readonly noDesign: string;
+  readonly noTest: string;
+  readonly none: string;
+  readonly notBegun: string;
+  readonly held: string;
+  readonly notRun: string;
 };
 
 const en: ProjectWords = {
@@ -36,6 +49,17 @@ const en: ProjectWords = {
     lateStart: (about) => `Should have begun on ${about}`,
     lateIssue: (about) => `Should have been settled by ${about}`,
   },
+  matrix: 'Traceability matrix',
+  requirement: 'Requirement',
+  sort: 'Kind',
+  priority: 'Priority',
+  left: 'Left to do',
+  noDesign: 'No design',
+  noTest: 'No test',
+  none: 'None',
+  notBegun: 'Not begun',
+  held: 'Held',
+  notRun: 'Not run',
 };
 const ja: ProjectWords = {
   kinds: {
@@ -65,6 +89,17 @@ const ja: ProjectWords = {
     lateStart: (about) => `${about} に始まる予定でした`,
     lateIssue: (about) => `期限は ${about} でした`,
   },
+  matrix: '要件の対応表',
+  requirement: '要件',
+  sort: '分類',
+  priority: '優先度',
+  left: '残り',
+  noDesign: '設計なし',
+  noTest: 'テストなし',
+  none: 'なし',
+  notBegun: 'まだ',
+  held: '保留',
+  notRun: '未実施',
 };
 const zh: ProjectWords = {
   kinds: {
@@ -94,6 +129,17 @@ const zh: ProjectWords = {
     lateStart: (about) => `应于 ${about} 开始`,
     lateIssue: (about) => `期限为 ${about}`,
   },
+  matrix: '需求追溯矩阵',
+  requirement: '需求',
+  sort: '分类',
+  priority: '优先级',
+  left: '剩余事项',
+  noDesign: '没有设计',
+  noTest: '没有测试',
+  none: '无',
+  notBegun: '未开始',
+  held: '搁置',
+  notRun: '未执行',
 };
 export const projectWords = { en, ja, zh };
 

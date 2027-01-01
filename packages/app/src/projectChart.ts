@@ -1,4 +1,4 @@
-/** Where the bars of the tasks stand in the picture of a Gantt chart. */
+/** Where the bars of a Gantt chart, and the boxes of a tree, stand in their pictures. */
 import type { Task } from '@meguri-dev/project';
 import type { Diagram } from 'meguri/preact';
 
@@ -15,11 +15,15 @@ export type Chart = { readonly picture: string; readonly bars: readonly Bar[] };
 
 const DAY = 86_400_000;
 
-export function barsOf(
-  { pages }: Diagram,
-  picture: string,
-  tasks: readonly Task[],
-): readonly Bar[] {
+export type Spot = {
+  readonly key: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+/** Where each shape that was made from a text is in the picture, by the name it has in the text. */
+export function spotsOf({ pages }: Diagram, picture: string): readonly Spot[] {
   const shapes = (pages[0]?.things ?? []).flatMap((thing) =>
     thing.kind === 'shape' ? [thing] : [],
   );
@@ -27,21 +31,30 @@ export function barsOf(
   const [left = 0, top = 0] = (/viewBox="(?<box>[^"]*)"/u.exec(picture)?.groups?.['box'] ?? '')
     .split(' ')
     .map(Number);
-  const ticks = shapes.flatMap(({ told, box }) => {
-    const { from, to } = /^tick (?<from>\d+) (?<to>\d+)$/u.exec(told?.key ?? '')?.groups ?? {};
+  return shapes.flatMap(({ told, box }) => {
+    const { width, height } = box;
+    return told?.key === undefined
+      ? []
+      : [{ key: told.key, x: x + box.x - left, y: y + box.y - top, width, height }];
+  });
+}
+
+export function barsOf(diagram: Diagram, picture: string, tasks: readonly Task[]): readonly Bar[] {
+  const spots = spotsOf(diagram, picture);
+  const ticks = spots.flatMap(({ key, width }) => {
+    const { from, to } = /^tick (?<from>\d+) (?<to>\d+)$/u.exec(key)?.groups ?? {};
     return from === undefined || to === undefined
       ? []
-      : [{ days: (Number(to) - Number(from)) / DAY, box }];
+      : [{ days: (Number(to) - Number(from)) / DAY, width }];
   });
   const days = ticks.reduce((sum, tick) => sum + tick.days, 0);
   if (days <= 0) return [];
-  const day = ticks.reduce((sum, { box }) => sum + box.width, 0) / days;
-  return shapes.flatMap(({ told, box }) => {
-    const id = /^task (?<id>\S+)$/u.exec(told?.key ?? '')?.groups?.['id'];
+  const day = ticks.reduce((sum, { width }) => sum + width, 0) / days;
+  return spots.flatMap(({ key, x, y, width, height }) => {
+    const id = /^task (?<id>\S+)$/u.exec(key)?.groups?.['id'];
     const [task, other] = tasks.filter(({ item }) => item.id === id);
     // Which one of two with the same number is meant cannot be told
     if (task === undefined || other !== undefined) return [];
-    const { width, height } = box;
-    return [{ task, x: x + box.x - left, y: y + box.y - top, width, height, day }];
+    return [{ task, x, y, width, height, day }];
   });
 }
