@@ -1,7 +1,7 @@
 /** The words of the view of a project. */
 import { projectWords, type ProjectWords } from '@meguri-dev/project';
 
-import type { NotMoved } from './projectDays';
+import type { NotWritten } from './projectTable';
 import type { Language } from './words';
 
 export type ProjectViewWords = ProjectWords & {
@@ -35,7 +35,25 @@ export type ProjectViewWords = ProjectWords & {
   readonly howToMove: string;
   readonly moved: (id: string, days: string) => string;
   readonly takeBack: string;
-  readonly notMoved: Readonly<Record<NotMoved, string>>;
+  readonly notMoved: Readonly<Record<NotWritten, string>>;
+  /** The same for what something comes from. */
+  readonly notLinked: Readonly<Record<NotWritten, string>>;
+  readonly asTable: string;
+  readonly asTree: string;
+  readonly onlyOpen: string;
+  readonly nothingOpen: string;
+  readonly toExcel: string;
+  readonly link: (id: string, kind: string) => string;
+  /** The title of what belongs to a requirement at a step. */
+  readonly linksOf: (id: string, kind: string) => string;
+  readonly aboutLinks: string;
+  readonly throughOthers: string;
+  readonly nothingYet: string;
+  readonly seek: string;
+  readonly openFile: string;
+  readonly cancel: string;
+  readonly close: string;
+  readonly save: string;
   readonly nothingToMend: string;
   readonly nothingToMendText: string;
   readonly number: string;
@@ -44,12 +62,8 @@ export type ProjectViewWords = ProjectWords & {
   readonly place: string;
   readonly noRequirements: string;
   readonly noRequirementsText: string;
-  readonly none: string;
-  readonly notBegun: string;
   readonly test: string;
   readonly all: string;
-  readonly held: string;
-  readonly notRun: string;
   readonly bugs: string;
   readonly perSize: (count: string) => string;
   readonly aboutSize: string;
@@ -71,7 +85,7 @@ const en: ProjectViewWords = {
   views: 'What is shown',
   progress: 'Progress',
   toMend: (count) => `To put right (${String(count)})`,
-  links: 'From requirements to tests',
+  links: 'Traceability (RTM)',
   quality: 'Tests and bugs',
   done: 'Done',
   planned: (part) => `${part} was planned by today`,
@@ -91,8 +105,29 @@ const en: ProjectViewWords = {
   notMoved: {
     refused: 'Nothing was changed: the app was not allowed to write into the file.',
     changed: 'The file says something else by now. It was read again, and nothing was changed.',
-    notMoved: 'The days could not be written into the file.',
+    notWritten: 'The days could not be written into the file.',
   },
+  notLinked: {
+    refused: 'Not all was changed: the app was not allowed to write into the file.',
+    changed:
+      'A file says something else by now. They were read again: look once more at what is linked.',
+    notWritten: 'This could not be written into the file.',
+  },
+  asTable: 'Table',
+  asTree: 'Tree',
+  onlyOpen: 'Only what is left to do',
+  nothingOpen: 'Nothing is left to do',
+  toExcel: 'Save for Excel',
+  link: (id, kind) => `Link ${id}: ${kind}`,
+  linksOf: (id, kind) => `${kind} of ${id}`,
+  aboutLinks: 'What is ticked says in its own file that it comes from this requirement.',
+  throughOthers: 'by way of a design',
+  nothingYet: 'There is none yet. Write one into its file first, with a number.',
+  seek: 'Search by number or name',
+  openFile: 'Open',
+  cancel: 'Cancel',
+  close: 'Close',
+  save: 'Save',
   nothingToMend: 'Nothing is missing',
   nothingToMendText: 'All that has begun is linked, and nothing is late.',
   number: 'Number',
@@ -101,12 +136,8 @@ const en: ProjectViewWords = {
   place: 'File and line',
   noRequirements: 'No requirements yet',
   noRequirementsText: 'Write them into 要件一覧.csv, each with a number such as REQ-001.',
-  none: 'None',
-  notBegun: 'Not begun',
   test: 'Test',
   all: 'All',
-  held: 'Held',
-  notRun: 'Not run',
   bugs: 'Bugs found',
   perSize: (count) => `${count} per 1,000 lines`,
   aboutSize:
@@ -128,7 +159,7 @@ const ja: ProjectViewWords = {
   views: '表示',
   progress: '進み具合',
   toMend: (count) => `直すところ（${String(count)}）`,
-  links: '要件からテストまで',
+  links: '要件の対応表（RTM）',
   quality: 'テストとバグ',
   done: '全体の進み',
   planned: (part) => `今日までの予定は ${part}`,
@@ -148,8 +179,29 @@ const ja: ProjectViewWords = {
   notMoved: {
     refused: 'ファイルへの書き込みが許可されなかったので、何も変えていません。',
     changed: 'ファイルの内容がほかで変わっていたので、読み直しました。予定は変えていません。',
-    notMoved: 'ファイルに日付を書き込めませんでした。',
+    notWritten: 'ファイルに日付を書き込めませんでした。',
   },
+  notLinked: {
+    refused: 'ファイルへの書き込みが許可されなかったので、変えていないものがあります。',
+    changed:
+      'ファイルの内容がほかで変わっていたので、読み直しました。つながりをもう一度確かめてください。',
+    notWritten: 'ファイルに書き込めませんでした。',
+  },
+  asTable: '表',
+  asTree: 'ツリー',
+  onlyOpen: '残りのある要件だけ',
+  nothingOpen: '残りはありません',
+  toExcel: 'Excel 用に保存',
+  link: (id, kind) => `${id} の${kind}をつなぐ`,
+  linksOf: (id, kind) => `${id} の${kind}`,
+  aboutLinks: 'チェックを付けたもののファイルに、この要件を元にしていると書き込みます。',
+  throughOthers: '設計を通してつながっています',
+  nothingYet: 'まだ 1 つもありません。先に、番号を付けてファイルに書いてください。',
+  seek: '番号か名前で探す',
+  openFile: '開く',
+  cancel: 'キャンセル',
+  close: '閉じる',
+  save: '保存',
   nothingToMend: '直すところはありません',
   nothingToMendText: '始まっている工程はすべてつながっていて、遅れもありません。',
   number: '番号',
@@ -158,12 +210,8 @@ const ja: ProjectViewWords = {
   place: 'ファイルと行',
   noRequirements: 'まだ要件がありません',
   noRequirementsText: '要件一覧.csv に、REQ-001 のような番号を付けて書いてください。',
-  none: 'なし',
-  notBegun: 'まだ',
   test: 'テスト',
   all: '項目',
-  held: '保留',
-  notRun: '未実施',
   bugs: '見つけたバグ',
   perSize: (count) => `千行あたり ${count}`,
   aboutSize:
@@ -184,7 +232,7 @@ const zh: ProjectViewWords = {
   views: '显示内容',
   progress: '进度',
   toMend: (count) => `待处理（${String(count)}）`,
-  links: '从需求到测试',
+  links: '需求追溯矩阵（RTM）',
   quality: '测试与缺陷',
   done: '总体进度',
   planned: (part) => `截至今天的计划为 ${part}`,
@@ -204,8 +252,28 @@ const zh: ProjectViewWords = {
   notMoved: {
     refused: '未获得写入文件的许可，没有更改任何内容。',
     changed: '文件已在别处更改，现已重新读取。计划没有更改。',
-    notMoved: '未能将日期写入文件。',
+    notWritten: '未能将日期写入文件。',
   },
+  notLinked: {
+    refused: '未获得写入文件的许可，部分内容没有更改。',
+    changed: '文件已在别处更改，现已重新读取。请再次确认关联。',
+    notWritten: '未能写入文件。',
+  },
+  asTable: '表格',
+  asTree: '树形图',
+  onlyOpen: '仅显示有剩余事项的需求',
+  nothingOpen: '没有剩余事项',
+  toExcel: '保存为 Excel',
+  link: (id, kind) => `关联 ${id} 的${kind}`,
+  linksOf: (id, kind) => `${id} 的${kind}`,
+  aboutLinks: '勾选后，会在对应的文件中写明来源于此需求。',
+  throughOthers: '通过设计关联',
+  nothingYet: '还没有内容。请先在文件中写入并加上编号。',
+  seek: '按编号或名称查找',
+  openFile: '打开',
+  cancel: '取消',
+  close: '关闭',
+  save: '保存',
   nothingToMend: '没有待处理的内容',
   nothingToMendText: '已开始的阶段都已关联，也没有延误。',
   number: '编号',
@@ -214,12 +282,8 @@ const zh: ProjectViewWords = {
   place: '文件和行',
   noRequirements: '还没有需求',
   noRequirementsText: '请在 要件一覧.csv 中填写，并加上 REQ-001 这样的编号。',
-  none: '无',
-  notBegun: '未开始',
   test: '测试',
   all: '项目',
-  held: '搁置',
-  notRun: '未执行',
   bugs: '发现的缺陷',
   perSize: (count) => `每千行 ${count}`,
   aboutSize: '在 プロジェクト.md 中写上“規模: 12”（千行）这样的一行，还会显示每千行的数量。',

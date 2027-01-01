@@ -9,7 +9,8 @@ import { useEffect, useRef, useState } from '#jsx';
 import type { FileHandle } from './platform';
 import { TaskBar } from './projectBar';
 import { barsOf, type Chart } from './projectChart';
-import { tryToMove, type Days, type NotMoved } from './projectDays';
+import { moveTask, type Days } from './projectDays';
+import { tried, type NotWritten } from './projectTable';
 import type { ProjectViewWords } from './projectViewWords';
 
 import s from './project.module.css';
@@ -30,7 +31,7 @@ type Done = { readonly id: string; readonly before: Days; readonly after: Days }
 export function Schedule({ project, words, onOpen, fileOf, onChanged }: ScheduleProps) {
   const [chart, setChart] = useState<Chart | undefined>(undefined);
   const [done, setDone] = useState<Done | undefined>(undefined);
-  const [failed, setFailed] = useState<NotMoved | undefined>(undefined);
+  const [failed, setFailed] = useState<NotWritten | undefined>(undefined);
   /** One at a time: the next one is told from what the file says after this. */
   const busyRef = useRef(false);
   const text = scheduleOf(project);
@@ -53,7 +54,7 @@ export function Schedule({ project, words, onOpen, fileOf, onChanged }: Schedule
     if (handle === undefined || from === undefined || to === undefined || busyRef.current)
       return false;
     busyRef.current = true;
-    const problem = await tryToMove(handle, task, after);
+    const problem = await tried(() => moveTask(handle, task, after));
     busyRef.current = false;
     setFailed(problem);
     setDone(

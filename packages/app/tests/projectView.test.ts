@@ -83,7 +83,7 @@ test('says what is missing, and opens the table at its row', async () => {
 });
 test('a test that is left out is not one that is still to be run', async () => {
   await opened();
-  await show('From requirements');
+  await show('Traceability');
   const [first, second] = rows();
   expect(first?.slice(1)).toEqual(['BD-001', '', '', '', 'OK 1Held 1', '']);
   expect(second?.slice(1)).toEqual(['None', '', '', '', 'None', '']);
@@ -175,4 +175,71 @@ test('nothing is written without a yes, and a copy cannot be written at all', as
   await waitFor(() => all('button[data-fixed="true"]').length > 0);
   await press('ArrowRight');
   expect(barNow()).toContain('2027-02-01');
+});
+
+const LIST = '番号,要件\nREQ-001,見る\nREQ-002,売る\n';
+const matrix = async () => {
+  const design = fakeFile('設計.md', '## BD-001 画面\n\n元: REQ-001\n\n## BD-002 表\n');
+  const runs = fakeFile('総合.csv', `${TESTS}\r\nST-001,REQ-001,"映る, 速く",OK\r\nST-002\r\n`);
+  await opened([fakeFile('プロジェクト.md', '# 在庫\n'), fakeFile('要件.csv', LIST), design, runs]);
+  await show('Traceability');
+  return { design, runs };
+};
+const buttonOf = (label: string): HTMLElement => one(`button[aria-label="${label}"]`);
+const choose = async (id: string): Promise<void> => {
+  const box = all('dialog li').find(({ textContent }) => textContent.startsWith(id));
+  box?.querySelector('input')?.click();
+  await flush();
+};
+const pressed = async (name: string): Promise<void> => {
+  all('button, [role="switch"], label')
+    .findLast(({ textContent }) => textContent.trim() === name)
+    ?.click();
+  await flush();
+};
+test('a requirement is linked to a design and a test in their own files', async () => {
+  const { design, runs } = await matrix();
+  buttonOf('Link REQ-002: Basic design').click();
+  await flush();
+  await choose('BD-001');
+  await choose('BD-002');
+  await pressed('Save');
+  await waitFor(() => design.text.includes('BD-002 表\n\n元: REQ-002\n'));
+  expect(design.text).toStartWith('## BD-001 画面\n\n元: REQ-001, REQ-002\n\n## BD-002 表\n');
+  await waitFor(() => rows()[1]?.[1]?.startsWith('BD-001') === true);
+  buttonOf('Link REQ-002: System tests').click();
+  await flush();
+  await choose('ST-002');
+  await pressed('Save');
+  await waitFor(() => runs.text.includes('ST-002,REQ-002'));
+  expect(runs.text).toContain('ST-001,REQ-001,"映る, 速く",OK\r\n');
+  await waitFor(() => rows()[1]?.[5] === 'Not run 1');
+});
+test('a link is let go, and nothing is written over what another program changed', async () => {
+  const { runs } = await matrix();
+  const before = runs.text;
+  buttonOf('System tests of REQ-001').click();
+  await flush();
+  await choose('ST-001');
+  runs.text = before.replace('REQ-001', 'REQ-002');
+  runs.changed += 1;
+  await pressed('Save');
+  await waitFor(() => all('[role="alert"]').length > 0);
+  expect(runs.text).toBe(before.replace('REQ-001', 'REQ-002'));
+  await waitFor(() => rows()[1]?.[5] === 'OK 1');
+  buttonOf('System tests of REQ-002').click();
+  await flush();
+  await choose('ST-001');
+  await pressed('Save');
+  await waitFor(() => runs.text.includes('ST-001,,'));
+});
+test('only what is left is shown, also as trees whose boxes open their files', async () => {
+  await matrix();
+  await pressed('Only what is left to do');
+  expect(rows().map(([name]) => name)).toEqual(['REQ-002 売る']);
+  await pressed('Only what is left to do');
+  all('input[type="radio"]').at(-1)?.click();
+  await waitFor(() => all('[role="group"] svg').length === 2);
+  const boxes = all('[role="group"] button').map((box) => box.getAttribute('aria-label'));
+  expect(boxes).toEqual(['REQ-001 見る', 'BD-001 画面', 'ST-001 映る, 速く', 'REQ-002 売る']);
 });

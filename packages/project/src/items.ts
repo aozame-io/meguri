@@ -15,7 +15,9 @@ const NUMBER = new RegExp(
   'gu',
 );
 /** The numbers in a text. */
-const numbersIn = (text: string): readonly string[] => [...new Set(narrow(text).match(NUMBER))];
+export const numbersIn = (text: string): readonly string[] => [
+  ...new Set(narrow(text).match(NUMBER)),
+];
 const kindOf = (id: string): Kind | undefined => KINDS.find((kind) => id.startsWith(`${kind}-`));
 
 export type Item = {
@@ -54,12 +56,18 @@ const ASIDE = /<!--[\s\S]*?-->|^(?<fence>`{3,}|~{3,})[\s\S]*?^\k<fence>[^\S\n]*$
 const HEADING = /^(?<marks>#{1,6})\s+(?<title>.*?)\s*#*$/u;
 const SAID = /^\s*(?:[-*]\s+)?\**(?<word>元|状態)\**\s*[:：]\**\s*(?<said>.*?)\s*$/u;
 
-function itemsInWords({ path, text }: ProjectFile): readonly Item[] {
+type Said = {
+  readonly items: readonly Item[];
+  /** The lines that say what each of them comes from. */
+  readonly sources: ReadonlyMap<Item['line'], readonly number[]>;
+};
+function saidInWords({ path, text }: ProjectFile): Said {
   const lines = text
     .replaceAll(/\r\n?/gu, '\n')
     .replaceAll(ASIDE, (aside) => aside.replaceAll(/[^\n]/gu, ''))
     .split('\n');
   const items: Item[] = [];
+  const sources = new Map<number, readonly number[]>();
   /** How deep the heading of the last one is. */
   let depth = 0;
   let open = false;
@@ -82,18 +90,22 @@ function itemsInWords({ path, text }: ProjectFile): readonly Item[] {
     const last = items.at(-1);
     const { word, said: about = '' } = SAID.exec(said)?.groups ?? {};
     if (!open || last === undefined || word === undefined) return;
+    if (word === '元') sources.set(last.line, [...(sources.get(last.line) ?? []), i + 1]);
     items[items.length - 1] =
       word === '元'
         ? { ...last, from: [...last.from, ...numbersIn(about)] }
         : { ...last, isDropped: DROPPED.has(about) };
   });
-  return items;
+  return { items, sources };
 }
+/** The lines of a text in which the one whose heading is at `line` says what it comes from, from 1. */
+export const sourceLines = (text: string, line: number): readonly number[] =>
+  saidInWords({ path: '', text }).sources.get(line) ?? [];
 
 export const isTable = (path: string): boolean => /\.csv$/iu.test(path);
 const isWords = (path: string): boolean => /\.mdx?$/iu.test(path);
 export const itemsIn = (file: ProjectFile): readonly Item[] =>
-  isTable(file.path) ? itemsInTable(file) : isWords(file.path) ? itemsInWords(file) : [];
+  isTable(file.path) ? itemsInTable(file) : isWords(file.path) ? saidInWords(file).items : [];
 
 export type Result = 'ok' | 'ng' | 'held' | 'open' | 'aside';
 const RESULTS: ReadonlyMap<string, Result> = new Map([

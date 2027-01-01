@@ -123,6 +123,7 @@ if (site !== undefined)
 - **`drawExports`**: gives the pictures that shapes are exported as, each with a `name` and a `file` (a `Blob`). With `only`, it draws those of the shapes with these ids.
 - **`archiveOf(files)`**: makes a ZIP archive of what `drawExports` or `siteFiles` gave.
 - **`drawPptx`**: gives all pages as a `.pptx` file (a `Blob`). `names` takes the words for the layouts and for their empty places.
+- **`drawXlsx`**: gives a table of texts as an `.xlsx` file (a `Blob`), with the names of its columns kept in sight. None of the texts is taken for a formula.
 
 ### Formulas in pictures
 

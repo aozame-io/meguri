@@ -77,7 +77,51 @@
   gap: var(--najimu-space-xs);
 }
 
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--najimu-space-m);
+  align-items: center;
+}
+
+.last {
+  margin-inline-start: auto;
+}
+
+.linked {
+  display: inline-flex;
+  gap: var(--najimu-space-xs);
+  align-items: center;
+}
+
+.choices {
+  display: grid;
+  gap: var(--najimu-space-s);
+  max-height: 50vh;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.choices li {
+  display: flex;
+  gap: var(--najimu-space-m);
+  align-items: start;
+  justify-content: space-between;
+}
+
+.choices li > :last-child {
+  flex: none;
+}
+
+.trees {
+  display: grid;
+  gap: var(--najimu-space-l);
+}
+
 /* White in both themes, as the page of a drawing is */
+.trees,
 .chart {
   overflow-x: auto;
   /* stylelint-disable-next-line najimu/token-values -- the paper of the drawing, white in both themes */
@@ -85,7 +129,7 @@
   border: 1px solid var(--najimu-border);
 }
 
-.chart svg {
+:is(.trees, .chart) svg {
   display: block;
 }
 
@@ -151,7 +195,7 @@
 }
 
 /* The letters of the screen around it, over the family that is written on each text of the drawing. */
-.chart :is(text, tspan) {
+:is(.trees, .chart) :is(text, tspan) {
   font-family: var(--najimu-font);
 }
 
