@@ -70,3 +70,21 @@ test('the mouse that a browser makes of a tap leaves the field open for letters'
   await key('Enter');
   expect(down(canvas())).toBe(false);
 });
+test('who goes through the page with Tab gets through it, and adds nothing', async () => {
+  const editor = await open({ defaultDiagram: newDiagram() });
+  await click('Make a mind map');
+  await type('Trip');
+  await key('Enter');
+  const before = document.createElement('button');
+  document.body.prepend(before);
+  before.focus();
+  await key('Tab');
+  canvas().focus();
+  // The only shape is the last one, so the browser has the key
+  expect(await key('Tab')).toBe(false);
+  expect(textsOf(editor.now())).toEqual(['Trip']);
+  // Another key says that they stay
+  await key('ArrowRight');
+  expect(await key('Tab')).toBe(true);
+  before.remove();
+});

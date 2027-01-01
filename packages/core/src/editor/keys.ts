@@ -38,6 +38,8 @@ export type KeyOptions = {
   isLimited?: (() => boolean) | undefined;
   /** Whether only the tables of a database are drawn. */
   isOfTables: () => boolean;
+  /** Whether Tab only goes through the drawing to what follows it. */
+  isPassing?: (() => boolean) | undefined;
 };
 
 /** What is left there: nothing gives a table another size or look, and no letter begins to type. */
@@ -228,10 +230,11 @@ export function takeTool(
 }
 
 /** In a mind map the keys are for its branches: Tab and Enter let it grow, and the arrows go through it. */
-function mindKey({ editor, commands }: KeyOptions, event: KeyboardEvent): boolean {
+function mindKey({ editor, commands, isPassing }: KeyOptions, event: KeyboardEvent): boolean {
   const { key, shiftKey } = event;
   if (event.altKey || editor.state().fixed || commands.mind() === undefined) return false;
   if (event.ctrlKey || event.metaKey) return key === '.' && commands.foldBranch();
+  if (key === 'Tab' && isPassing?.() === true) return false;
   if (key === 'Tab') return shiftKey ? commands.chooseTrunk() : commands.branchOut('child');
   if (shiftKey) return false;
   if (key === 'Enter') return commands.branchOut('sibling');

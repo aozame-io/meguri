@@ -1,9 +1,10 @@
 /** The keys on the drawing, and those with Ctrl on the panels around it. A field and a real screen keep theirs. */
 import { pressKey, takeTool, type KeyOptions } from './keys';
 import { isBeside, isForDrawing, isLetterFree } from './panelKeys';
+import { watchPassing } from './passing';
 import type { ScreenLayer } from './screens';
 
-type StageKeys = Omit<KeyOptions, 'save'> & {
+type StageKeys = Omit<KeyOptions, 'save' | 'isPassing'> & {
   /** Asked for each key: whether the page saves can change. */
   save: () => (() => void) | undefined;
   screens: ScreenLayer | undefined;
@@ -17,6 +18,7 @@ export function holdKeys(
   { save, screens, isOwn, whole, signal, ...options }: StageKeys,
 ): void {
   const { editor } = options;
+  const isPassing = watchPassing(host, signal);
   // Without it no key would ever come here
   if (!host.hasAttribute('tabindex')) host.tabIndex = 0;
   /** Escape ends the use of a screen, and Enter on a shape that shows one begins it. */
@@ -58,7 +60,7 @@ export function holdKeys(
       }
       // After a press only Tab asks where the focus is: the other keys work on what was pressed
       if (event.key === 'Tab') delete host.dataset['pointer'];
-      if (pressKey({ ...options, save: save() }, event)) event.preventDefault();
+      if (pressKey({ ...options, isPassing, save: save() }, event)) event.preventDefault();
     },
     { signal },
   );

@@ -107,7 +107,7 @@ Everything on the page can be reached and moved with the keyboard. Tab brings yo
 
 ### Keys in a mind map
 
-In a [mind map](arrange.md#mind-maps) these keys do something else while a shape is chosen. To leave the drawing with Tab, press Esc first.
+In a [mind map](arrange.md#mind-maps) these keys do something else while a shape is chosen. To leave the drawing with Tab, press Esc first. Who comes to the drawing with Tab goes on through it with Tab until another key is pressed.
 
 | Key               | What it does                                            |
 | ----------------- | ------------------------------------------------------- |
