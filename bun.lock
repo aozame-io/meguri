@@ -5,7 +5,7 @@
     "": {
       "name": "meguri-repo",
       "devDependencies": {
-        "@aozame/dev-tools": "0.1.11",
+        "@aozame/dev-tools": "0.1.13",
         "@happy-dom/global-registrator": "21.0.4",
         "@types/bun": "1.5.0",
         "@types/react": "19.3.4",
@@ -57,8 +57,8 @@
         "@meguri-dev/aws-icons": "workspace:*",
         "@najimu/theme": "0.2.1-alpha.11",
         "@najimu/ui": "0.2.1-alpha.11",
-        "@soroe/addon-a11y": "0.1.1",
-        "@soroe/soroe": "0.1.1",
+        "@soroe/addon-a11y": "0.2.0",
+        "@soroe/soroe": "0.2.0",
         "meguri": "workspace:*",
         "preact": "11.3.0",
         "react": "19.3.1",
@@ -142,7 +142,7 @@
       },
       "devDependencies": {
         "@najimu/ui": "0.2.1-alpha.11",
-        "@soroe/soroe": "0.1.1",
+        "@soroe/soroe": "0.2.0",
       },
       "peerDependencies": {
         "@soroe/soroe": ">=0.1.0-alpha.10",
@@ -162,7 +162,7 @@
     "katex": "0.18.2",
   },
   "packages": {
-    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.11", "", { "peerDependencies": { "@playwright/test": ">=1.59", "@types/bun": ">=1.5", "chibi-runtime": ">=0.6", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "subset-font": ">=2", "syncpack": ">=15" }, "optionalPeers": ["@playwright/test", "@types/bun", "chibi-runtime", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "subset-font", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-8seI5mYN1p6UrXqfPLgWICmXhwy5+bwXOHM+vPuTSY7qTCMy22ndJscDYkiXwQSIxTIX80Olc9JSrVOjM4tS2g=="],
+    "@aozame/dev-tools": ["@aozame/dev-tools@0.1.13", "", { "peerDependencies": { "@playwright/test": ">=1.59", "@types/bun": ">=1.5", "chibi-runtime": ">=0.6", "knip": ">=6", "lefthook": ">=2", "markdownlint": ">=0.41", "markdownlint-cli2": ">=0.25", "postcss": ">=8", "stylelint": ">=18", "stylelint-config-recess-order": ">=7", "stylelint-config-standard": ">=41", "subset-font": ">=2", "syncpack": ">=15" }, "optionalPeers": ["@playwright/test", "@types/bun", "chibi-runtime", "knip", "lefthook", "markdownlint", "markdownlint-cli2", "postcss", "stylelint", "stylelint-config-recess-order", "stylelint-config-standard", "subset-font", "syncpack"], "bin": { "dev-tools": "dist/cli.js" } }, "sha512-I2JYkquOudHbX0h4D/FQCvqQMKgsBLavX1MNANCn72gqMu+i5gX3n0W/38vXNUXIbMeNzWE3FWzQSrADn1mhHw=="],
 
     "@babel/helper-string-parser": ["@babel/helper-string-parser@7.29.20", "", {}, "sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew=="],
 
@@ -434,9 +434,9 @@
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
-    "@soroe/addon-a11y": ["@soroe/addon-a11y@0.1.1", "", { "dependencies": { "axe-core": "^4.2.0" }, "peerDependencies": { "@soroe/soroe": ">=0.0.1 || >=0.1.0-0" }, "optionalPeers": ["@soroe/soroe"] }, "sha512-+bvYlOJiE7GZYCnB29IbkYq6WSUf7x1bLcFrSDS0RJVtq/2dez47+J+09BT+8/FFM2qWOOw+Y+afbjJ6OtukRw=="],
+    "@soroe/addon-a11y": ["@soroe/addon-a11y@0.2.0", "", { "dependencies": { "axe-core": "^4.2.0" }, "peerDependencies": { "@soroe/soroe": ">=0.0.1 || >=0.1.0-0" }, "optionalPeers": ["@soroe/soroe"] }, "sha512-fPrlvkOF8jjCjMgBXqYO3qqnDnuY+nlBjCavHzeBSxepKeZvjPNF3fG+qtO8nCqdwD4adyoCVUEpy266VAmErQ=="],
 
-    "@soroe/soroe": ["@soroe/soroe@0.1.1", "", { "peerDependencies": { "@angular/common": ">=20", "@angular/compiler": ">=20", "@angular/core": ">=20", "@angular/platform-browser": ">=20", "@astrojs/compiler": ">=4", "@oven/bun-darwin-aarch64": ">=1.5.0", "@oven/bun-darwin-x64": ">=1.5.0", "@oven/bun-darwin-x64-baseline": ">=1.5.0", "@oven/bun-freebsd-aarch64": ">=1.5.0", "@oven/bun-freebsd-x64": ">=1.5.0", "@oven/bun-linux-aarch64": ">=1.5.0", "@oven/bun-linux-aarch64-android": ">=1.5.0", "@oven/bun-linux-aarch64-musl": ">=1.5.0", "@oven/bun-linux-x64": ">=1.5.0", "@oven/bun-linux-x64-android": ">=1.5.0", "@oven/bun-linux-x64-baseline": ">=1.5.0", "@oven/bun-linux-x64-musl": ">=1.5.0", "@oven/bun-linux-x64-musl-baseline": ">=1.5.0", "@oven/bun-windows-aarch64": ">=1.5.0", "@oven/bun-windows-x64": ">=1.5.0", "@oven/bun-windows-x64-baseline": ">=1.5.0", "@tanstack/react-router": ">=1.168.10", "@tanstack/react-start": ">=1.167.16", "@vue/compiler-sfc": ">=3.4", "astro": ">=7", "hono": ">=4.7", "i18next": ">=27.0.1", "lit": ">=3", "msw": ">=2.8", "preact": ">=10", "react": ">=18", "react-dom": ">=18", "react-i18next": ">=18", "react-router": ">=7.0.2", "svelte": ">=5", "vue": ">=3.4" }, "optionalPeers": ["@angular/common", "@angular/compiler", "@angular/core", "@angular/platform-browser", "@astrojs/compiler", "@oven/bun-darwin-aarch64", "@oven/bun-darwin-x64", "@oven/bun-darwin-x64-baseline", "@oven/bun-freebsd-aarch64", "@oven/bun-freebsd-x64", "@oven/bun-linux-aarch64", "@oven/bun-linux-aarch64-android", "@oven/bun-linux-aarch64-musl", "@oven/bun-linux-x64", "@oven/bun-linux-x64-android", "@oven/bun-linux-x64-baseline", "@oven/bun-linux-x64-musl", "@oven/bun-linux-x64-musl-baseline", "@oven/bun-windows-aarch64", "@oven/bun-windows-x64", "@oven/bun-windows-x64-baseline", "@tanstack/react-router", "@tanstack/react-start", "@vue/compiler-sfc", "astro", "hono", "i18next", "lit", "msw", "preact", "react", "react-dom", "react-i18next", "react-router", "svelte", "vue"], "bin": { "soroe": "bin/cli.js" } }, "sha512-tuUXHT2RlSlCfuaFcIjjDYWe4uWbuvnWAqve+kPTraRgk/oRh8mn4qXAdjbr/lAo7wAGlGb5q7CUkmfoumNHgA=="],
+    "@soroe/soroe": ["@soroe/soroe@0.2.0", "", { "peerDependencies": { "@angular/common": ">=20", "@angular/compiler": ">=20", "@angular/core": ">=20", "@angular/platform-browser": ">=20", "@astrojs/compiler": ">=4", "@oven/bun-darwin-aarch64": ">=1.5.0", "@oven/bun-darwin-x64": ">=1.5.0", "@oven/bun-darwin-x64-baseline": ">=1.5.0", "@oven/bun-freebsd-aarch64": ">=1.5.0", "@oven/bun-freebsd-x64": ">=1.5.0", "@oven/bun-linux-aarch64": ">=1.5.0", "@oven/bun-linux-aarch64-android": ">=1.5.0", "@oven/bun-linux-aarch64-musl": ">=1.5.0", "@oven/bun-linux-x64": ">=1.5.0", "@oven/bun-linux-x64-android": ">=1.5.0", "@oven/bun-linux-x64-baseline": ">=1.5.0", "@oven/bun-linux-x64-musl": ">=1.5.0", "@oven/bun-linux-x64-musl-baseline": ">=1.5.0", "@oven/bun-windows-aarch64": ">=1.5.0", "@oven/bun-windows-x64": ">=1.5.0", "@oven/bun-windows-x64-baseline": ">=1.5.0", "@tanstack/react-router": ">=1.168.10", "@tanstack/react-start": "*", "@vue/compiler-sfc": ">=3.4", "astro": ">=7", "hono": ">=4.7", "i18next": ">=27.0.1", "lit": ">=3", "msw": "*", "preact": ">=10", "react": ">=18", "react-dom": ">=18", "react-i18next": ">=18", "react-router": ">=7.0.2", "svelte": ">=5", "vue": ">=3.4" }, "optionalPeers": ["@angular/common", "@angular/compiler", "@angular/core", "@angular/platform-browser", "@astrojs/compiler", "@oven/bun-darwin-aarch64", "@oven/bun-darwin-x64", "@oven/bun-darwin-x64-baseline", "@oven/bun-freebsd-aarch64", "@oven/bun-freebsd-x64", "@oven/bun-linux-aarch64", "@oven/bun-linux-aarch64-android", "@oven/bun-linux-aarch64-musl", "@oven/bun-linux-x64", "@oven/bun-linux-x64-android", "@oven/bun-linux-x64-baseline", "@oven/bun-linux-x64-musl", "@oven/bun-linux-x64-musl-baseline", "@oven/bun-windows-aarch64", "@oven/bun-windows-x64", "@oven/bun-windows-x64-baseline", "@tanstack/react-router", "@tanstack/react-start", "@vue/compiler-sfc", "astro", "hono", "i18next", "lit", "msw", "preact", "react", "react-dom", "react-i18next", "react-router", "svelte", "vue"], "bin": { "soroe": "bin/cli.js" } }, "sha512-d0qD1BHCDNtEsgLkGbl8DCA/j+ilIEL5qntZMpINEi4ODjhnsFZDGpVMDWVKwhT0srGFIipkXTYYleR5sEd+LQ=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

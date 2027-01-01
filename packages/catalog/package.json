@@ -21,8 +21,8 @@
   },
   "devDependencies": {
     "@meguri-dev/aws-icons": "workspace:*",
-    "@soroe/addon-a11y": "0.1.1",
-    "@soroe/soroe": "0.1.1",
+    "@soroe/addon-a11y": "0.2.0",
+    "@soroe/soroe": "0.2.0",
     "@najimu/theme": "0.2.1-alpha.11",
     "@najimu/ui": "0.2.1-alpha.11",
     "meguri": "workspace:*",
