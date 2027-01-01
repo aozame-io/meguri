@@ -5,11 +5,12 @@ import { Button, Heading, Notice, TabPanel, Tabs } from '@najimu/ui/preact';
 
 import { useEffect, useId, useRef, useState } from '#jsx';
 
-import type { FolderHandle } from './platform';
+import type { FileHandle, FolderHandle } from './platform';
 import { Begin } from './projectBegin';
 import { openProject, type OpenProject } from './projectFolder';
+import { Matrix } from './projectMatrix';
 import { Progress } from './projectProgress';
-import { Links, Quality, ToMend } from './projectTables';
+import { Quality, ToMend } from './projectTables';
 import { viewWordsIn } from './projectViewWords';
 import type { Session } from './sessionState';
 import type { Language } from './words';
@@ -66,6 +67,11 @@ export function ProjectView({ language, title, folder, session }: ProjectViewPro
       session.launch(handle, row?.place);
     };
   };
+  const fileOf = (path: string): FileHandle | undefined => {
+    const handle = opened?.handles.get(path);
+    return handle?.isCopy === true ? undefined : handle;
+  };
+  const onChanged = (): void => setTurn((times) => times + 1);
   return (
     <section className={s['project']} aria-label={title}>
       <header className={s['head']}>
@@ -112,18 +118,21 @@ export function ProjectView({ language, title, folder, session }: ProjectViewPro
                     project={project}
                     words={words}
                     onOpen={openAt}
-                    fileOf={(path) => {
-                      const handle = opened?.handles.get(path);
-                      return handle?.isCopy === true ? undefined : handle;
-                    }}
-                    onChanged={() => setTurn((times) => times + 1)}
+                    fileOf={fileOf}
+                    onChanged={onChanged}
                   />
                 ) : null}
                 {view === 'mend' ? (
                   <ToMend project={project} words={words} onOpen={openAt} />
                 ) : null}
                 {view === 'links' ? (
-                  <Links project={project} words={words} onOpen={openAt} />
+                  <Matrix
+                    project={project}
+                    words={words}
+                    onOpen={openAt}
+                    fileOf={fileOf}
+                    onChanged={onChanged}
+                  />
                 ) : null}
                 {view === 'quality' ? <Quality project={project} words={words} /> : null}
               </div>

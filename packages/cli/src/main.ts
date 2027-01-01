@@ -225,9 +225,9 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   },
   project: {
     takes:
-      '<folder> | new <folder> <name> | schedule <folder> [-o plan.mmd]: the requirements, designs, tests and tasks of a project, and what is missing',
-    run: async (names, { out }) => {
-      const { text, isSound } = await onProject(names, out);
+      '<folder> | new <folder> <name> | rtm <folder> [-o rtm.xlsx|.md] [--lang en|ja|zh] | schedule <folder> [-o plan.mmd]: the requirements, designs, tests and tasks of a project, and what is missing',
+    run: async (names, { out, lang }) => {
+      const { text, isSound } = await onProject(names, out, lang);
       say(text);
       if (!isSound) process.exitCode = 1;
     },

@@ -123,6 +123,7 @@ if (site !== undefined)
 - **`drawExports`**：按图形上的导出设置生成图片，返回每个文件的 `name` 和 `file`（`Blob`）。传入 `only` 时，只生成这些 id 的图形的图片。
 - **`archiveOf(files)`**：把 `drawExports` 或 `siteFiles` 返回的内容打包成一个 ZIP。
 - **`drawPptx`**：把所有页面变成 `.pptx` 文件（`Blob`）。`names` 接收版式的名称和空占位符中的提示文字。
+- **`drawXlsx`**：把文字表格变成 `.xlsx` 文件（`Blob`）。滚动时列名保持可见。文字不会被当作公式。
 
 ### 图片中的公式
 

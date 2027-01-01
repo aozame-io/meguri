@@ -24,6 +24,18 @@ export {
   type Project,
   type Trace,
 } from './project';
+export { linkedWords, saysSources, withSource } from './linking';
+export {
+  DIRECT,
+  isGap,
+  isOpen,
+  matrixOf,
+  matrixText,
+  resultsOf,
+  STEPS,
+  treeOf,
+  type Tree,
+} from './matrix';
 export { scheduleOf } from './schedule';
 export { newProject } from './newProject';
 export { projectWords, sayFinding, type ProjectWords } from './words';

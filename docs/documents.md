@@ -53,10 +53,19 @@ In a folder without them, “Put the documents in” writes a set of Markdown an
 
 - **How far each step is**, compared with what was planned by today, with the tasks as a Gantt chart.
 - **What has to be put right**: requirements without a design or a test, failed tests without an issue, numbers that are not there, tasks that are late, documents that are missing.
-- **What was made of each requirement**, up to the tests and their results.
+- **What was made of each requirement**, up to the tests and their results: the [traceability matrix](#the-traceability-matrix-rtm).
 - **How many tests went well**, and how many bugs they found.
 
 Press a number or a place to open its file. A table opens with that row chosen, so that you can put it right and save.
+
+### The traceability matrix (RTM)
+
+“Traceability (RTM)” has a row for each requirement, with its designs and its tests.
+
+- **Link**: press the link sign in a cell and tick the designs or tests that belong to the requirement. It is written into their own files, so the matrix is never typed by hand. For the detailed design, unit tests and integration tests, write in their files which design they come from.
+- **Only what is left to do**: requirements without a design or a system or acceptance test, and those with a test that failed, is held or has not run.
+- **Tree**: each requirement branches to its designs and tests. Press a box to open its file.
+- **Save for Excel**: an `.xlsx` file of the rows that are shown, which Google Sheets opens too. It is a copy: what you change there does not come back.
 
 ### How numbers are written
 
